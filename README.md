@@ -1,5 +1,8 @@
 # PBC Gelnhausen – Anzeigetafel
 
+> **Turnierbetrieb** (Auslosung, Spiele aufs Tisch-Tablet, Live-Ergebnisse,
+> OBS-Overlay) liegt im Ordner [`server/`](server/README.md).
+
 Zählt Billardspiele auf Tablets (iPad und Android) im Querformat:
 8-, 9- und 10-Ball mit Winnerbreak oder Wechselbreak sowie 14.1 endlos
 mit Foulregeln nach WPA. Die Tafel ist eine reine Webseite in einem

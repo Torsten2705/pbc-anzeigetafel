@@ -1,0 +1,133 @@
+'use strict';
+// Verbindung zum Server und gemeinsame Darstellung (Tische, Gruppen, Turnierbaum).
+const PBC = (() => {
+  let ws, st = null, ref = 0;
+  const handlers = [], pending = {}, connHandlers = [];
+  const BYE = '__FREILOS__';
+  const ACTIVE = ['called', 'live', 'confirm'];
+
+  function connect() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = () => connHandlers.forEach(h => h(true));
+    ws.onclose = () => { connHandlers.forEach(h => h(false)); setTimeout(connect, 1500); };
+    ws.onmessage = e => {
+      const m = JSON.parse(e.data);
+      if (m.t === 'state') { st = m.state; handlers.forEach(h => h(st)); return; }
+      const p = m.ref && pending[m.ref];
+      if (p) { delete pending[m.ref]; m.t === 'err' ? p.rej(new Error(m.msg)) : p.res(m); }
+    };
+  }
+  function send(msg) {
+    return new Promise((res, rej) => {
+      if (!ws || ws.readyState !== 1) return rej(new Error('Keine Verbindung zum Server. Bitte WLAN prüfen.'));
+      const r = ++ref; msg.ref = r; pending[r] = { res, rej };
+      ws.send(JSON.stringify(msg));
+      setTimeout(() => { if (pending[r]) { delete pending[r]; rej(new Error('Der Server antwortet nicht.')); } }, 8000);
+    });
+  }
+
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const discName = d => (d === '14.1' ? '14.1 endlos' : d + '-Ball');
+  const modeName = m => ({ ko: 'K.-o.', double: 'Doppel-K.-o., letzte 8 K.-o.', groups: 'Gruppen + K.-o.' }[m] || m);
+  const raceFor = (t, m) => (m.stage === 'G' ? t.race : t.raceKo);
+  const name = p => (p === BYE ? 'Freilos' : p == null ? 'offen' : p);
+  const matches = t => Object.values(t.matches);
+  const atTable = (t, nr) => matches(t).find(m => m.table === nr && ACTIVE.includes(m.status));
+  const statusText = m => m.bye ? 'Freilos' : ({
+    pending: 'wartet', ready: 'wartet auf Tisch', called: `Tisch ${m.table} · aufgerufen`,
+    live: `Tisch ${m.table} · läuft`, confirm: `Tisch ${m.table} · Bestätigung`, done: 'beendet',
+  }[m.status]);
+  const metaLine = t => `${discName(t.disc)} · ${modeName(t.mode)} · Race to ${t.race}${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''} · ${t.brk === 'winner' ? 'Winnerbreak' : 'Wechselbreak'}`;
+
+  function standings(t, gi) {
+    const g = t.groups[gi];
+    const rows = Object.fromEntries(g.players.map(p => [p, { name: p, played: 0, won: 0, lost: 0, rf: 0, ra: 0 }]));
+    const ms = matches(t).filter(m => m.stage === 'G' && m.group === gi && m.status === 'done');
+    for (const m of ms) for (const k of [0, 1]) {
+      const r = rows[m.p[k]]; r.played++; r.rf += m.score[k]; r.ra += m.score[1 - k];
+      if (m.winner === k) r.won++; else r.lost++;
+    }
+    const list = Object.values(rows).map(r => Object.assign(r, { diff: r.rf - r.ra }));
+    list.sort((a, b) => b.won - a.won || b.diff - a.diff || b.rf - a.rf || a.name.localeCompare(b.name));
+    for (let i = 0; i < list.length - 1; i++) {
+      const same = list.filter(r => r.won === list[i].won);
+      if (same.length === 2 && list[i + 1].won === list[i].won) {
+        const m = ms.find(x => x.p.includes(list[i].name) && x.p.includes(list[i + 1].name));
+        if (m && m.p[m.winner] === list[i + 1].name) { [list[i], list[i + 1]] = [list[i + 1], list[i]]; }
+        i++;
+      }
+    }
+    return list;
+  }
+
+  function renderTables(t, { admin = false } = {}) {
+    let h = '';
+    for (let nr = 1; nr <= t.tables; nr++) {
+      const m = atTable(t, nr), blocked = (t.blocked || []).includes(nr);
+      const cls = m ? m.status : blocked ? 'blocked' : '';
+      const s = m ? `${esc(m.label)} · ${({ called: 'aufgerufen', live: 'läuft', confirm: 'Ergebnis wird bestätigt' })[m.status]}` : blocked ? 'gesperrt' : 'frei';
+      h += `<div class="tcard ${cls}"><div class="h">Tisch ${nr}<span class="dot"></span></div><div class="s">${s}</div>`;
+      if (m) h += `<div class="vs"><span>${esc(m.p[0])}</span><b>${m.score[0]}</b><span>${esc(m.p[1])}</span><b>${m.score[1]}</b></div>`;
+      if (admin) {
+        h += '<div class="acts">';
+        if (m) h += `<button class="btn ghost small" data-act="resultForm" data-id="${m.id}">Ergebnis eintragen</button><button class="btn ghost small" data-act="recall" data-id="${m.id}">Vom Tisch nehmen</button>`;
+        h += `<button class="btn ghost small" data-act="block" data-table="${nr}">${blocked ? 'Freigeben' : 'Sperren'}</button></div>`;
+      }
+      h += '</div>';
+    }
+    return `<div class="tables">${h}</div>`;
+  }
+
+  function renderGroups(t) {
+    if (!t.groups || !t.groups.length) return '';
+    const adv = t.groupCfg.advance;
+    return `<div class="groups">${t.groups.map((g, gi) => {
+      const rows = standings(t, gi);
+      const gms = matches(t).filter(m => m.stage === 'G' && m.group === gi).sort((a, b) => a.prio - b.prio || a.idx - b.idx);
+      return `<div class="box"><div class="h2" style="font-size:22px">${esc(g.name)}</div>
+        <table class="st"><thead><tr><th>#</th><th>Spieler</th><th>Sp</th><th>S</th><th>N</th><th>Racks</th><th>Diff</th></tr></thead><tbody>
+        ${rows.map((r, i) => `<tr class="${i < adv ? 'q' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.played}</td><td><b>${r.won}</b></td><td>${r.lost}</td><td>${r.rf}:${r.ra}</td><td>${r.diff > 0 ? '+' : ''}${r.diff}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="gmatches">${gms.map(m => `<div class="gm ${m.status === 'done' ? 'done' : ''}"><span class="a ${m.status === 'done' && m.winner === 0 ? 'w' : ''}">${esc(m.p[0])}</span><b>${m.status === 'pending' || m.status === 'ready' || m.status === 'called' ? (m.status === 'called' ? 'T' + m.table : '–') : m.score[0] + ':' + m.score[1]}</b><span class="${m.status === 'done' && m.winner === 1 ? 'w' : ''}">${esc(m.p[1])}</span></div>`).join('')}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function matchCard(m, admin) {
+    const cls = ['live', 'called', 'confirm'].includes(m.status) ? m.status : '';
+    const showScore = ['live', 'confirm', 'done'].includes(m.status);
+    const pl = k => `<div class="pl ${m.status === 'done' ? (m.winner === k ? 'w' : 'l') : ''}"><span>${esc(name(m.p[k]))}</span><b>${showScore ? m.score[k] : ''}</b></div>`;
+    const canEdit = admin && ['ready', 'called', 'live', 'confirm'].includes(m.status);
+    return `<div class="mc ${cls}" ${canEdit ? `data-act="resultForm" data-id="${m.id}" style="cursor:pointer" title="Ergebnis eintragen"` : ''}>${pl(0)}${pl(1)}<div class="st">${statusText(m)}</div></div>`;
+  }
+
+  function renderBracket(t, { admin = false } = {}) {
+    const ms = matches(t).filter(m => m.stage !== 'G');
+    if (!ms.length) return '<p class="empty">Die K.-o.-Runde wird ausgelost, sobald alle Gruppenspiele beendet sind.</p>';
+    const sec = (stage, title) => {
+      const list = ms.filter(m => m.stage === stage);
+      if (!list.length) return '';
+      const labels = [...new Set(list.sort((a, b) => a.prio - b.prio || a.idx - b.idx).map(m => m.label))];
+      const cols = labels.map(l => {
+        const col = list.filter(m => m.label === l).sort((a, b) => a.idx - b.idx);
+        const visible = col.filter(m => !(m.bye && m.p.every(p => p === BYE || p == null)));
+        return `<div class="round"><h4>${esc(l)}</h4><div class="rcol">${visible.map(m => matchCard(m, admin)).join('')}</div></div>`;
+      }).join('');
+      return `<div class="bsec">${title ? `<h3>${title}</h3>` : ''}<div class="bracket">${cols}</div></div>`;
+    };
+    if (t.mode === 'double') return sec('W', 'Gewinnerseite') + sec('L', 'Verliererseite') + sec('K', 'Letzte 8 · K.-o.');
+    return sec('K', t.mode === 'groups' ? 'K.-o.-Runde' : '');
+  }
+
+  return {
+    BYE, ACTIVE, connect, send, esc, discName, modeName, raceFor, name, matches, atTable, metaLine, standings,
+    renderTables, renderGroups, renderBracket,
+    onState(h) { handlers.push(h); if (st) h(st); },
+    onConnection(h) { connHandlers.push(h); },
+    get state() { return st; },
+    store: {
+      get(k) { try { return localStorage.getItem('pbc-' + k); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem('pbc-' + k, v); } catch { /* privat */ } },
+    },
+  };
+})();

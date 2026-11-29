@@ -1,0 +1,33 @@
+# PBC Gelnhausen – Turnierbetrieb
+# Start auf dem Server:  docker compose up -d --build
+services:
+  app:
+    build: .
+    container_name: pbc-turnier
+    restart: unless-stopped
+    environment:
+      - ADMIN_PIN=${ADMIN_PIN}
+      - TABLE_KEY=${TABLE_KEY:-}
+      - TZ=Europe/Berlin
+    volumes:
+      - ./data:/data
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: pbc-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy-data:
+  caddy-config:

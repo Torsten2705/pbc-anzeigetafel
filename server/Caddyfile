@@ -1,0 +1,5 @@
+# Holt automatisch ein HTTPS-Zertifikat für die Adresse in DOMAIN
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:3000
+}
