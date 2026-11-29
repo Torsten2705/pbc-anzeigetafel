@@ -1,0 +1,21 @@
+# PBC Gelnhausen - Anzeigetafel
+# Start im Vereinsnetz:        docker compose up -d --build
+# Zusaetzlich oeffentlicher Link: docker compose --profile link up -d --build
+services:
+  anzeigetafel:
+    build: .
+    container_name: pbc-anzeigetafel
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+
+  # Optional: oeffentlicher HTTPS-Link ueber Cloudflare (ohne Konto, ohne Router-Freigabe).
+  # Die Adresse steht danach in:  docker compose logs link
+  link:
+    image: cloudflare/cloudflared:latest
+    container_name: pbc-anzeigetafel-link
+    restart: unless-stopped
+    profiles: ["link"]
+    command: tunnel --no-autoupdate --url http://anzeigetafel:80
+    depends_on:
+      - anzeigetafel
