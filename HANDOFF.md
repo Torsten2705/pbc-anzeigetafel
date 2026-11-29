@@ -1,0 +1,117 @@
+# Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
+
+Stand: 29.11.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
+weitergehen kann.
+
+## Worum es geht
+
+Der **PBC Gelnhausen e.V.** (Poolbillard) will eine eigene App statt CueScore:
+
+1. **Anzeigetafel** für Tablets (iPad und Android, Querformat) zum Zählen von
+   8-, 9-, 10-Ball und 14.1 endlos.
+2. **Turnierbetrieb** wie bei CueScore, aber einfacher: Auslosung, Spiele werden
+   automatisch auf das Tablet am freien Tisch geschickt, Ergebnisse laufen zurück
+   in den Turnierbaum.
+3. **Online-Anmeldung** für Spieler, **öffentliche Ergebnisse**, **OBS-Overlay**
+   für Streams.
+
+Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
+**offiziellen Regeln der DBU** (die für Pool die WPA-Weltregeln übernimmt).
+
+## Links
+
+| Was | Adresse |
+|---|---|
+| Repository | https://github.com/Torsten2705/pbc-anzeigetafel |
+| Anzeigetafel (GitHub Pages) | https://torsten2705.github.io/pbc-anzeigetafel/ |
+| Demo Turnierbetrieb (ohne Server, PIN 1234) | https://torsten2705.github.io/pbc-anzeigetafel/demo/ |
+| Entwurf Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/JRuDfdr5GuwZmk1fN5VEET |
+| Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
+| Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
+
+GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
+stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
+
+## Getroffene Entscheidungen
+
+| Thema | Entscheidung |
+|---|---|
+| Design | Vereinsfarben aus dem Logo: Blau `#156EBA`, Weiß, dunkles Nachtblau `#071629`. Logo = Wappen mit Löwe und 8er-Kugel (aus Facebook-Screenshot ausgeschnitten, **nur ~130 px, unscharf** – Original fehlt noch). Schriften Saira Condensed (Zahlen/Überschriften) und Barlow (Text), lokal eingebunden. |
+| Anzeigetafel 8/9/10-Ball | Winnerbreak oder Wechselbreak umschaltbar, Race to je Spieler einstellbar, Namen direkt auf der Tafel änderbar. 9/10-Ball: 3 Fouls in Folge = Rack verloren, Warnung nach dem 2. (8-Ball ohne diese Regel). |
+| Anzeigetafel 14.1 | **Eingabe der Kugeln, die noch auf dem Tisch liegen** (nicht jede Kugel einzeln). Taste „1 · Neuaufbau“ schreibt gut und baut neu auf, Spieler spielt weiter. Höhere Zahl als „jetzt“ = Neuaufbau wurde vergessen, wird mitgerechnet. Fouls: −1, 3. Foul in Folge zusätzlich −15 und neu aufbauen, Break-Foul −2 (zählt nicht als Foul in Folge, Gegner wählt Tisch übernehmen oder neu eröffnen). |
+| Turniermodi | **Gruppen + K.-o.** und **Doppel-K.-o. bis zu den letzten 8, danach einfaches K.-o.** (ab 9 Spielern). Zusätzlich einfaches K.-o. |
+| Ergebnisbestätigung | **Beide Spieler bestätigen am Tisch-Tablet** mit ihrem Namen. |
+| Spielernamen | kommen aus dem Turnierbaum bzw. aus der Online-Anmeldung. |
+| Server | **kleiner Mietserver** (Hetzner/netcup, ~4–6 €/Monat), Docker Compose + Caddy (automatisches HTTPS). |
+| Öffentlichkeit | Ergebnisse sind öffentlich einsehbar. Bei der Anmeldung ist Name + Verein öffentlich, Kontakt nur für die Turnierleitung. |
+| Trennung | **Nichts davon gehört ins Repository `thor`** (Arbeitsprojekt). Alles liegt in `pbc-anzeigetafel`. |
+
+## Aufbau des Repositorys
+
+```
+/                     Anzeigetafel (statisch, läuft auf GitHub Pages oder nginx-Container)
+  index.html          komplette Tafel (HTML/CSS/JS in einer Datei)
+  sw.js               Offline-Cache (VERSION hochzählen bei Änderungen)
+  Dockerfile, nginx.conf, docker-compose.yml   optionaler eigener Container
+/server               Turnierbetrieb (Node.js 22, einzige Abhängigkeit: ws)
+  src/engine.js       Turnierlogik: Auslosung, K.-o., Doppel-K.-o. bis 8, Gruppen,
+                      Tabellen, Freilose, Tischzuteilung, Aktionen vom Tablet
+  src/signups.js      Online-Anmeldung (Ausschreibungen, Abmelde-Code)
+  src/server.js       HTTP + WebSocket, Zustand in data/stand.json, PIN-Schutz
+  public/             Seiten: index (Ergebnisse), leitung, tisch, overlay, anmeldung,
+                      tafel/ (Kopie der Anzeigetafel), assets/ (CSS, client.js, Schriften, Logo)
+  test/               engine.test.js (435 Zufallsturniere), server.test.js (WebSocket-Ablauf)
+  tools/build-demo.js baut /demo
+  Dockerfile, docker-compose.yml, Caddyfile, .env.example, README.md
+/demo                 automatisch erzeugt: alle Seiten mit Browser-„Server“ (nicht von Hand ändern)
+```
+
+### Wichtige Abläufe
+
+- **Zustand** ist ein JSON-Objekt `{ current, archive[], signups[] }`. Jede
+  Änderung wird komplett per WebSocket an alle Geräte geschickt.
+- **Nachrichten** an den Server: `auth`, `admin` (mit PIN), `table` (vom
+  Tisch-Tablet, optional mit `TABLE_KEY`), `signup`, `signupCancel`.
+- **Match-Status:** `pending → ready → called (am Tisch aufgerufen) → live →
+  confirm → done`. Freilose lösen sich in `resolve()` automatisch auf.
+- **Tischzuteilung** in `assignTables()`: freie, nicht gesperrte Tische bekommen
+  das spielbereite Spiel mit der kleinsten Priorität, kein Spieler doppelt.
+- **Gruppentabelle:** Siege, bei genau zwei Punktgleichen direkter Vergleich,
+  dann Rack-Differenz, dann gewonnene Racks. **Noch gegen die DBU-Sportordnung prüfen.**
+- **K.-o. nach Gruppen:** Kreuzspiele A1–B2, B1–A2 … bei 2 Weiterkommenden.
+
+### Befehle
+
+```
+cd server
+npm install
+ADMIN_PIN=123456 npm start      # http://localhost:3000
+npm test                        # Turnierlogik + Server-Ablauf
+node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ oder src/)
+```
+
+Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
+`server/public/tafel/` aktualisieren.
+
+## Offene Punkte / nächste Schritte
+
+1. **Mietserver einrichten** (Anleitung in `server/README.md`), Domain oder
+   Subdomain festlegen (z. B. `turnier.pbc-gelnhausen.de`), `.env` mit
+   `DOMAIN`, `ADMIN_PIN`, optional `TABLE_KEY`. Caddy/HTTPS ist noch nicht live getestet.
+2. **Logo in voller Auflösung** (PNG/SVG) vom Verein besorgen und
+   `logo.png`, `icons/*`, `server/public/assets/*`, `server/public/tafel/*` ersetzen.
+3. **Regeln gegen Originaltexte prüfen** (WPA/DBU waren aus der Claude-Umgebung
+   nicht abrufbar): 14.1-Fouls, Wechselbreak-Standard, Tabellenreihenfolge in Gruppen.
+4. **14.1 im Turnierbetrieb** fehlt noch (Tisch-Tablet zählt im Turnier nur Racks).
+5. Mögliche Erweiterungen: Spielerliste/Profile mit Statistik, Rangliste,
+   Ligaspieltage (Mannschaften), Check-in am Turniertag, Setzliste,
+   Ergebnis-Korrektur bereits beendeter Spiele, mehrere Turniere gleichzeitig.
+6. Overlay und Tablets im Vereins-WLAN mit echten Geräten testen.
+
+## Arbeitsweise mit dem Nutzer
+
+- Sprache: **Deutsch**, Bedienung so einfach wie möglich (Tablets in der Halle).
+- Vor größeren Schritten erst einen **klickbaren Entwurf** zeigen und
+  Entscheidungen abfragen.
+- Änderungen werden auf `main` dieses Repositorys gepusht (vom Nutzer so gewünscht).
