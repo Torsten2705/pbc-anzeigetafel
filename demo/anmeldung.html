@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#156eba">
+<title>PBC Gelnhausen · Turnieranmeldung</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.page{max-width:900px}
+.ev{display:grid;gap:14px}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.facts span{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.facts span.open{border-color:var(--live);color:var(--live)}
+.facts span.closed{border-color:var(--bad);color:var(--bad)}
+.info{white-space:pre-line;color:var(--muted);margin:0}
+form{display:grid;gap:12px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.field{display:grid;gap:5px}
+.in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-weight:600;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.two{grid-template-columns:1fr}}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.consent input{width:20px;height:20px;margin-top:2px;flex:none}
+.list{columns:2 220px;column-gap:24px;margin:0;padding-left:1.4em}
+.list li{padding:2px 0;break-inside:avoid}
+.list small{color:var(--muted)}
+.ok{background:color-mix(in srgb,var(--live) 15%,var(--panel));border:1px solid var(--live);border-radius:12px;padding:14px;display:grid;gap:6px}
+.code{font:800 26px var(--f-display);letter-spacing:.12em}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span>
+  <h1>PBC Gelnhausen e.V.<small>Turnieranmeldung</small></h1>
+  <span class="sp"></span>
+  <a class="conn" href="index.html" style="color:inherit">Ergebnisse →</a>
+</header>
+<main class="page" id="main"><p class="empty">Lade Ausschreibungen…</p></main>
+<script src="assets/demo.js"></script>
+<script src="assets/client.js"></script>
+<script>
+(function(){
+const main=document.getElementById('main');
+const mine=()=>{try{return JSON.parse(PBC.store.get('meldungen')||'[]')}catch(e){return []}};
+const saveMine=l=>PBC.store.set('meldungen',JSON.stringify(l));
+let notice={},drafts={};
+const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}):'';
+
+function ev(s){
+  const my=mine().filter(m=>m.sid===s.id&&s.entries.some(e=>e.id===m.eid));
+  const n=notice[s.id]||{};const d=drafts[s.id]||{};
+  return `<section class="box ev" id="${s.id}">
+    <div><div class="h2">${PBC.esc(s.name)}</div></div>
+    <div class="facts">${s.date?`<span>${fmt(s.date)}${s.time?' · '+PBC.esc(s.time)+' Uhr':''}</span>`:''}<span>${PBC.discName(s.disc)}</span><span>${PBC.modeName(s.mode)}</span>${s.fee?`<span>Startgeld ${PBC.esc(s.fee)}</span>`:''}
+      ${s.deadline?`<span>Meldeschluss ${fmt(s.deadline)}</span>`:''}<span class="${s.accepting?'open':'closed'}">${s.accepting?'Anmeldung offen':'Anmeldung geschlossen'}</span></div>
+    ${s.info?`<p class="info">${PBC.esc(s.info)}</p>`:''}
+    ${my.map(m=>`<div class="ok"><b>Du bist angemeldet: ${PBC.esc(m.name)}</b><span class="meta">Dein Abmelde-Code: <span class="code">${PBC.esc(m.token)}</span> Bitte notieren, falls du dich von einem anderen Gerät abmelden willst.</span>
+      <div><button class="btn bad small" data-cancel="${m.eid}" data-sid="${s.id}">Wieder abmelden</button></div></div>`).join('')}
+    ${n.err?`<div class="err">${PBC.esc(n.err)}</div>`:''}
+    ${s.accepting?`<form data-sid="${s.id}">
+      <div class="two"><div class="field"><label class="lbl" for="n-${s.id}">Vor- und Nachname</label><input class="in" id="n-${s.id}" name="name" autocomplete="name" required maxlength="40" value="${PBC.esc(d.name||'')}"></div>
+      <div class="field"><label class="lbl" for="c-${s.id}">Verein (optional)</label><input class="in" id="c-${s.id}" name="club" maxlength="60" value="${PBC.esc(d.club||'')}"></div></div>
+      <div class="field"><label class="lbl" for="k-${s.id}">Telefon oder E-Mail (optional, sieht nur die Turnierleitung)</label><input class="in" id="k-${s.id}" name="contact" maxlength="80" value="${PBC.esc(d.contact||'')}"></div>
+      <label class="consent"><input type="checkbox" name="consent" required ${d.consent?'checked':''}> Ich bin einverstanden, dass mein Name in der Teilnehmerliste, im Turnierbaum und in den Ergebnissen öffentlich angezeigt wird.</label>
+      <button class="btn light" type="submit" style="font:800 20px var(--f-display);text-transform:uppercase;padding:12px">Jetzt anmelden</button></form>`:''}
+    <div><div class="lbl" style="margin-bottom:6px">Angemeldet: ${s.entries.length}${s.max?' von '+s.max:''}</div>
+      ${s.entries.length?`<ol class="list">${s.entries.map(e=>`<li>${PBC.esc(e.name)}${e.club?` <small>· ${PBC.esc(e.club)}</small>`:''}</li>`).join('')}</ol>`:'<p class="empty" style="padding:0">Noch niemand angemeldet. Sei der Erste!</p>'}
+      ${s.entries.length?`<details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Mit Abmelde-Code abmelden</summary><div class="two" style="margin-top:8px"><select class="in" id="cx-${s.id}">${s.entries.map(e=>`<option value="${e.id}">${PBC.esc(e.name)}</option>`).join('')}</select><input class="in" id="ct-${s.id}" placeholder="Abmelde-Code" autocapitalize="characters"></div><button class="btn bad small" style="margin-top:8px" data-codecancel="${s.id}">Abmelden</button></details>`:''}</div>
+  </section>`;
+}
+function render(){
+  const s=PBC.state;if(!s)return;
+  const act=document.activeElement,fid=act&&act.id;
+  const list=s.signups||[];
+  main.innerHTML=list.length?list.map(ev).join(''):'<section class="box"><div class="h2">Gerade keine Ausschreibung</div><p class="meta">Sobald ein Turnier ausgeschrieben ist, kannst du dich hier anmelden.</p></section>';
+  if(fid){const n=document.getElementById(fid);if(n)n.focus()}
+}
+main.addEventListener('input',e=>{const f=e.target.closest('form');if(!f)return;const sid=f.dataset.sid;drafts[sid]=drafts[sid]||{};drafts[sid][e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+main.addEventListener('change',e=>{const f=e.target.closest('form');if(f&&e.target.type==='checkbox'){const sid=f.dataset.sid;drafts[sid]=drafts[sid]||{};drafts[sid].consent=e.target.checked}});
+main.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,sid=f.dataset.sid,fd=new FormData(f);
+  try{const r=await PBC.send({t:'signup',sid,name:fd.get('name'),club:fd.get('club'),contact:fd.get('contact'),consent:!!fd.get('consent')});
+    const l=mine();l.push({sid:r.sid,eid:r.eid,token:r.token,name:r.name});saveMine(l);notice[sid]={};drafts[sid]={};render();
+  }catch(err){notice[sid]={err:err.message};render()}
+});
+main.addEventListener('click',async e=>{
+  const cc=e.target.closest('[data-codecancel]');
+  if(cc){const sid=cc.dataset.codecancel;try{await PBC.send({t:'signupCancel',sid,eid:document.getElementById('cx-'+sid).value,token:document.getElementById('ct-'+sid).value});notice[sid]={};render()}catch(err){notice[sid]={err:err.message};render()}return}
+  const b=e.target.closest('[data-cancel]');if(!b)return;
+  const m=mine().find(x=>x.eid===b.dataset.cancel);if(!m)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich abmelden? Nochmal tippen';return}
+  try{await PBC.send({t:'signupCancel',sid:m.sid,eid:m.eid,token:m.token});saveMine(mine().filter(x=>x.eid!==m.eid));render()}catch(err){notice[m.sid]={err:err.message};render()}
+});
+PBC.onState(render);PBC.connect();
+})();
+</script>
+<div style="position:fixed;left:8px;bottom:8px;z-index:99;background:#ffb020;color:#111;font:700 12px/1.3 Barlow,system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)">DEMO · Daten nur auf diesem Gerät · <a href="index.html" style="color:#111">Start</a> · <a href="#" onclick="PBC_DEMO.reset();return false" style="color:#111">zurücksetzen</a></div>
+</body>
+</html>

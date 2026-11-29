@@ -6,16 +6,17 @@ const PBC = (() => {
   const BYE = '__FREILOS__';
   const ACTIVE = ['called', 'live', 'confirm'];
 
+  function onMsg(m) {
+    if (m.t === 'state') { st = m.state; handlers.forEach(h => h(st)); return; }
+    const p = m.ref && pending[m.ref];
+    if (p) { delete pending[m.ref]; m.t === 'err' ? p.rej(new Error(m.msg)) : p.res(m); }
+  }
   function connect() {
+    if (window.PBC_DEMO) { ws = window.PBC_DEMO.connect(onMsg); connHandlers.forEach(h => h(true)); return; }
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     ws.onopen = () => connHandlers.forEach(h => h(true));
     ws.onclose = () => { connHandlers.forEach(h => h(false)); setTimeout(connect, 1500); };
-    ws.onmessage = e => {
-      const m = JSON.parse(e.data);
-      if (m.t === 'state') { st = m.state; handlers.forEach(h => h(st)); return; }
-      const p = m.ref && pending[m.ref];
-      if (p) { delete pending[m.ref]; m.t === 'err' ? p.rej(new Error(m.msg)) : p.res(m); }
-    };
+    ws.onmessage = e => onMsg(JSON.parse(e.data));
   }
   function send(msg) {
     return new Promise((res, rej) => {
@@ -119,8 +120,16 @@ const PBC = (() => {
     return sec('K', t.mode === 'groups' ? 'K.-o.-Runde' : '');
   }
 
+  // Adressen der Seiten (in der Demo auf GitHub Pages sind es .html-Dateien)
+  function link(path) {
+    if (!window.PBC_DEMO) return location.origin + path;
+    const [p, q] = path.split('?');
+    const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/tafel/': '../' };
+    return new URL((map[p] || p.replace(/^\//, '')) + (q ? '?' + q : ''), location.href).href;
+  }
+
   return {
-    BYE, ACTIVE, connect, send, esc, discName, modeName, raceFor, name, matches, atTable, metaLine, standings,
+    BYE, ACTIVE, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, name, matches, atTable, metaLine, standings,
     renderTables, renderGroups, renderBracket,
     onState(h) { handlers.push(h); if (st) h(st); },
     onConnection(h) { connHandlers.push(h); },

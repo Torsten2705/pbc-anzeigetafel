@@ -30,6 +30,19 @@ const client = () => new Promise(res => {
     await new Promise(r => setTimeout(r, 20));
   }
   assert.ok(tab.st.current.champion, 'Turnier beendet');
+  // Online-Anmeldung
+  let r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupCreate', cfg: { name: 'Herbstturnier', disc: '9', mode: 'double', max: 2 } });
+  const sid = r2.list[0].id;
+  assert.strictEqual((await tab.send({ t: 'signup', sid, name: 'Max Muster', consent: false })).t, 'err', 'ohne Einwilligung');
+  const su1 = await tab.send({ t: 'signup', sid, name: 'Max Muster', club: 'PBC', contact: '0170 123', consent: true });
+  assert.strictEqual(su1.t, 'signedUp');
+  assert.strictEqual((await tab.send({ t: 'signup', sid, name: 'max muster', consent: true })).t, 'err', 'doppelt');
+  await new Promise(r => setTimeout(r, 30));
+  assert.strictEqual(tab.st.signups[0].entries[0].contact, undefined, 'Kontakt bleibt privat');
+  assert.strictEqual((await tab.send({ t: 'signupCancel', sid, eid: su1.eid, token: 'FALSCH' })).t, 'err');
+  assert.strictEqual((await tab.send({ t: 'signupCancel', sid, eid: su1.eid, token: su1.token })).t, 'ok');
+  r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupAdd', sid, name: 'Erika Beispiel' });
+  assert.strictEqual(r2.list[0].entries.length, 1);
   const http = await fetch('http://localhost:3911/api/stand').then(r => r.json());
   assert.strictEqual(http.current.champion, tab.st.current.champion);
   for (const u of ['/', '/leitung', '/tisch', '/overlay', '/tafel/', '/assets/app.css', '/assets/fonts/barlow-latin-400-normal.woff2'])

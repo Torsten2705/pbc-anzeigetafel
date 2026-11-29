@@ -1,0 +1,76 @@
+'use strict';
+// Baut die Demo für GitHub Pages (Ordner ../../demo): dieselben Seiten wie auf dem Server,
+// aber der "Server" läuft im Browser. Daten bleiben auf dem Gerät, Tabs im selben Browser
+// sind über BroadcastChannel verbunden. Aufruf: node tools/build-demo.js
+const fs = require('node:fs');
+const path = require('node:path');
+
+const SRV = path.join(__dirname, '..');
+const OUT = path.join(SRV, '..', 'demo');
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(path.join(SRV, 'public'), OUT, { recursive: true, filter: src => !src.includes(path.join('public', 'tafel')) });
+
+const engine = fs.readFileSync(path.join(SRV, 'src', 'engine.js'), 'utf8');
+const signups = fs.readFileSync(path.join(SRV, 'src', 'signups.js'), 'utf8');
+
+const mock = `'use strict';
+// Demo-Server im Browser (automatisch erzeugt von server/tools/build-demo.js)
+(function(){
+const rndHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
+const fakeCrypto={randomBytes:n=>({toString:()=>rndHex(n)}),createHash:()=>({update:s=>({digest:()=>'h'+String(s)})}),randomInt:(a,b)=>a+Math.floor(Math.random()*(b-a))};
+const load=(src)=>{const module={exports:{}};new Function('module','exports','require',src)(module,module.exports,()=>fakeCrypto);return module.exports};
+const E=load(${JSON.stringify(engine)});
+const SU=load(${JSON.stringify(signups)});
+const KEY='pbc-demo-stand',PIN='1234';
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
+let state=read()||{current:null,archive:[],signups:[]};state.signups=state.signups||[];
+const ch='BroadcastChannel' in window?new BroadcastChannel('pbc-demo'):null;
+let listener=null;
+const pub=()=>({current:state.current,archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),tableKeyRequired:false});
+function emit(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(ch)ch.postMessage('neu');listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})}
+if(ch)ch.onmessage=()=>{state=read()||state;listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})};
+window.addEventListener('storage',e=>{if(e.key===KEY){state=read()||state;listener&&listener({t:'state',state:pub()})}});
+function handle(m){
+  const pin=()=>{if(String(m.pin)!==PIN)throw new Error('Falsche PIN. In der Demo ist die PIN 1234.')};
+  if(m.t==='auth'){pin();return{t:'auth',ok:true}}
+  if(m.t==='signup'){const r=SU.register(state.signups,m);emit();return Object.assign({t:'signedUp'},r)}
+  if(m.t==='signupCancel'){SU.cancel(state.signups,m);emit();return{t:'ok'}}
+  if(m.t==='admin'){pin();const a=m.a;
+    if(a==='signupDetails')return{t:'signups',list:SU.adminView(state.signups)};
+    if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}
+    if(a==='create'){if(state.current&&state.current.stage!=='done'&&!m.force)throw new Error('Es läuft noch ein Turnier.');const t=E.create(m.cfg||{});if(state.current)state.archive.unshift(state.current);state.current=t}
+    else if(a==='end'){if(state.current){state.archive.unshift(state.current);state.current=null}}
+    else{if(!state.current)throw new Error('Kein Turnier aktiv.');E.adminAction(state.current,m)}
+    state.archive=state.archive.slice(0,20);emit();return{t:'ok'}}
+  if(m.t==='table'){if(!state.current)throw new Error('Kein Turnier aktiv.');E.tableAction(state.current,m);emit();return{t:'ok'}}
+  throw new Error('Unbekannte Nachricht.');
+}
+window.PBC_DEMO={connect(cb){listener=cb;setTimeout(()=>cb({t:'state',state:pub()}),0);
+  return{readyState:1,send(raw){const m=JSON.parse(raw);setTimeout(()=>{let r;try{r=handle(m)}catch(e){r={t:'err',msg:e.message}}cb(Object.assign({ref:m.ref},r))},0)}}},
+  reset(){localStorage.removeItem(KEY);location.reload()}};
+// Archiv-Abruf (/api/turnier/ID) beantworten
+const of=window.fetch.bind(window);
+window.fetch=(u,o)=>{const x=String(u).match(/api\\/turnier\\/([\\w-]+)/);if(x){const t=state.archive.find(a=>a.id===x[1]);return Promise.resolve({ok:!!t,json:()=>Promise.resolve(t)})}return of(u,o)};
+})();
+`;
+fs.writeFileSync(path.join(OUT, 'assets', 'demo.js'), mock);
+
+const banner = `<div style="position:fixed;left:8px;bottom:8px;z-index:99;background:#ffb020;color:#111;font:700 12px/1.3 Barlow,system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)">DEMO · Daten nur auf diesem Gerät · <a href="index.html" style="color:#111">Start</a> · <a href="#" onclick="PBC_DEMO.reset();return false" style="color:#111">zurücksetzen</a></div>`;
+for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
+  let h = fs.readFileSync(path.join(OUT, f), 'utf8');
+  h = h.replace(/(href|src)="\/assets\//g, '$1="assets/')
+    .replace(/href="\/tafel\/"/g, 'href="../"')
+    .replace(/href="\/anmeldung"/g, 'href="anmeldung.html"')
+    .replace(/href="\/"/g, 'href="index.html"')
+    .replace(/'\/assets\//g, "'assets/")
+    .replace(/src="\/assets\/logo.png"/g, 'src="assets/logo.png"')
+    .replace(/\/assets\/logo\.png/g, 'assets/logo.png')
+    .replace('<script src="assets/client.js"></script>', '<script src="assets/demo.js"></script>\n<script src="assets/client.js"></script>');
+  if (f !== 'overlay.html') h = h.replace('</body>', banner + '\n</body>');
+  fs.writeFileSync(path.join(OUT, f), h);
+}
+// Startseite der Demo verlinkt alle Bereiche
+let idx = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
+idx = idx.replace('<main class="page" id="main">', `<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="../">Anzeigetafel</a></div></div></nav>\n<main class="page" id="main">`);
+fs.writeFileSync(path.join(OUT, 'index.html'), idx);
+console.log('Demo gebaut in', OUT);

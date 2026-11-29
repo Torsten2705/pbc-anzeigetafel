@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { WebSocketServer } = require('ws');
 const E = require('./engine');
+const SU = require('./signups');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
@@ -20,8 +21,9 @@ if (!ADMIN_PIN) {
 
 // ---------- Zustand ----------
 const STATE_FILE = path.join(DATA_DIR, 'stand.json');
-let state = { current: null, archive: [] };
+let state = { current: null, archive: [], signups: [] };
 try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { /* erster Start */ }
+state.signups = state.signups || [];
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 let saveTimer = null;
@@ -35,7 +37,7 @@ function save() {
 }
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
-const publicState = () => ({ current: state.current, archive: state.archive.map(summary), tableKeyRequired: !!TABLE_KEY });
+const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), tableKeyRequired: !!TABLE_KEY });
 
 // ---------- HTTP ----------
 const TYPES = {
@@ -43,7 +45,7 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html' };
 
 function send(res, code, body, type = 'text/plain; charset=utf-8', extra = {}) {
   res.writeHead(code, Object.assign({ 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' }, extra));
@@ -76,6 +78,7 @@ const server = http.createServer((req, res) => {
 // ---------- WebSocket ----------
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 const fails = new Map(); // falsche PIN-Eingaben je IP bremsen
+const signupRate = new Map(); // Anmeldungen je IP begrenzen
 
 function broadcast() {
   const msg = JSON.stringify({ t: 'state', state: publicState() });
@@ -99,9 +102,26 @@ function pinOk(ip, pin) {
 function handle(msg, ip) {
   if (msg.t === 'auth') { pinOk(ip, msg.pin); return { t: 'auth', ok: true }; }
 
+  if (msg.t === 'signup') {
+    const r = signupRate.get(ip) || { n: 0, since: Date.now() };
+    if (Date.now() - r.since > 3600000) { r.n = 0; r.since = Date.now(); }
+    if (++r.n > 20) throw new Error('Zu viele Anmeldungen von diesem Gerät. Bitte später erneut versuchen.');
+    signupRate.set(ip, r);
+    const res = SU.register(state.signups, msg);
+    broadcast();
+    return Object.assign({ t: 'signedUp' }, res);
+  }
+  if (msg.t === 'signupCancel') { SU.cancel(state.signups, msg); broadcast(); return { t: 'ok' }; }
+
   if (msg.t === 'admin') {
     pinOk(ip, msg.pin);
     const a = msg.a;
+    if (a === 'signupDetails') return { t: 'signups', list: SU.adminView(state.signups) };
+    if (String(a).startsWith('signup')) {
+      SU.adminAction(state.signups, msg);
+      broadcast();
+      return { t: 'signups', list: SU.adminView(state.signups) };
+    }
     if (a === 'create') {
       if (state.current && state.current.stage !== 'done' && !msg.force) throw new Error('Es läuft noch ein Turnier. Erst beenden oder „Trotzdem neu starten“ wählen.');
       const t = E.create(msg.cfg || {});

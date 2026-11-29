@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#156eba">
+<title>PBC Turnierleitung</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:860px){.form{grid-template-columns:1fr}}
+.form .box{display:grid;gap:12px;align-content:start}
+.field{display:grid;gap:5px}
+.in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600}
+textarea.in{min-height:340px;resize:vertical;line-height:1.5;font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:10px;padding:9px 14px;font-weight:600;text-align:left;line-height:1.2}
+.seg button small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--c2);color:#111;border-color:var(--c2)}
+.seg button[aria-pressed="true"] small{color:#333}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:700 20px var(--f-display)}
+.step output{min-width:40px;text-align:center;font:800 26px/1 var(--f-display)}
+.links{display:grid;gap:8px}
+.links code{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;gap:10px;align-items:center;overflow-x:auto;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(3,8,16,.8);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .box{width:min(460px,100%);display:grid;gap:14px}
+.scorein{display:grid;grid-template-columns:1fr 90px;gap:8px 12px;align-items:center;font-weight:600}
+.scorein input{text-align:center;font:800 26px var(--f-display)}
+.queue .gm{grid-template-columns:minmax(0,13em) auto minmax(0,13em) 1fr}
+.queue .gm>span:last-child{text-align:right}
+.login{max-width:380px;margin:60px auto;display:grid;gap:14px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span>
+  <h1>Turnierleitung<small id="sub">PBC Gelnhausen e.V.</small></h1>
+  <span class="sp"></span>
+  <span class="conn" id="conn"><i></i><span>verbinde…</span></span>
+</header>
+<main class="page" id="main"></main>
+<div id="modal"></div>
+
+<script src="assets/demo.js"></script>
+<script src="assets/client.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
+let pin=PBC.store.get('pin')||'',authed=false,view='turnier',sub='tische',msg='';
+const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',mode:'double',tables:6,groups:4,advance:2,players:''};
+try{Object.assign(form,JSON.parse(PBC.store.get('form')||'{}'))}catch(e){}
+PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!authed)login(pin,true)});
+
+async function login(p,silent){try{await PBC.send({t:'auth',pin:p});pin=p;authed=true;PBC.store.set('pin',p);msg='';render()}catch(e){authed=false;if(!silent){msg=e.message;render()}}}
+async function admin(a,extra={}){try{await PBC.send(Object.assign({t:'admin',pin,a},extra));msg='';return true}catch(e){msg=e.message;render();return false}}
+
+function loginView(){return `<div class="box login"><div class="h2">Anmelden</div><p class="meta">${PBC.demo?'Demo: die PIN ist <b>1234</b>.':'Die PIN der Turnierleitung steht in der Server-Einstellung <code>ADMIN_PIN</code>.'}</p>
+  <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" style="font-size:22px;text-align:center">
+  ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button></div>`}
+
+function nav(){const s=PBC.state;return `<div class="tabs">${[['turnier',s&&s.current?'Laufendes Turnier':'Kein Turnier'],['anmeldung','Anmeldungen'],['neu','Neues Turnier'],['geraete','Tablets & OBS']].map(([k,l])=>`<button data-view="${k}" aria-pressed="${view===k}">${l}</button>`).join('')}</div>`}
+
+function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
+function newView(){
+  const s=PBC.state,running=s.current&&s.current.stage!=='done';
+  const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l,sm])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${String(form[key])===String(v)}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>`;
+  const step=(key,min,max)=>`<div class="step"><button data-step="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="weniger">−</button><output>${form[key]}</output><button data-step="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="mehr">+</button></div>`;
+  const n=playersCount();
+  let hint='';
+  if(form.mode==='double'&&n<9)hint='Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler.';
+  if(form.mode==='groups'){const per=n/form.groups;hint=n?`${form.groups} Gruppen mit je ${Math.floor(per)}${per%1?'–'+Math.ceil(per):''} Spielern, ${form.groups*form.advance} kommen in die K.-o.-Runde.`:''}
+  return `<div class="form">
+    <div class="box">
+      <div class="field"><span class="lbl">Turniername</span><input class="in" id="f-name" data-f="name" value="${PBC.esc(form.name)}"></div>
+      <div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball']])}</div>
+      <div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen','danach K.-o.'],['double','Doppel-K.-o.','letzte 8 einfach K.-o.'],['ko','K.-o.','eine Niederlage = raus']])}</div>
+      ${form.mode==='groups'?`<div class="row"><div class="field"><span class="lbl">Gruppen</span>${step('groups',1,8)}</div><div class="field"><span class="lbl">Weiter je Gruppe</span>${step('advance',1,4)}</div></div>`:''}
+      <div class="row"><div class="field"><span class="lbl">${form.mode==='groups'?'Race to (Gruppe)':'Race to'}</span>${step('race',1,25)}</div>
+        <div class="field"><span class="lbl">Race to (K.-o.)</span>${step('raceKo',1,25)}</div>
+        <div class="field"><span class="lbl">Tische</span>${step('tables',1,24)}</div></div>
+      <div class="field"><span class="lbl">Anstoß</span>${seg('brk',[['alternate','Wechselbreak'],['winner','Winnerbreak']])}</div>
+    </div>
+    <div class="box">
+      <div class="field"><span class="lbl">Spieler (${n}) · ein Name pro Zeile</span><textarea class="in" id="f-players" data-f="players" spellcheck="false" placeholder="Vorname Nachname">${PBC.esc(form.players)}</textarea></div>
+      ${hint?`<p class="meta" style="margin:0">${hint}</p>`:''}
+      ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}
+      ${running?`<p class="meta" style="margin:0">Es läuft noch „${PBC.esc(s.current.name)}“. Beim Auslosen wird es beendet und ins Archiv gelegt.</p>`:''}
+      <button class="btn light" data-act="create" style="font:800 22px var(--f-display);text-transform:uppercase;padding:14px">${running?'Trotzdem neu auslosen':'Auslosen & starten'}</button>
+    </div></div>`;
+}
+
+function queue(t){
+  const ms=PBC.matches(t).filter(m=>m.status==='ready').sort((a,b)=>a.prio-b.prio||a.idx-b.idx);
+  if(!ms.length)return '';
+  return `<div class="box queue"><div class="lbl" style="margin-bottom:6px">Warten auf einen freien Tisch (${ms.length})</div><div class="gmatches">${ms.slice(0,12).map(m=>`<div class="gm done"><span class="a">${PBC.esc(m.p[0])}</span><b>–</b><span>${PBC.esc(m.p[1])}</span><span><span class="meta">${PBC.esc(m.label)}</span> <button class="btn ghost small" data-act="resultForm" data-id="${m.id}">Ergebnis</button></span></div>`).join('')}</div></div>`;
+}
+
+function runView(){
+  const t=PBC.state.current;
+  if(!t)return `<div class="box"><div class="h2">Kein Turnier aktiv</div><p class="meta">Unter „Neues Turnier“ Spieler eintragen und auslosen.</p><button class="btn light" data-view="neu">Neues Turnier anlegen</button></div>`;
+  const subs=[['tische','Tische']];if(t.groups&&t.groups.length)subs.push(['gruppen','Gruppen']);subs.push(['baum',t.mode==='groups'?'K.-o.-Runde':'Turnierbaum']);
+  if(!subs.some(x=>x[0]===sub))sub='tische';
+  const body=sub==='tische'?PBC.renderTables(t,{admin:true})+queue(t):sub==='gruppen'?PBC.renderGroups(t):PBC.renderBracket(t,{admin:true});
+  return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${PBC.esc(t.name)}</div><div class="meta">${PBC.esc(PBC.metaLine(t))} · ${t.players.length} Spieler</div></div>
+    <button class="btn bad small" data-act="endAsk">Turnier beenden</button></div>
+    ${t.champion?`<div class="champ">Turniersieger <b>${PBC.esc(t.champion)}</b></div>`:''}
+    ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}
+    <div class="tabs">${subs.map(([k,l])=>`<button data-sub="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</div><div style="display:grid;gap:14px">${body}</div>`;
+}
+
+function devView(){
+  const t=PBC.state.current,n=t?t.tables:form.tables,base=location.origin,keyHint=PBC.state.tableKeyRequired?'&key=TISCHSCHLÜSSEL':'';
+  const row=(label,url)=>`<code><span>${PBC.esc(label)}: ${PBC.esc(url)}</span><button class="btn ghost small" data-copy="${PBC.esc(url)}">Kopieren</button></code>`;
+  return `<div class="box links"><div class="h2" style="font-size:22px">Tisch-Tablets</div><p class="meta" style="margin:0">Jeden Link einmal auf dem Tablet am jeweiligen Tisch öffnen und zum Home-Bildschirm hinzufügen. Das Tablet merkt sich seine Tischnummer.${keyHint?' Den Tischschlüssel (Server-Einstellung TABLE_KEY) im Link ergänzen.':''}</p>
+    ${Array.from({length:n},(_,i)=>row('Tisch '+(i+1),PBC.link(`/tisch?nr=${i+1}${keyHint}`))).join('')}</div>
+    <div class="box links"><div class="h2" style="font-size:22px">OBS-Overlay</div><p class="meta" style="margin:0">In OBS eine „Browser“-Quelle anlegen, Breite 1920, Höhe 1080, und diesen Link eintragen. Der Hintergrund ist durchsichtig. Mit <code>&pos=oben</code> sitzt der Balken oben.</p>
+    ${Array.from({length:n},(_,i)=>row('Overlay Tisch '+(i+1),PBC.link(`/overlay?tisch=${i+1}`))).join('')}</div>
+    <div class="box links"><div class="h2" style="font-size:22px">Für Zuschauer</div>${row('Ergebnisse live',PBC.link('/'))}${row('Anzeigetafel für freies Spiel',PBC.link('/tafel/'))}</div>`;
+}
+
+let su=null;const suf={name:'',date:'',time:'18:00',deadline:'',disc:'9',mode:'double',max:32,fee:'',info:''};
+async function loadSu(){try{const r=await PBC.send({t:'admin',pin,a:'signupDetails'});su=r.list;if(!modal.innerHTML)render()}catch(e){}}
+async function suAct(a,extra){try{const r=await PBC.send(Object.assign({t:'admin',pin,a},extra));su=r.list;msg='';render();return true}catch(e){msg=e.message;render();return false}}
+const fmtD=d=>d?new Date(d+'T12:00:00').toLocaleDateString('de-DE'):'';
+function suView(){
+  if(!su){loadSu();return '<p class="empty">Lade Anmeldungen…</p>'}
+  const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-suset="${key}" data-val="${v}" aria-pressed="${suf[key]===v}">${l}</button>`).join('')}</div>`;
+  const inp=(k,l,type='text',extra='')=>`<div class="field"><span class="lbl">${l}</span><input class="in" id="su-${k}" data-suf="${k}" type="${type}" value="${PBC.esc(suf[k])}" ${extra}></div>`;
+  const create=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Neue Ausschreibung</div>
+    ${inp('name','Turniername')}
+    <div class="row">${inp('date','Datum','date')}${inp('time','Beginn','time')}${inp('deadline','Meldeschluss','date')}${inp('max','Max. Teilnehmer (0 = offen)','number','min="0"')}${inp('fee','Startgeld','text','placeholder="z. B. 10 €"')}</div>
+    <div class="row"><div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1']])}</div><div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen'],['double','Doppel-K.-o.'],['ko','K.-o.']])}</div></div>
+    <div class="field"><span class="lbl">Infos für die Spieler (optional)</span><textarea class="in" id="su-info" data-suf="info" style="min-height:80px">${PBC.esc(suf.info)}</textarea></div>
+    <div><button class="btn light" data-act="suCreate">Ausschreibung veröffentlichen</button></div></div>`;
+  const list=su.map(x=>`<div class="box" style="display:grid;gap:10px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start"><div><div class="h2" style="font-size:22px">${PBC.esc(x.name)}</div>
+      <div class="meta">${[fmtD(x.date)+(x.time?' · '+x.time+' Uhr':''),PBC.discName(x.disc),PBC.modeName(x.mode),x.deadline?'Meldeschluss '+fmtD(x.deadline):'',x.fee?'Startgeld '+PBC.esc(x.fee):''].filter(Boolean).join(' · ')}</div>
+      <div style="margin-top:4px;font-weight:700;color:${x.accepting?'var(--live)':'var(--bad)'}">${x.accepting?'Anmeldung offen':'Anmeldung geschlossen'} · ${x.entries.length}${x.max?' / '+x.max:''} angemeldet</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn light small" data-act="suTake" data-sid="${x.id}">Ins Turnier übernehmen</button><button class="btn ghost small" data-act="suToggle" data-sid="${x.id}">${x.open?'Anmeldung schließen':'Wieder öffnen'}</button><button class="btn bad small" data-act="suDelete" data-sid="${x.id}">Löschen</button></div></div>
+    <div style="overflow-x:auto"><table class="st"><thead><tr><th>#</th><th>Name</th><th style="text-align:left">Verein</th><th style="text-align:left">Kontakt</th><th>angemeldet</th><th></th></tr></thead><tbody>
+      ${x.entries.map((e,i)=>`<tr><td>${i+1}</td><td>${PBC.esc(e.name)}</td><td style="text-align:left">${PBC.esc(e.club||'')}</td><td style="text-align:left">${PBC.esc(e.contact||'')}</td><td>${new Date(e.at).toLocaleDateString('de-DE')}</td><td><button class="btn ghost small" data-act="suRemove" data-sid="${x.id}" data-eid="${e.id}">Entfernen</button></td></tr>`).join('')||'<tr><td></td><td colspan="5" class="meta">Noch keine Anmeldungen.</td></tr>'}
+    </tbody></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="add-${x.id}" placeholder="Nachmeldung: Vor- und Nachname" style="max-width:320px"><button class="btn ghost small" data-act="suAdd" data-sid="${x.id}">Nachmelden</button></div>
+  </div>`).join('');
+  return `${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}<div class="box links"><span class="meta">Öffentliche Anmeldeseite zum Teilen (WhatsApp, Vereinsseite, Aushang):</span><code><span>${PBC.esc(PBC.link('/anmeldung'))}</span><button class="btn ghost small" data-copy="${PBC.esc(PBC.link('/anmeldung'))}">Kopieren</button></code></div>${list}${create}`;
+}
+function render(){
+  if(!PBC.state){main.innerHTML='<p class="empty">Verbinde mit dem Server…</p>';return}
+  if(!authed){main.innerHTML=loginView();return}
+  const t=PBC.state.current;$('#sub').textContent=t?t.name:'PBC Gelnhausen e.V.';
+  const act=document.activeElement,fid=act&&act.id,sel=act&&act.selectionStart,scroll=window.scrollY;
+  main.innerHTML=nav()+(view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():runView());
+  if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
+  window.scrollTo(0,scroll);
+}
+
+function resultForm(id){
+  const t=PBC.state.current,m=t.matches[id];if(!m)return;
+  modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Ergebnis eintragen</div><div class="meta">${PBC.esc(m.label)}${m.table?' · Tisch '+m.table:''} · Race to ${PBC.raceFor(t,m)}</div>
+    <div class="scorein"><span>${PBC.esc(m.p[0])}</span><input class="in" id="s0" type="number" min="0" value="${m.score[0]}"><span>${PBC.esc(m.p[1])}</span><input class="in" id="s1" type="number" min="0" value="${m.score[1]}"></div>
+    <div id="merr"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn light" data-act="saveResult" data-id="${id}">Speichern</button></div></div></div>`;
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset]');if(!b)return;
+  if(b.dataset.view){view=b.dataset.view;msg='';if(view==='anmeldung')su=null;render();return}
+  if(b.dataset.sub){sub=b.dataset.sub;render();return}
+  if(b.dataset.set){const k=b.dataset.set;form[k]=b.dataset.val;PBC.store.set('form',JSON.stringify(form));render();return}
+  if(b.dataset.step){const k=b.dataset.step;form[k]=Math.max(+b.dataset.min,Math.min(+b.dataset.max,+form[k]+ +b.dataset.d));PBC.store.set('form',JSON.stringify(form));render();return}
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Kopiert'}catch(err){b.textContent='Bitte markieren'}return}
+  if(b.dataset.suset){suf[b.dataset.suset]=b.dataset.val;render();return}
+  const a=b.dataset.act;
+  if(a==='suCreate'){if(await suAct('signupCreate',{cfg:suf})){Object.assign(suf,{name:'',date:'',deadline:'',fee:'',info:''});render()}return}
+  if(a==='suToggle')return suAct('signupToggle',{sid:b.dataset.sid});
+  if(a==='suRemove'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';return}return suAct('signupRemove',{sid:b.dataset.sid,eid:b.dataset.eid})}
+  if(a==='suDelete'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}return suAct('signupDelete',{sid:b.dataset.sid})}
+  if(a==='suAdd'){const i=$('#add-'+b.dataset.sid);if(await suAct('signupAdd',{sid:b.dataset.sid,name:i.value}))i.value='';return}
+  if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if(x.disc!=='14.1')form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';msg='';render();return}
+  if(a==='login')return login($('#pin').value.trim());
+  if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,mode:form.mode,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
+  if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
+  if(a==='end'){modal.innerHTML='';await admin('end');render();return}
+  if(a==='close'){modal.innerHTML='';render();return}
+  if(a==='resultForm')return resultForm(b.dataset.id);
+  if(a==='saveResult'){try{await PBC.send({t:'admin',pin,a:'result',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${PBC.esc(err.message)}</div>`}return}
+  if(a==='recall')return admin('recall',{id:b.dataset.id});
+  if(a==='block')return admin('block',{table:b.dataset.table});
+});
+document.addEventListener('input',e=>{if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login(e.target.value.trim())});
+PBC.onState(()=>{if(view==='anmeldung'&&authed)loadSu();if(!modal.innerHTML)render()});
+PBC.connect();render();
+})();
+</script>
+<div style="position:fixed;left:8px;bottom:8px;z-index:99;background:#ffb020;color:#111;font:700 12px/1.3 Barlow,system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)">DEMO · Daten nur auf diesem Gerät · <a href="index.html" style="color:#111">Start</a> · <a href="#" onclick="PBC_DEMO.reset();return false" style="color:#111">zurücksetzen</a></div>
+</body>
+</html>
