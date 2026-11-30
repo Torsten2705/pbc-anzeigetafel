@@ -1,6 +1,6 @@
 # Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
 
-Stand: 29.11.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Stand: 30.11.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
 Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
 weitergehen kann.
 
@@ -29,6 +29,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Entwurf Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/JRuDfdr5GuwZmk1fN5VEET |
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
+| Präsentation für den Vorstand (13 Folien) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
 stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
