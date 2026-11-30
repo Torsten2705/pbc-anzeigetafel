@@ -30,6 +30,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
 | Präsentation für den Vorstand (13 Folien) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
+| Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
 stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
