@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PBC Ligaspieltag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Condensed:wght@500;700;800&display=swap">
+<style>
+/* Layout: Entwurf als Abfolge von drei Schritten des Spielführers (Begegnung wählen, Aufstellung, Spielabend),
+   darunter offene Fragen. Bewusst nur dunkles Vereinsdesign wie die App. */
+:root{
+  --c1:#156eba; --c2:#ffffff; --c3:#071629; --panel:#0f2238; --line:#22395a;
+  --fg:#eef3f9; --muted:#9db0c7; --live:#35d07f; --warn:#ffb020; --bad:#ff6b60;
+  --f-display:"Saira Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--c3);color:var(--fg);font:16px/1.5 var(--f-body)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #6cb4ff;outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--c1) 82%,#000);border-bottom:3px solid var(--c2)}
+.top img{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:contain}
+.top h1{font:800 22px/1 var(--f-display);text-transform:uppercase;margin:0}
+.top h1 small{display:block;font:500 13px var(--f-body);text-transform:none;opacity:.85;margin-top:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-block:22px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.intro{color:var(--muted);max-width:75ch;margin:0}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:600}
+.steps button[aria-pressed="true"]{background:var(--c2);color:#111;border-color:var(--c2)}
+.steps button:disabled{opacity:.4;cursor:not-allowed}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.h2{font:800 26px/1.1 var(--f-display);text-transform:uppercase;margin:0}
+.lbl{font:600 12px var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.meta{color:var(--muted);font-size:14px}
+.ex{display:inline-block;background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.teams{display:flex;flex-wrap:wrap;gap:6px}
+.teams button{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:10px;padding:8px 14px;font-weight:600}
+.teams button[aria-pressed="true"]{background:var(--c1);border-color:color-mix(in srgb,var(--c1) 60%,#fff)}
+.fx{display:grid;gap:8px}
+.fixture{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(0,0,0,.2)}
+.fixture.today{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,rgba(0,0,0,.2))}
+.fixture .d{font:700 15px var(--f-body)}
+.fixture .d small{display:block;color:var(--muted);font-weight:500}
+.fixture .m{font:700 20px/1.2 var(--f-display);min-width:0}
+.fixture .m small{display:block;font:500 13px var(--f-body);color:var(--muted)}
+.btn{border:1px solid color-mix(in srgb,var(--c1) 60%,#fff);background:var(--c1);border-radius:10px;padding:10px 16px;font-weight:700}
+.btn.light{background:var(--c2);color:#111;border-color:var(--c2)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:640px){.fixture{grid-template-columns:1fr}}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+.vs{font:800 34px/1 var(--f-display);text-transform:uppercase}
+.vs span{color:var(--muted);font-size:22px;margin:0 10px}
+.lineup{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:6px 8px}
+td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}
+td.n{font:800 20px var(--f-display);color:var(--muted);width:36px}
+td.disc{font-weight:700;white-space:nowrap}
+td.race{color:var(--muted);white-space:nowrap}
+select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-weight:600}
+.round{font:700 12px var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--warn);padding-top:14px}
+.score{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.big{font:800 64px/0.9 var(--f-display);font-variant-numeric:tabular-nums}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.g{border:2px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;background:rgba(0,0,0,.2)}
+.g.live{border-color:color-mix(in srgb,var(--live) 70%,transparent)}
+.g.wait{opacity:.6}
+.g.done{border-color:var(--line)}
+.g .t{display:flex;justify-content:space-between;font:700 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.g .t b{color:var(--live)}
+.g .p{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-weight:600}
+.g .p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g .p b{font:800 22px/1 var(--f-display);text-align:right}
+.g .p .w{color:var(--live)}
+.g .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tables{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media (max-width:760px){.tables{grid-template-columns:repeat(3,1fr)}}
+.tb{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;min-width:0;background:rgba(0,0,0,.2)}
+.tb b{display:block;font:800 18px var(--f-display);text-transform:uppercase}
+.tb.on{border-color:color-mix(in srgb,var(--live) 70%,transparent)}
+.tb.other{border-color:var(--warn)}
+.tb span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.report{font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+ol.q{margin:0;padding-left:1.2em;display:grid;gap:10px}
+ol.q b{font-weight:600}
+ol.q p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.err{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="top"><img src="logo.png" alt="PBC Gelnhausen"><h1>Ligaspieltag<small>Entwurf · PBC Gelnhausen e.V.</small></h1><span style="flex:1"></span><a href="../demo/" style="color:#fff;font-weight:600;font-size:14px">← zur Demo</a></header>
+<main class="wrap" id="app"></main>
+
+<script>
+(function(){
+const DISC=['14.1','8-Ball','10-Ball','9-Ball','14.1','8-Ball','9-Ball','10-Ball'];
+// Race to je Disziplin: Platzhalter, bis die HPBV-Ligaordnung vorliegt
+const RACE={'14.1':'auf 75 Pkt.','8-Ball':'Race to 6','9-Ball':'Race to 7','10-Ball':'Race to 6'};
+const TEAMS=[
+ {id:'g1',name:'PBC Gelnhausen 1',liga:'Oberliga',players:['Andreas Klein','Christian Maier','Daniel Weber','Frank Huber','Holger Peters']},
+ {id:'g2',name:'PBC Gelnhausen 2',liga:'Verbandsliga',players:['Birgit Sommer','Elena Roth','Ingo Thiel','Jana Fischer','Kai Lang']},
+ {id:'g3',name:'PBC Gelnhausen 3',liga:'Landesliga',players:['Lena Brandt','Marco Diehl','Nina Ott','Oliver Kraus']},
+ {id:'g4',name:'PBC Gelnhausen 4',liga:'Bezirksliga',players:['Paul Seidel','Rita Wolf','Sven Hahn','Tom Becker']}];
+const OPP={g1:['BC Kassel 1','PBC Dreieich 1','BSV Darmstadt 1'],g2:['PBC Gießen 2','BC Fulda 1','Pool Hanau 1'],g3:['BV Kahl 2','PBC Wetzlar 2','BC Offenbach 3'],g4:['PBC Büdingen 1','BC Schlüchtern 1','Pool Wächtersbach 1']};
+const OPPPL={'BC Kassel 1':['M. Schulz','T. Neumann','R. Braun','J. Vogel'],'PBC Gießen 2':['S. Koch','D. Richter','F. Wagner','L. Krüger']};
+const today=new Date();const iso=d=>d.toISOString().slice(0,10);
+const addDays=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
+const FIX=[];
+TEAMS.forEach((t,ti)=>OPP[t.id].forEach((o,oi)=>{const day=oi===0?(ti<2?0:7):oi*14+ti;FIX.push({id:t.id+'-'+oi,team:t.id,date:iso(addDays(day)),time:ti%2?'19:30':'19:00',home:oi!==1,opp:o})}));
+const S={step:'wahl',team:'g1',fix:null,H:[],G:[],oppNames:[],games:[],msg:''};
+const $=s=>document.querySelector(s);const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+const team=()=>TEAMS.find(t=>t.id===S.team);
+const fix=()=>FIX.find(f=>f.id===S.fix);
+const homeName=f=>f.home?TEAMS.find(t=>t.id===f.team).name:f.opp;
+const awayName=f=>f.home?f.opp:TEAMS.find(t=>t.id===f.team).name;
+
+function steps(){const s=[['wahl','1 · Begegnung wählen'],['aufstellung','2 · Aufstellung'],['abend','3 · Spielabend']];
+  return `<div class="steps">${s.map(([k,l])=>`<button data-step="${k}" aria-pressed="${S.step===k}" ${k!=='wahl'&&!S.fix?'disabled':''} ${k==='abend'&&!S.games.length?'disabled':''}>${l}</button>`).join('')}</div>`}
+
+function wahl(){
+  const list=FIX.filter(f=>f.team===S.team).sort((a,b)=>a.date.localeCompare(b.date));
+  return `<section class="box" style="display:grid;gap:14px">
+    <div class="head"><div><div class="h2">Welche Mannschaft?</div><div class="meta">Jeder Spielführer sieht nur die Termine seiner Mannschaft.</div></div><span class="ex">Beispieldaten</span></div>
+    <div class="teams">${TEAMS.map(t=>`<button data-team="${t.id}" aria-pressed="${S.team===t.id}">${esc(t.name)} <small class="meta">· ${t.liga}</small></button>`).join('')}</div>
+    <div class="lbl">Spielplan ${esc(team().name)} · ${team().liga}</div>
+    <div class="fx">${list.map(f=>{const isToday=f.date===iso(today);return `<div class="fixture ${isToday?'today':''}">
+      <div class="d">${isToday?'Heute':fmt(f.date)}<small>${f.time} Uhr</small></div>
+      <div class="m">${esc(homeName(f))} – ${esc(awayName(f))}<small>${f.home?'Heimspiel im Vereinsheim':'Auswärtsspiel'}</small></div>
+      <button class="btn ${isToday?'light':'ghost'}" data-pick="${f.id}">${isToday?'Begegnung starten':'Auswählen'}</button></div>`}).join('')}</div>
+  </section>`;
+}
+
+function lineupTable(from){
+  const f=fix(),t=team(),us=f.home?0:1;
+  const sel=(i,side)=>{const list=side===us?t.players:S.oppNames;const v=side===0?S.H[i]:S.G[i];
+    return `<select data-line="${i}" data-side="${side}" id="sel-${i}-${side}" aria-label="Spieler Partie ${i+1}"><option value="">– wählen –</option>${list.map(p=>`<option ${p===v?'selected':''}>${esc(p)}</option>`).join('')}</select>`};
+  let rows='';for(let i=from;i<from+4;i++){const d=DISC[i];
+    rows+=`<tr><td class="n">${i+1}</td><td class="disc">${d}</td><td class="race">${RACE[d]}</td><td>${sel(i,0)}</td><td>${sel(i,1)}</td></tr>`}
+  const filled=[0,1,2,3].every(k=>S.H[from+k]&&S.G[from+k]);
+  return {filled,html:`<div class="lineup"><table><thead><tr><th></th><th>Disziplin</th><th>Ausspielziel</th><th>${esc(homeName(f))} (Heim)</th><th>${esc(awayName(f))} (Gast)</th></tr></thead><tbody>${rows}</tbody></table></div>`};
+}
+function aufstellung(){
+  const f=fix(),t=team();const lt=lineupTable(0);const filled=lt.filled;
+  return `<section class="box" style="display:grid;gap:14px">
+    <div class="head"><div><div class="lbl">${esc(t.liga)} · ${fmt(f.date)}, ${f.time} Uhr</div><div class="vs">${esc(homeName(f))}<span>–</span>${esc(awayName(f))}</div></div>
+    <button class="btn ghost small" data-act="auto" data-from="0">Beispiel-Aufstellung eintragen</button></div>
+    <div class="round">1. Durchgang aufstellen</div>
+    <p class="meta" style="margin:0">Wie üblich wird zuerst nur der 1. Durchgang aufgestellt und gespielt. Den 2. Durchgang stellen die Spielführer erst danach auf.</p>
+    ${lt.html}
+    <p class="meta" style="margin:0">Die Ausspielziele sind Platzhalter, bis ich die HPBV-Ligaordnung habe. Die Namen der Gäste trägt der Spielführer ein oder sie kommen aus dem Spielplan des Verbands.</p>
+    ${S.msg?`<p class="err" style="margin:0">${esc(S.msg)}</p>`:''}
+    <div><button class="btn light" data-act="send" ${filled?'':'disabled'}>1. Durchgang an die Tische senden</button></div>
+  </section>`;
+}
+
+function tablesHTML(){
+  const occ={};S.games.filter(g=>g.status==='live').forEach(g=>occ[g.table]=g);
+  const other={5:'Gelnhausen 3: Partie 2',6:'Gelnhausen 3: Partie 3'};
+  const otherOn=S.team!=='g3';
+  let h='';for(let n=1;n<=6;n++){const g=occ[n];
+    h+=g?`<div class="tb on"><b>Tisch ${n}</b><span>${esc(g.disc)}: ${esc(short(g.h))} – ${esc(short(g.a))}</span></div>`:
+       (otherOn&&other[n]&&!S.games.every(x=>x.status==='done')?`<div class="tb other"><b>Tisch ${n}</b><span>${other[n]}</span></div>`:`<div class="tb"><b>Tisch ${n}</b><span>frei</span></div>`)}
+  return `<div class="tables">${h}</div>`;
+}
+const short=n=>{const p=String(n).split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):n};
+
+function abend(){
+  const f=fix(),pts=[0,0];S.games.forEach(g=>{if(g.status==='done')pts[g.win]++});
+  const done=S.games.length&&S.games.every(g=>g.status==='done');
+  const result=done?(pts[0]>pts[1]?homeName(f)+' gewinnt':pts[1]>pts[0]?awayName(f)+' gewinnt':'Unentschieden'):'';
+  return `<section class="box" style="display:grid;gap:16px">
+    <div class="head"><div><div class="lbl">${esc(team().liga)} · Gesamtstand</div><div class="vs">${esc(homeName(f))}<span>–</span>${esc(awayName(f))}</div></div>
+      <div class="score"><div class="big">${pts[0]} : ${pts[1]}</div>${done?`<span class="ex" style="color:var(--live);border-color:var(--live);background:transparent">${esc(result)}</span>`:''}</div></div>
+    <div><div class="lbl" style="margin-bottom:6px">Tische im Vereinsheim</div>${tablesHTML()}<p class="meta" style="margin:6px 0 0">Orange: Eine zweite Mannschaft spielt am selben Abend zu Hause und belegt zwei Tische. Die App verteilt die Partien auf die freien Tische.</p></div>
+    ${round2Panel()}
+    <div class="games">${S.games.map((g,i)=>g.status==='open'?`<div class="g wait"><div class="t"><span>Partie ${i+1} · ${esc(g.disc)}</span><span>noch nicht aufgestellt</span></div></div>`:`<div class="g ${g.status}">
+      <div class="t"><span>Partie ${i+1} · ${esc(g.disc)}</span>${g.status==='live'?`<b>Tisch ${g.table} · läuft</b>`:g.status==='wait'?'<span>wartet</span>':'<span>beendet</span>'}</div>
+      <div class="p"><span class="${g.status==='done'&&g.win===0?'w':''}">${esc(g.h)}</span><b>${g.status==='wait'?'':g.s[0]}</b><span class="${g.status==='done'&&g.win===1?'w':''}">${esc(g.a)}</span><b>${g.status==='wait'?'':g.s[1]}</b></div>
+      ${g.status==='live'?`<div class="acts"><button class="btn ghost small" data-fin="${i}" data-w="0">Heim gewinnt</button><button class="btn ghost small" data-fin="${i}" data-w="1">Gast gewinnt</button></div><div class="meta">Im echten Betrieb zählen die Spieler am Tisch-Tablet und bestätigen dort.</div>`:''}
+    </div>`).join('')}</div>
+    ${done?report(f,pts):''}
+  </section>`;
+}
+function round2Panel(){
+  if(!S.games.length||S.games[4].status!=='open')return '';
+  const r1=S.games.slice(0,4).every(g=>g.status==='done');
+  if(!r1)return `<p class="meta" style="margin:0">Der 2. Durchgang wird aufgestellt, sobald alle 4 Partien des 1. Durchgangs beendet sind.</p>`;
+  const lt=lineupTable(4);
+  return `<div class="box" style="display:grid;gap:12px;border-color:var(--warn)"><div class="head"><div class="round" style="padding:0">2. Durchgang aufstellen</div><button class="btn ghost small" data-act="auto" data-from="4">Beispiel-Aufstellung eintragen</button></div>
+    <p class="meta" style="margin:0">Der 1. Durchgang ist fertig. Beide Spielführer stellen jetzt den 2. Durchgang auf.</p>${lt.html}
+    <div><button class="btn light" data-act="send2" ${lt.filled?'':'disabled'}>2. Durchgang an die Tische senden</button></div></div>`;
+}
+function report(f,pts){
+  return `<div class="box report" style="background:rgba(0,0,0,.25)"><div class="h2" style="font-size:22px">Spielbericht</div>
+    <div class="meta">${esc(team().liga)} · ${fmt(f.date)} · ${esc(homeName(f))} – ${esc(awayName(f))}</div>
+    <div class="lineup" style="margin-top:8px"><table><thead><tr><th>#</th><th>Disziplin</th><th>Heim</th><th>Gast</th><th>Ergebnis</th><th>Punkt</th></tr></thead><tbody>
+    ${S.games.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(g.disc)}</td><td>${esc(g.h)}</td><td>${esc(g.a)}</td><td>${g.s[0]} : ${g.s[1]}</td><td>${g.win===0?'1 : 0':'0 : 1'}</td></tr>`).join('')}
+    <tr><td></td><td colspan="4"><b>Gesamt</b></td><td><b>${pts[0]} : ${pts[1]}</b></td></tr></tbody></table></div>
+    <p class="meta" style="margin:8px 0 0">Der Spielführer kann den Bericht kopieren oder ausdrucken und beim Verband eintragen.</p>
+    <button class="btn ghost small" data-act="copy">Spielbericht kopieren</button></div>`;
+}
+
+function render(){
+  app.innerHTML=`<p class="intro">So könnte ein Ligaspieltag mit der App ablaufen: Der Spielführer wählt die Begegnung aus dem Spielplan, stellt auf, und die Partien gehen automatisch an die Tisch-Tablets. Spielmodus wie besprochen: 8 Partien in zwei Durchgängen (14.1, 8-Ball, 10-Ball, 9-Ball, dann 14.1, 8-Ball, 9-Ball, 10-Ball). Der 2. Durchgang wird erst nach dem 1. aufgestellt.</p>`+steps()+
+    (S.step==='wahl'?wahl():S.step==='aufstellung'?aufstellung():abend())+questions();
+}
+function questions(){return `<div class="grid2"><section class="box"><div class="h2" style="font-size:22px">Was noch fehlt</div><ol class="q">
+  <li><b>Spielplan vom HPBV</b><p>Den genauen Link zur Seite mit euren Ligaterminen. Die HPBV-Seite kann ich von hier aus nicht öffnen. Sonst geht auch: einmal pro Saison den Spielplan in die App kopieren.</p></li>
+  <li><b>Ausspielziele je Klasse</b><p>Race to bzw. Punkte für 14.1, 8-, 9- und 10-Ball von der Oberliga bis zur Bezirksliga. Steht in der Ligaordnung oder auf dem Spielberichtsbogen.</p></li>
+  <li><b>Wer spielt gegen wen?</b><p>Gibt es feste Regeln für die Paarungen im 2. Durchgang, oder stellt jeder Spielführer frei auf?</p></li>
+  <li><b>Punkte und Wertung</b><p>Zählt jede Partie einen Punkt (8:0 bis 0:8, Unentschieden möglich), oder gibt es Zusatzpunkte?</p></li></ol></section>
+  <section class="box"><div class="h2" style="font-size:22px">Was die App dabei übernimmt</div><ol class="q">
+  <li><b>Termine</b><p>Jede Mannschaft sieht ihren Spielplan, die heutige Begegnung steht oben.</p></li>
+  <li><b>Tische</b><p>Spielen zwei Mannschaften am selben Abend zu Hause, teilen sie sich die 6 Tische automatisch.</p></li>
+  <li><b>Zählen am Tisch</b><p>Wie beim Turnier: Partie kommt aufs Tablet, beide Spieler bestätigen.</p></li>
+  <li><b>Spielbericht</b><p>Am Ende fertig zum Abschreiben oder Weiterleiten an den Verband.</p></li></ol></section></div>`}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.step){S.step=b.dataset.step}
+  else if(b.dataset.team){S.team=b.dataset.team}
+  else if(b.dataset.pick){S.fix=b.dataset.pick;const f=fix();S.H=Array(8).fill('');S.G=Array(8).fill('');S.oppNames=OPPPL[f.opp]||['Gast 1','Gast 2','Gast 3','Gast 4'];S.games=[];S.step='aufstellung'}
+  else if(b.dataset.act==='auto'){const f=fix(),t=team(),us=f.home?0:1;const p=t.players.slice(0,4),o=S.oppNames;
+    const ord1=[0,1,2,3],ord2=[1,0,3,2],from=+b.dataset.from;
+    for(let i=from;i<from+4;i++){const a=p[i<4?ord1[i]:ord2[i-4]],c=o[i<4?i:[2,3,0,1][i-4]];if(us===0){S.H[i]=a;S.G[i]=c}else{S.H[i]=c;S.G[i]=a}}}
+  else if(b.dataset.act==='send'){
+    S.games=DISC.map((d,i)=>({disc:d,h:i<4?S.H[i]:'',a:i<4?S.G[i]:'',status:i<4?'wait':'open',s:[0,0],win:null,table:null}));
+    startRound(0);S.step='abend'}
+  else if(b.dataset.fin){const g=S.games[+b.dataset.fin],w=+b.dataset.w;const r=g.disc==='14.1'?[75,40+Math.floor(Math.random()*30)]:[6,Math.floor(Math.random()*6)];g.s=w===0?r:[r[1],r[0]];g.win=w;g.status='done';
+}
+  else if(b.dataset.act==='send2'){for(let i=4;i<8;i++){S.games[i].h=S.H[i];S.games[i].a=S.G[i];S.games[i].status='wait'}startRound(4)}
+  else if(b.dataset.act==='copy'){const f=fix();const txt=S.games.map((g,i)=>`${i+1}. ${g.disc}: ${g.h} – ${g.a} ${g.s[0]}:${g.s[1]}`).join('\n');
+    navigator.clipboard.writeText(`${homeName(f)} – ${awayName(f)}\n${txt}`).then(()=>{b.textContent='Kopiert'}).catch(()=>{b.textContent='Kopieren nicht möglich'});return}
+  render();
+});
+app.addEventListener('change',e=>{const s=e.target;if(s.dataset.line==null)return;const i=+s.dataset.line;
+  if(+s.dataset.side===0)S.H[i]=s.value;else S.G[i]=s.value;render()});
+function startRound(from){
+  // Freie Tische: 1-4 (5 und 6 belegt die zweite Heimmannschaft im Beispiel)
+  const free=[1,2,3,4];for(let i=from;i<from+4;i++){S.games[i].status='live';S.games[i].table=free[i-from]}
+}
+render();
+})();
+</script>
+</body>
+</html>

@@ -31,6 +31,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
 | Präsentation für den Vorstand (13 Folien) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
 | Entwurf Ligaspieltag (Claude-Artifact) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
+| Entwurf Ligaspieltag (GitHub Pages, aus der Demo verlinkt) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
