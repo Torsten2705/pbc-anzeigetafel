@@ -178,6 +178,8 @@ function devView(){
     ${Array.from({length:n},(_,i)=>row('Tisch '+(i+1),PBC.link(`/tisch?nr=${i+1}${keyHint}`))).join('')}</div>
     <div class="box links"><div class="h2" style="font-size:22px">OBS-Overlay</div><p class="meta" style="margin:0">In OBS eine „Browser“-Quelle anlegen, Breite 1920, Höhe 1080, und diesen Link eintragen. Der Hintergrund ist durchsichtig. Mit <code>&pos=oben</code> sitzt der Balken oben.</p>
     ${Array.from({length:n},(_,i)=>row('Overlay Tisch '+(i+1),PBC.link(`/overlay?tisch=${i+1}`))).join('')}</div>
+    <div class="box links"><div class="h2" style="font-size:22px">Monitore im Vereinsheim</div><p class="meta" style="margin:0">Den Link einmal im Browser des Monitors (Streaming-Stick, Mini-PC oder Smart-TV) öffnen. Auf dem Monitor lässt sich dann auswählen, welchen Tisch er zeigt oder ob er die Turnierübersicht zeigt. Die Übersicht wechselt alle 20 Sekunden zwischen Tischen und Turnierbaum.</p>
+    ${row('Monitor (Auswahl am Gerät)',PBC.link('/monitor'))}${Array.from({length:n},(_,i)=>row('Monitor Tisch '+(i+1),PBC.link(`/monitor?tisch=${i+1}`))).join('')}${row('Monitor Turnierübersicht',PBC.link('/monitor?ansicht=uebersicht'))}</div>
     <div class="box links"><div class="h2" style="font-size:22px">Für Zuschauer</div>${row('Ergebnisse live',PBC.link('/'))}${row('Anzeigetafel für freies Spiel',PBC.link('/tafel/'))}</div>`;
 }
 

@@ -117,6 +117,13 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Maßeinheit `--u = min(1cqw, 1.3333cqh)` statt `cqw`, Bühne `100vw × 100dvh`.
   Größere Spielstände. Getestet bei 1280×690, 1024×768, 1920×1000.
 - Präsentation (14 Folien) und PDF aktualisiert: Anmeldung mit Konto, Leitstand, Ligaspieltag.
+- **Monitore im Vereinsheim** (`/monitor`, `server/public/monitor.html`): am Gerät wählbar
+  Tisch 1–6 (großer Spielstand, nur Anzeige; ohne Spiel „Tisch frei“ + nächste Paarungen)
+  oder Turnierübersicht (alle Tische, Als Nächstes, Zuletzt beendet; wechselt alle 20 s
+  mit dem Turnierbaum, bei Doppel-K.-o. Seite für Seite, Freilose ausgeblendet).
+  Auswahl wird gespeichert, ändern per Doppeltipp unten rechts. Freie Spiele (ohne
+  Turnier) erscheinen nicht auf den Monitoren – vom Nutzer so entschieden.
+  Monitore brauchen ein Gerät mit Browser (Streaming-Stick, Mini-PC oder Smart-TV).
 
 ## Offene Punkte / nächste Schritte
 

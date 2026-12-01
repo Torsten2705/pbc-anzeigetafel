@@ -48,7 +48,7 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html' };
 
 function send(res, code, body, type = 'text/plain; charset=utf-8', extra = {}) {
   res.writeHead(code, Object.assign({ 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' }, extra));

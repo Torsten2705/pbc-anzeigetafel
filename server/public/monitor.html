@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#156eba">
+<title>PBC Monitor</title>
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+/* Anzeige für Monitore im Vereinsheim: nur zum Ansehen, füllt jeden Bildschirm.
+   --u = 1 % der Breite, höchstens so viel, wie die Höhe bei 16:9 erlaubt */
+:root{--u:min(1cqw,1.7778cqh)}
+html,body{height:100%;overflow:hidden}
+body{cursor:none}
+body.pick{cursor:auto}
+.screen{container-type:size;width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at 50% 0%, color-mix(in srgb,var(--c1) 45%,var(--c3)) 0%, var(--c3) 70%)}
+.bar{display:flex;align-items:center;gap:calc(1.2*var(--u));padding:calc(.9*var(--u)) calc(1.6*var(--u));background:color-mix(in srgb,var(--c1) 82%,#000);border-bottom:calc(.25*var(--u)) solid var(--c2);flex:none}
+.bar .logo{width:calc(4.2*var(--u));height:calc(4.2*var(--u));flex:none}
+.bar .logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.bar h1{margin:0;font:800 calc(2.2*var(--u))/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar h1 small{display:block;font:500 calc(1.2*var(--u)) var(--f-body);text-transform:none;letter-spacing:0;opacity:.85;margin-top:calc(.3*var(--u))}
+.bar .sp{flex:1}
+.tag{font:800 calc(2.2*var(--u))/1 var(--f-display);background:var(--c2);color:#111;border-radius:calc(.8*var(--u));padding:calc(.5*var(--u)) calc(1.2*var(--u));text-transform:uppercase;white-space:nowrap}
+.clock{font:700 calc(1.8*var(--u)) var(--f-display);opacity:.85;font-variant-numeric:tabular-nums}
+.body{flex:1;min-height:0;padding:calc(1.6*var(--u));display:flex;flex-direction:column;gap:calc(1.2*var(--u))}
+
+/* Ein Tisch */
+.label{text-align:center;font:700 calc(1.6*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.14em;color:var(--warn)}
+.duel{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:calc(2*var(--u));align-items:stretch}
+.ply{border-radius:calc(1.6*var(--u));background:rgba(255,255,255,.05);border:calc(.3*var(--u)) solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1*var(--u));padding:calc(1.5*var(--u));min-width:0;position:relative}
+.ply.on{border-color:var(--c2)}
+.ply .nm{font:800 calc(4.6*var(--u))/1.05 var(--f-display);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ply .sc{font:800 calc(24*var(--u))/0.85 var(--f-display);font-variant-numeric:tabular-nums}
+.ply.win .sc{color:var(--live)}
+.ply .brk{position:absolute;top:calc(1.2*var(--u));left:50%;transform:translateX(-50%);background:var(--c2);color:#111;border-radius:99px;padding:calc(.3*var(--u)) calc(1.1*var(--u));font:700 calc(1.3*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.08em}
+.pips{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(.6*var(--u))}
+.pips i{width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;border:calc(.22*var(--u)) solid rgba(255,255,255,.35)}
+.pips i.f{background:var(--c2);border-color:var(--c2)}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.6*var(--u));text-align:center;min-width:calc(14*var(--u))}
+.mid .k{font:600 calc(1.3*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.mid .v{font:800 calc(5*var(--u))/1 var(--f-display)}
+.state{font:700 calc(1.8*var(--u)) var(--f-body);color:var(--warn);text-align:center}
+.free{flex:1;display:grid;place-items:center;text-align:center}
+.free .n{font:800 calc(22*var(--u))/0.9 var(--f-display);opacity:.14}
+.free h2{margin:0;font:800 calc(4*var(--u))/1.1 var(--f-display);text-transform:uppercase}
+.free p{margin:calc(.6*var(--u)) 0 0;font:500 calc(1.8*var(--u)) var(--f-body);color:var(--muted)}
+.upnext{display:grid;gap:calc(.6*var(--u));margin-top:calc(2*var(--u));min-width:calc(50*var(--u))}
+.upnext div{display:grid;grid-template-columns:1fr auto 1fr;gap:calc(1*var(--u));font:600 calc(2*var(--u)) var(--f-body);background:rgba(0,0,0,.25);border-radius:calc(.8*var(--u));padding:calc(.7*var(--u)) calc(1.2*var(--u))}
+.upnext div span:first-child{text-align:right}
+.upnext div b{font-family:var(--f-display);color:var(--muted)}
+
+/* Übersicht */
+.ov{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:calc(1.4*var(--u))}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:calc(1*var(--u));min-height:0}
+.tc{border-radius:calc(1.2*var(--u));background:rgba(0,0,0,.28);border:calc(.2*var(--u)) solid rgba(255,255,255,.1);padding:calc(1*var(--u)) calc(1.2*var(--u));display:flex;flex-direction:column;gap:calc(.5*var(--u));min-width:0;min-height:0}
+.tc.live{border-color:color-mix(in srgb,var(--live) 70%,transparent)}
+.tc.called,.tc.confirm{border-color:var(--warn)}
+.tc .h{display:flex;justify-content:space-between;align-items:center;font:800 calc(2*var(--u))/1 var(--f-display);text-transform:uppercase}
+.tc .s{font:600 calc(1.1*var(--u)) var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .vs{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:calc(.3*var(--u)) calc(1*var(--u));align-items:center}
+.tc .vs span{font:700 calc(2.1*var(--u))/1.15 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .vs b{font:800 calc(3.6*var(--u))/1 var(--f-display);font-variant-numeric:tabular-nums;text-align:right}
+.tc .empty2{margin-top:auto;font:600 calc(1.6*var(--u)) var(--f-body);color:var(--muted)}
+.dot{width:calc(1*var(--u));height:calc(1*var(--u))}
+.col{display:flex;flex-direction:column;gap:calc(1*var(--u));min-height:0}
+.panel{background:rgba(0,0,0,.25);border:calc(.12*var(--u)) solid var(--line);border-radius:calc(1.2*var(--u));padding:calc(1*var(--u)) calc(1.2*var(--u));display:flex;flex-direction:column;gap:calc(.5*var(--u));min-height:0;overflow:hidden}
+.panel h3{margin:0 0 calc(.3*var(--u));font:700 calc(1.2*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:calc(.8*var(--u));font:600 calc(1.5*var(--u)) var(--f-body);align-items:center}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span:first-child{text-align:right}
+.row b{font:800 calc(1.8*var(--u)) var(--f-display);font-variant-numeric:tabular-nums}
+.row .w{color:var(--live)}
+.champ2{border:calc(.15*var(--u)) solid var(--c2);border-radius:calc(1.2*var(--u));padding:calc(1*var(--u)) calc(1.4*var(--u));font:700 calc(2*var(--u)) var(--f-body);display:flex;gap:calc(1*var(--u));align-items:center}
+.champ2 b{font:800 calc(3.4*var(--u))/1 var(--f-display);text-transform:uppercase;color:var(--warn)}
+/* Turnierbaum im Wechsel: zoomt auf die Bildschirmbreite */
+.zoom{flex:1;min-height:0;overflow:hidden}
+.zoom .bracket{overflow:visible}
+.zoom .bsec h3{font-size:calc(1.2*var(--u))}
+.zoom .mc.bye{display:none}
+
+/* Auswahl */
+.picker{flex:1;display:grid;place-items:center;text-align:center;padding:calc(2*var(--u))}
+.picker h2{font:800 calc(3.6*var(--u)) var(--f-display);margin:0 0 calc(.5*var(--u));text-transform:uppercase}
+.picker p{font:500 calc(1.6*var(--u)) var(--f-body);color:var(--muted);margin:0 0 calc(2*var(--u))}
+.choices{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(1*var(--u))}
+.choices button{border:calc(.2*var(--u)) solid var(--line);background:rgba(255,255,255,.07);border-radius:calc(1.2*var(--u));padding:calc(1.6*var(--u)) calc(1*var(--u));font:800 calc(2.6*var(--u))/1.1 var(--f-display);text-transform:uppercase}
+.choices button small{display:block;font:500 calc(1.1*var(--u)) var(--f-body);text-transform:none;color:var(--muted);margin-top:calc(.4*var(--u))}
+.choices .wide{grid-column:1/-1;background:var(--c1);border-color:color-mix(in srgb,var(--c1) 60%,#fff)}
+.hint{position:fixed;right:calc(1*var(--u));bottom:calc(.8*var(--u));font:500 calc(.95*var(--u)) var(--f-body);color:rgba(255,255,255,.35)}
+</style>
+</head>
+<body>
+<div class="screen" id="scr"></div>
+<script src="/assets/client.js"></script>
+<script>
+(function(){
+const scr=document.getElementById('scr'),esc=PBC.esc;
+const q=new URLSearchParams(location.search);
+if(q.get('tisch'))PBC.store.set('monitor','t'+(+q.get('tisch')));
+if(q.get('ansicht')==='uebersicht')PBC.store.set('monitor','ov');
+let mode=PBC.store.get('monitor')||'',phase=0,phaseT=0,treeIdx=0;
+const ROTATE=+(q.get('wechsel')||20); // Sekunden zwischen Tischen und Turnierbaum (0 = kein Wechsel)
+let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});wake();
+
+const clock=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+function bar(t,right){return `<div class="bar"><span class="logo"><img src="/assets/logo.png" alt="PBC Gelnhausen"></span><h1>PBC Gelnhausen e.V.<small>${t?esc(t.name)+' · '+esc(PBC.discName(t.disc)):'Billard'}</small></h1><span class="sp"></span>${right||''}<span class="clock">${clock()}</span></div>`}
+
+function picker(){
+  document.body.classList.add('pick');
+  const n=Math.max(6,(PBC.state&&PBC.state.current&&PBC.state.current.tables)||6);
+  return bar(null,'')+`<div class="picker"><div><h2>Was soll dieser Monitor zeigen?</h2><p>Die Auswahl wird gespeichert. Ändern: unten rechts doppelt klicken oder tippen.</p>
+    <div class="choices">${Array.from({length:n},(_,i)=>`<button data-m="t${i+1}">Tisch ${i+1}<small>Spielstand groß</small></button>`).join('')}<button class="wide" data-m="ov">Turnierübersicht<small>Alle Tische, Ergebnisse und Turnierbaum</small></button></div></div></div>`;
+}
+
+function noTournament(){
+  const open=((PBC.state&&PBC.state.signups)||[]).filter(s=>s.accepting);
+  return `<div class="free"><div><h2>Gerade läuft kein Turnier</h2>${open.length?`<p>Anmeldung offen: ${open.map(s=>esc(s.name)).join(' · ')}</p><p>${esc(PBC.link('/anmeldung').replace(/^https?:\/\//,''))}</p>`:'<p>Schön, dass ihr da seid.</p>'}</div></div>`;
+}
+
+function upcoming(t,n){return PBC.matches(t).filter(m=>m.status==='ready').sort((a,b)=>a.prio-b.prio||a.idx-b.idx).slice(0,n)}
+function recent(t,n){return PBC.matches(t).filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,n)}
+
+function tableView(nr){
+  const t=PBC.state&&PBC.state.current;
+  if(!t)return bar(null,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body">${noTournament()}</div>`;
+  const m=PBC.atTable(t,nr);
+  if(!m){
+    const nx=upcoming(t,4),msg=t.champion?['Turnier beendet','Sieger: '+t.champion]:(t.blocked||[]).includes(nr)?['Tisch gesperrt','']:['Tisch frei','Das nächste Spiel kommt gleich.'];
+    return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="free"><div><div class="n">${nr}</div><h2>${esc(msg[0])}</h2>${msg[1]?`<p>${esc(msg[1])}</p>`:''}
+      ${nx.length&&!t.champion?`<div class="upnext"><p style="margin:0">Als Nächstes im Turnier</p>${nx.map(x=>`<div><span>${esc(x.p[0])}</span><b>–</b><span>${esc(x.p[1])}</span></div>`).join('')}</div>`:''}</div></div></div>`;
+  }
+  const race=PBC.raceFor(t,m),showScore=m.status!=='called';
+  const w=m.status==='confirm'?(m.score[0]>m.score[1]?0:1):-1;
+  const side=k=>`<div class="ply ${m.status==='live'&&m.breaker===k?'on':''} ${w===k?'win':''}">${m.status==='live'&&m.breaker===k?'<span class="brk">Anstoß</span>':''}
+    <div class="nm">${esc(m.p[k])}</div><div class="sc">${showScore?m.score[k]:'–'}</div>
+    ${race<=15?`<div class="pips">${Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join('')}</div>`:''}</div>`;
+  const state=m.status==='called'?'Spiel aufgerufen · Ausstoßen':m.status==='confirm'?esc(m.p[w])+' gewinnt · Ergebnis wird bestätigt':'';
+  return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="label">${esc(m.label)}</div>
+    <div class="duel">${side(0)}<div class="mid"><div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div></div>${side(1)}</div>
+    ${state?`<div class="state">${state}</div>`:''}</div>`;
+}
+
+function overview(){
+  const t=PBC.state&&PBC.state.current;
+  if(!t)return bar(null,'<span class="tag">Übersicht</span>')+`<div class="body">${noTournament()}</div>`;
+  const showTree=ROTATE>0&&phase%2===1&&!t.champion;
+  if(showTree){
+    let tree=t.stage==='groups'?PBC.renderGroups(t):PBC.renderBracket(t),title=t.stage==='groups'?'Gruppen':'Turnierbaum';
+    // Doppel-K.-o.: Gewinnerseite, Verliererseite und letzte 8 nacheinander zeigen, damit es lesbar bleibt
+    const tmp=document.createElement('div');tmp.innerHTML=tree;const secs=[...tmp.querySelectorAll('.bsec')];
+    if(secs.length>1){const sec=secs[treeIdx%secs.length];const h=sec.querySelector('h3');title=h?h.textContent:title;if(h)h.remove();tree=sec.outerHTML}
+    return bar(t,`<span class="tag">${esc(title)}</span>`)+`<div class="body"><div class="zoom" id="zoom"><div id="zin" style="transform-origin:0 0;display:inline-block">${tree}</div></div></div>`;
+  }
+  let cards='';
+  for(let nr=1;nr<=t.tables;nr++){const m=PBC.atTable(t,nr);const bl=(t.blocked||[]).includes(nr);
+    cards+=`<div class="tc ${m?m.status:''}"><div class="h">Tisch ${nr}<span class="dot"></span></div>${m?`<div class="s">${esc(m.label)} · ${({called:'aufgerufen',live:'läuft',confirm:'Bestätigung'})[m.status]}</div>
+      <div class="vs"><span>${esc(m.p[0])}</span><b>${m.status==='called'?'':m.score[0]}</b><span>${esc(m.p[1])}</span><b>${m.status==='called'?'':m.score[1]}</b></div>`:`<div class="empty2">${bl?'gesperrt':'frei'}</div>`}</div>`}
+  const nx=upcoming(t,6),rc=recent(t,8);
+  return bar(t,`<span class="tag">Übersicht</span>`)+`<div class="body">${t.champion?`<div class="champ2">Turniersieger <b>${esc(t.champion)}</b></div>`:''}
+    <div class="ov"><div class="tgrid" style="grid-template-columns:repeat(${t.tables<=4?2:3},1fr)">${cards}</div>
+    <div class="col"><div class="panel" style="flex:1"><h3>Als Nächstes</h3>${nx.map(m=>`<div class="row"><span>${esc(m.p[0])}</span><b>–</b><span>${esc(m.p[1])}</span></div>`).join('')||'<div class="row"><span></span><b></b><span style="color:var(--muted)">keine wartenden Spiele</span></div>'}</div>
+      <div class="panel" style="flex:1.4"><h3>Zuletzt beendet</h3>${rc.map(m=>`<div class="row"><span class="${m.winner===0?'w':''}">${esc(m.p[0])}</span><b>${m.score[0]}:${m.score[1]}</b><span class="${m.winner===1?'w':''}">${esc(m.p[1])}</span></div>`).join('')||'<div class="row"><span></span><b></b><span style="color:var(--muted)">noch keine</span></div>'}</div></div></div></div>`;
+}
+
+function fitTree(){const z=document.getElementById('zoom'),i=document.getElementById('zin');if(!z||!i)return;
+  i.style.transform='none';const s=Math.min(z.clientWidth/i.scrollWidth,z.clientHeight/i.scrollHeight,1.6);i.style.transform=`scale(${s})`}
+
+function render(){
+  document.body.classList.remove('pick');
+  if(!mode){scr.innerHTML=picker();return}
+  scr.innerHTML=(mode==='ov'?overview():tableView(+mode.slice(1)))+'<div class="hint" data-change title="Doppelklick: Anzeige ändern">Anzeige ändern: doppelt tippen</div>';
+  fitTree();
+}
+scr.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;PBC.store.set('monitor',mode);phase=0;render();document.documentElement.requestFullscreen?.().catch(()=>{})}});
+scr.addEventListener('dblclick',e=>{if(e.target.closest('[data-change]')){mode='';PBC.store.set('monitor','');render()}});
+let lastTap=0;scr.addEventListener('touchend',e=>{if(!e.target.closest('[data-change]'))return;const n=Date.now();if(n-lastTap<400){mode='';PBC.store.set('monitor','');render()}lastTap=n});
+setInterval(()=>{phaseT++;if(mode==='ov'&&ROTATE>0&&phaseT>=ROTATE){phaseT=0;phase++;if(phase%2===0)treeIdx++}render()},1000);
+window.addEventListener('resize',fitTree);
+PBC.onState(render);PBC.connect();render();
+})();
+</script>
+</body>
+</html>

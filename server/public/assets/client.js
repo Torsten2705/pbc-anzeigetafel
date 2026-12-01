@@ -95,7 +95,7 @@ const PBC = (() => {
   }
 
   function matchCard(m, admin) {
-    const cls = ['live', 'called', 'confirm'].includes(m.status) ? m.status : '';
+    const cls = (['live', 'called', 'confirm'].includes(m.status) ? m.status : '') + (m.bye ? ' bye' : '');
     const showScore = ['live', 'confirm', 'done'].includes(m.status);
     const pl = k => `<div class="pl ${m.status === 'done' ? (m.winner === k ? 'w' : 'l') : ''}"><span>${esc(name(m.p[k]))}</span><b>${showScore ? m.score[k] : ''}</b></div>`;
     const canEdit = admin && ['ready', 'called', 'live', 'confirm'].includes(m.status);
@@ -124,7 +124,7 @@ const PBC = (() => {
   function link(path) {
     if (!window.PBC_DEMO) return location.origin + path;
     const [p, q] = path.split('?');
-    const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/tafel/': '../' };
+    const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/tafel/': '../' };
     return new URL((map[p] || p.replace(/^\//, '')) + (q ? '?' + q : ''), location.href).href;
   }
 

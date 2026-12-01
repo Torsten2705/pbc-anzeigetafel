@@ -12,6 +12,7 @@ Overlay für OBS.
 | OBS-Overlay | `https://DOMAIN/overlay?tisch=1` | OBS-Browserquelle 1920×1080 |
 | Anzeigetafel | `https://DOMAIN/tafel/` | freies Spiel ohne Turnier |
 | Anmeldung | `https://DOMAIN/anmeldung` | Spieler registrieren sich und melden sich an |
+| Monitore | `https://DOMAIN/monitor` | Monitore im Vereinsheim: Auswahl Tisch 1–6 oder Turnierübersicht (`?tisch=3`, `?ansicht=uebersicht`, `&wechsel=20`) |
 
 ## Turniermodi
 
