@@ -47,7 +47,7 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
 | Turniermodi | **Gruppen + K.-o.** und **Doppel-K.-o. bis zu den letzten 8, danach einfaches K.-o.** (ab 9 Spielern). Zusätzlich einfaches K.-o. |
 | Ergebnisbestätigung | **Beide Spieler bestätigen am Tisch-Tablet** mit ihrem Namen. |
 | Spielernamen | kommen aus dem Turnierbaum bzw. aus der Online-Anmeldung. |
-| Server | **kleiner Mietserver** (Hetzner/netcup, ~4–6 €/Monat), Docker Compose + Caddy (automatisches HTTPS). |
+| Server | **kleiner Mietserver** (Hetzner/netcup, ~5–7 €/Monat), Docker Compose + Caddy (automatisches HTTPS). |
 | Öffentlichkeit | Ergebnisse sind öffentlich einsehbar. Bei der Anmeldung ist Name + Verein öffentlich, Kontakt nur für die Turnierleitung. |
 | Trennung | **Nichts davon gehört ins Repository `thor`** (Arbeitsprojekt). Alles liegt in `pbc-anzeigetafel`. |
 

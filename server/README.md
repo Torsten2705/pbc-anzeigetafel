@@ -45,7 +45,7 @@ vom Tisch nehmen oder einen Tisch sperren (z. B. wenn ein Tablet ausfällt).
 ## Server einrichten (einmalig, ca. 30 Minuten)
 
 1. **Server mieten:** ein kleiner Linux-Server reicht, z. B. bei Hetzner
-   (CX22) oder netcup, ca. 4–6 € im Monat. Betriebssystem: Ubuntu 24.04.
+   (CX22) oder netcup, ca. 5–7 € im Monat. Betriebssystem: Ubuntu 24.04.
 2. **Adresse:** bei eurem Domain-Anbieter einen DNS-Eintrag (A-Record) wie
    `turnier.pbc-gelnhausen.de` auf die IP des Servers setzen. Ohne eigene
    Domain geht auch `IP-mit-Bindestrichen.sslip.io`, z. B. `203-0-113-10.sslip.io`.
