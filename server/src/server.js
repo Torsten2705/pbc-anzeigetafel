@@ -8,6 +8,8 @@ const crypto = require('node:crypto');
 const { WebSocketServer } = require('ws');
 const E = require('./engine');
 const SU = require('./signups');
+const AC = require('./accounts');
+const MAIL = require('./mailer');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
@@ -24,6 +26,7 @@ const STATE_FILE = path.join(DATA_DIR, 'stand.json');
 let state = { current: null, archive: [], signups: [] };
 try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { /* erster Start */ }
 state.signups = state.signups || [];
+state.players = state.players || [];
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 let saveTimer = null;
@@ -102,21 +105,61 @@ function pinOk(ip, pin) {
 function handle(msg, ip) {
   if (msg.t === 'auth') { pinOk(ip, msg.pin); return { t: 'auth', ok: true }; }
 
-  if (msg.t === 'signup') {
+  // ---- Spielerkonten und Online-Anmeldung ----
+  const limit = () => {
     const r = signupRate.get(ip) || { n: 0, since: Date.now() };
     if (Date.now() - r.since > 3600000) { r.n = 0; r.since = Date.now(); }
-    if (++r.n > 20) throw new Error('Zu viele Anmeldungen von diesem Gerät. Bitte später erneut versuchen.');
+    if (++r.n > 30) throw new Error('Zu viele Versuche von diesem Gerät. Bitte später erneut versuchen.');
     signupRate.set(ip, r);
-    const res = SU.register(state.signups, msg);
-    broadcast();
-    return Object.assign({ t: 'signedUp' }, res);
+  };
+  const me = p => ({ player: AC.publicPlayer(p), mine: SU.playerStatus(state.signups, p) });
+  if (msg.t === 'acctRegister' || msg.t === 'acctLogin') {
+    limit();
+    const isNew = msg.t === 'acctRegister';
+    const r = isNew ? AC.register(state.players, msg) : AC.requestLogin(state.players, msg);
+    MAIL.send(Object.assign({ to: r.player.email }, MAIL.templates.code(r.player.name, r.code, isNew)));
+    save();
+    return { t: 'codeSent', email: r.player.email };
   }
-  if (msg.t === 'signupCancel') { SU.cancel(state.signups, msg); broadcast(); return { t: 'ok' }; }
+  if (msg.t === 'acctVerify') {
+    limit();
+    const r = AC.verify(state.players, msg);
+    save();
+    return Object.assign({ t: 'session', token: r.token }, me(r.player));
+  }
+  if (msg.t === 'acctMe') {
+    const p = AC.bySession(state.players, msg.token);
+    if (!p) throw new Error('Bitte erneut anmelden.');
+    return Object.assign({ t: 'me' }, me(p));
+  }
+  if (msg.t === 'acctUpdate') { const p = AC.update(state.players, msg.token, msg); save(); return Object.assign({ t: 'me' }, me(p)); }
+  if (msg.t === 'acctLogout') { AC.logout(state.players, msg.token); save(); return { t: 'ok' }; }
+  if (msg.t === 'signup') {
+    limit();
+    const p = AC.bySession(state.players, msg.token);
+    if (!p) throw new Error('Bitte zuerst registrieren oder anmelden.');
+    const r = SU.register(state.signups, msg, p);
+    MAIL.send(Object.assign({ to: p.email }, MAIL.templates.signedUp(p.name, r.tournament, r.token)));
+    broadcast();
+    return Object.assign({ t: 'signedUp', sid: r.sid, name: r.name }, me(p));
+  }
+  if (msg.t === 'signupCancel') {
+    limit();
+    const p = msg.token && !msg.eid ? AC.bySession(state.players, msg.token) : null;
+    if (msg.token && !msg.eid && !p) throw new Error('Bitte erneut anmelden.');
+    const r = SU.cancel(state.signups, msg, p);
+    if (r.entry.email) MAIL.send(Object.assign({ to: r.entry.email }, MAIL.templates.cancelled(r.entry.name, r.tournament)));
+    broadcast();
+    return p ? Object.assign({ t: 'me' }, me(p)) : { t: 'ok' };
+  }
 
   if (msg.t === 'admin') {
     pinOk(ip, msg.pin);
     const a = msg.a;
     if (a === 'signupDetails') return { t: 'signups', list: SU.adminView(state.signups) };
+    if (a === 'players') return { t: 'players', list: AC.adminView(state.players) };
+    if (a === 'playerDelete') { AC.remove(state.players, msg.id); save(); return { t: 'players', list: AC.adminView(state.players) }; }
+    if (a === 'outbox') return { t: 'outbox', list: MAIL.outbox, configured: MAIL.configured() };
     if (String(a).startsWith('signup')) {
       SU.adminAction(state.signups, msg);
       broadcast();

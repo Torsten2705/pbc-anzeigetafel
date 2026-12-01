@@ -30,19 +30,38 @@ const client = () => new Promise(res => {
     await new Promise(r => setTimeout(r, 20));
   }
   assert.ok(tab.st.current.champion, 'Turnier beendet');
-  // Online-Anmeldung
-  let r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupCreate', cfg: { name: 'Herbstturnier', disc: '9', mode: 'double', max: 2 } });
+  // Spielerkonto und Online-Anmeldung
+  const MAIL = require('../src/mailer');
+  const lastCode = () => MAIL.outbox[0].text.match(/Code lautet: (\d{6})/)[1];
+  let r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupCreate', cfg: { name: 'Herbstturnier', disc: '9', mode: 'double', max: 8 } });
   const sid = r2.list[0].id;
-  assert.strictEqual((await tab.send({ t: 'signup', sid, name: 'Max Muster', consent: false })).t, 'err', 'ohne Einwilligung');
-  const su1 = await tab.send({ t: 'signup', sid, name: 'Max Muster', club: 'PBC', contact: '0170 123', consent: true });
-  assert.strictEqual(su1.t, 'signedUp');
-  assert.strictEqual((await tab.send({ t: 'signup', sid, name: 'max muster', consent: true })).t, 'err', 'doppelt');
+  assert.strictEqual((await tab.send({ t: 'signup', sid, token: 'x' })).t, 'err', 'ohne Konto keine Anmeldung');
+  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'max@example.org', consent: false })).t, 'err', 'ohne Einwilligung');
+  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'kaputt', consent: true })).t, 'err', 'E-Mail pruefen');
+  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'Max@Example.org', phone: '0170 1234567', consent: true })).t, 'codeSent');
+  assert.strictEqual((await tab.send({ t: 'acctVerify', email: 'max@example.org', code: '000000' })).t, 'err', 'falscher Code');
+  const ses = await tab.send({ t: 'acctVerify', email: 'max@example.org', code: lastCode() });
+  assert.strictEqual(ses.t, 'session', JSON.stringify(ses));
+  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'max@example.org', consent: true })).t, 'err', 'Konto existiert');
+  const su1 = await tab.send({ t: 'signup', sid, token: ses.token });
+  assert.strictEqual(su1.t, 'signedUp', JSON.stringify(su1));
+  assert.deepStrictEqual(su1.mine, [sid]);
+  assert.match(MAIL.outbox[0].text, /Abmelde-Code: [0-9A-F]{8}/);
+  assert.strictEqual((await tab.send({ t: 'signup', sid, token: ses.token })).t, 'err', 'keine Doppelanmeldung');
   await new Promise(r => setTimeout(r, 30));
-  assert.strictEqual(tab.st.signups[0].entries[0].contact, undefined, 'Kontakt bleibt privat');
-  assert.strictEqual((await tab.send({ t: 'signupCancel', sid, eid: su1.eid, token: 'FALSCH' })).t, 'err');
-  assert.strictEqual((await tab.send({ t: 'signupCancel', sid, eid: su1.eid, token: su1.token })).t, 'ok');
+  assert.strictEqual(tab.st.signups[0].entries[0].email, undefined, 'E-Mail bleibt privat');
+  r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupDetails' });
+  assert.strictEqual(r2.list[0].entries[0].email, 'max@example.org');
+  assert.strictEqual(r2.list[0].entries[0].phone, '0170 1234567');
+  // zweites Geraet: Anmeldung per Code
+  assert.strictEqual((await lead.send({ t: 'acctLogin', email: 'max@example.org' })).t, 'codeSent');
+  const ses2 = await lead.send({ t: 'acctVerify', email: 'max@example.org', code: lastCode() });
+  assert.deepStrictEqual((await lead.send({ t: 'acctMe', token: ses2.token })).mine, [sid]);
+  const can = await tab.send({ t: 'signupCancel', sid, token: ses.token });
+  assert.deepStrictEqual(can.mine, []);
   r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupAdd', sid, name: 'Erika Beispiel' });
   assert.strictEqual(r2.list[0].entries.length, 1);
+  assert.strictEqual((await lead.send({ t: 'admin', pin: '4711', a: 'players' })).list.length, 1);
   const http = await fetch('http://localhost:3911/api/stand').then(r => r.json());
   assert.strictEqual(http.current.champion, tab.st.current.champion);
   for (const u of ['/', '/leitung', '/tisch', '/overlay', '/tafel/', '/assets/app.css', '/assets/fonts/barlow-latin-400-normal.woff2'])

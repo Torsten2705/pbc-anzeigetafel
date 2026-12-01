@@ -21,7 +21,7 @@ function publicView(list) {
 
 function adminView(list) {
   return list.map(s => Object.assign(publicView([s])[0], {
-    entries: s.entries.map(e => ({ id: e.id, name: e.name, club: e.club, contact: e.contact, at: e.at })),
+    entries: s.entries.map(e => ({ id: e.id, name: e.name, club: e.club, email: e.email || '', phone: e.phone || '', contact: e.contact || '', account: !!e.playerId, at: e.at })),
   }));
 }
 
@@ -40,28 +40,36 @@ function create(list, cfg) {
   return s;
 }
 
-function register(list, msg) {
+// Anmeldung eines registrierten Spielers (Konto aus accounts.js). Pro Konto nur eine Anmeldung je Ausschreibung.
+function register(list, msg, player) {
   const s = list.find(x => x.id === msg.sid);
   if (!s) throw new Error('Diese Ausschreibung gibt es nicht mehr.');
+  if (!player) throw new Error('Bitte zuerst registrieren oder anmelden.');
+  if (s.entries.some(e => e.playerId === player.id)) throw new Error('Du bist für dieses Turnier schon angemeldet.');
   if (!s.open) throw new Error('Die Anmeldung ist geschlossen.');
   if (s.deadline && today() > s.deadline) throw new Error('Der Meldeschluss ist vorbei.');
   if (s.max && s.entries.length >= s.max) throw new Error('Das Teilnehmerfeld ist voll.');
-  if (!msg.consent) throw new Error('Bitte bestätigen, dass dein Name öffentlich angezeigt werden darf.');
-  const name = clean(msg.name, 40);
-  if (name.length < 3 || !/\s/.test(name)) throw new Error('Bitte Vor- und Nachnamen eintragen.');
-  if (s.entries.some(e => e.name.toLowerCase() === name.toLowerCase())) throw new Error(`„${name}“ ist schon angemeldet.`);
+  if (s.entries.some(e => e.name.toLowerCase() === player.name.toLowerCase())) throw new Error(`„${player.name}“ ist schon angemeldet.`);
   const token = crypto.randomBytes(4).toString('hex').toUpperCase();
-  const e = { id: 'e' + crypto.randomBytes(5).toString('hex'), name, club: clean(msg.club, 60), contact: clean(msg.contact, 80), tokenHash: hash(token), at: Date.now() };
+  const e = { id: 'e' + crypto.randomBytes(5).toString('hex'), playerId: player.id, name: player.name, club: player.club || '',
+    email: player.email, phone: player.phone || '', tokenHash: hash(token), at: Date.now() };
   s.entries.push(e);
-  return { sid: s.id, eid: e.id, token, name };
+  return { sid: s.id, eid: e.id, token, name: e.name, tournament: s };
 }
 
-function cancel(list, msg) {
+// Abmelden: angemeldet über das eigene Konto, oder mit dem Abmelde-Code aus der E-Mail
+function cancel(list, msg, player) {
   const s = list.find(x => x.id === msg.sid);
-  const e = s && s.entries.find(x => x.id === msg.eid);
+  if (!s) throw new Error('Diese Ausschreibung gibt es nicht mehr.');
+  let e;
+  if (player) e = s.entries.find(x => x.playerId === player.id);
+  else {
+    e = s.entries.find(x => x.id === msg.eid);
+    if (e && hash(String(msg.token || '').toUpperCase().trim()) !== e.tokenHash) throw new Error('Der Abmelde-Code stimmt nicht.');
+  }
   if (!e) throw new Error('Diese Anmeldung gibt es nicht mehr.');
-  if (hash(String(msg.token || '').toUpperCase().trim()) !== e.tokenHash) throw new Error('Der Abmelde-Code stimmt nicht.');
   s.entries = s.entries.filter(x => x !== e);
+  return { tournament: s, entry: e };
 }
 
 function adminAction(list, a) {
@@ -75,7 +83,7 @@ function adminAction(list, a) {
       const name = clean(a.name, 40);
       if (!name) throw new Error('Bitte einen Namen eintragen.');
       if (s.entries.some(e => e.name.toLowerCase() === name.toLowerCase())) throw new Error(`„${name}“ ist schon angemeldet.`);
-      s.entries.push({ id: 'e' + crypto.randomBytes(5).toString('hex'), name, club: clean(a.club, 60), contact: '', tokenHash: '', at: Date.now() });
+      s.entries.push({ id: 'e' + crypto.randomBytes(5).toString('hex'), playerId: null, name, club: clean(a.club, 60), email: clean(a.email, 120), phone: clean(a.phone, 30), tokenHash: '', at: Date.now() });
       break;
     }
     case 'signupDelete': list.splice(list.indexOf(s), 1); break;
@@ -83,4 +91,8 @@ function adminAction(list, a) {
   }
 }
 
-module.exports = { publicView, adminView, register, cancel, adminAction, isOpen };
+function playerStatus(list, player) {
+  return player ? list.filter(s => s.entries.some(e => e.playerId === player.id)).map(s => s.id) : [];
+}
+
+module.exports = { publicView, adminView, register, cancel, adminAction, isOpen, playerStatus };

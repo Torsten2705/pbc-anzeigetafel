@@ -16,9 +16,10 @@
 .facts span.open{border-color:var(--live);color:var(--live)}
 .facts span.closed{border-color:var(--bad);color:var(--bad)}
 .info{white-space:pre-line;color:var(--muted);margin:0}
-form{display:grid;gap:12px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:14px}
+form,.panel{display:grid;gap:12px}
 .field{display:grid;gap:5px}
 .in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-weight:600;font-size:16px}
+.in.code{font:800 30px var(--f-display);letter-spacing:.3em;text-align:center;max-width:260px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:600px){.two{grid-template-columns:1fr}}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
@@ -26,8 +27,17 @@ form{display:grid;gap:12px;background:rgba(0,0,0,.2);border:1px solid var(--line
 .list{columns:2 220px;column-gap:24px;margin:0;padding-left:1.4em}
 .list li{padding:2px 0;break-inside:avoid}
 .list small{color:var(--muted)}
-.ok{background:color-mix(in srgb,var(--live) 15%,var(--panel));border:1px solid var(--live);border-radius:12px;padding:14px;display:grid;gap:6px}
-.code{font:800 26px var(--f-display);letter-spacing:.12em}
+.list li.me{color:var(--live);font-weight:700}
+.ok{background:color-mix(in srgb,var(--live) 15%,var(--panel));border:1px solid var(--live);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ok b{font-size:17px}
+.acct{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.acct .who{font-weight:700;font-size:18px}
+.acct .who small{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+.big{font:800 20px var(--f-display);text-transform:uppercase;padding:13px 20px}
+.mail{background:#fff;color:#14213d;border-radius:12px;padding:14px 16px;white-space:pre-line;font-size:14px;border-left:6px solid var(--warn)}
+.mail b{display:block;margin-bottom:4px}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.linkbtn{background:none;border:0;color:#8cc4ff;text-decoration:underline;padding:0;font-weight:600}
 </style>
 </head>
 <body>
@@ -37,62 +47,107 @@ form{display:grid;gap:12px;background:rgba(0,0,0,.2);border:1px solid var(--line
   <span class="sp"></span>
   <a class="conn" href="/" style="color:inherit">Ergebnisse →</a>
 </header>
-<main class="page" id="main"><p class="empty">Lade Ausschreibungen…</p></main>
+<main class="page">
+  <section class="box" id="acct"></section>
+  <div id="events" style="display:grid;gap:20px"><p class="empty">Lade Ausschreibungen…</p></div>
+</main>
 <script src="/assets/client.js"></script>
 <script>
 (function(){
-const main=document.getElementById('main');
-const mine=()=>{try{return JSON.parse(PBC.store.get('meldungen')||'[]')}catch(e){return []}};
-const saveMine=l=>PBC.store.set('meldungen',JSON.stringify(l));
-let notice={},drafts={};
+const $=s=>document.querySelector(s),acct=$('#acct'),events=$('#events');
+const A={token:PBC.store.get('session')||'',player:null,mine:[],mode:'register',step:'form',email:'',err:'',mail:null,draft:{},busy:false,notice:{}};
 const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const esc=PBC.esc;
+
+function setSession(r){if(r.token){A.token=r.token;PBC.store.set('session',r.token)}A.player=r.player;A.mine=r.mine||[];A.step='form';A.err='';}
+async function call(msg){A.busy=true;A.err='';renderAcct();try{const r=await PBC.send(msg);if(r.demoMail)A.mail=r.demoMail;return r}catch(e){A.err=e.message;return null}finally{A.busy=false;renderAcct()}}
+
+function renderAcct(){
+  if(A.player){
+    acct.innerHTML=`<div class="acct"><div class="who">Angemeldet als ${esc(A.player.name)}<small>${esc(A.player.email)}${A.player.phone?' · '+esc(A.player.phone):''}${A.player.club?' · '+esc(A.player.club):''}</small></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-a="edit">Telefon/Verein ändern</button><button class="btn ghost small" data-a="logout">Auf diesem Gerät abmelden</button></div></div>
+      ${A.edit?`<form id="f-edit" style="margin-top:12px"><div class="two"><div class="field"><label class="lbl" for="e-phone">Telefon (optional)</label><input class="in" id="e-phone" name="phone" inputmode="tel" value="${esc(A.player.phone||'')}"></div><div class="field"><label class="lbl" for="e-club">Verein (optional)</label><input class="in" id="e-club" name="club" value="${esc(A.player.club||'')}"></div></div><div><button class="btn light" type="submit">Speichern</button></div></form>`:''}
+      ${A.err?`<div class="err">${esc(A.err)}</div>`:''}${mailBox()}`;
+    return;
+  }
+  const tabs=`<div class="tabs"><button data-mode="register" aria-pressed="${A.mode==='register'}">Neu hier? Registrieren</button><button data-mode="login" aria-pressed="${A.mode==='login'}">Ich habe schon ein Konto</button></div>`;
+  let body='';
+  if(A.step==='code'){
+    body=`<form id="f-code" class="panel"><p style="margin:0">Wir haben dir einen <b>6-stelligen Code</b> an <b>${esc(A.email)}</b> geschickt. Bitte hier eingeben.</p>
+      <input class="in code" id="c-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn light" type="submit" ${A.busy?'disabled':''}>Bestätigen</button><button class="linkbtn" type="button" data-a="resend">Code erneut senden</button><button class="linkbtn" type="button" data-a="back">Andere E-Mail-Adresse</button></div>
+      <p class="hint">Keine Mail bekommen? Bitte auch im Spam-Ordner nachsehen. Der Code ist 15 Minuten gültig.</p></form>`;
+  }else if(A.mode==='register'){
+    const d=A.draft;
+    body=`<form id="f-reg" class="panel"><p class="hint">Einmal registrieren, danach meldest du dich für jedes Turnier mit einem Tipp an. Ein Passwort brauchst du nicht.</p>
+      <div class="two"><div class="field"><label class="lbl" for="r-name">Vor- und Nachname</label><input class="in" id="r-name" name="name" autocomplete="name" required maxlength="40" value="${esc(d.name||'')}"></div>
+      <div class="field"><label class="lbl" for="r-club">Verein (optional)</label><input class="in" id="r-club" name="club" maxlength="60" value="${esc(d.club||'')}"></div></div>
+      <div class="two"><div class="field"><label class="lbl" for="r-email">E-Mail-Adresse</label><input class="in" id="r-email" name="email" type="email" autocomplete="email" required value="${esc(d.email||'')}"></div>
+      <div class="field"><label class="lbl" for="r-phone">Telefon (optional, für kurzfristige Änderungen)</label><input class="in" id="r-phone" name="phone" type="tel" autocomplete="tel" value="${esc(d.phone||'')}"></div></div>
+      <label class="consent"><input type="checkbox" id="r-consent" name="consent" required ${d.consent?'checked':''}> Ich bin einverstanden, dass mein Name in Teilnehmerlisten, Turnierbäumen und Ergebnissen öffentlich angezeigt wird. E-Mail-Adresse und Telefonnummer sieht nur die Turnierleitung, um mich bei Änderungen zu erreichen.</label>
+      <div><button class="btn light big" type="submit" ${A.busy?'disabled':''}>Registrieren</button></div></form>`;
+  }else{
+    body=`<form id="f-login" class="panel"><p class="hint">Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Code, mit dem du dich auf diesem Gerät anmeldest.</p>
+      <div class="field" style="max-width:420px"><label class="lbl" for="l-email">E-Mail-Adresse</label><input class="in" id="l-email" name="email" type="email" autocomplete="email" required value="${esc(A.email||'')}"></div>
+      <div><button class="btn light" type="submit" ${A.busy?'disabled':''}>Code anfordern</button></div></form>`;
+  }
+  acct.innerHTML=`<div class="h2" style="font-size:22px;margin-bottom:10px">Dein Spielerkonto</div>${A.step==='code'?'':tabs}<div style="margin-top:12px;display:grid;gap:12px">${body}${A.err?`<div class="err">${esc(A.err)}</div>`:''}${mailBox()}</div>`;
+}
+function mailBox(){return A.mail?`<div class="mail"><b>Demo: Diese E-Mail würde an ${esc(A.mail.to)} verschickt</b>Betreff: ${esc(A.mail.subject)}\n\n${esc(A.mail.text)}</div>`:''}
 
 function ev(s){
-  const my=mine().filter(m=>m.sid===s.id&&s.entries.some(e=>e.id===m.eid));
-  const n=notice[s.id]||{};const d=drafts[s.id]||{};
-  return `<section class="box ev" id="${s.id}">
-    <div><div class="h2">${PBC.esc(s.name)}</div></div>
-    <div class="facts">${s.date?`<span>${fmt(s.date)}${s.time?' · '+PBC.esc(s.time)+' Uhr':''}</span>`:''}<span>${PBC.discName(s.disc)}</span><span>${PBC.modeName(s.mode)}</span>${s.fee?`<span>Startgeld ${PBC.esc(s.fee)}</span>`:''}
+  const n=A.notice[s.id]||{};const mine=A.mine.includes(s.id);
+  let action='';
+  if(mine)action=`<div class="ok"><b>✓ Du bist angemeldet</b><button class="btn bad small" data-cancel="${s.id}">${n.sure?'Wirklich abmelden? Nochmal tippen':'Wieder abmelden'}</button></div>`;
+  else if(!s.accepting)action='';
+  else if(A.player)action=`<div><button class="btn light big" data-signup="${s.id}">Jetzt anmelden als ${esc(A.player.name)}</button></div>`;
+  else action=`<p class="hint">Zum Anmelden bitte oben registrieren oder mit deinem Konto anmelden.</p>`;
+  return `<section class="box ev">
+    <div class="h2">${esc(s.name)}</div>
+    <div class="facts">${s.date?`<span>${fmt(s.date)}${s.time?' · '+esc(s.time)+' Uhr':''}</span>`:''}<span>${PBC.discName(s.disc)}</span><span>${PBC.modeName(s.mode)}</span>${s.fee?`<span>Startgeld ${esc(s.fee)}</span>`:''}
       ${s.deadline?`<span>Meldeschluss ${fmt(s.deadline)}</span>`:''}<span class="${s.accepting?'open':'closed'}">${s.accepting?'Anmeldung offen':'Anmeldung geschlossen'}</span></div>
-    ${s.info?`<p class="info">${PBC.esc(s.info)}</p>`:''}
-    ${my.map(m=>`<div class="ok"><b>Du bist angemeldet: ${PBC.esc(m.name)}</b><span class="meta">Dein Abmelde-Code: <span class="code">${PBC.esc(m.token)}</span> Bitte notieren, falls du dich von einem anderen Gerät abmelden willst.</span>
-      <div><button class="btn bad small" data-cancel="${m.eid}" data-sid="${s.id}">Wieder abmelden</button></div></div>`).join('')}
-    ${n.err?`<div class="err">${PBC.esc(n.err)}</div>`:''}
-    ${s.accepting?`<form data-sid="${s.id}">
-      <div class="two"><div class="field"><label class="lbl" for="n-${s.id}">Vor- und Nachname</label><input class="in" id="n-${s.id}" name="name" autocomplete="name" required maxlength="40" value="${PBC.esc(d.name||'')}"></div>
-      <div class="field"><label class="lbl" for="c-${s.id}">Verein (optional)</label><input class="in" id="c-${s.id}" name="club" maxlength="60" value="${PBC.esc(d.club||'')}"></div></div>
-      <div class="field"><label class="lbl" for="k-${s.id}">Telefon oder E-Mail (optional, sieht nur die Turnierleitung)</label><input class="in" id="k-${s.id}" name="contact" maxlength="80" value="${PBC.esc(d.contact||'')}"></div>
-      <label class="consent"><input type="checkbox" name="consent" required ${d.consent?'checked':''}> Ich bin einverstanden, dass mein Name in der Teilnehmerliste, im Turnierbaum und in den Ergebnissen öffentlich angezeigt wird.</label>
-      <button class="btn light" type="submit" style="font:800 20px var(--f-display);text-transform:uppercase;padding:12px">Jetzt anmelden</button></form>`:''}
+    ${s.info?`<p class="info">${esc(s.info)}</p>`:''}
+    ${action}${n.err?`<div class="err">${esc(n.err)}</div>`:''}
     <div><div class="lbl" style="margin-bottom:6px">Angemeldet: ${s.entries.length}${s.max?' von '+s.max:''}</div>
-      ${s.entries.length?`<ol class="list">${s.entries.map(e=>`<li>${PBC.esc(e.name)}${e.club?` <small>· ${PBC.esc(e.club)}</small>`:''}</li>`).join('')}</ol>`:'<p class="empty" style="padding:0">Noch niemand angemeldet. Sei der Erste!</p>'}
-      ${s.entries.length?`<details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Mit Abmelde-Code abmelden</summary><div class="two" style="margin-top:8px"><select class="in" id="cx-${s.id}">${s.entries.map(e=>`<option value="${e.id}">${PBC.esc(e.name)}</option>`).join('')}</select><input class="in" id="ct-${s.id}" placeholder="Abmelde-Code" autocapitalize="characters"></div><button class="btn bad small" style="margin-top:8px" data-codecancel="${s.id}">Abmelden</button></details>`:''}</div>
+      ${s.entries.length?`<ol class="list">${s.entries.map(e=>`<li class="${A.player&&mine&&e.name===A.player.name?'me':''}">${esc(e.name)}${e.club?` <small>· ${esc(e.club)}</small>`:''}</li>`).join('')}</ol>`:'<p class="empty" style="padding:0">Noch niemand angemeldet.</p>'}</div>
   </section>`;
 }
-function render(){
+function renderEvents(){
   const s=PBC.state;if(!s)return;
-  const act=document.activeElement,fid=act&&act.id;
   const list=s.signups||[];
-  main.innerHTML=list.length?list.map(ev).join(''):'<section class="box"><div class="h2">Gerade keine Ausschreibung</div><p class="meta">Sobald ein Turnier ausgeschrieben ist, kannst du dich hier anmelden.</p></section>';
-  if(fid){const n=document.getElementById(fid);if(n)n.focus()}
+  events.innerHTML=list.length?list.map(ev).join(''):'<section class="box"><div class="h2">Gerade keine Ausschreibung</div><p class="meta">Sobald ein Turnier ausgeschrieben ist, kannst du dich hier anmelden.</p></section>';
 }
-main.addEventListener('input',e=>{const f=e.target.closest('form');if(!f)return;const sid=f.dataset.sid;drafts[sid]=drafts[sid]||{};drafts[sid][e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value});
-main.addEventListener('change',e=>{const f=e.target.closest('form');if(f&&e.target.type==='checkbox'){const sid=f.dataset.sid;drafts[sid]=drafts[sid]||{};drafts[sid].consent=e.target.checked}});
-main.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,sid=f.dataset.sid,fd=new FormData(f);
-  try{const r=await PBC.send({t:'signup',sid,name:fd.get('name'),club:fd.get('club'),contact:fd.get('contact'),consent:!!fd.get('consent')});
-    const l=mine();l.push({sid:r.sid,eid:r.eid,token:r.token,name:r.name});saveMine(l);notice[sid]={};drafts[sid]={};render();
-  }catch(err){notice[sid]={err:err.message};render()}
+const render=()=>{renderAcct();renderEvents()};
+
+acct.addEventListener('input',e=>{const f=e.target.closest('#f-reg');if(f){A.draft[e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value}});
+acct.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,fd=new FormData(f);
+  if(f.id==='f-reg'){A.email=String(fd.get('email')||'').trim();const r=await call({t:'acctRegister',name:fd.get('name'),club:fd.get('club'),email:A.email,phone:fd.get('phone'),consent:!!fd.get('consent')});if(r){A.step='code';A.email=r.email;renderAcct()}}
+  if(f.id==='f-login'){A.email=String(fd.get('email')||'').trim();const r=await call({t:'acctLogin',email:A.email});if(r){A.step='code';A.email=r.email;renderAcct()}}
+  if(f.id==='f-code'){const r=await call({t:'acctVerify',email:A.email,code:fd.get('code')});if(r){setSession(r);A.mail=null;A.draft={};render()}}
+  if(f.id==='f-edit'){const r=await call({t:'acctUpdate',token:A.token,phone:fd.get('phone'),club:fd.get('club')});if(r){A.player=r.player;A.edit=false;render()}}
 });
-main.addEventListener('click',async e=>{
-  const cc=e.target.closest('[data-codecancel]');
-  if(cc){const sid=cc.dataset.codecancel;try{await PBC.send({t:'signupCancel',sid,eid:document.getElementById('cx-'+sid).value,token:document.getElementById('ct-'+sid).value});notice[sid]={};render()}catch(err){notice[sid]={err:err.message};render()}return}
-  const b=e.target.closest('[data-cancel]');if(!b)return;
-  const m=mine().find(x=>x.eid===b.dataset.cancel);if(!m)return;
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich abmelden? Nochmal tippen';return}
-  try{await PBC.send({t:'signupCancel',sid:m.sid,eid:m.eid,token:m.token});saveMine(mine().filter(x=>x.eid!==m.eid));render()}catch(err){notice[m.sid]={err:err.message};render()}
+acct.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode){A.mode=b.dataset.mode;A.err='';A.mail=null;renderAcct();return}
+  const a=b.dataset.a;
+  if(a==='back'){A.step='form';A.err='';A.mail=null;renderAcct()}
+  if(a==='resend'){await call({t:'acctLogin',email:A.email}).then(r=>r||call({t:'acctRegister',...A.draft,email:A.email}))}
+  if(a==='edit'){A.edit=!A.edit;renderAcct()}
+  if(a==='logout'){await call({t:'acctLogout',token:A.token});A.token='';A.player=null;A.mine=[];PBC.store.set('session','');A.step='form';A.mode='login';render()}
 });
-PBC.onState(render);PBC.connect();
+events.addEventListener('click',async e=>{
+  const s=e.target.closest('[data-signup]'),c=e.target.closest('[data-cancel]');
+  if(s){const sid=s.dataset.signup;s.disabled=true;try{const r=await PBC.send({t:'signup',sid,token:A.token});A.mine=r.mine;if(r.demoMail)A.mail=r.demoMail;A.notice[sid]={}}catch(err){A.notice[sid]={err:err.message}}render()}
+  if(c){const sid=c.dataset.cancel;const n=A.notice[sid]||{};if(!n.sure){A.notice[sid]={sure:true};renderEvents();return}
+    try{const r=await PBC.send({t:'signupCancel',sid,token:A.token});A.mine=r.mine||[];if(r.demoMail)A.mail=r.demoMail;A.notice[sid]={}}catch(err){A.notice[sid]={err:err.message}}render()}
+});
+async function restore(){if(!A.token){render();return}try{const r=await PBC.send({t:'acctMe',token:A.token});A.player=r.player;A.mine=r.mine}catch(e){A.token='';PBC.store.set('session','')}render()}
+let first=true;
+PBC.onConnection(on=>{if(on&&first){first=false;setTimeout(restore,0)}});
+PBC.onState(()=>{renderEvents()});
+PBC.connect();render();
+if(PBC.demo)setTimeout(()=>{if(first){first=false;restore()}},50);
 })();
 </script>
 </body>

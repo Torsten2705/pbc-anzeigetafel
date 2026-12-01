@@ -98,6 +98,22 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 01.12.2026: Spielerkonten und Leitstand
+
+- **Spielerkonten** (`server/src/accounts.js`): Registrierung mit Name, E-Mail (Pflicht),
+  Telefon und Verein (optional), Bestätigung per 6-stelligem Mail-Code, kein Passwort,
+  Gerät merkt sich die Sitzung, Anmeldung auf neuem Gerät per Mail-Code.
+- **Online-Anmeldung:** nur mit Konto, ein Tipp pro Turnier, **pro Konto nur eine
+  Anmeldung je Turnier**, Bestätigungsmail mit Abmelde-Code, Abmelden per Tipp.
+- **Mailversand** (`server/src/mailer.js`, nodemailer): SMTP über `.env` (`SMTP_*`,
+  `MAIL_FROM`). **Zugangsdaten fehlen noch** (Vorstand klärt Mailserver). Ohne SMTP
+  landen Mails im „Postausgang“ der Turnierleitung. In der Demo wird die Mail angezeigt.
+- **Turnierleitung als Leitstand für den Laptop:** Seitenleiste, Kennzahlen, Tische,
+  „Als Nächstes“, „Zuletzt beendet“, Turnierbaum/Gruppen/Alle Spiele mit Spielersuche;
+  neuer Bereich „Spieler & Kontakte“ (E-Mail, Telefon, Listen kopieren, Postausgang);
+  Anmeldungen zeigen E-Mail und Telefon, Nachmeldung mit optionaler E-Mail/Telefon.
+- Abhängigkeiten aktualisiert (ws 8.23.0, nodemailer 10.6.0), `npm audit` ohne Befund.
+
 ## Offene Punkte / nächste Schritte
 
 1. **Mietserver einrichten** (Anleitung in `server/README.md`), Domain oder

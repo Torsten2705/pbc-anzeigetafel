@@ -11,6 +11,7 @@ Overlay für OBS.
 | Tisch-Tablet | `https://DOMAIN/tisch?nr=1` … `?nr=6` | Tablet am jeweiligen Tisch |
 | OBS-Overlay | `https://DOMAIN/overlay?tisch=1` | OBS-Browserquelle 1920×1080 |
 | Anzeigetafel | `https://DOMAIN/tafel/` | freies Spiel ohne Turnier |
+| Anmeldung | `https://DOMAIN/anmeldung` | Spieler registrieren sich und melden sich an |
 
 ## Turniermodi
 
@@ -26,6 +27,19 @@ Overlay für OBS.
 
 Freilose werden gleichmäßig verteilt. Ein Spieler bekommt nie zwei Tische
 gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
+
+## Spielerkonten und Anmeldung
+
+- Beim ersten Mal registriert sich ein Spieler mit Name, E-Mail (Pflicht) und
+  Telefon (optional). Er bekommt einen 6-stelligen Code per E-Mail und bestätigt
+  damit seine Adresse. Ein Passwort gibt es nicht.
+- Danach meldet er sich für jedes Turnier mit einem Tipp an. Pro Konto ist nur
+  eine Anmeldung je Turnier möglich. Er bekommt eine Bestätigung mit Abmelde-Code.
+- Auf einem neuen Gerät: E-Mail eingeben, Code kommt per Mail.
+- Die Turnierleitung sieht unter „Anmeldungen“ und „Spieler & Kontakte“ E-Mail und
+  Telefon, kann Listen kopieren und Spieler ohne E-Mail nachmelden.
+- Mailversand über SMTP (`SMTP_*` in `.env`). Ohne Mailserver landen die Mails im
+  „Postausgang“ der Turnierleitung.
 
 ## Ablauf am Turniertag
 
