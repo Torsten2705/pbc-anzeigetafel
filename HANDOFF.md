@@ -113,6 +113,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   neuer Bereich „Spieler & Kontakte“ (E-Mail, Telefon, Listen kopieren, Postausgang);
   Anmeldungen zeigen E-Mail und Telefon, Nachmeldung mit optionaler E-Mail/Telefon.
 - Abhängigkeiten aktualisiert (ws 8.23.0, nodemailer 10.6.0), `npm audit` ohne Befund.
+- **Anzeigetafel und Tisch-Tablet füllen jetzt jeden Bildschirm** (nicht mehr fest 4:3):
+  Maßeinheit `--u = min(1cqw, 1.3333cqh)` statt `cqw`, Bühne `100vw × 100dvh`.
+  Größere Spielstände. Getestet bei 1280×690, 1024×768, 1920×1000.
+- Präsentation (14 Folien) und PDF aktualisiert: Anmeldung mit Konto, Leitstand, Ligaspieltag.
 
 ## Offene Punkte / nächste Schritte
 
