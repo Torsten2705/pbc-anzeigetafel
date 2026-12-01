@@ -1,6 +1,6 @@
 # Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
 
-Stand: 30.11.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Stand: 01.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
 Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
 weitergehen kann.
 
@@ -126,6 +126,14 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
    Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
    Server: kleiner VPS, ca. 5–7 €/Monat (Hetzner CX23, netcup).
+   Empfehlung: Hetzner CX23 + Backup (~7 €), auf den Verein bestellen, AV-Vertrag
+   abschließen; Ausweichlösung netcup, falls Hetzner Neukunden einschränkt.
+9. **Später (vom Nutzer zurückgestellt):** Vereinswebseite auf demselben Server
+   (WordPress oder schlanke Seite im App-Design, mit Live-Ergebnissen, Anmeldung und
+   YouTube-Livestreams per Zwei-Klick-Lösung). Dafür Caddy zentral vor alle Projekte
+   stellen. Vorher klären: bestehende Webseite/Anbieter, wer pflegt, Vereins-E-Mails
+   über die Domain (Mail-DNS-Einträge nicht anfassen), YouTube-Kanal.
+   Thor und private Projekte gehören nicht auf den Vereinsserver.
 
 ## Arbeitsweise mit dem Nutzer
 
