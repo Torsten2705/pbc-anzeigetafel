@@ -30,6 +30,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
 | Präsentation für den Vorstand (13 Folien) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
+| Entwurf Ligaspieltag (Claude-Artifact) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
@@ -116,6 +117,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
    und Spielbericht. Offen: Datenquelle (ClubCloud? CueScore? PDF?), Spielmodus je Klasse
    (Spielberichtsbogen), Erlaubnis/Schnittstelle beim Verband. Mehrere Heimspiele am selben
    Abend müssen sich die 6 Tische teilen.
+   Bekannt: Mannschaften von Oberliga bis Bezirksliga; Spielplan steht auf der HPBV-Seite
+   (aus der Claude-Umgebung nicht erreichbar). Ligaspiel = 8 Partien in 2 Durchgängen:
+   14.1, 8-Ball, 10-Ball, 9-Ball, 14.1, 8-Ball, 9-Ball, 10-Ball. Ausspielziele je Klasse,
+   Paarungsregeln und Wertung noch offen.
 8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
    Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
    Server: kleiner VPS, ca. 5–7 €/Monat (Hetzner CX23, netcup).
