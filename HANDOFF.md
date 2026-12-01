@@ -110,6 +110,15 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
    Ligaspieltage (Mannschaften), Check-in am Turniertag, Setzliste,
    Ergebnis-Korrektur bereits beendeter Spiele, mehrere Turniere gleichzeitig.
 6. Overlay und Tablets im Vereins-WLAN mit echten Geräten testen.
+7. **Ligaspieltage (gewünscht, noch nicht gebaut):** Der Verein hat Mannschaften in
+   allen Klassen des HPBV. Spielplan mit Terminen, Heim und Gast soll in die App, der
+   Spielführer wählt nur die Begegnung, stellt auf, Partien gehen an die Tische, Gesamtstand
+   und Spielbericht. Offen: Datenquelle (ClubCloud? CueScore? PDF?), Spielmodus je Klasse
+   (Spielberichtsbogen), Erlaubnis/Schnittstelle beim Verband. Mehrere Heimspiele am selben
+   Abend müssen sich die 6 Tische teilen.
+8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
+   Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
+   Server: kleiner VPS, ca. 5–7 €/Monat (Hetzner CX23, netcup).
 
 ## Arbeitsweise mit dem Nutzer
 
