@@ -119,7 +119,8 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
    Abend müssen sich die 6 Tische teilen.
    Bekannt: Mannschaften von Oberliga bis Bezirksliga; Spielplan steht auf der HPBV-Seite
    (aus der Claude-Umgebung nicht erreichbar). Ligaspiel = 8 Partien in 2 Durchgängen:
-   14.1, 8-Ball, 10-Ball, 9-Ball, 14.1, 8-Ball, 9-Ball, 10-Ball. Ausspielziele je Klasse,
+   14.1, 8-Ball, 10-Ball, 9-Ball, 14.1, 8-Ball, 9-Ball, 10-Ball. **Erst der 1. Durchgang
+   wird aufgestellt und gespielt, danach der 2.** Ausspielziele je Klasse,
    Paarungsregeln und Wertung noch offen.
 8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
    Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
