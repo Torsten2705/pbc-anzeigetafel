@@ -69,6 +69,9 @@ chmod +x /etc/cron.daily/pbc-sicherung
 echo "== Starten"
 docker compose up -d --build
 
+echo "== Automatische nächtliche Updates (mit Tests und automatischem Zurücksetzen)"
+bash "$DIR/server/install-auto-update.sh" >/dev/null || echo "   Konnte nicht eingerichtet werden, später: $DIR/server/install-auto-update.sh"
+
 env_get() { grep -m1 "^$1=" .env | cut -d= -f2-; }
 DOMAIN=$(env_get DOMAIN); ADMIN_PIN=$(env_get ADMIN_PIN)
 echo

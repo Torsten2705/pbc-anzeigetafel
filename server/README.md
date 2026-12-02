@@ -80,12 +80,21 @@ vom Tisch nehmen oder einen Tisch sperren (z. B. wenn ein Tablet ausfällt).
 
 ## Aktualisieren
 
+**Automatisch (empfohlen):** Einmal einschalten mit
+```
+sudo /opt/pbc-anzeigetafel/server/install-auto-update.sh
+```
+Danach prüft der Server jede Nacht (3:17 Uhr UTC), ob es auf GitHub eine neue Version gibt.
+Er testet sie zuerst (`npm test` in einem Node-Container) und übernimmt sie nur, wenn alle
+Tests bestehen. Läuft gerade ein Spiel an einem Tisch, wird verschoben. Startet die neue
+Version nicht, geht er automatisch auf die alte zurück und versucht diese Version nicht noch
+einmal. Protokoll: `tail -n 30 /var/log/pbc-update.log`. Ausschalten: `sudo rm /etc/cron.d/pbc-update`.
+Sofort von Hand anstoßen: `sudo /opt/pbc-anzeigetafel/server/auto-update.sh`.
+
+**Von Hand:**
 ```
 cd /opt/pbc-anzeigetafel && git pull && cd server && docker compose up -d --build
 ```
-
-Der Turnierstand liegt in `server/data/stand.json` und bleibt bei Updates
-erhalten. Jede Nacht kommt eine Kopie nach `server/sicherung/` (14 Tage).
 
 ## Tablets einrichten
 

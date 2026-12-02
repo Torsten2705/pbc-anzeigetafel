@@ -104,6 +104,18 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 02.12.2026: Automatische Updates
+
+- `server/auto-update.sh` + `server/install-auto-update.sh` (cron `/etc/cron.d/pbc-update`, 3:17 UTC):
+  holt `main`, verschiebt bei laufendem Spiel (`called/live/confirm` in `stand.json`), testet in
+  `node:22-alpine` (`npm ci && npm test` im git-worktree), übernimmt per fast-forward, baut neu,
+  prüft `/health` im Container; sonst Rückkehr zur alten Version und Merker
+  `/var/lib/pbc-update-fehlgeschlagen`. Lokale Code-Änderungen auf dem Server blockieren das Update.
+  Logik mit Schein-Docker getestet (keine neue Version, Spiel läuft, Tests rot, Start scheitert,
+  Rückkehr, Merker). **Auf dem echten Server noch einmal einschalten** (SSH-Schlüssel nur auf dem Mac):
+  `ssh -i ~/.ssh/id_ed25519_pbc root@5.222.78.197 "cd /opt/pbc-anzeigetafel && git pull && cd server && docker compose up -d --build && ./install-auto-update.sh"`
+- `setup-server.sh` schaltet die automatischen Updates bei neuen Servern gleich mit ein.
+
 ## Stand 02.12.2026: Livestream-Seite
 
 - **Ziel:** 4 Tische mit Webcam per OBS auf YouTube streamen (eine OBS-Instanz je Tisch,
