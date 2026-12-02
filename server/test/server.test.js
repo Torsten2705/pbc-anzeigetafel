@@ -30,6 +30,22 @@ const client = () => new Promise(res => {
     await new Promise(r => setTimeout(r, 20));
   }
   assert.ok(tab.st.current.champion, 'Turnier beendet');
+  // 14.1 endlos über das Tisch-Tablet: Punkte, Aufnahmen und Höchstserie kommen zurück
+  assert.strictEqual((await lead.send({ t: 'admin', pin: '4711', a: 'create', cfg: { name: '14.1', mode: 'ko', disc: '14.1', race: 20, tables: 1, players: ['X', 'Y'] } })).t, 'ok');
+  await new Promise(r => setTimeout(r, 30));
+  { const m0 = Object.values(tab.st.current.matches)[0], b = { t: 'table', table: m0.table, id: m0.id };
+    await tab.send({ ...b, a: 'lag', k: 0 });
+    await tab.send({ ...b, a: 'miss', n: 10 });      // 5 Kugeln, dann Fehler
+    await tab.send({ ...b, a: 'pot', n: 1 });        // Gegner 9, Neuaufbau
+    assert.strictEqual((await tab.send({ ...b, a: 'pot', n: 99 })).t, 'err', 'ungültige Kugelzahl');
+    await tab.send({ ...b, a: 'pot', n: 4 });        // +11 = 20, Ziel erreicht
+    await new Promise(r => setTimeout(r, 20));
+    assert.strictEqual(tab.st.current.matches[m0.id].status, 'confirm');
+    await tab.send({ ...b, a: 'confirm', k: 0 }); await tab.send({ ...b, a: 'confirm', k: 1 });
+    await new Promise(r => setTimeout(r, 20));
+    const m = tab.st.current.matches[m0.id];
+    assert.deepStrictEqual([m.score, m.inn, m.hs], [[5, 20], [1, 1], [5, 20]]);
+    assert.strictEqual(tab.st.current.champion, m.p[1]); }
   // Spielerkonto und Online-Anmeldung
   const MAIL = require('../src/mailer');
   const lastCode = () => MAIL.outbox[0].text.match(/Code lautet: (\d{6})/)[1];

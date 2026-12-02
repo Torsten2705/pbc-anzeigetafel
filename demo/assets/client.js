@@ -38,7 +38,11 @@ const PBC = (() => {
     pending: 'wartet', ready: 'wartet auf Tisch', called: `Tisch ${m.table} · aufgerufen`,
     live: `Tisch ${m.table} · läuft`, confirm: `Tisch ${m.table} · Bestätigung`, done: 'beendet',
   }[m.status]);
-  const metaLine = t => `${discName(t.disc)} · ${modeName(t.mode)} · Race to ${t.race}${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''} · ${t.brk === 'winner' ? 'Winnerbreak' : 'Wechselbreak'}`;
+  const metaLine = t => t.disc === '14.1'
+    ? `${discName(t.disc)} · ${modeName(t.mode)} · auf ${t.race} Punkte${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''}`
+    : `${discName(t.disc)} · ${modeName(t.mode)} · Race to ${t.race}${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''} · ${t.brk === 'winner' ? 'Winnerbreak' : 'Wechselbreak'}`;
+  // 14.1-Statistik eines Spiels: Aufnahmen und Höchstserie (laufend aus m.st, danach aus m.inn/m.hs)
+  const stat141 = m => { const inn = m.st ? m.st.inn : m.inn, hs = m.st ? m.st.high : m.hs; return inn ? `Aufn. ${inn[0]} : ${inn[1]} · HS ${hs[0]} : ${hs[1]}` : ''; };
 
   function standings(t, gi) {
     const g = t.groups[gi];
@@ -86,7 +90,7 @@ const PBC = (() => {
       const rows = standings(t, gi);
       const gms = matches(t).filter(m => m.stage === 'G' && m.group === gi).sort((a, b) => a.prio - b.prio || a.idx - b.idx);
       return `<div class="box"><div class="h2" style="font-size:22px">${esc(g.name)}</div>
-        <table class="st"><thead><tr><th>#</th><th>Spieler</th><th>Sp</th><th>S</th><th>N</th><th>Racks</th><th>Diff</th></tr></thead><tbody>
+        <table class="st"><thead><tr><th>#</th><th>Spieler</th><th>Sp</th><th>S</th><th>N</th><th>${t.disc === '14.1' ? 'Punkte' : 'Racks'}</th><th>Diff</th></tr></thead><tbody>
         ${rows.map((r, i) => `<tr class="${i < adv ? 'q' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.played}</td><td><b>${r.won}</b></td><td>${r.lost}</td><td>${r.rf}:${r.ra}</td><td>${r.diff > 0 ? '+' : ''}${r.diff}</td></tr>`).join('')}
         </tbody></table>
         <div class="gmatches">${gms.map(m => `<div class="gm ${m.status === 'done' ? 'done' : ''}"><span class="a ${m.status === 'done' && m.winner === 0 ? 'w' : ''}">${esc(m.p[0])}</span><b>${m.status === 'pending' || m.status === 'ready' || m.status === 'called' ? (m.status === 'called' ? 'T' + m.table : '–') : m.score[0] + ':' + m.score[1]}</b><span class="${m.status === 'done' && m.winner === 1 ? 'w' : ''}">${esc(m.p[1])}</span></div>`).join('')}</div>
@@ -99,7 +103,8 @@ const PBC = (() => {
     const showScore = ['live', 'confirm', 'done'].includes(m.status);
     const pl = k => `<div class="pl ${m.status === 'done' ? (m.winner === k ? 'w' : 'l') : ''}"><span>${esc(name(m.p[k]))}</span><b>${showScore ? m.score[k] : ''}</b></div>`;
     const canEdit = admin && ['ready', 'called', 'live', 'confirm'].includes(m.status);
-    return `<div class="mc ${cls}" ${canEdit ? `data-act="resultForm" data-id="${m.id}" style="cursor:pointer" title="Ergebnis eintragen"` : ''}>${pl(0)}${pl(1)}<div class="st">${statusText(m)}</div></div>`;
+    const s141 = showScore ? stat141(m) : '';
+    return `<div class="mc ${cls}" ${canEdit ? `data-act="resultForm" data-id="${m.id}" style="cursor:pointer" title="Ergebnis eintragen"` : ''}>${pl(0)}${pl(1)}<div class="st">${statusText(m)}${s141 ? ' · ' + s141 : ''}</div></div>`;
   }
 
   function renderBracket(t, { admin = false } = {}) {
@@ -129,7 +134,7 @@ const PBC = (() => {
   }
 
   return {
-    BYE, ACTIVE, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, name, matches, atTable, metaLine, standings,
+    BYE, ACTIVE, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, stat141, name, matches, atTable, metaLine, standings,
     renderTables, renderGroups, renderBracket,
     onState(h) { handlers.push(h); if (st) h(st); },
     onConnection(h) { connHandlers.push(h); },

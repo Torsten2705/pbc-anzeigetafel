@@ -76,6 +76,35 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 .push b{font:800 calc(3*var(--u)) var(--f-display);text-transform:uppercase;display:block}
 .toast{position:absolute;left:50%;bottom:calc(2.4*var(--u));transform:translateX(-50%);background:var(--bad);color:#fff;border-radius:calc(1.2*var(--u));padding:calc(1.2*var(--u)) calc(2*var(--u));font:600 calc(1.9*var(--u)) var(--f-body);z-index:8;max-width:calc(85*var(--u));text-align:center}
 @keyframes drop{from{transform:translateY(-140%)}to{transform:none}}
+/* 14.1 endlos: Eingabe wie auf der Anzeigetafel */
+.m141{display:grid;grid-template-columns:1fr calc(17*var(--u)) 1fr;gap:calc(1.2*var(--u));flex:1;min-height:0}
+.m141 .side{gap:calc(.5*var(--u))}
+.m141 .side .nm{margin-top:calc(2.4*var(--u))}
+.m141 .side .sc{font-size:calc(11*var(--u))}
+.tgt{font:600 calc(1.5*var(--u)) var(--f-body);color:var(--muted)}
+.run{font:700 calc(1.6*var(--u)) var(--f-body);color:var(--c2);min-height:calc(2.2*var(--u))}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(.5*var(--u));width:100%;margin-top:auto}
+.stats div{background:rgba(0,0,0,.25);border-radius:calc(.9*var(--u));padding:calc(.6*var(--u)) calc(.3*var(--u));text-align:center}
+.stats b{display:block;font:800 calc(2.4*var(--u))/1 var(--f-display);font-variant-numeric:tabular-nums}
+.stats span{font:600 calc(1*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.stats b.f{color:#ff8a80}
+.openbrk{font:700 calc(1.2*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.08em;background:var(--c2);color:#111;border-radius:calc(99*var(--u));padding:calc(.35*var(--u)) calc(1*var(--u))}
+.sbtn{border:calc(.2*var(--u)) solid var(--line);background:transparent;border-radius:calc(1*var(--u));padding:calc(.8*var(--u)) calc(1*var(--u));font:600 calc(1.3*var(--u)) var(--f-body);margin-top:calc(.8*var(--u))}
+.entry{display:flex;flex-direction:column;gap:calc(.8*var(--u));background:rgba(0,0,0,.25);border:calc(.15*var(--u)) solid rgba(255,255,255,.1);border-radius:calc(1.6*var(--u));padding:calc(1*var(--u));flex:none}
+.entry .q{display:flex;justify-content:space-between;align-items:baseline;gap:calc(1*var(--u));font:600 calc(1.5*var(--u)) var(--f-body)}
+.entry .q b{font:800 calc(1.9*var(--u)) var(--f-display);color:var(--c2)}
+.counts{display:grid;grid-template-columns:repeat(15,1fr);gap:calc(.5*var(--u))}
+.counts button{border:calc(.2*var(--u)) solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);border-radius:calc(1*var(--u));padding:calc(1.1*var(--u)) 0;font:800 calc(2.7*var(--u))/1 var(--f-display);font-variant-numeric:tabular-nums}
+.counts button.now{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.16)}
+.counts button.over{opacity:.45}
+.counts button small{display:block;font:700 calc(.95*var(--u))/1 var(--f-body);margin-top:calc(.35*var(--u));color:var(--c2)}
+.counts button[aria-pressed="true"]{background:var(--c2);color:#111;border-color:var(--c2)}
+.ends{display:grid;grid-template-columns:1.5fr 1fr 1fr .6fr;gap:calc(.9*var(--u))}
+.act{border-radius:calc(1.3*var(--u));border:calc(.2*var(--u)) solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);padding:calc(1.2*var(--u)) calc(.5*var(--u));font:700 calc(1.75*var(--u))/1.1 var(--f-display);text-transform:uppercase}
+.act small{display:block;font:500 calc(1.1*var(--u)) var(--f-body);text-transform:none;opacity:.8;margin-top:calc(.3*var(--u))}
+.act.pri{background:var(--c1);border-color:color-mix(in srgb,var(--c1) 60%,#fff);font-size:calc(2.3*var(--u))}
+.act.bad{border-color:rgba(255,90,80,.6);background:rgba(255,90,80,.12)}
+.act:disabled{opacity:.3}
 .rotate{display:none;position:fixed;inset:0;place-items:center;text-align:center;font:600 20px var(--f-body);background:var(--c3);z-index:50;padding:24px}
 @media (orientation:portrait) and (max-width:900px){.rotate{display:grid}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -102,6 +131,39 @@ document.addEventListener('pointerdown',wake);document.addEventListener('visibil
 async function act(a,extra){if(busy)return;busy=true;const m=cur();try{await PBC.send(Object.assign({t:'table',key,table:nr,id:m&&m.id,a},extra))}catch(e){toast=e.message;clearTimeout(toastT);toastT=setTimeout(()=>{toast='';render()},4000);render()}finally{busy=false}}
 function cur(){const t=PBC.state&&PBC.state.current;return t&&nr?PBC.atTable(t,nr):null}
 
+// 14.1: pend = angetippte Zahl „Kugeln jetzt auf dem Tisch“, wird mit dem Ende der Aufnahme gesendet
+let pend=null,pendFor=null;
+const potted=(T,n)=>n<=T.table?T.table-n:(T.table-1)+(15-n);
+function straight(t,m,race){
+  const T=m.st;
+  if(!T)return '<div class="wait"><div><h3>Spiel wird geladen…</h3></div></div>';
+  const a=T.active,pp=pend==null?0:potted(T,pend),nm=PBC.esc(m.p[a]),on=PBC.esc(m.p[1-a]);
+  const side=p=>{const avg=T.inn[p]?(T.score[p]/T.inn[p]).toFixed(2).replace('.',','):'0,00';
+    return `<div class="side ${a===p?'on':''}">${a===p?'<span class="badge">am Tisch</span>':''}<div class="nm">${PBC.esc(m.p[p])}</div><div class="sc">${T.score[p]}</div>
+      <div class="tgt">Ziel ${race} · noch ${Math.max(0,race-T.score[p])}</div>
+      <div class="run">${a===p&&(T.run[p]||pp)?'Serie: '+(T.run[p]+pp)+(pp?' (+'+pp+' eingegeben)':''):'&nbsp;'}</div>
+      <div class="stats"><div><b>${T.inn[p]}</b><span>Aufn.</span></div><div><b>${Math.max(T.high[p],a===p?T.run[p]+pp:0)}</b><span>HS</span></div><div><b>${avg}</b><span>Schnitt</span></div><div><b class="${T.fouls[p]?'f':''}">${T.fouls[p]}</b><span>Fouls i. F.</span></div></div></div>`};
+  let h=`<div class="m141">${side(0)}<div class="mid">${T.bp?'<span class="openbrk">Eröffnungsstoß</span>':''}<div class="k">${PBC.esc(m.label)}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div><div class="k">Stand</div><div class="v">${T.score[0]} : ${T.score[1]}</div><button class="sbtn" data-a="swap">Spieler am Tisch tauschen</button></div>${side(1)}</div>
+    <div class="entry">
+      <div class="q"><span>1. Wie viele Kugeln liegen <u>jetzt</u> auf dem Tisch?</span><b>${pend==null?'noch nichts eingegeben':nm+': +'+pp+(pend>T.table?' (inkl. Neuaufbau)':'')}</b></div>
+      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-n="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${n}${n===1?'<small>Neuaufbau</small>':''}</button>`}).join('')}</div>
+      <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird sofort neu aufgebaut, ${nm} spielt weiter.</span></div>
+      <div class="ends">
+        <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${on} ist dran</small></button>
+        <button class="act bad" data-a="foul">Foul −1<small>${pp?'+'+pp+' −1, ':''}${T.fouls[a]===2?'3. Foul: zusätzlich −15':on+' ist dran'}</small></button>
+        <button class="act bad" data-a="bfoul" ${T.bp&&pend==null?'':'disabled'}>Break-Foul −2<small>nur beim Eröffnungsstoß</small></button>
+        <button class="act" data-a="undo" aria-label="Letzte Eingabe zurück">↶<small>Zurück</small></button>
+      </div></div>`;
+  if(T.bf)h+=`<div class="ov"><h3>Break-Foul −2</h3><p>${nm} hat beim Eröffnungsstoß gefoult. ${on} entscheidet:</p>
+    <div class="two"><button class="big-btn" data-a="bfTake">Tisch übernehmen<small>${on} spielt weiter</small></button><button class="big-btn" data-a="bfRe">Neu eröffnen<small>${nm} eröffnet noch einmal</small></button></div></div>`;
+  if(m.status==='confirm'){const w=T.score[0]>T.score[1]?0:1;
+    h+=`<div class="ov"><h3>${PBC.esc(m.p[w])} gewinnt</h3><p>${PBC.esc(m.p[0])} ${T.score[0]} : ${T.score[1]} ${PBC.esc(m.p[1])}</p>
+      <div class="hint">Aufnahmen ${T.inn[0]} : ${T.inn[1]} · Höchstserie ${T.high[0]} : ${T.high[1]}<br>Beide Spieler bestätigen das Ergebnis mit ihrem Namen.</div>
+      <div class="two">${[0,1].map(k=>`<button class="big-btn ${m.confirm[k]?'done':''}" data-a="confirm" data-k="${k}" ${m.confirm[k]?'disabled':''}>${m.confirm[k]?'✓ ':''}${PBC.esc(m.p[k])}<small>${m.confirm[k]?'hat bestätigt':'bestätigt das Ergebnis'}</small></button>`).join('')}</div>
+      <button class="fix" data-a="fix">Falsch? Letzte Eingabe zurücknehmen</button></div>`}
+  return h;
+}
+
 function bar(t){return `<div class="bar"><span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span><div class="ttl">PBC Gelnhausen<small>${t?PBC.esc(t.name):'Kein Turnier aktiv'}</small></div><span class="sp"></span><span class="cdot ${online?'on':''}" title="${online?'verbunden':'keine Verbindung'}"></span>${nr?`<span class="tnum" data-a="change">Tisch ${nr}</span>`:''}</div>`}
 
 function render(){
@@ -114,12 +176,15 @@ function render(){
     body=`<div class="wait"><div><div class="big">${nr}</div><h3>${t&&!t.champion?'<span class="pulse"></span>':''}${PBC.esc(msg[0])}</h3><p>${PBC.esc(msg[1])}</p>${!t||t.champion?'<a class="btn light" href="../">Anzeigetafel öffnen</a>':''}</div></div>`;
   }else{
     const race=PBC.raceFor(t,m);
+    if(m.id!==pendFor){pend=null;pendFor=m.id}
     if(m.status==='called'){
       body=`<div class="call"><div class="k">Neues Spiel · ${PBC.esc(m.label)}</div>
         <div class="names"><div>${PBC.esc(m.p[0])}</div><span>vs</span><div>${PBC.esc(m.p[1])}</div></div>
-        <div class="meta2">${PBC.discName(t.disc)} · Race to ${race} · ${t.brk==='winner'?'Winnerbreak':'Wechselbreak'}</div>
-        <div class="q">Ausstoßen: Wer hat gewonnen und stößt an?</div>
-        <div class="two"><button class="big-btn" data-a="lag" data-k="0">${PBC.esc(m.p[0])}<small>stößt an</small></button><button class="big-btn" data-a="lag" data-k="1">${PBC.esc(m.p[1])}<small>stößt an</small></button></div></div>`;
+        <div class="meta2">${t.disc==='14.1'?`14.1 endlos · auf ${race} Punkte`:`${PBC.discName(t.disc)} · Race to ${race} · ${t.brk==='winner'?'Winnerbreak':'Wechselbreak'}`}</div>
+        <div class="q">Ausstoßen: Wer hat gewonnen und ${t.disc==='14.1'?'eröffnet':'stößt an'}?</div>
+        <div class="two"><button class="big-btn" data-a="lag" data-k="0">${PBC.esc(m.p[0])}<small>${t.disc==='14.1'?'eröffnet':'stößt an'}</small></button><button class="big-btn" data-a="lag" data-k="1">${PBC.esc(m.p[1])}<small>${t.disc==='14.1'?'eröffnet':'stößt an'}</small></button></div></div>`;
+    }else if(m.st||t.disc==='14.1'){
+      body=straight(t,m,race);
     }else{
       const side=k=>`<div class="side ${m.breaker===k?'on':''}">${m.breaker===k?'<span class="badge">Anstoß</span>':''}<div class="nm">${PBC.esc(m.p[k])}</div><div class="sc">${m.score[k]}</div>
         <div class="pips">${race<=15?Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join(''):''}</div>
@@ -139,6 +204,12 @@ scr.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;
   if(a==='change'){if(scr.dataset.chg){nr=0;delete scr.dataset.chg;render()}else{scr.dataset.chg=1;setTimeout(()=>delete scr.dataset.chg,1500)}return}
+  // 14.1: Zahl antippen merkt sie vor; 1 = sofort gutschreiben und neu aufbauen; Aufnahme-Ende schickt die Zahl mit
+  if(a==='pick'){const m=cur(),n=+b.dataset.n;if(!m||!m.st)return;
+    if(n===1){pend=null;act('pot',{n:1});return}
+    pend=(n===m.st.table||pend===n)?null:n;render();return}
+  if(['miss','foul'].includes(a)){const n=pend;pend=null;act(a,n==null?{}:{n});return}
+  if(a==='undo'&&pend!=null){pend=null;render();return}
   act(a,{k:+b.dataset.k,d:+b.dataset.d});
 });
 PBC.onState(()=>{

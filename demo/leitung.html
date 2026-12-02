@@ -104,7 +104,8 @@ function playersCount(){return form.players.split('\n').filter(x=>x.trim()).leng
 function newView(){
   const s=PBC.state,running=s.current&&s.current.stage!=='done';
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l,sm])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${String(form[key])===String(v)}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>`;
-  const step=(key,min,max)=>`<div class="step"><button data-step="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="weniger">−</button><output>${form[key]}</output><button data-step="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="mehr">+</button></div>`;
+  const step=(key,min,max,inc=1)=>`<div class="step"><button data-step="${key}" data-d="${-inc}" data-min="${min}" data-max="${max}" aria-label="weniger">−</button><output>${form[key]}</output><button data-step="${key}" data-d="${inc}" data-min="${min}" data-max="${max}" aria-label="mehr">+</button></div>`;
+  const s141=form.disc==='14.1',rl=s141?'Punkte':'Race to',rs=k=>s141?step(k,10,300,5):step(k,1,25);
   const n=playersCount();
   let hint='';
   if(form.mode==='double'&&n<9)hint='Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler.';
@@ -112,13 +113,13 @@ function newView(){
   return `<div class="form">
     <div class="box">
       <div class="field"><span class="lbl">Turniername</span><input class="in" id="f-name" data-f="name" value="${PBC.esc(form.name)}"></div>
-      <div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball']])}</div>
+      <div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos']])}</div>
       <div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen','danach K.-o.'],['double','Doppel-K.-o.','letzte 8 einfach K.-o.'],['ko','K.-o.','eine Niederlage = raus']])}</div>
       ${form.mode==='groups'?`<div class="row"><div class="field"><span class="lbl">Gruppen</span>${step('groups',1,8)}</div><div class="field"><span class="lbl">Weiter je Gruppe</span>${step('advance',1,4)}</div></div>`:''}
-      <div class="row"><div class="field"><span class="lbl">${form.mode==='groups'?'Race to (Gruppe)':'Race to'}</span>${step('race',1,25)}</div>
-        <div class="field"><span class="lbl">Race to (K.-o.)</span>${step('raceKo',1,25)}</div>
+      <div class="row"><div class="field"><span class="lbl">${form.mode==='groups'?rl+' (Gruppe)':rl}</span>${rs('race')}</div>
+        <div class="field"><span class="lbl">${rl} (K.-o.)</span>${rs('raceKo')}</div>
         <div class="field"><span class="lbl">Tische</span>${step('tables',1,24)}</div></div>
-      <div class="field"><span class="lbl">Anstoß</span>${seg('brk',[['alternate','Wechselbreak'],['winner','Winnerbreak']])}</div>
+      ${s141?'<p class="meta" style="margin:0">14.1: Das Tisch-Tablet zählt Punkte, Aufnahmen und Höchstserie. Wer das Ausstoßen gewinnt, eröffnet.</p>':`<div class="field"><span class="lbl">Anstoß</span>${seg('brk',[['alternate','Wechselbreak'],['winner','Winnerbreak']])}</div>`}
     </div>
     <div class="box">
       <div class="field"><span class="lbl">Spieler (${n}) · ein Name pro Zeile</span><textarea class="in" id="f-players" data-f="players" spellcheck="false" placeholder="Vorname Nachname">${PBC.esc(form.players)}</textarea></div>
@@ -235,7 +236,7 @@ function render(){
 
 function resultForm(id){
   const t=PBC.state.current,m=t.matches[id];if(!m)return;
-  modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Ergebnis eintragen</div><div class="meta">${PBC.esc(m.label)}${m.table?' · Tisch '+m.table:''} · Race to ${PBC.raceFor(t,m)}</div>
+  modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Ergebnis eintragen</div><div class="meta">${PBC.esc(m.label)}${m.table?' · Tisch '+m.table:''} · ${t.disc==='14.1'?'auf '+PBC.raceFor(t,m)+' Punkte':'Race to '+PBC.raceFor(t,m)}</div>
     <div class="scorein"><span>${PBC.esc(m.p[0])}</span><input class="in" id="s0" type="number" min="0" value="${m.score[0]}"><span>${PBC.esc(m.p[1])}</span><input class="in" id="s1" type="number" min="0" value="${m.score[1]}"></div>
     <div id="merr"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn light" data-act="saveResult" data-id="${id}">Speichern</button></div></div></div>`;
 }
@@ -244,7 +245,9 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset]');if(!b)return;
   if(b.dataset.view){view=b.dataset.view;msg='';if(view==='anmeldung')su=null;if(view==='spieler'){pl=null;ob=null}render();return}
   if(b.dataset.sub){sub=b.dataset.sub;render();return}
-  if(b.dataset.set){const k=b.dataset.set;form[k]=b.dataset.val;PBC.store.set('form',JSON.stringify(form));render();return}
+  if(b.dataset.set){const k=b.dataset.set;
+    if(k==='disc'&&(b.dataset.val==='14.1')!==(form.disc==='14.1')){if(b.dataset.val==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}
+    form[k]=b.dataset.val;PBC.store.set('form',JSON.stringify(form));render();return}
   if(b.dataset.step){const k=b.dataset.step;form[k]=Math.max(+b.dataset.min,Math.min(+b.dataset.max,+form[k]+ +b.dataset.d));PBC.store.set('form',JSON.stringify(form));render();return}
   if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Kopiert'}catch(err){b.textContent='Bitte markieren'}return}
   if(b.dataset.suset){suf[b.dataset.suset]=b.dataset.val;render();return}
@@ -256,7 +259,7 @@ document.addEventListener('click',async e=>{
   if(a==='suAdd'){const id=b.dataset.sid;if(await suAct('signupAdd',{sid:id,name:$('#add-'+id).value,email:$('#adde-'+id).value,phone:$('#addp-'+id).value})){}return}
   if(a==='plDelete'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}try{const r=await PBC.send({t:'admin',pin,a:'playerDelete',id:b.dataset.id});pl=r.list;render()}catch(err){msg=err.message;render()}return}
   if(a==='plReload'){pl=null;ob=null;render();return}
-  if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if(x.disc!=='14.1')form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';msg='';render();return}
+  if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if((x.disc==='14.1')!==(form.disc==='14.1')){if(x.disc==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';msg='';render();return}
   if(a==='login')return login($('#pin').value.trim());
   if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,mode:form.mode,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}

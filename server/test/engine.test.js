@@ -81,4 +81,67 @@ for (let n = 4; n <= 30; n++) for (const G of [2, 3, 4]) {
 }
 
 assert.throws(() => E.create({ mode: 'double', players: players(8) }), /mindestens 9/);
-console.log('OK, ' + count + ' Turniere komplett durchgespielt');
+
+// ---------- 14.1 endlos am Tisch-Tablet ----------
+{
+  const t = E.create({ mode: 'ko', disc: '14.1', race: 20, players: ['A', 'B'], tables: 1 }, rnd);
+  assert.strictEqual(t.race, 20);
+  const m = Object.values(t.matches).find(x => x.status === 'called');
+  const go = (a, x = {}) => E.tableAction(t, { a, id: m.id, table: m.table, ...x });
+  go('lag', { k: 0 });
+  assert.deepStrictEqual(m.st.score, [0, 0]); assert.strictEqual(m.st.active, 0); assert.ok(m.st.bp);
+  assert.throws(() => go('pot', { n: 16 }), /Ungültige/);
+  go('bfoul'); // Eröffnungsfehler −2, B entscheidet
+  assert.deepStrictEqual(m.score, [-2, 0]); assert.ok(m.st.bf);
+  assert.throws(() => go('miss'), /Erst entscheiden/);
+  go('bfRe'); assert.strictEqual(m.st.active, 0); assert.ok(m.st.bp); assert.strictEqual(m.st.inn[0], 1);
+  go('miss', { n: 12 }); // A: 3 Kugeln, Fehler
+  assert.deepStrictEqual(m.score, [1, 0]); assert.strictEqual(m.st.active, 1); assert.strictEqual(m.st.high[0], 3);
+  go('pot', { n: 1 }); // B räumt 11 ab, Neuaufbau, spielt weiter
+  assert.strictEqual(m.st.table, 15); assert.strictEqual(m.st.run[1], 11); assert.strictEqual(m.st.active, 1);
+  go('foul', { n: 13 }); // +2, dann Foul −1
+  assert.deepStrictEqual(m.score, [1, 12]); assert.strictEqual(m.st.high[1], 13); assert.strictEqual(m.st.fouls[1], 1);
+  go('undo'); assert.deepStrictEqual(m.score, [1, 11]); assert.strictEqual(m.st.active, 1);
+  go('miss', { n: 13 });
+  // A: drei Fouls in Folge → zusätzlich −15, neu aufbauen, A eröffnet neu
+  go('foul'); go('miss'); go('foul'); go('miss'); go('foul');
+  assert.deepStrictEqual(m.score, [1 - 3 - 15, 13]); assert.strictEqual(m.st.fouls[0], 0); assert.strictEqual(m.st.active, 0); assert.ok(m.st.bp);
+  go('miss');
+  go('pot', { n: 8 }); // B: 7 → 20 erreicht
+  assert.strictEqual(m.status, 'confirm'); assert.deepStrictEqual(m.score, [-17, 20]);
+  go('fix'); assert.strictEqual(m.status, 'live'); assert.deepStrictEqual(m.score, [-17, 13]);
+  go('pot', { n: 5 }); assert.strictEqual(m.status, 'confirm');
+  go('confirm', { k: 0 }); go('confirm', { k: 1 });
+  assert.strictEqual(m.status, 'done'); assert.strictEqual(t.champion, m.p[1]);
+  assert.deepStrictEqual(m.inn, [6, 4]); assert.deepStrictEqual(m.hs, [3, 13]); assert.strictEqual(m.st, null);
+}
+// zufällige 14.1-Turniere komplett über das Tablet
+function play141(t, r) {
+  let guard = 0;
+  while (t.stage !== 'done') {
+    const m = Object.values(t.matches).find(x => E.ACTIVE.includes(x.status));
+    const go = (a, x = {}) => E.tableAction(t, { a, id: m.id, table: m.table, ...x });
+    if (m.status === 'called') go('lag', { k: r() < 0.5 ? 0 : 1 });
+    else if (m.status === 'confirm') { go('confirm', { k: 0 }); go('confirm', { k: 1 }); }
+    else {
+      const x = r(), n = 1 + Math.floor(r() * 15);
+      if (m.st.bf) go(r() < 0.5 ? 'bfTake' : 'bfRe');
+      else if (m.st.bp && x < 0.05) go('bfoul');
+      else if (x < 0.15) go('foul', r() < 0.5 ? { n } : {});
+      else if (x < 0.5) go('pot', { n });
+      else go('miss', { n });
+      assert.ok(m.st === null || m.st.high.every((h, k) => h >= 0 && m.st.inn[k] >= 0));
+    }
+    assert.ok(++guard < 200000, '14.1-Turnier steckt fest');
+  }
+  for (const m of Object.values(t.matches).filter(x => !x.bye)) {
+    assert.ok(Array.isArray(m.inn) && Array.isArray(m.hs), '14.1-Statistik am Spiel');
+    assert.ok(m.score[m.winner] >= E.raceFor(t, m));
+    assert.ok(m.hs[m.winner] >= 1);
+  }
+  return t;
+}
+for (let n = 2; n <= 12; n++) { play141(E.create({ mode: 'ko', disc: '14.1', race: 30, players: players(n), tables: 3 }, rnd), rnd); count++; }
+play141(E.create({ mode: 'groups', disc: '14.1', race: 25, raceKo: 40, players: players(8), tables: 4, groupCfg: { groups: 2, advance: 2 } }, rnd), rnd); count++;
+
+console.log('OK, ' + count + ' Turniere komplett durchgespielt (davon 12 mit 14.1)');

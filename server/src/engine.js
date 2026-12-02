@@ -266,7 +266,8 @@ function create(cfg, rnd = Math.random) {
   }
   const t = {
     id: 't' + Date.now().toString(36),
-    name: cfg.name || 'Turnier', disc: cfg.disc || '9', race: +cfg.race || 5, raceKo: +cfg.raceKo || +cfg.race || 5,
+    // Bei 14.1 ist „race“ das Punkteziel (z. B. 75)
+    name: cfg.name || 'Turnier', disc: cfg.disc || '9', race: +cfg.race || (cfg.disc === '14.1' ? 75 : 5), raceKo: +cfg.raceKo || +cfg.race || (cfg.disc === '14.1' ? 75 : 5),
     brk: cfg.brk || 'alternate', mode, tables: +cfg.tables || 6,
     groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2 },
     players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,
@@ -283,15 +284,72 @@ function create(cfg, rnd = Math.random) {
 
 const raceFor = (t, m) => (m.stage === 'G' ? t.race : t.raceKo);
 
+// ---------- 14.1 endlos am Tisch-Tablet ----------
+// Eingabe wie auf der Anzeigetafel: Wie viele Kugeln liegen jetzt noch auf dem Tisch?
+// m.st hält den Spielstand mit Aufnahmen (inn) und Höchstserie (high) für die Statistik.
+const is141 = t => t.disc === '14.1';
+const potted = (T, n) => (n <= T.table ? T.table - n : (T.table - 1) + (15 - n));
+const new141 = k => ({ score: [0, 0], run: [0, 0], high: [0, 0], inn: [0, 0], fouls: [0, 0], active: k, table: 15, bp: true, bf: false });
+function endInning(T, p) { T.high[p] = Math.max(T.high[p], T.run[p]); T.run[p] = 0; T.inn[p]++; }
+const ballsLeft = n => { n = +n; if (!Number.isInteger(n) || n < 1 || n > 15) throw new Error('Ungültige Anzahl Kugeln.'); return n; };
+
+// Kugeln gutschreiben. Bei 1 Kugel wird neu aufgebaut und der Spieler spielt weiter.
+function pot141(T, n) {
+  if (n === T.table) return 0;
+  const k = potted(T, n), a = T.active;
+  T.table = n === 1 ? 15 : n;
+  if (k > 0) { T.bp = false; T.fouls[a] = 0; }
+  T.score[a] += k; T.run[a] += k;
+  return k;
+}
+
+function action141(t, m, a, race) {
+  const T = m.st;
+  if (a.a === 'undo' || a.a === 'fix') {
+    const prev = (m.hist || []).pop();
+    if (prev) { m.st = prev; m.score = prev.score.slice(); }
+    m.status = 'live'; m.confirm = [false, false];
+    return;
+  }
+  if (m.status !== 'live') return;
+  if (T.bf && !['bfTake', 'bfRe'].includes(a.a)) throw new Error('Erst entscheiden: Tisch übernehmen oder neu eröffnen.');
+  m.hist = (m.hist || []).concat([JSON.parse(JSON.stringify(T))]).slice(-40);
+  const p = T.active;
+  const win = () => { if (T.score[p] >= race) { endInning(T, p); m.status = 'confirm'; m.confirm = [false, false]; return true; } return false; };
+  switch (a.a) {
+    case 'pot': pot141(T, ballsLeft(a.n)); win(); break;
+    case 'miss':
+      if (a.n != null) { pot141(T, ballsLeft(a.n)); if (win()) break; }
+      T.fouls[p] = 0; endInning(T, p); T.active = 1 - p; break;
+    case 'foul':
+      if (a.n != null) pot141(T, ballsLeft(a.n));
+      T.score[p] -= 1; T.fouls[p]++; T.bp = false; endInning(T, p);
+      if (T.fouls[p] >= 3) { T.score[p] -= 15; T.fouls[p] = 0; T.table = 15; T.bp = true; } // 3. Foul in Folge: −15, neu aufbauen, gleicher Spieler eröffnet
+      else T.active = 1 - p;
+      break;
+    case 'bfoul':
+      if (!T.bp) throw new Error('Break-Foul gibt es nur beim Eröffnungsstoß.');
+      T.score[p] -= 2; endInning(T, p); T.bf = true; break;
+    case 'bfTake': if (!T.bf) return; T.bf = false; T.bp = false; T.active = 1 - p; break; // Gegner übernimmt den Tisch
+    case 'bfRe': if (!T.bf) return; T.bf = false; T.bp = true; T.table = 15; break; // Fehlbarer eröffnet neu
+    case 'swap': T.active = 1 - p; break;
+    default: m.hist.pop(); throw new Error('Unbekannte Aktion.');
+  }
+  m.score = T.score.slice();
+}
+
 // Aktionen vom Tisch-Tablet
 function tableAction(t, a) {
   const m = t.matches[a.id];
   if (!m || m.table !== +a.table || !ACTIVE.includes(m.status)) throw new Error('Dieses Spiel läuft nicht an diesem Tisch.');
   const race = raceFor(t, m);
+  if (is141(t) && !['lag', 'confirm'].includes(a.a)) return action141(t, m, a, race);
   switch (a.a) {
     case 'lag':
       if (m.status !== 'called') return;
-      m.breaker = a.k ? 1 : 0; m.status = 'live'; m.startedAt = Date.now(); break;
+      m.breaker = a.k ? 1 : 0; m.status = 'live'; m.startedAt = Date.now();
+      if (is141(t)) { m.st = new141(m.breaker); m.hist = []; m.score = [0, 0]; }
+      break;
     case 'rack': {
       if (m.status !== 'live') return;
       const k = a.k ? 1 : 0;
@@ -318,6 +376,7 @@ function tableAction(t, a) {
 function finish(t, m) {
   m.winner = m.score[0] > m.score[1] ? 0 : 1;
   m.status = 'done'; m.finishedAt = Date.now();
+  if (m.st) { m.inn = m.st.inn.slice(); m.hs = m.st.high.slice(); m.st = null; m.hist = []; } // 14.1-Statistik bleibt am Spiel
   resolve(t);
   assignTables(t);
 }
@@ -335,7 +394,7 @@ function adminAction(t, a) {
     }
     case 'recall': // Spiel vom Tisch nehmen, kommt wieder in die Warteschlange
       if (!m || !ACTIVE.includes(m.status)) throw new Error('Spiel läuft nicht.');
-      Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false] });
+      Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false], st: null, hist: [] });
       assignTables(t); break;
     case 'block': {
       const tb = +a.table;

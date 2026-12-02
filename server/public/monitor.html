@@ -135,13 +135,14 @@ function tableView(nr){
   }
   const race=PBC.raceFor(t,m),showScore=m.status!=='called';
   const w=m.status==='confirm'?(m.score[0]>m.score[1]?0:1):-1;
-  const side=k=>`<div class="ply ${m.status==='live'&&m.breaker===k?'on':''} ${w===k?'win':''}">${m.status==='live'&&m.breaker===k?'<span class="brk">Anstoß</span>':''}
+  const T=m.st,on=k=>m.status==='live'&&(T?T.active===k:m.breaker===k);
+  const side=k=>`<div class="ply ${on(k)?'on':''} ${w===k?'win':''}">${on(k)?`<span class="brk">${T?'am Tisch':'Anstoß'}</span>`:''}
     <div class="nm">${esc(m.p[k])}</div><div class="sc">${showScore?m.score[k]:'–'}</div>
     ${race<=15?`<div class="pips">${Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join('')}</div>`:''}</div>`;
   const state=m.status==='called'?'Spiel aufgerufen · Ausstoßen':m.status==='confirm'?esc(m.p[w])+' gewinnt · Ergebnis wird bestätigt':'';
   return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="label">${esc(m.label)}</div>
-    <div class="duel">${side(0)}<div class="mid"><div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div></div>${side(1)}</div>
-    ${state?`<div class="state">${state}</div>`:''}</div>`;
+    <div class="duel">${side(0)}<div class="mid">${T?`<div class="k">Ziel</div><div class="v">${race}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div>`:`<div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div>`}</div>${side(1)}</div>
+    ${T?`<div class="state">${esc(PBC.stat141(m))}${T.run[T.active]?' · Serie '+T.run[T.active]:''}</div>`:''}${state?`<div class="state">${state}</div>`:''}</div>`;
 }
 
 function overview(){

@@ -87,6 +87,10 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
 
 ### Befehle
 
+Node.js ist auf dem Mac des Nutzers seit 02.12.2026 über Homebrew installiert
+(`/opt/homebrew/bin/node`, ggf. `export PATH=/opt/homebrew/bin:$PATH`).
+
+
 ```
 cd server
 npm install
@@ -140,7 +144,12 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
    `logo.png`, `icons/*`, `server/public/assets/*`, `server/public/tafel/*` ersetzen.
 3. **Regeln gegen Originaltexte prüfen** (WPA/DBU waren aus der Claude-Umgebung
    nicht abrufbar): 14.1-Fouls, Wechselbreak-Standard, Tabellenreihenfolge in Gruppen.
-4. **14.1 im Turnierbetrieb** fehlt noch (Tisch-Tablet zählt im Turnier nur Racks).
+4. ~~14.1 im Turnierbetrieb~~ **erledigt 02.12.2026:** Turnier mit Disziplin „14.1 endlos“
+   und Punkteziel (Leitung: 10–300 in 5er-Schritten). Das Tisch-Tablet zählt wie die
+   Anzeigetafel (Kugeln, die jetzt noch auf dem Tisch liegen; 1 = Neuaufbau; Fehler, Foul −1,
+   3. Foul −15 und neu eröffnen, Break-Foul −2 mit Wahl des Gegners, Zurück). Logik in
+   `engine.js` (`action141`, Zustand `m.st`, Verlauf `m.hist`); am beendeten Spiel bleiben
+   `m.inn` (Aufnahmen) und `m.hs` (Höchstserie). Ergebnisse, Leitung, Monitor zeigen „Aufn./HS“.
 5. Mögliche Erweiterungen: Spielerliste/Profile mit Statistik, Rangliste,
    Ligaspieltage (Mannschaften), Check-in am Turniertag, Setzliste,
    Ergebnis-Korrektur bereits beendeter Spiele, mehrere Turniere gleichzeitig.
@@ -181,9 +190,8 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
      zählen nicht mit** (vom Nutzer bestätigt). Das 14.1-Endergebnis in Bällen (z. B. 100 : 54)
      steht aber je Partie im Spielbericht.
    - Bei 14.1 werden **Aufnahmen und Höchstserie** je Spieler für die Statistik gebraucht
-     (VeVeTo erfasst sie). Die Anzeigetafel zählt beides schon (`T.inn`, `T.high`), das
-     Tisch-Tablet muss sie im Liga-/Turnierbetrieb mit dem Ergebnis zurückschicken
-     (hängt an Punkt 4: 14.1 im Turnierbetrieb).
+     (VeVeTo erfasst sie). Das Tisch-Tablet zählt und meldet beides (siehe Punkt 4).
+   - **Nächster Schritt:** Ligaspieltag aus dem Entwurf in den Server übernehmen.
 8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
    Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
    Server: kleiner VPS, ca. 5–7 €/Monat (Hetzner CX23, netcup).

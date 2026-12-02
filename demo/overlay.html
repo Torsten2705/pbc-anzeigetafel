@@ -36,11 +36,11 @@ document.getElementById('wrap').className='wrap '+(q.get('pos')==='oben'?'oben':
 PBC.onState(s=>{
   const t=s.current,m=t&&PBC.atTable(t,nr);
   if(!m){ov.classList.add('off');return}
-  const race=PBC.raceFor(t,m),showBrk=m.status==='live';
+  const race=PBC.raceFor(t,m),showBrk=m.status==='live'&&!m.st;
   ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}</div>
   <div class="row"><div class="logo"><img src="assets/logo.png" alt=""></div>
     <div class="nm r"><span class="brk ${showBrk&&m.breaker===0?'on':''}"></span>${PBC.esc(m.p[0])}</div><div class="sc">${m.score[0]}</div>
-    <div class="race">Race to<b>${race}</b></div>
+    <div class="race">${t.disc==='14.1'?'Ziel':'Race to'}<b>${race}</b></div>
     <div class="sc">${m.score[1]}</div><div class="nm">${PBC.esc(m.p[1])}<span class="brk ${showBrk&&m.breaker===1?'on':''}"></span></div></div>`;
   ov.classList.remove('off');
 });

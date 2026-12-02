@@ -255,12 +255,12 @@ function render(){
     (S.step==='wahl'?wahl():S.step==='aufstellung'?aufstellung():abend())+questions();
 }
 function questions(){return `<div class="grid2"><section class="box"><div class="h2" style="font-size:22px">Was noch fehlt</div><ol class="q">
-  <li><b>14.1 am Tisch-Tablet</b><p>Die Anzeigetafel zählt Aufnahmen und Höchstserie schon. Im Turnier- und Ligabetrieb muss das Tisch-Tablet diese Werte noch mit dem Ergebnis zurückschicken.</p></li></ol></section>
+  <li><b>Ligaspieltag in den Server übernehmen</b><p>Der Entwurf läuft noch für sich. Als Nächstes kommt er in die App: Begegnung starten, Partien an die Tisch-Tablets schicken, Ergebnisse zurück. 14.1 mit Aufnahmen und Höchstserie zählt das Tisch-Tablet bereits.</p></li></ol></section>
   <section class="box"><div class="h2" style="font-size:22px">Was die App dabei übernimmt</div><ol class="q">
   <li><b>Termine</b><p>Heimspiele aus dem HPBV-Spielplan (VeVeTo), das nächste steht hervorgehoben.</p></li>
   <li><b>Aufstellung prüfen</b><p>Die Spielführer stellen frei auf. Die App achtet nur darauf, dass niemand an einem Spieltag dieselbe Disziplin zweimal spielt.</p></li>
   <li><b>Tische</b><p>Der Spielführer wählt für jede Partie den Tisch. Die App schickt die Partie auf das Tablet dieses Tisches.</p></li>
-  <li><b>Zählen am Tisch</b><p>Wie beim Turnier: Partie kommt aufs Tablet, beide Spieler bestätigen.</p></li>
+  <li><b>Zählen am Tisch</b><p>Wie beim Turnier: Partie kommt aufs Tablet, beide Spieler bestätigen. Bei 14.1 zählt das Tablet Punkte, Aufnahmen und Höchstserie.</p></li>
   <li><b>Spielbericht</b><p>Punkte je Partie, Summe der Spiele und Gesamtpunkte, fertig zum Übertragen in VeVeTo.</p></li></ol></section></div>`}
 
 app.addEventListener('click',e=>{
