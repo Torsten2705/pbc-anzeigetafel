@@ -124,7 +124,7 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Impressum eingetragen (Anschrift Zum Warturm 5, vertreten durch den Vorstand,
   Kontakt-Mail). Empfohlen: Namen der vertretungsberechtigten Vorstände und
   VR-Nummer ergänzen (`IMPRESSUM_VERTRETEN`, `IMPRESSUM_REGISTER`).
-- Offen: AV-Vertrag und 2FA bei Hetzner (Nutzer), Tablets einrichten, später eigene Domain
+- 2FA bei Hetzner ist an. Offen: AV-Vertrag bei Hetzner (Nutzer), Tablets einrichten, später eigene Domain
   `turnier.pbc-gelnhausen.de` (A-Record durch den Verein).
 
 ## Stand 02.12.2026: Anmeldung ohne Konto
