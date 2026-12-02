@@ -283,7 +283,8 @@ function bar(){
   if(S.screen==='match'){mid=`<span class="chip">${gameLabel()}</span>`+(isPk()?`<span class="chip">${goal()} Kugeln je Rack</span><span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`:is141()?`<span class="chip">Ziel ${tgt(0)} : ${tgt(1)}</span>`:`<span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`)}
   else if(S.screen==='setup')mid='<span class="chip">Neues Spiel</span>';else mid='<span class="chip">Verein</span>';
   const right=S.screen==='match'?`<button class="ibtn" data-a="undo" aria-label="Rückgängig">${icon.undo}</button><button class="ibtn" data-a="goSetup" aria-label="Neues Spiel / Einstellungen">${icon.gear}</button>`
-    :`<button class="ibtn" data-a="goMatch" aria-label="Zurück zum Spiel">${icon.back}</button>`;
+    :S.screen==='setup'?`<button class="ibtn" data-a="goSettings" aria-label="Verein und Tischnummer" title="Verein und Tischnummer">${icon.gear}</button><button class="ibtn" data-a="goMatch" aria-label="Zurück zum Spiel">${icon.back}</button>`
+    :`<button class="ibtn" data-a="goSetup" aria-label="Zurück">${icon.back}</button>`;
   return `<div class="bar">${logoHTML()}<div class="club">${esc(S.club.name)}<small>${esc(S.club.sub)}</small></div><span class="spacer"></span>${mid}<span class="spacer"></span>${right}</div>`;
 }
 
@@ -403,7 +404,7 @@ function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk
 function settingsView(){
   return `<div class="body"><div class="setup">
     <div class="card"><span class="lbl">Vereinsname</span><input class="txt" id="club-name" data-club="name" value="${esc(S.club.name)}">
-      <span class="lbl">Untertitel (z. B. Tisch oder Liga)</span><input class="txt" id="club-sub" data-club="sub" value="${esc(S.club.sub)}">
+      <span class="lbl">Tischnummer / Untertitel (z. B. „Tisch 3“)</span><input class="txt" id="club-sub" data-club="sub" value="${esc(S.club.sub)}">
       <span class="lbl">Logo</span><div class="up">${logoHTML()}<label>Logo hochladen<input type="file" id="logo-file" accept="image/*"></label>${S.club.logo?'<button class="sbtn" style="width:auto;padding:calc(.9*var(--u)) calc(1.4*var(--u))" data-a="nologo">Entfernen</button>':''}</div>
       <p class="note">PNG oder SVG mit transparentem Hintergrund wirkt am besten.</p></div>
     <div class="card"><span class="lbl">Vereinsfarben</span>
@@ -444,7 +445,7 @@ function commit(){const T=S.st;if(S.ui.pend==null)return false;const n=S.ui.pend
 function pocket(n){const T=S.st,a=T.active;T.score[a]+=n;T.run[a]+=n;if(n>0)T.fouls[a]=0;checkWin(T,a)}
 
 const A={
-  goSetup(){S.screen='setup'},goMatch(){S.screen='match'},
+  goSetup(){S.screen='setup'},goMatch(){S.screen='match'},goSettings(){S.screen='settings'},
   game(v){S.game=v},bm(v){S.breakMode=v},first(v){S.first=+v},
   tinc(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.min(is141()?500:99,S.targets[k][p]+(is141()?5:1))},
   tdec(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.max(1,S.targets[k][p]-(is141()?5:1))},

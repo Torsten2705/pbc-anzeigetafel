@@ -29,10 +29,11 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Entwurf Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/JRuDfdr5GuwZmk1fN5VEET |
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
-| Präsentation für den Vorstand (13 Folien) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
+| Präsentation für den Vorstand (15 Folien, Stand 02.12.2026) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
 | Entwurf Ligaspieltag (Claude-Artifact) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
 | Entwurf Ligaspieltag (GitHub Pages, aus der Demo verlinkt) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
+| Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
 stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
