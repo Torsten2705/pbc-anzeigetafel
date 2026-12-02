@@ -167,10 +167,23 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
      Mannschaft, keine Warnungen bei mehreren Heimspielen am selben Tag.
    - **Spieler trägt der Spielführer ein** (beide Mannschaften, freie Eingabe, keine
      festen Spielerlisten). Im 2. Durchgang werden die Namen aus dem 1. vorgeschlagen.
-   Bekannt: Mannschaften von Oberliga bis Bezirksliga. Ligaspiel = 8 Partien in 2 Durchgängen:
-   14.1, 8-Ball, 10-Ball, 9-Ball, 14.1, 8-Ball, 9-Ball, 10-Ball. **Erst der 1. Durchgang
-   wird aufgestellt und gespielt, danach der 2.** Ausspielziele je Klasse,
-   Paarungsregeln und Wertung noch offen.
+   - **Paarungen frei** (vom Nutzer bestätigt): keine festen Regeln, wer gegen wen spielt.
+     Einzige Regel: Ein Spieler darf an einem Spieltag **dieselbe Disziplin nicht zweimal**
+     spielen. Die Aufstellung prüft das (Name ohne Groß-/Kleinschreibung) und sperrt das Senden.
+   - **Spielmodus laut HPBV-Spielberichten in VeVeTo** (`/spielart/1/spielbetrieb/1/saison/9/spielergebnisse/{id}/anzeige`):
+     8 Partien in 2 Durchgängen, 1. Durchgang **14.1, 8-Ball, 9-Ball, 10-Ball**,
+     2. Durchgang **14.1, 8-Ball, 10-Ball, 9-Ball**. Erst der 1. Durchgang wird aufgestellt
+     und gespielt, danach der 2.
+   - **Ausspielziele (14.1 Bälle / 8 / 9 / 10 Race to):** Oberliga 125/7/9/7,
+     Verbandsliga 100/6/7/6, Landesliga 75/5/6/5, Bezirksliga 50/4/5/4.
+   - **Wertung** (vom Nutzer bestätigt): jede Partie 1 Punkt; die Spiele werden auf dem
+     Spielberichtsbogen zusätzlich addiert, **aber nur 8-, 9- und 10-Ball – die 14.1-Bälle
+     zählen nicht mit** (vom Nutzer bestätigt). Das 14.1-Endergebnis in Bällen (z. B. 100 : 54)
+     steht aber je Partie im Spielbericht.
+   - Bei 14.1 werden **Aufnahmen und Höchstserie** je Spieler für die Statistik gebraucht
+     (VeVeTo erfasst sie). Die Anzeigetafel zählt beides schon (`T.inn`, `T.high`), das
+     Tisch-Tablet muss sie im Liga-/Turnierbetrieb mit dem Ergebnis zurückschicken
+     (hängt an Punkt 4: 14.1 im Turnierbetrieb).
 8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
    Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
    Server: kleiner VPS, ca. 5–7 €/Monat (Hetzner CX23, netcup).

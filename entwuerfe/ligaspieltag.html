@@ -104,9 +104,20 @@ ol.q p{margin:2px 0 0;color:var(--muted);font-size:15px}
 
 <script>
 (function(){
-const DISC=['14.1','8-Ball','10-Ball','9-Ball','14.1','8-Ball','9-Ball','10-Ball'];
+// Reihenfolge wie im HPBV-Spielbericht (VeVeTo): 1. Durchgang 14.1, 8, 9, 10 – 2. Durchgang 14.1, 8, 10, 9
+const DISC=['14.1','8-Ball','9-Ball','10-Ball','14.1','8-Ball','10-Ball','9-Ball'];
 // Race to je Disziplin: Platzhalter, bis die HPBV-Ligaordnung vorliegt
-const RACE={'14.1':'auf 75 Pkt.','8-Ball':'Race to 6','9-Ball':'Race to 7','10-Ball':'Race to 6'};
+// Ausspielziele je Klasse laut HPBV-Spielberichten (VeVeTo, Saison 2026/27)
+const ZIEL={OL:{'14.1':125,'8-Ball':7,'9-Ball':9,'10-Ball':7},VL:{'14.1':100,'8-Ball':6,'9-Ball':7,'10-Ball':6},
+  LL:{'14.1':75,'8-Ball':5,'9-Ball':6,'10-Ball':5},BL:{'14.1':50,'8-Ball':4,'9-Ball':5,'10-Ball':4}};
+const KLASSE={Oberliga:'OL',Verbandsliga:'VL',Landesliga:'LL',Bezirksliga:'BL'};
+const ziel=d=>ZIEL[KLASSE[team().liga.split(' ')[0]]][d];
+const raceTxt=d=>d==='14.1'?`auf ${ziel(d)} Bälle`:`Race to ${ziel(d)}`;
+// Wertung: jede Partie 1 Punkt; die Spiele aus 8-/9-/10-Ball werden addiert, 14.1-Bälle zählen nicht mit.
+// Bei 14.1 werden Aufnahmen und Höchstserie für die Statistik erfasst (g.inn, g.hs).
+function totals(){const t={pkt:[0,0],sp:[0,0]};S.games.forEach(g=>{if(g.status!=='done')return;t.pkt[g.win]++;
+  if(g.disc!=='14.1'){t.sp[0]+=g.s[0];t.sp[1]+=g.s[1]}});return t}
+const stat141=g=>g.disc==='14.1'&&g.inn?`Aufn. ${g.inn[0]} : ${g.inn[1]} · HS ${g.hs[0]} : ${g.hs[1]}`:'';
 // Mannschaften und Heimspiele: echte Termine aus VeVeTo (HPBV), Saison 2026/27, Stand 02.12.2026.
 // Ohne Uhrzeit, ohne automatische Tischzuteilung: Der Spielführer wählt den Tisch je Partie. Spieler trägt der Spielführer ein.
 const TEAMS=[
@@ -156,6 +167,14 @@ function wahl(){
   </section>`;
 }
 
+// Regel: Ein Spieler darf an einem Spieltag dieselbe Disziplin nicht zweimal spielen.
+const norm=n=>String(n||'').trim().toLowerCase();
+function ruleErrors(from){const errs=[];
+  for(let i=from;i<from+4;i++)[0,1].forEach(side=>{const L=side===0?S.H:S.G,n=norm(L[i]);if(!n)return;
+    DISC.forEach((d,j)=>{if(j!==i&&d===DISC[i]&&norm(L[j])===n&&(j<i||j<from))errs.push(`${L[j]} hat ${d} schon in Partie ${j+1} gespielt.`)})});
+  return errs}
+const lineupOk=from=>[0,1,2,3].every(k=>S.H[from+k]&&S.G[from+k]&&S.T[from+k])&&!ruleErrors(from).length;
+const errHTML=from=>{const e=ruleErrors(from);return `<p class="err" id="rule-${from}" style="margin:0" ${e.length?'':'hidden'}>${e.map(esc).join('<br>')}</p>`};
 function lineupTable(from){
   const f=fix();
   // Vorschläge im 2. Durchgang: Namen aus dem 1. Durchgang derselben Seite
@@ -164,10 +183,10 @@ function lineupTable(from){
     return `<input type="text" data-line="${i}" data-side="${side}" id="sel-${i}-${side}" value="${esc(v)}" placeholder="Name eintragen" autocomplete="off" ${from?`list="sug-${side}"`:''} aria-label="${side===0?'Heim':'Gast'}spieler Partie ${i+1}">`};
   const tsel=i=>`<select data-tisch="${i}" aria-label="Tisch für Partie ${i+1}" style="min-width:84px"><option value="">–</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${S.T[i]===n?'selected':''}>Tisch ${n}</option>`).join('')}</select>`;
   let rows='';for(let i=from;i<from+4;i++){const d=DISC[i];
-    rows+=`<tr><td class="n">${i+1}</td><td class="disc">${d}</td><td class="race">${RACE[d]}</td><td>${sel(i,0)}</td><td>${sel(i,1)}</td><td>${tsel(i)}</td></tr>`}
-  const filled=[0,1,2,3].every(k=>S.H[from+k]&&S.G[from+k]&&S.T[from+k]);
+    rows+=`<tr><td class="n">${i+1}</td><td class="disc">${d}</td><td class="race">${raceTxt(d)}</td><td>${sel(i,0)}</td><td>${sel(i,1)}</td><td>${tsel(i)}</td></tr>`}
+  const filled=lineupOk(from);
   const dl=from?[0,1].map(sd=>`<datalist id="sug-${sd}">${sug(sd).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`).join(''):'';
-  return {filled,html:`${dl}<div class="lineup"><table><thead><tr><th></th><th>Disziplin</th><th>Ausspielziel</th><th>${esc(homeName(f))} (Heim)</th><th>${esc(awayName(f))} (Gast)</th><th>Tisch</th></tr></thead><tbody>${rows}</tbody></table></div>`};
+  return {filled,html:`${dl}<div class="lineup"><table><thead><tr><th></th><th>Disziplin</th><th>Ausspielziel</th><th>${esc(homeName(f))} (Heim)</th><th>${esc(awayName(f))} (Gast)</th><th>Tisch</th></tr></thead><tbody>${rows}</tbody></table></div>${errHTML(from)}`};
 }
 const tableHint=`<p class="meta" style="margin:0">Den Tisch wählt der Spielführer selbst. Bekommen zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist.</p>`;
 function aufstellung(){
@@ -176,10 +195,10 @@ function aufstellung(){
     <div class="head"><div><div class="lbl">${esc(t.liga)} · ${fmt(f.date)}</div><div class="vs">${esc(homeName(f))}<span>–</span>${esc(awayName(f))}</div></div>
     <button class="btn ghost small" data-act="auto" data-from="0">Beispiel-Aufstellung eintragen</button></div>
     <div class="round">1. Durchgang aufstellen</div>
-    <p class="meta" style="margin:0">Wie üblich wird zuerst nur der 1. Durchgang aufgestellt und gespielt. Den 2. Durchgang stellen die Spielführer erst danach auf.</p>
+    <p class="meta" style="margin:0">Wie üblich wird zuerst nur der 1. Durchgang aufgestellt und gespielt. Den 2. Durchgang stellen die Spielführer erst danach auf. Wer gegen wen spielt, ist frei. Nur darf niemand an einem Spieltag dieselbe Disziplin zweimal spielen.</p>
     ${lt.html}
     ${tableHint}
-    <p class="meta" style="margin:0">Die Spielführer tragen die Namen beider Mannschaften ein. Die Ausspielziele sind Platzhalter, bis ich die HPBV-Ligaordnung habe.</p>
+    <p class="meta" style="margin:0">Die Spielführer tragen die Namen beider Mannschaften ein. Ausspielziele laut HPBV für die ${esc(team().liga.split(' ')[0])}.</p>
     ${S.msg?`<p class="err" style="margin:0">${esc(S.msg)}</p>`:''}
     <div><button class="btn light" data-act="send" ${filled?'':'disabled'}>1. Durchgang an die Tische senden</button></div>
   </section>`;
@@ -195,20 +214,20 @@ function tablesHTML(){
 }
 
 function abend(){
-  const f=fix(),pts=[0,0];S.games.forEach(g=>{if(g.status==='done')pts[g.win]++});
+  const f=fix(),T=totals(),pts=T.pkt;
   const done=S.games.length&&S.games.every(g=>g.status==='done');
   const result=done?(pts[0]>pts[1]?homeName(f)+' gewinnt':pts[1]>pts[0]?awayName(f)+' gewinnt':'Unentschieden'):'';
   return `<section class="box" style="display:grid;gap:16px">
     <div class="head"><div><div class="lbl">${esc(team().liga)} · Gesamtstand</div><div class="vs">${esc(homeName(f))}<span>–</span>${esc(awayName(f))}</div></div>
-      <div class="score"><div class="big">${pts[0]} : ${pts[1]}</div>${done?`<span class="ex" style="color:var(--live);border-color:var(--live);background:transparent">${esc(result)}</span>`:''}</div></div>
+      <div class="score"><div><div class="big">${pts[0]} : ${pts[1]}</div><div class="meta">Punkte · Spiele ${T.sp[0]} : ${T.sp[1]} (ohne 14.1)</div></div>${done?`<span class="ex" style="color:var(--live);border-color:var(--live);background:transparent">${esc(result)}</span>`:''}</div></div>
     <div><div class="lbl" style="margin-bottom:6px">Tische im Vereinsheim</div>${tablesHTML()}</div>
     ${round2Panel()}
     <div class="games">${S.games.map((g,i)=>g.status==='open'?`<div class="g wait"><div class="t"><span>Partie ${i+1} · ${esc(g.disc)}</span><span>noch nicht aufgestellt</span></div></div>`:`<div class="g ${g.status}">
       <div class="t"><span>Partie ${i+1} · ${esc(g.disc)}</span>${g.status==='live'?`<b>Tisch ${g.table} · läuft</b>`:g.status==='wait'?`<span>wartet auf Tisch ${g.table}</span>`:'<span>beendet</span>'}</div>
-      <div class="p"><span class="${g.status==='done'&&g.win===0?'w':''}">${esc(g.h)}</span><b>${g.status==='wait'?'':g.s[0]}</b><span class="${g.status==='done'&&g.win===1?'w':''}">${esc(g.a)}</span><b>${g.status==='wait'?'':g.s[1]}</b></div>
+      <div class="p"><span class="${g.status==='done'&&g.win===0?'w':''}">${esc(g.h)}</span><b>${g.status==='wait'?'':g.s[0]}</b><span class="${g.status==='done'&&g.win===1?'w':''}">${esc(g.a)}</span><b>${g.status==='wait'?'':g.s[1]}</b></div>${g.status==='done'&&stat141(g)?`<div class="meta">${stat141(g)}</div>`:''}
       ${g.status==='live'?`<div class="acts"><button class="btn ghost small" data-fin="${i}" data-w="0">Heim gewinnt</button><button class="btn ghost small" data-fin="${i}" data-w="1">Gast gewinnt</button></div><div class="meta">Im echten Betrieb zählen die Spieler am Tisch-Tablet und bestätigen dort.</div>`:''}
     </div>`).join('')}</div>
-    ${done?report(f,pts):''}
+    ${done?report(f,T):''}
   </section>`;
 }
 function round2Panel(){
@@ -220,29 +239,29 @@ function round2Panel(){
     <p class="meta" style="margin:0">Der 1. Durchgang ist fertig. Beide Spielführer stellen jetzt den 2. Durchgang auf.</p>${lt.html}${tableHint}
     <div><button class="btn light" data-act="send2" ${lt.filled?'':'disabled'}>2. Durchgang an die Tische senden</button></div></div>`;
 }
-function report(f,pts){
+function report(f,T){const pts=T.pkt;
   return `<div class="box report" style="background:rgba(0,0,0,.25)"><div class="h2" style="font-size:22px">Spielbericht</div>
     <div class="meta">${esc(team().liga)} · ${fmt(f.date)} · ${esc(homeName(f))} – ${esc(awayName(f))}</div>
-    <div class="lineup" style="margin-top:8px"><table><thead><tr><th>#</th><th>Disziplin</th><th>Heim</th><th>Gast</th><th>Ergebnis</th><th>Punkt</th></tr></thead><tbody>
-    ${S.games.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(g.disc)}</td><td>${esc(g.h)}</td><td>${esc(g.a)}</td><td>${g.s[0]} : ${g.s[1]}</td><td>${g.win===0?'1 : 0':'0 : 1'}</td></tr>`).join('')}
-    <tr><td></td><td colspan="4"><b>Gesamt</b></td><td><b>${pts[0]} : ${pts[1]}</b></td></tr></tbody></table></div>
+    <div class="lineup" style="margin-top:8px"><table><thead><tr><th>#</th><th>Disziplin</th><th>Heim</th><th>Gast</th><th>Ziel</th><th>Ergebnis</th><th>Punkt</th></tr></thead><tbody>
+    ${S.games.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(g.disc)}</td><td>${esc(g.h)}</td><td>${esc(g.a)}</td><td>${ziel(g.disc)}</td><td>${g.s[0]} : ${g.s[1]}${g.disc==='14.1'?' Bälle':''}${stat141(g)?`<br><small class="meta">${stat141(g)}</small>`:''}</td><td>${g.win===0?'1 : 0':'0 : 1'}</td></tr>`).join('')}
+    <tr><td></td><td colspan="4"><b>Summe Spiele</b> (8-, 9-, 10-Ball, ohne 14.1)</td><td><b>${T.sp[0]} : ${T.sp[1]}</b></td><td></td></tr>
+    <tr><td></td><td colspan="5"><b>Gesamt Punkte</b></td><td><b>${pts[0]} : ${pts[1]}</b></td></tr></tbody></table></div>
     <p class="meta" style="margin:8px 0 0">Der Spielführer kann den Bericht kopieren oder ausdrucken und beim Verband eintragen.</p>
     <button class="btn ghost small" data-act="copy">Spielbericht kopieren</button></div>`;
 }
 
 function render(){
-  app.innerHTML=`<p class="intro">So könnte ein Ligaspieltag mit der App ablaufen: Der Spielführer wählt die Begegnung aus dem Spielplan, stellt auf und legt für jede Partie den Tisch fest. Die Partien gehen dann an die Tisch-Tablets. Spielmodus: 8 Partien in zwei Durchgängen (14.1, 8-Ball, 10-Ball, 9-Ball, dann 14.1, 8-Ball, 9-Ball, 10-Ball).</p>`+steps()+
+  app.innerHTML=`<p class="intro">So könnte ein Ligaspieltag mit der App ablaufen: Der Spielführer wählt die Begegnung aus dem Spielplan, stellt auf und legt für jede Partie den Tisch fest. Die Partien gehen dann an die Tisch-Tablets. Spielmodus wie beim HPBV: 8 Partien in zwei Durchgängen (14.1, 8-Ball, 9-Ball, 10-Ball, dann 14.1, 8-Ball, 10-Ball, 9-Ball). Jede Partie zählt einen Punkt, die Spiele aus 8-, 9- und 10-Ball werden zusätzlich addiert. Bei 14.1 werden Aufnahmen und Höchstserie für die Statistik festgehalten.</p>`+steps()+
     (S.step==='wahl'?wahl():S.step==='aufstellung'?aufstellung():abend())+questions();
 }
 function questions(){return `<div class="grid2"><section class="box"><div class="h2" style="font-size:22px">Was noch fehlt</div><ol class="q">
-  <li><b>Ausspielziele je Klasse</b><p>Race to bzw. Punkte für 14.1, 8-, 9- und 10-Ball von der Oberliga bis zur Bezirksliga. Steht in der Ligaordnung oder auf dem Spielberichtsbogen.</p></li>
-  <li><b>Wer spielt gegen wen?</b><p>Gibt es feste Regeln für die Paarungen im 2. Durchgang, oder stellt jeder Spielführer frei auf?</p></li>
-  <li><b>Punkte und Wertung</b><p>Zählt jede Partie einen Punkt (8:0 bis 0:8, Unentschieden möglich), oder gibt es Zusatzpunkte?</p></li></ol></section>
+  <li><b>14.1 am Tisch-Tablet</b><p>Die Anzeigetafel zählt Aufnahmen und Höchstserie schon. Im Turnier- und Ligabetrieb muss das Tisch-Tablet diese Werte noch mit dem Ergebnis zurückschicken.</p></li></ol></section>
   <section class="box"><div class="h2" style="font-size:22px">Was die App dabei übernimmt</div><ol class="q">
   <li><b>Termine</b><p>Heimspiele aus dem HPBV-Spielplan (VeVeTo), das nächste steht hervorgehoben.</p></li>
+  <li><b>Aufstellung prüfen</b><p>Die Spielführer stellen frei auf. Die App achtet nur darauf, dass niemand an einem Spieltag dieselbe Disziplin zweimal spielt.</p></li>
   <li><b>Tische</b><p>Der Spielführer wählt für jede Partie den Tisch. Die App schickt die Partie auf das Tablet dieses Tisches.</p></li>
   <li><b>Zählen am Tisch</b><p>Wie beim Turnier: Partie kommt aufs Tablet, beide Spieler bestätigen.</p></li>
-  <li><b>Spielbericht</b><p>Am Ende fertig zum Abschreiben oder Weiterleiten an den Verband.</p></li></ol></section></div>`}
+  <li><b>Spielbericht</b><p>Punkte je Partie, Summe der Spiele und Gesamtpunkte, fertig zum Übertragen in VeVeTo.</p></li></ol></section></div>`}
 
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -250,23 +269,26 @@ app.addEventListener('click',e=>{
   else if(b.dataset.team){S.team=b.dataset.team}
   else if(b.dataset.pick){S.fix=b.dataset.pick;S.H=Array(8).fill('');S.G=Array(8).fill('');S.T=Array(8).fill(null);S.games=[];S.step='aufstellung'}
   else if(b.dataset.act==='auto'){const f=fix(),us=f.home?0:1;const p=EX_HOME,o=EX_GUEST;
-    const ord1=[0,1,2,3],ord2=[1,0,3,2],from=+b.dataset.from;
+    const ord1=[0,1,2,3],ord2=[1,0,2,3],from=+b.dataset.from;
     for(let i=from;i<from+4;i++){const a=p[i<4?ord1[i]:ord2[i-4]],c=o[i<4?i:[2,3,0,1][i-4]];if(us===0){S.H[i]=a;S.G[i]=c}else{S.H[i]=c;S.G[i]=a}S.T[i]=S.T[i]||(i-from+1)}}
   else if(b.dataset.act==='send'){
     S.games=DISC.map((d,i)=>({disc:d,h:i<4?S.H[i]:'',a:i<4?S.G[i]:'',status:i<4?'wait':'open',s:[0,0],win:null,table:i<4?S.T[i]:null}));
     start();S.step='abend'}
-  else if(b.dataset.fin){const g=S.games[+b.dataset.fin],w=+b.dataset.w;const r=g.disc==='14.1'?[75,40+Math.floor(Math.random()*30)]:[6,Math.floor(Math.random()*6)];g.s=w===0?r:[r[1],r[0]];g.win=w;g.status='done';start()}
+  else if(b.dataset.fin){const g=S.games[+b.dataset.fin],w=+b.dataset.w;const z=ziel(g.disc),r=[z,Math.floor(Math.random()*z)];g.s=w===0?r:[r[1],r[0]];g.win=w;
+    if(g.disc==='14.1'){const rnd=n=>Math.floor(Math.random()*n),iw=8+rnd(20),il=iw-rnd(2),hw=Math.min(z,Math.ceil(z/iw)+rnd(z/3)),hl=Math.min(r[1],Math.ceil(r[1]/il)+rnd(15));
+      const inn=[iw,il],hs=[hw,hl];g.inn=w===0?inn:[il,iw];g.hs=w===0?hs:[hl,hw]}g.status='done';start()}
   else if(b.dataset.act==='send2'){for(let i=4;i<8;i++){Object.assign(S.games[i],{h:S.H[i],a:S.G[i],table:S.T[i],status:'wait'})}start()}
-  else if(b.dataset.act==='copy'){const f=fix();const txt=S.games.map((g,i)=>`${i+1}. ${g.disc}: ${g.h} – ${g.a} ${g.s[0]}:${g.s[1]}`).join('\n');
-    navigator.clipboard.writeText(`${homeName(f)} – ${awayName(f)}\n${txt}`).then(()=>{b.textContent='Kopiert'}).catch(()=>{b.textContent='Kopieren nicht möglich'});return}
+  else if(b.dataset.act==='copy'){const f=fix(),T=totals();const txt=S.games.map((g,i)=>`${i+1}. ${g.disc}: ${g.h} – ${g.a} ${g.s[0]}:${g.s[1]}${g.disc==='14.1'?' Bälle':''}${stat141(g)?' – '+stat141(g):''} (Punkt ${g.win===0?'1:0':'0:1'})`).join('\n');
+    navigator.clipboard.writeText(`${homeName(f)} – ${awayName(f)}\n${txt}\nSpiele ${T.sp[0]}:${T.sp[1]} (ohne 14.1)\nPunkte ${T.pkt[0]}:${T.pkt[1]}`).then(()=>{b.textContent='Kopiert'}).catch(()=>{b.textContent='Kopieren nicht möglich'});return}
   render();
 });
 app.addEventListener('change',e=>{const s=e.target;
   if(s.dataset.tisch!=null){S.T[+s.dataset.tisch]=s.value?+s.value:null;render()}});
 app.addEventListener('input',e=>{const s=e.target;if(s.dataset.line==null)return;const i=+s.dataset.line,v=s.value.trim();
   if(+s.dataset.side===0)S.H[i]=v;else S.G[i]=v;
-  const from=i<4?0:4,ok=[0,1,2,3].every(k=>S.H[from+k]&&S.G[from+k]&&S.T[from+k]);
-  const btn=app.querySelector(`[data-act="${from?'send2':'send'}"]`);if(btn)btn.disabled=!ok});
+  const from=i<4?0:4,ok=lineupOk(from);
+  const btn=app.querySelector(`[data-act="${from?'send2':'send'}"]`);if(btn)btn.disabled=!ok;
+  const el=app.querySelector(`#rule-${from}`);if(el){const e=ruleErrors(from);el.hidden=!e.length;el.innerHTML=e.map(esc).join('<br>')}});
 // Keine automatische Verteilung: Eine wartende Partie startet nur auf dem gewählten Tisch, sobald er frei ist.
 function start(){
   const busy=new Set(S.games.filter(g=>g.status==='live').map(g=>g.table));
