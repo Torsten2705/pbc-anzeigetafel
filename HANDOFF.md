@@ -124,6 +124,12 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Auswahl wird gespeichert, ändern per Doppeltipp unten rechts. Freie Spiele (ohne
   Turnier) erscheinen nicht auf den Monitoren – vom Nutzer so entschieden.
   Monitore brauchen ein Gerät mit Browser (Streaming-Stick, Mini-PC oder Smart-TV).
+- **One Pocket und Bank Pool** in der Anzeigetafel (nach WPA-Regeln 21.10.2026, Abschnitt 12/13):
+  Ziel 8 Kugeln je Rack (Bank Pool kurz: 5), Race to Racks, Foul −1 (negativ = geschuldete
+  Kugeln), 3 Fouls in Folge = Rack verloren, One Pocket „+1 für Gegner“ und Taschen tauschen,
+  Kurzregeln in der Tafel. Deutsche Übersetzung: `docs/Regeln-One-Pocket-und-Bank-Pool.md`.
+  14.1-Regeln der Tafel gegen WPA 2026 geprüft: stimmen (Break-Foul −2, 3. Foul −1−15).
+- **Cloud-Umgebung „PBC Gelnhausen Billard-App“** (personal) mit Zugriff auf wpapool.com.
 
 ## Offene Punkte / nächste Schritte
 

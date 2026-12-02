@@ -76,6 +76,10 @@ header.page p{margin:.4em 0 0;color:var(--muted);max-width:68ch}
 .card{background:rgba(255,255,255,.06);border:calc(.15*var(--u)) solid rgba(255,255,255,.12);border-radius:calc(1.6*var(--u));padding:calc(1.6*var(--u));display:flex;flex-direction:column;gap:calc(1.1*var(--u));min-width:0}
 .lbl{font:600 calc(1.35*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.1em;opacity:.75}
 .games{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1.1*var(--u))}
+.games.six{grid-template-columns:repeat(3,1fr)}
+.games.six .game{padding:calc(.8*var(--u)) calc(.6*var(--u));gap:calc(.5*var(--u))}
+.games.six .game svg{height:calc(4.6*var(--u))}
+.games.six .game b{font-size:calc(2*var(--u))}
 .game{border:calc(.25*var(--u)) solid rgba(255,255,255,.14);background:rgba(0,0,0,.2);border-radius:calc(1.4*var(--u));padding:calc(1.2*var(--u)) calc(.6*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(.8*var(--u))}
 .game[aria-pressed="true"]{border-color:var(--c2);background:color-mix(in srgb,var(--c2) 16%,transparent)}
 .game b{font:800 calc(2.4*var(--u))/1 var(--f-display)}
@@ -235,19 +239,23 @@ const PALETTES=[
 const S={
   club:{name:'PBC Gelnhausen e.V.',sub:'Tisch 1',logo:'logo.png',c1:'#156eba',c2:'#ffffff',c3:'#071629'},
   names:['Heim','Gast'],game:'9',breakMode:'alternate',first:0,
-  targets:{pool:[7,7],straight:[100,100]},
+  targets:{pool:[7,7],straight:[100,100],pkt:[3,3]},bankSize:'15',
   screen:'setup',
   pool:{score:[4,3],breaker:1,rack:8,fouls:[0,1],winner:null},
   st:{score:[47,62],run:[6,0],high:[23,18],inn:[12,12],fouls:[0,2],active:0,table:9,winner:null,bp:false},
+  pk:{score:[0,0],racks:[0,0],breaker:0,active:0,fouls:[0,0],rack:1,winner:null,pockets:['links','rechts']},
   ui:{numpad:false,toast:null,pend:null}
 };
 let hist=[];
 const el=document.getElementById('screen');
-const snap=()=>{hist.push(JSON.stringify({pool:S.pool,st:S.st}));if(hist.length>200)hist.shift()};
-const undo=()=>{S.ui.pend=null;const h=hist.pop();if(!h)return;const o=JSON.parse(h);S.pool=o.pool;S.st=o.st;S.ui.toast=null;render()};
+const snap=()=>{hist.push(JSON.stringify({pool:S.pool,st:S.st,pk:S.pk}));if(hist.length>200)hist.shift()};
+const undo=()=>{S.ui.pend=null;const h=hist.pop();if(!h)return;const o=JSON.parse(h);S.pool=o.pool;S.st=o.st;if(o.pk)S.pk=o.pk;S.ui.toast=null;render()};
 const potted=(T,n)=>n<=T.table?T.table-n:(T.table-1)+(15-n);
 const is141=()=>S.game==='14.1';
-const tgt=p=>S.targets[is141()?'straight':'pool'][p];
+const isPk=()=>S.game==='op'||S.game==='bank';            // One Pocket / Bank Pool: Kugeln je Rack, Race to Racks
+const tkey=()=>is141()?'straight':isPk()?'pkt':'pool';
+const tgt=p=>S.targets[tkey()][p];
+const goal=()=>S.game==='bank'&&S.bankSize==='9'?5:8;      // WPA 12 / 13.2: 8 Kugeln, Bank Pool kurz: 5
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let toastTimer;
 function toast(t,buttons){S.ui.toast={t,buttons};clearTimeout(toastTimer);if(!buttons)toastTimer=setTimeout(()=>{S.ui.toast=null;render()},4500)}
@@ -265,14 +273,14 @@ function rackSVG(kind){
 }
 const logoHTML=()=>S.club.logo?`<span class="logo"><img src="${S.club.logo}" alt="Vereinslogo"></span>`:`<span class="logo" aria-label="Logo-Platzhalter">${esc(initials(S.club.name))}</span>`;
 function initials(n){return n.split(/\s+|-/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase()||'BC'}
-const gameLabel=()=>is141()?'14.1 endlos':S.game+'-Ball';
+const gameLabel=()=>is141()?'14.1 endlos':S.game==='op'?'One Pocket':S.game==='bank'?'Bank Pool'+(S.bankSize==='9'?' (9 Kugeln)':''):S.game+'-Ball';
 const icon={gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
   back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   undo:'<svg viewBox="0 0 24 24"><path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/></svg>'};
 
 function bar(){
   let mid='';
-  if(S.screen==='match'){mid=`<span class="chip">${gameLabel()}</span>`+(is141()?`<span class="chip">Ziel ${tgt(0)} : ${tgt(1)}</span>`:`<span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`)}
+  if(S.screen==='match'){mid=`<span class="chip">${gameLabel()}</span>`+(isPk()?`<span class="chip">${goal()} Kugeln je Rack</span><span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`:is141()?`<span class="chip">Ziel ${tgt(0)} : ${tgt(1)}</span>`:`<span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`)}
   else if(S.screen==='setup')mid='<span class="chip">Neues Spiel</span>';else mid='<span class="chip">Verein</span>';
   const right=S.screen==='match'?`<button class="ibtn" data-a="undo" aria-label="Rückgängig">${icon.undo}</button><button class="ibtn" data-a="goSetup" aria-label="Neues Spiel / Einstellungen">${icon.gear}</button>`
     :`<button class="ibtn" data-a="goMatch" aria-label="Zurück zum Spiel">${icon.back}</button>`;
@@ -280,18 +288,20 @@ function bar(){
 }
 
 function setupView(){
-  const k=is141()?'straight':'pool';const pres=is141()?[50,75,100,125,150]:[3,5,7,9,11,13];
-  const games=[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos']].map(([g,l])=>`<button class="game" data-a="game" data-v="${g}" aria-pressed="${S.game===g}">${g==='14.1'?rackSVG('15'):rackSVG(g)}<b>${l}</b></button>`).join('');
+  const k=tkey();const pres=is141()?[50,75,100,125,150]:isPk()?[1,2,3,4,5,7]:[3,5,7,9,11,13];
+  const games=[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos'],['op','One Pocket'],['bank','Bank Pool']].map(([g,l])=>`<button class="game" data-a="game" data-v="${g}" aria-pressed="${S.game===g}">${g==='op'?pocketSVG():g==='bank'?bankSVG():g==='14.1'?rackSVG('15'):rackSVG(g)}<b>${l}</b></button>`).join('');
   const pl=[0,1].map(p=>`<div class="pl"><span class="tag">${p?'Gast':'Heim'}</span>
     <input class="txt" id="setup-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ${p?'Gast':'Heim'}">
-    <span class="lbl" style="margin-top:calc(.4*var(--u))">${is141()?'Punkteziel':'Race to'}</span>
+    <span class="lbl" style="margin-top:calc(.4*var(--u))">${is141()?'Punkteziel':isPk()?'Race to (Racks)':'Race to'}</span>
     <div class="step"><button data-a="tdec" data-p="${p}" aria-label="weniger">−</button><output>${S.targets[k][p]}</output><button data-a="tinc" data-p="${p}" aria-label="mehr">+</button></div></div>`).join('');
   const same=S.targets[k][0]===S.targets[k][1]?S.targets[k][0]:null;
   return `<div class="body"><div class="setup">
-    <div class="card"><span class="lbl">Spiel</span><div class="games">${games}</div>
+    <div class="card"><span class="lbl">Spiel</span><div class="games six">${games}</div>
       <span class="lbl">Anstoß-Regel</span>
       <div class="seg"><button data-a="bm" data-v="winner" aria-pressed="${S.breakMode==='winner'}" ${is141()?'disabled':''}>Winnerbreak<small>Sieger des Racks stößt an</small></button><button data-a="bm" data-v="alternate" aria-pressed="${S.breakMode==='alternate'}" ${is141()?'disabled':''}>Wechselbreak<small>Anstoß wechselt jedes Rack</small></button></div>
       ${is141()?'<p class="note">Bei 14.1 gibt es nur den Eröffnungsstoß. Danach wird ohne festen Anstoß weitergespielt.</p>':''}
+      ${S.game==='op'?'<p class="note">One Pocket: Wer anstößt, wählt eine der beiden Fußtaschen. Wer zuerst 8 Kugeln in seiner Tasche hat, gewinnt das Rack.</p>':''}
+      ${S.game==='bank'?`<span class="lbl">Bank Pool</span><div class="seg"><button data-a="bank" data-v="15" aria-pressed="${S.bankSize==='15'}">15 Kugeln<small>Ziel 8 Banks</small></button><button data-a="bank" data-v="9" aria-pressed="${S.bankSize==='9'}">9 Kugeln<small>Ziel 5 Banks</small></button></div>`:''}
       <span class="lbl">Erster Anstoß</span>
       <div class="seg three"><button data-a="first" data-v="0" aria-pressed="${S.first===0}">${esc(S.names[0])}</button><button data-a="first" data-v="1" aria-pressed="${S.first===1}">${esc(S.names[1])}</button><button data-a="first" data-v="2" aria-pressed="${S.first===2}">Ausstoßen</button></div>
     </div>
@@ -350,11 +360,45 @@ function straightView(){
     </div></div>
     ${winHTML(T.winner)}`;
 }
+function pkView(){
+  const K=S.pk,a=K.active,g=goal(),op=S.game==='op';
+  const side=p=>{const sc=K.score[p],owed=sc<0;
+    return `<div class="side ${a===p?'on':''}">${a===p?'<span class="badge">am Tisch</span>':''}<span class="tag">${p?'Gast':'Heim'}${op?' · Tasche '+K.pockets[p]:''}</span>
+      <input class="nm" id="k-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ändern">
+      <div class="big s141">${sc}</div><div class="target">${owed?`schuldet ${-sc} Kugel${sc<-1?'n':''}`:`${op?'Kugeln':'Banks'}: ${sc} von ${g} · noch ${g-sc}`}</div>
+      <div class="pips">${Array.from({length:g},(_,i)=>`<i class="${i<sc?'f':''}"></i>`).join('')}</div>
+      <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div><b>${K.racks[p]} / ${tgt(p)}</b><span>Racks</span></div><div><b style="color:${K.fouls[p]?'#ff8a80':'inherit'}">${K.fouls[p]}</b><span>Fouls i. F.</span></div></div>
+      ${K.breaker===p?`<div class="fouls">${ballHTML(0,'calc(2*var(--u))')}<span>stößt dieses Rack an</span></div>`:''}
+      <div class="fouls" style="margin-top:auto"><span>Fouls in Folge</span><span class="fd">${[0,1,2].map(i=>`<i class="${i<K.fouls[p]?'f':''}"></i>`).join('')}</span>${K.fouls[p]===2?'<span class="warn">Achtung!</span>':''}</div></div>`};
+  const nm=esc(S.names[a]),on=esc(S.names[1-a]);
+  return `<div class="body"><div class="match">${side(0)}
+    <div class="mid"><div class="k">Rack</div><div class="v">${K.rack}</div><div class="k" style="margin-top:calc(1*var(--u))">Racks</div><div class="vs">${K.racks[0]} : ${K.racks[1]}</div>
+      ${op?'<button class="sbtn" data-a="pkswap">Taschen tauschen</button>':''}<button class="sbtn" data-a="pkactive">Spieler am Tisch tauschen</button><button class="sbtn" data-a="rules">Regeln</button></div>
+    ${side(1)}</div>
+    <div class="entry"><div class="q"><span>${nm} ist am Tisch</span><span style="opacity:.7">Eine Kugel je Tipp. Fouls kosten 1 Kugel, 3 Fouls in Folge kosten das Rack.</span></div>
+      <div class="ends" style="grid-template-columns:${op?'1.4fr 1.2fr 1fr 1fr .6fr':'1.6fr 1fr 1fr .6fr'}">
+        <button class="act pri" data-a="pkball">${op?'+1 eigene Tasche':'+1 gültiger Bank'}<small>${op?'Kugel in '+nm+'s Tasche':'Kugel mit Ansage über Bande'}</small></button>
+        ${op?`<button class="act" data-a="pkopp">+1 für ${on}<small>Kugel in die Tasche des Gegners</small></button>`:''}
+        <button class="act" data-a="pkmiss">Aufnahme Ende<small>${on} ist dran</small></button>
+        <button class="act bad" data-a="pkfoul">Foul −1<small>eine Kugel zurück, Gegner dran</small></button>
+        <button class="act" data-a="undo" aria-label="Rückgängig">↶<small>Zurück</small></button>
+      </div></div></div>${S.ui.rules?rulesHTML():''}${winHTML(K.winner)}`;
+}
+function rulesHTML(){
+  const op=S.game==='op';
+  const li=op?['Jeder Spieler hat eine Fußtasche. Wer anstößt, wählt seine Tasche, der Gegner bekommt die andere.','Wer zuerst 8 Kugeln in seiner Tasche hat, gewinnt das Rack.','Kugeln in der Tasche des Gegners zählen für den Gegner (auch bei einem Foul, außer die Weiße fällt mit).','Kugeln in den anderen vier Taschen, nach einem Foul gelochte und vom Tisch gesprungene Kugeln werden wieder aufgesetzt.','Foul: 1 Kugel Abzug (eine eigene Kugel wird aufgesetzt). Hat der Spieler keine, schuldet er sie.','Weiße versenkt: Ball in Hand hinter der Kopflinie.','3 Fouls in Folge: Das Rack ist verloren.']
+    :['Gespielt wird mit 15 Kugeln (Ziel 8) oder 9 Kugeln (Ziel 5).','Anstoß: Fällt keine Kugel, müssen mindestens 4 Kugeln eine Bande berühren. Sonst darf der Gegner wählen: Tisch übernehmen oder neu anstoßen lassen.','Gültiger Bank: Kugel, Bande(n) und Tasche ansagen. Die Weiße trifft zuerst die angesagte Kugel, die angesagte Kugel berührt keine andere Kugel und keine nicht angesagte Bande.','Jeder gültige Bank zählt 1 Punkt. Weitere gelochte Kugeln zählen nicht und werden wieder aufgesetzt.','Foul: 1 Kugel Abzug. Hat der Spieler keine, schuldet er sie.','Weiße versenkt: Ball in Hand hinter der Kopflinie.','3 Fouls in Folge: Das Rack ist verloren.'];
+  return `<div class="win" style="text-align:left"><div style="max-width:calc(80*var(--u))"><h2 style="font-size:calc(4*var(--u))">${op?'One Pocket':'Bank Pool'}: Kurzregeln</h2>
+    <ul style="font:500 calc(1.7*var(--u))/1.4 var(--f-body);margin:calc(1.4*var(--u)) 0 calc(2*var(--u));padding-left:1.2em">${li.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <p class="note" style="margin-bottom:calc(2*var(--u))">Nach den WPA-Regeln (Stand 21.10.2026), Abschnitt ${op?'12':'13'}.</p><button data-a="rules">Schließen</button></div></div>`;
+}
+function pocketSVG(){return `<svg viewBox="0 0 100 72" aria-hidden="true"><rect x="6" y="6" width="88" height="60" rx="6" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><circle cx="8" cy="64" r="7" fill="#f2c200"/><circle cx="92" cy="64" r="7" fill="#1d4fb8"/><circle cx="8" cy="8" r="5" fill="rgba(255,255,255,.3)"/><circle cx="92" cy="8" r="5" fill="rgba(255,255,255,.3)"/><circle cx="50" cy="40" r="6" fill="#f7f5ee"/></svg>`}
+function bankSVG(){return `<svg viewBox="0 0 100 72" aria-hidden="true"><rect x="6" y="6" width="88" height="60" rx="6" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><polyline points="24,52 62,8 92,62" fill="none" stroke="#f2c200" stroke-width="3" stroke-dasharray="5 4"/><circle cx="24" cy="52" r="6" fill="#d32020"/><circle cx="92" cy="64" r="6" fill="rgba(0,0,0,.6)"/></svg>`}
 function numpadHTML(){const T=S.st;return `<div class="numpad"><div class="card"><span class="lbl">Wie viele Kugeln liegen jetzt noch auf dem Tisch?</span>
   <p class="note">Liegen gerade ${T.table}. Eine höhere Zahl bedeutet: zwischendurch wurde neu aufgebaut.</p>
   <div class="grid">${Array.from({length:16},(_,i)=>`<button data-a="rest" data-v="${i}" ${i===1?'disabled':''}>${i}</button>`).join('')}</div>
   <button class="sbtn" data-a="closepad" style="margin-top:calc(1*var(--u))">Abbrechen</button></div></div>`}
-function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:S.pool.score;return `<div class="win"><div><h2>${esc(S.names[w])} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p><button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Spiel</button></div></div>`}
+function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk.racks:S.pool.score;return `<div class="win"><div><h2>${esc(S.names[w])} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p><button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Spiel</button></div></div>`}
 
 function settingsView(){
   return `<div class="body"><div class="setup">
@@ -373,7 +417,7 @@ function settingsView(){
 function render(){
   document.body.style.background=S.club.c3;el.style.setProperty('--c1',S.club.c1);el.style.setProperty('--c2',S.club.c2);el.style.setProperty('--c3',S.club.c3);
   const act=document.activeElement;const fid=act&&el.contains(act)?act.id:null;const sel=fid&&act.selectionStart!=null?act.selectionStart:null;
-  let v=S.screen==='setup'?setupView():S.screen==='settings'?settingsView():(is141()?straightView():poolView());
+  let v=S.screen==='setup'?setupView():S.screen==='settings'?settingsView():(is141()?straightView():isPk()?pkView():poolView());
   let t='';if(S.ui.toast){t=`<div class="toast" role="status"><div>${S.ui.toast.t}</div>${S.ui.toast.buttons?`<div class="tb">${S.ui.toast.buttons.map(b=>`<button data-a="${b[0]}">${esc(b[1])}</button>`).join('')}</div>`:''}</div>`}
   el.innerHTML=bar()+v+t;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();if(sel!=null&&n.setSelectionRange)try{n.setSelectionRange(sel,sel)}catch(e){}}}
@@ -385,8 +429,14 @@ function newMatch(){
   const fb=S.first===2?0:S.first;hist=[];S.ui.toast=null;
   S.pool={score:[0,0],breaker:fb,rack:1,fouls:[0,0],winner:null};
   S.st={score:[0,0],run:[0,0],high:[0,0],inn:[0,0],fouls:[0,0],active:fb,table:15,winner:null,bp:true};S.ui.pend=null;
+  S.pk={score:[0,0],racks:[0,0],breaker:fb,active:fb,fouls:[0,0],rack:1,winner:null,pockets:['links','rechts']};S.ui.rules=false;
   if(S.first===2)toast('<b>Ausstoßen:</b> Wer gewinnt, stößt an. Tippe danach ggf. auf „Anstoß tauschen“.');
 }
+function pkCheck(p){if(S.pk.score[p]>=goal())pkRack(p)}
+function pkRack(p){const K=S.pk;K.racks[p]++;K.fouls=[0,0];
+  if(K.racks[p]>=tgt(p)){K.winner=p;return}
+  K.score=[0,0];K.rack++;K.breaker=S.breakMode==='winner'?p:1-K.breaker;K.active=K.breaker;
+  toast(`<b>Rack an ${esc(S.names[p])}.</b> Neu aufbauen, ${esc(S.names[K.breaker])} stößt an${S.game==='op'?' und wählt seine Tasche':''}.`)}
 // 14.1
 function endInning(T,p){T.high[p]=Math.max(T.high[p],T.run[p]);T.run[p]=0;T.inn[p]++}
 function checkWin(T,p){if(T.score[p]>=tgt(p)){endInning(T,p);T.inn[p]--;T.inn[p]++;T.winner=p}}
@@ -396,9 +446,20 @@ function pocket(n){const T=S.st,a=T.active;T.score[a]+=n;T.run[a]+=n;if(n>0)T.fo
 const A={
   goSetup(){S.screen='setup'},goMatch(){S.screen='match'},
   game(v){S.game=v},bm(v){S.breakMode=v},first(v){S.first=+v},
-  tinc(v,p){const k=is141()?'straight':'pool';S.targets[k][p]=Math.min(is141()?500:99,S.targets[k][p]+(is141()?5:1))},
-  tdec(v,p){const k=is141()?'straight':'pool';S.targets[k][p]=Math.max(1,S.targets[k][p]-(is141()?5:1))},
-  preset(v){const k=is141()?'straight':'pool';S.targets[k]=[+v,+v]},
+  tinc(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.min(is141()?500:99,S.targets[k][p]+(is141()?5:1))},
+  tdec(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.max(1,S.targets[k][p]-(is141()?5:1))},
+  preset(v){S.targets[tkey()]=[+v,+v]},
+  bank(v){S.bankSize=v},
+  // One Pocket / Bank Pool
+  pkball(){snap();const K=S.pk,a=K.active;K.score[a]++;K.fouls[a]=0;pkCheck(a)},
+  pkopp(){snap();const K=S.pk,a=K.active;K.score[1-a]++;pkCheck(1-a)},
+  pkmiss(){snap();const K=S.pk,a=K.active;K.fouls[a]=0;K.active=1-a},
+  pkfoul(){snap();const K=S.pk,a=K.active;K.score[a]--;K.fouls[a]++;
+    if(K.fouls[a]>=3){toast(`<b>3. Foul in Folge:</b> ${esc(S.names[a])} verliert das Rack.`);pkRack(1-a);return}
+    K.active=1-a;if(K.fouls[a]===2)toast(`<b>2. Foul in Folge</b> für ${esc(S.names[a])}: Spieler muss gewarnt werden.`)},
+  pkswap(){snap();S.pk.pockets.reverse()},
+  pkactive(){snap();S.pk.active=1-S.pk.active},
+  rules(){S.ui.rules=!S.ui.rules},
   start(){newMatch();S.screen='match'},
   undo,
   // Pool
@@ -446,9 +507,9 @@ document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click'
   else{S.screen='match';if(v==='pool'&&is141())S.game='9';if(v==='straight')S.game='14.1'}
   render()}));
 
-function save(){try{localStorage.setItem('pbc-anzeigetafel',JSON.stringify({club:S.club,names:S.names,game:S.game,breakMode:S.breakMode,first:S.first,targets:S.targets,screen:S.screen,pool:S.pool,st:S.st}))}catch(e){}}
+function save(){try{localStorage.setItem('pbc-anzeigetafel',JSON.stringify({club:S.club,names:S.names,game:S.game,breakMode:S.breakMode,first:S.first,targets:S.targets,bankSize:S.bankSize,screen:S.screen,pool:S.pool,st:S.st,pk:S.pk}))}catch(e){}}
 newMatch();S.ui.toast=null;
-try{const o=JSON.parse(localStorage.getItem('pbc-anzeigetafel')||'null');if(o){['names','game','breakMode','first','targets','screen','pool','st'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});Object.assign(S.club,o.club||{})}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('pbc-anzeigetafel')||'null');if(o){['names','game','breakMode','first','targets','bankSize','screen','pool','st','pk'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});S.targets.pkt=S.targets.pkt||[3,3];Object.assign(S.club,o.club||{})}}catch(e){}
 let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 render();
