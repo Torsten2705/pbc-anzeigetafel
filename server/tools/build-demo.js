@@ -66,7 +66,7 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
     .replace(/href="\/tafel\/"/g, 'href="../"')
     .replace(/href="\/anmeldung"/g, 'href="anmeldung.html"')
     .replace(/href="\/impressum(#\w+)?"/g, 'href="impressum.html$1"')
-    .replace(/\{\{(\w+)\}\}/g, (m, k) => k === 'VEREIN' ? 'PBC Gelnhausen e.V.' : k === 'HOSTER' ? 'Hetzner Online GmbH' : '<span class="missing">in der Demo nicht eingetragen</span>')
+    .replace(/\{\{(\w+)\}\}/g, (m, k) => k === 'VEREIN' ? 'PBC Gelnhausen e.V.' : k === 'HOSTER' ? 'Hetzner Online GmbH' : k === 'REGISTER_BLOCK' ? '' : '<span class="missing">in der Demo nicht eingetragen</span>')
     .replace(/href="\/"/g, 'href="index.html"')
     .replace(/'\/assets\//g, "'assets/")
     .replace(/src="\/assets\/logo.png"/g, 'src="assets/logo.png"')

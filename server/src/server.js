@@ -59,7 +59,7 @@ function impressum(html) {
   const env = k => (process.env['IMPRESSUM_' + k] || '').trim();
   const val = (k, def) => { const v = env(k) || def || ''; return v ? escHtml(v).replace(/\s*\|\s*/g, '\n') : '<span class="missing">noch nicht eingetragen</span>'; };
   const map = { VEREIN: val('VEREIN', 'PBC Gelnhausen e.V.'), ANSCHRIFT: val('ANSCHRIFT'), VERTRETEN: val('VERTRETEN'), KONTAKT: val('KONTAKT'),
-    KONTAKT_KURZ: val('KONTAKT').replace(/\n/g, ', '), REGISTER: val('REGISTER'), HOSTER: val('HOSTER', 'Hetzner Online GmbH, Gunzenhausen') };
+    KONTAKT_KURZ: val('KONTAKT').replace(/\n/g, ', '), REGISTER_BLOCK: env('REGISTER') ? '<h3>Registereintrag</h3>\n  <p class="addr">' + val('REGISTER') + '</p>' : '', INHALT: val('INHALT', env('VERTRETEN')), HOSTER: val('HOSTER', 'Hetzner Online GmbH, Gunzenhausen') };
   return html.replace(/\{\{(\w+)\}\}/g, (m, k) => map[k] ?? m);
 }
 
