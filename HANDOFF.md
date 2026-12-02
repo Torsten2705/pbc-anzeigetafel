@@ -112,7 +112,8 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   prüft `/health` im Container; sonst Rückkehr zur alten Version und Merker
   `/var/lib/pbc-update-fehlgeschlagen`. Lokale Code-Änderungen auf dem Server blockieren das Update.
   Logik mit Schein-Docker getestet (keine neue Version, Spiel läuft, Tests rot, Start scheitert,
-  Rückkehr, Merker). **Auf dem echten Server noch einmal einschalten** (SSH-Schlüssel nur auf dem Mac):
+  Rückkehr, Merker). **Auf dem Server eingeschaltet am 02.12.2026** (vom Nutzer per SSH ausgeführt, laut Nutzer läuft es).
+  Befehl dafür (SSH-Schlüssel nur auf dem Mac):
   `ssh -i ~/.ssh/id_ed25519_pbc root@5.222.78.197 "cd /opt/pbc-anzeigetafel && git pull && cd server && docker compose up -d --build && ./install-auto-update.sh"`
 - `setup-server.sh` schaltet die automatischen Updates bei neuen Servern gleich mit ein.
 
