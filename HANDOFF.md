@@ -156,15 +156,17 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
      als JSON über `/api/season/{saison}/{staffelId}/league/leg/{1|2}/matches/public`
      (Saison 2026/27 = 9; Staffel-IDs: OL41=67, VL51=66, VL52=65, LL61=68, LL62=69,
      LL63=75, BL71=70, BL72=72, BL73=71, BL74=73, BL75=79). Excel-Export gibt es dort auch.
+     **Achtung, seitenweise:** ohne `?start=0&length=1000` kommen nur die ersten 25 Spiele
+     (Feld `recordsTotal` gegen die Anzahl prüfen). Daran fehlten zuerst Spieltage 6–9 und 15ff.
    - Gelnhausen hat 5 Mannschaften: 1 = OL 41, 2 = VL 51, 3 und 4 = LL 62, 5 = BL 72.
-     Der Entwurf enthält deren **25 echte Heimspiele** (Spielernamen sind Beispiele).
+     Der Entwurf enthält deren **44 echte Heimspiele** (vollständig, Hin- und Rückrunde).
    - **Keine Uhrzeiten** (vom Nutzer entschieden): Für die Planung zählt nur der Tag.
-   - **„Tische festlegen“:** pro Mannschaft Anzahl und welche Tische (Tische 1–6 antippen
-     oder Vorgabe 1–3, 4–6, 1–2, 3–4, 5–6, alle), im Gerät gespeichert. Der Spielplan
-     warnt, wenn zwei Mannschaften am selben Tag zu Hause spielen und dieselben Tische
-     haben. Partien laufen nur auf den eigenen Tischen. Bei weniger als 4 Tischen warten
-     die übrigen Partien und rücken nach.
-   - Offen: Was gilt an Tagen mit drei Heimspielen (27.02. und 27.03.2027)?
+   - **Keine automatische Tischzuteilung** (vom Nutzer entschieden, wäre zu kompliziert):
+     Der Spielführer wählt in der Aufstellung für jede Partie den Tisch (1–6). Haben zwei
+     Partien denselben Tisch, startet die zweite, sobald er frei ist. Keine festen Tische je
+     Mannschaft, keine Warnungen bei mehreren Heimspielen am selben Tag.
+   - **Spieler trägt der Spielführer ein** (beide Mannschaften, freie Eingabe, keine
+     festen Spielerlisten). Im 2. Durchgang werden die Namen aus dem 1. vorgeschlagen.
    Bekannt: Mannschaften von Oberliga bis Bezirksliga. Ligaspiel = 8 Partien in 2 Durchgängen:
    14.1, 8-Ball, 10-Ball, 9-Ball, 14.1, 8-Ball, 9-Ball, 10-Ball. **Erst der 1. Durchgang
    wird aufgestellt und gespielt, danach der 2.** Ausspielziele je Klasse,
