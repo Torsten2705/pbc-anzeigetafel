@@ -91,7 +91,8 @@ const server = http.createServer((req, res) => {
     if (err) return send(res, 404, 'Nicht gefunden');
     const ext = path.extname(file);
     if (rel === 'impressum.html') buf = impressum(buf.toString('utf8'));
-    const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
+    // HTML, JS und CSS immer frisch prüfen: sonst passt nach einem Update eine neue Seite nicht zum alten client.js
+    const cache = ['.html', '.js', '.css', '.json'].includes(ext) ? 'no-cache' : ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
     send(res, 200, buf, TYPES[ext] || 'application/octet-stream', { 'Cache-Control': cache });
   });
 });

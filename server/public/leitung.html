@@ -315,7 +315,10 @@ function render(){
   if(!authed){main.innerHTML=loginView();return}
   const t=PBC.state.current;$('#sub').textContent=t?t.name:'PBC Gelnhausen e.V.';if(!t&&view==='turnier'&&false)view='neu';
   const act=document.activeElement,fid=act&&act.id,sel=act&&act.selectionStart,scroll=window.scrollY;
-  main.innerHTML=`<div class="shell">${nav()}<div class="content">${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='liga'?ligaView():runView()}</div></div>`;
+  let html;
+  try{html=`<div class="shell">${nav()}<div class="content">${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='liga'?ligaView():runView()}</div></div>`}
+  catch(err){console.error(err);html=`<div class="box" style="display:grid;gap:10px"><div class="h2">Seite neu laden</div><p class="meta" style="margin:0">Die Anzeige passt nicht zur Version auf dem Server (meist direkt nach einem Update). Bitte die Seite neu laden: am PC <b>Strg + F5</b>, am Mac <b>Cmd + Shift + R</b>.</p><p class="meta" style="margin:0">Technisch: ${PBC.esc(err.message)}</p><button class="btn light" onclick="location.reload()">Neu laden</button></div>`}
+  main.innerHTML=html;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
   window.scrollTo(0,scroll);
 }

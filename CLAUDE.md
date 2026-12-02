@@ -9,3 +9,6 @@ Aufbau, Befehle und offene Punkte.
 - Nach Änderungen: `cd server && npm test`, bei Änderungen an `server/public`
   oder `server/src` auch `node tools/build-demo.js` ausführen.
 - `HANDOFF.md` aktuell halten, wenn sich Entscheidungen oder Stand ändern.
+- **Präsentation und Handbuch immer aktuell halten, ohne nachzufragen** (Wunsch des
+  Nutzers): Ändert sich etwas Sichtbares an der App, auch `docs/PBC-Turnier-App-Praesentation.pdf`
+  (und das Claude-Artifact der Präsentation) sowie `docs/Anleitung-PBC-App.pdf` nachziehen.

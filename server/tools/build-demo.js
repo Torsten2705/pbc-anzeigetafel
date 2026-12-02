@@ -17,6 +17,7 @@ const streams = fs.readFileSync(path.join(SRV, 'src', 'streams.js'), 'utf8');
 const liga = fs.readFileSync(path.join(SRV, 'src', 'liga.js'), 'utf8');
 const ligaData = fs.readFileSync(path.join(SRV, 'src', 'liga-data.json'), 'utf8');
 
+const VER = require('node:crypto').createHash('sha1').update(fs.readFileSync(path.join(SRV, 'public', 'assets', 'client.js'))).update(fs.readFileSync(path.join(SRV, 'public', 'assets', 'app.css'))).update(engine + liga + ligaData + signups).digest('hex').slice(0, 8);
 const mock = `'use strict';
 // Demo-Server im Browser (automatisch erzeugt von server/tools/build-demo.js)
 (function(){
@@ -81,7 +82,9 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
     .replace(/'\/assets\//g, "'assets/")
     .replace(/src="\/assets\/logo.png"/g, 'src="assets/logo.png"')
     .replace(/\/assets\/logo\.png/g, 'assets/logo.png')
-    .replace('<script src="assets/client.js"></script>', '<script src="assets/demo.js"></script>\n<script src="assets/client.js"></script>');
+    .replace('<script src="assets/client.js"></script>', '<script src="assets/demo.js"></script>\n<script src="assets/client.js"></script>')
+    // Versionsnummer an Skripte/CSS hängen, damit Browser nach einem Update nicht die alten Dateien nehmen
+    .replace(/(assets\/(?:client|demo)\.js|assets\/app\.css)"/g, `$1?v=${VER}"`);
   if (f !== 'overlay.html') h = h.replace('</body>', banner + '\n</body>');
   fs.writeFileSync(path.join(OUT, f), h);
 }

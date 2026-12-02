@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=33f5c925">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -79,8 +79,8 @@ table.all tr.hit td{background:color-mix(in srgb,var(--c1) 22%,transparent)}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js"></script>
-<script src="assets/client.js"></script>
+<script src="assets/demo.js?v=33f5c925"></script>
+<script src="assets/client.js?v=33f5c925"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
@@ -316,7 +316,10 @@ function render(){
   if(!authed){main.innerHTML=loginView();return}
   const t=PBC.state.current;$('#sub').textContent=t?t.name:'PBC Gelnhausen e.V.';if(!t&&view==='turnier'&&false)view='neu';
   const act=document.activeElement,fid=act&&act.id,sel=act&&act.selectionStart,scroll=window.scrollY;
-  main.innerHTML=`<div class="shell">${nav()}<div class="content">${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='liga'?ligaView():runView()}</div></div>`;
+  let html;
+  try{html=`<div class="shell">${nav()}<div class="content">${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='liga'?ligaView():runView()}</div></div>`}
+  catch(err){console.error(err);html=`<div class="box" style="display:grid;gap:10px"><div class="h2">Seite neu laden</div><p class="meta" style="margin:0">Die Anzeige passt nicht zur Version auf dem Server (meist direkt nach einem Update). Bitte die Seite neu laden: am PC <b>Strg + F5</b>, am Mac <b>Cmd + Shift + R</b>.</p><p class="meta" style="margin:0">Technisch: ${PBC.esc(err.message)}</p><button class="btn light" onclick="location.reload()">Neu laden</button></div>`}
+  main.innerHTML=html;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
   window.scrollTo(0,scroll);
 }

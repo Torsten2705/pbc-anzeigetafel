@@ -300,6 +300,12 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
      - Handbuch-PDF hat Kapitel 5 „Ligaspieltag“. Der alte Entwurf
        (`entwuerfe/ligaspieltag.html`) bleibt nur noch als Referenz liegen.
      - Ergebnisse gehen **nicht** automatisch nach VeVeTo (Spielführer trägt sie dort ein).
+     - **Fehler nach dem ersten Update (behoben):** `client.js` wurde 1 Stunde im Browser
+       zwischengespeichert, die neue `leitung.html` lief mit dem alten `client.js`, die
+       Liga-Ansicht brach ab („ltot is not a function“). Jetzt: `.js/.css/.json` mit
+       `no-cache`, Demo-Assets mit `?v=`-Version, Turnierleitung zeigt bei einem Fehler
+       „Seite neu laden“. `auto-update.sh` wartet nur noch bei `live`/`confirm`, nicht bei
+       `called` (ein offen gelassenes Turnier hätte sonst jedes Update blockiert).
 8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
    Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
    Server: kleiner VPS, ca. 5–7 €/Monat (Hetzner CX23, netcup).

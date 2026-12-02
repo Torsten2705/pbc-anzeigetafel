@@ -46,7 +46,8 @@ if [ "${FORCE:-0}" != 1 ] && [ -f "$BAD" ] && [ "$(cat "$BAD")" = "$NEW" ]; then
 fi
 log "Neue Version gefunden: ${OLD:0:7} -> ${NEW:0:7}"
 
-# 2. Nicht während eines laufenden Spiels aktualisieren
+# 2. Nicht während eines laufenden Spiels aktualisieren (nur aufgerufene Spiele stören nicht,
+#    sonst würde ein offen gelassenes Turnier jedes Update blockieren)
 STAND="$DIR/server/data/stand.json"
 if [ "${FORCE:-0}" != 1 ] && [ -f "$STAND" ] && python3 - "$STAND" <<'PY'
 import json, sys
@@ -55,7 +56,7 @@ try:
 except Exception:
     sys.exit(1)
 conts = [s.get('current') or {}] + list(((s.get('liga') or {}).get('days') or {}).values())
-busy = any(m.get('status') in ('called', 'live', 'confirm') for t in conts for m in (t.get('matches') or {}).values())
+busy = any(m.get('status') in ('live', 'confirm') for t in conts for m in (t.get('matches') or {}).values())
 sys.exit(0 if busy else 1)
 PY
 then
