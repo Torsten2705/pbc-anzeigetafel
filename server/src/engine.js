@@ -237,9 +237,9 @@ function resolve(t) {
 const ACTIVE = ['called', 'live', 'confirm'];
 
 function assignTables(t) {
-  if (t.stage === 'done') return [];
+  if (t.stage === 'done' || t.kind === 'liga') return [];
   const ms = Object.values(t.matches);
-  const usedTables = new Set(ms.filter(m => ACTIVE.includes(m.status)).map(m => m.table));
+  const usedTables = new Set(ms.filter(m => ACTIVE.includes(m.status)).map(m => m.table).concat(t.extraBusy || []));
   const busy = new Set(ms.filter(m => ACTIVE.includes(m.status)).flatMap(m => m.p));
   const ready = ms.filter(m => m.status === 'ready').sort((a, b) => a.prio - b.prio || a.idx - b.idx);
   const called = [];
@@ -271,7 +271,7 @@ function create(cfg, rnd = Math.random) {
     brk: cfg.brk || 'alternate', mode, tables: +cfg.tables || 6,
     groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2 },
     players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,
-    finalId: null, groups: [], blocked: [], createdAt: Date.now(),
+    finalId: null, groups: [], blocked: [], createdAt: Date.now(), extraBusy: Array.isArray(cfg.extraBusy) ? cfg.extraBusy : [],
   };
   const drawn = shuffle(players, rnd);
   if (mode === 'ko') buildKo(t, seededEntries(drawn, pow2(drawn.length)), { prioBase: 1 });
@@ -282,12 +282,13 @@ function create(cfg, rnd = Math.random) {
   return t;
 }
 
-const raceFor = (t, m) => (m.stage === 'G' ? t.race : t.raceKo);
+// Ligaspieltag: jede Partie hat eigene Disziplin (m.disc) und eigenes Ziel (m.race)
+const raceFor = (t, m) => (m.race != null ? m.race : m.stage === 'G' ? t.race : t.raceKo);
 
 // ---------- 14.1 endlos am Tisch-Tablet ----------
 // Eingabe wie auf der Anzeigetafel: Wie viele Kugeln liegen jetzt noch auf dem Tisch?
 // m.st hält den Spielstand mit Aufnahmen (inn) und Höchstserie (high) für die Statistik.
-const is141 = t => t.disc === '14.1';
+const is141 = (t, m) => (m && m.disc ? m.disc : t.disc) === '14.1';
 const potted = (T, n) => (n <= T.table ? T.table - n : (T.table - 1) + (15 - n));
 const new141 = k => ({ score: [0, 0], run: [0, 0], high: [0, 0], inn: [0, 0], fouls: [0, 0], active: k, table: 15, bp: true, bf: false });
 function endInning(T, p) { T.high[p] = Math.max(T.high[p], T.run[p]); T.run[p] = 0; T.inn[p]++; }
@@ -343,12 +344,12 @@ function tableAction(t, a) {
   const m = t.matches[a.id];
   if (!m || m.table !== +a.table || !ACTIVE.includes(m.status)) throw new Error('Dieses Spiel läuft nicht an diesem Tisch.');
   const race = raceFor(t, m);
-  if (is141(t) && !['lag', 'confirm'].includes(a.a)) return action141(t, m, a, race);
+  if (is141(t, m) && !['lag', 'confirm'].includes(a.a)) return action141(t, m, a, race);
   switch (a.a) {
     case 'lag':
       if (m.status !== 'called') return;
       m.breaker = a.k ? 1 : 0; m.status = 'live'; m.startedAt = Date.now();
-      if (is141(t)) { m.st = new141(m.breaker); m.hist = []; m.score = [0, 0]; }
+      if (is141(t, m)) { m.st = new141(m.breaker); m.hist = []; m.score = [0, 0]; }
       break;
     case 'rack': {
       if (m.status !== 'live') return;

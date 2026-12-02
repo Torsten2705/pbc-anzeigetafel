@@ -30,7 +30,24 @@ const PBC = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const discName = d => (d === '14.1' ? '14.1 endlos' : d + '-Ball');
   const modeName = m => ({ ko: 'K.-o.', double: 'Doppel-K.-o., letzte 8 K.-o.', groups: 'Gruppen + K.-o.' }[m] || m);
-  const raceFor = (t, m) => (m.stage === 'G' ? t.race : t.raceKo);
+  const raceFor = (t, m) => (m.race != null ? m.race : m.stage === 'G' ? t.race : t.raceKo);
+  // Ligaspieltage, die gerade laufen (Partien an den Tischen)
+  const ligaDays = s => Object.values((s && s.liga && s.liga.days) || {}).filter(d => d.stage !== 'done');
+  // Was läuft an Tisch nr? Turnier oder Ligaspieltag. t ist für Ligapartien so angepasst, dass t.disc die Disziplin der Partie ist.
+  const findAt = (s, nr) => {
+    if (!s || !nr) return null;
+    const cur = s.current;
+    const m0 = cur && atTable(cur, nr);
+    if (m0) return { t: cur, m: m0 };
+    for (const d of ligaDays(s)) { const m = atTable(d, nr); if (m) return { t: Object.assign({}, d, { disc: m.disc }), m, liga: d }; }
+    return null;
+  };
+  // Stand eines Ligaspieltags: Punkte (1 je Partie) und Spiele (nur 8-/9-/10-Ball)
+  const ligaTotals = d => {
+    const t = { pkt: [0, 0], sp: [0, 0], done: 0 };
+    Object.values(d.matches).forEach(m => { if (m.status !== 'done') return; t.done++; t.pkt[m.winner]++; if (m.disc !== '14.1') { t.sp[0] += m.score[0]; t.sp[1] += m.score[1]; } });
+    return t;
+  };
   const name = p => (p === BYE ? 'Freilos' : p == null ? 'offen' : p);
   const matches = t => Object.values(t.matches);
   const atTable = (t, nr) => matches(t).find(m => m.table === nr && ACTIVE.includes(m.status));
@@ -134,7 +151,7 @@ const PBC = (() => {
   }
 
   return {
-    BYE, ACTIVE, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, stat141, name, matches, atTable, metaLine, standings,
+    BYE, ACTIVE, ligaDays, ligaTotals, findAt, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, stat141, name, matches, atTable, metaLine, standings,
     renderTables, renderGroups, renderBracket,
     onState(h) { handlers.push(h); if (st) h(st); },
     onConnection(h) { connHandlers.push(h); },

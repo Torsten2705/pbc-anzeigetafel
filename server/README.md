@@ -31,6 +31,19 @@ Overlay für OBS.
 Freilose werden gleichmäßig verteilt. Ein Spieler bekommt nie zwei Tische
 gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
 
+## Ligaspieltage (HPBV)
+
+- Turnierleitung → **Ligaspieltag**: Heimspiele der 5 Mannschaften (Spielplan aus
+  VeVeTo in `src/liga-data.json`), Begegnung starten, je Durchgang 4 Partien
+  aufstellen (Heim, Gast, Tisch 1–6). Die Partien gehen an den gewählten Tisch,
+  sobald er frei ist, und laufen am Tablet wie Turnierspiele.
+- Modus: 8 Partien, 1. Durchgang 14.1 · 8 · 9 · 10, 2. Durchgang 14.1 · 8 · 10 · 9.
+  Ziele je Klasse (14.1 Bälle / 8 / 9 / 10): OL 125/7/9/7, VL 100/6/7/6,
+  LL 75/5/6/5, BL 50/4/5/4. 1 Punkt je Partie, Spiele nur aus 8/9/10-Ball.
+- Niemand darf an einem Spieltag dieselbe Disziplin zweimal spielen (wird geprüft).
+- Turnier und Ligaspieltag können gleichzeitig laufen; die Tische werden abgestimmt.
+- Logik in `src/liga.js`, Test `test/liga.test.js`.
+
 ## Anmeldung
 
 - Kein Konto, kein Passwort, kein Mail-Code. Spieler tippen beim Turnier auf

@@ -1,0 +1,189 @@
+'use strict';
+// Ligaspieltage (HPBV): Spielplan der Heimspiele, Aufstellung je Durchgang, Partien an die Tische.
+// Ein laufender Spieltag ist ein „Container“ wie ein Turnier (t.matches), damit die Tisch-Tablets
+// ihn mit denselben Aktionen bedienen (engine.tableAction). Partien haben eigene Disziplin und Ziel.
+const E = require('./engine');
+const DATA = require('./liga-data.json');
+
+// Spielmodus laut HPBV-Spielberichten: 8 Partien in 2 Durchgängen
+const DISC = ['14.1', '8', '9', '10', '14.1', '8', '10', '9'];
+// Ausspielziele (14.1 in Bällen, sonst Race to) je Klasse
+const ZIEL = {
+  OL: { '14.1': 125, 8: 7, 9: 9, 10: 7 },
+  VL: { '14.1': 100, 8: 6, 9: 7, 10: 6 },
+  LL: { '14.1': 75, 8: 5, 9: 6, 10: 5 },
+  BL: { '14.1': 50, 8: 4, 9: 5, 10: 4 },
+};
+const discName = d => (d === '14.1' ? '14.1 endlos' : d + '-Ball');
+const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const norm = s => clean(s, 60).toLowerCase();
+
+function init(state) {
+  state.liga = state.liga || {};
+  const L = state.liga;
+  L.teams = L.teams && L.teams.length ? L.teams : DATA.teams;
+  L.fixtures = L.fixtures && L.fixtures.length ? L.fixtures : DATA.fixtures.map(f => Object.assign({}, f));
+  L.saison = L.saison || DATA.saison;
+  L.days = L.days || {};
+  return L;
+}
+
+const team = (L, id) => L.teams.find(t => t.id === id);
+const fixture = (L, fid) => L.fixtures.find(f => f.id === fid);
+const dayOf = (L, fid) => L.days[fid];
+const activeDays = L => Object.values(L.days || {}).filter(d => d.stage !== 'done');
+
+function start(L, fid) {
+  const f = fixture(L, fid);
+  if (!f) throw new Error('Begegnung nicht gefunden.');
+  if (L.days[fid]) return L.days[fid];
+  const tm = team(L, f.team);
+  const ziel = ZIEL[tm.klasse] || ZIEL.LL;
+  const d = { id: 'L' + fid, kind: 'liga', fid, name: `${f.home} – ${f.away}`, liga: tm.liga, klasse: tm.klasse,
+    home: f.home, away: f.away, date: f.date, brk: 'alternate', tables: 6, stage: 'lineup', round: 1, matches: {}, startedAt: Date.now() };
+  DISC.forEach((disc, i) => {
+    const id = `${d.id}-p${i + 1}`;
+    d.matches[id] = { id, idx: i, prio: i, round: i < 4 ? 1 : 2, disc, race: ziel[disc], label: `Partie ${i + 1} · ${discName(disc)}`,
+      p: [null, null], src: [null, null], score: [0, 0], status: 'open', table: null, want: null, winner: null, breaker: null, rack: 1, confirm: [false, false] };
+  });
+  L.days[fid] = d;
+  return d;
+}
+
+const list = d => Object.values(d.matches).sort((a, b) => a.idx - b.idx);
+
+// Aufstellung eines Durchgangs: rows = [{home, away, table}] für die 4 Partien
+function lineup(L, fid, round, rows) {
+  const d = dayOf(L, fid);
+  if (!d) throw new Error('Spieltag nicht gestartet.');
+  round = +round === 2 ? 2 : 1;
+  const ms = list(d);
+  if (round === 2 && ms.slice(0, 4).some(m => m.status !== 'done')) throw new Error('Der 2. Durchgang wird erst aufgestellt, wenn der 1. fertig ist.');
+  const part = ms.filter(m => m.round === round);
+  if (part.some(m => m.status !== 'open')) throw new Error(`Der ${round}. Durchgang ist schon aufgestellt.`);
+  if (!Array.isArray(rows) || rows.length !== 4) throw new Error('Bitte alle 4 Partien aufstellen.');
+  const errs = [];
+  rows.forEach((r, k) => {
+    const m = part[k];
+    const h = clean(r.home, 40), a = clean(r.away, 40), tb = +r.table;
+    if (!h || !a) errs.push(`Partie ${m.idx + 1}: bitte beide Spieler eintragen.`);
+    if (!(tb >= 1 && tb <= d.tables)) errs.push(`Partie ${m.idx + 1}: bitte einen Tisch 1–${d.tables} wählen.`);
+  });
+  // Ein Spieler darf an einem Spieltag dieselbe Disziplin nicht zweimal spielen
+  const taken = ms.filter(m => m.round !== round && m.p[0]).flatMap(m => [[0, norm(m.p[0]), m.disc, m.idx], [1, norm(m.p[1]), m.disc, m.idx]]);
+  rows.forEach((r, k) => {
+    const m = part[k];
+    [[0, r.home], [1, r.away]].forEach(([side, nm]) => {
+      const n = norm(nm); if (!n) return;
+      const clash = taken.find(x => x[0] === side && x[1] === n && x[2] === m.disc);
+      if (clash) errs.push(`${clean(nm, 40)} hat ${discName(m.disc)} schon in Partie ${clash[3] + 1} gespielt.`);
+      taken.push([side, n, m.disc, m.idx]);
+    });
+  });
+  if (errs.length) throw new Error(errs.join(' '));
+  rows.forEach((r, k) => {
+    Object.assign(part[k], { p: [clean(r.home, 40), clean(r.away, 40)], want: +r.table, status: 'ready' });
+  });
+  d.round = round; d.stage = 'running';
+}
+
+// Partien auf ihre gewählten Tische setzen, sobald der Tisch frei ist (busy = Tische, die anderswo belegt sind)
+function assign(d, busy) {
+  if (d.stage === 'done') return;
+  const used = new Set(busy);
+  for (const m of list(d)) if (E.ACTIVE.includes(m.status)) used.add(m.table);
+  for (const m of list(d)) {
+    if (m.status !== 'ready' || used.has(m.want)) continue;
+    m.status = 'called'; m.table = m.want; m.calledAt = Date.now(); used.add(m.table);
+  }
+}
+
+// Stand: Punkte (je Partie 1), Spiele (Summe aus 8-/9-/10-Ball; 14.1-Bälle zählen nicht)
+function totals(d) {
+  const t = { pkt: [0, 0], sp: [0, 0], done: 0 };
+  for (const m of list(d)) {
+    if (m.status !== 'done') continue;
+    t.done++; t.pkt[m.winner]++;
+    if (m.disc !== '14.1') { t.sp[0] += m.score[0]; t.sp[1] += m.score[1]; }
+  }
+  return t;
+}
+
+function update(d) {
+  const ms = list(d);
+  if (ms.every(m => m.status === 'done')) { d.stage = 'done'; d.finishedAt = d.finishedAt || Date.now(); }
+  else if (d.stage === 'running' && ms.filter(m => m.round === d.round).every(m => m.status === 'done') && d.round === 1) d.stage = 'lineup';
+}
+
+function findMatch(L, id) {
+  for (const d of Object.values(L.days || {})) if (d.matches[id]) return d;
+  return null;
+}
+
+function addFixture(L, a) {
+  const tm = team(L, a.team);
+  if (!tm) throw new Error('Mannschaft wählen.');
+  const date = clean(a.date, 10), away = clean(a.away, 60);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !away) throw new Error('Datum und Gegner eintragen.');
+  const id = 'x' + Date.now().toString(36);
+  L.fixtures.push({ id, team: tm.id, date, spieltag: null, home: tm.name, away, result: '' });
+  return id;
+}
+
+function reset(L, fid) { delete L.days[fid]; }
+
+
+// --- Zusammenspiel mit dem Server-Zustand {current, liga} (Server und Demo nutzen dasselbe) ---
+const activeTables = t => (t ? Object.values(t.matches).filter(m => E.ACTIVE.includes(m.status)).map(m => m.table) : []);
+const running = state => (state.current && state.current.stage !== 'done' ? state.current : null);
+// Tische, die gerade durch Ligapartien belegt sind (für ein neues Turnier)
+const busyTables = state => activeDays(state.liga || {}).flatMap(activeTables);
+
+// Tische zwischen Turnier und Ligaspieltagen abstimmen: niemand bekommt einen Tisch, der anderswo belegt ist
+function sync(state) {
+  const days = activeDays(state.liga || {});
+  const cur = running(state);
+  if (cur) { cur.extraBusy = days.flatMap(activeTables); E.assignTables(cur); }
+  for (const d of days) assign(d, activeTables(cur).concat(days.filter(x => x !== d).flatMap(activeTables)));
+}
+
+// Fertiger Spieltag: Ergebnis (Punkte) in den Spielplan schreiben
+function finishDay(L, d) {
+  if (d.stage !== 'done') return;
+  const f = fixture(L, d.fid);
+  const tt = totals(d);
+  if (f) f.result = `${tt.pkt[0]}:${tt.pkt[1]}`;
+}
+
+// Aktionen des Spielführers (Turnierleitung, mit PIN)
+function admin(state, msg) {
+  const L = state.liga, a = msg.a;
+  if (a === 'ligaStart') start(L, msg.fid);
+  else if (a === 'ligaLineup') lineup(L, msg.fid, msg.round, msg.rows);
+  else if (a === 'ligaReset') {
+    const d = L.days[msg.fid];
+    if (d && Object.values(d.matches).some(m => E.ACTIVE.includes(m.status))) throw new Error('Es laufen noch Partien an den Tischen. Erst vom Tisch nehmen.');
+    reset(L, msg.fid);
+  } else if (a === 'ligaFixture') addFixture(L, msg);
+  else if (a === 'ligaTable') { // Tisch einer wartenden Partie ändern
+    const d = findMatch(L, msg.id), m = d && d.matches[msg.id], tb = +msg.table;
+    if (!m || m.status !== 'ready') throw new Error('Nur wartende Partien können umgesetzt werden.');
+    if (!(tb >= 1 && tb <= d.tables)) throw new Error('Bitte einen Tisch 1–' + d.tables + ' wählen.');
+    m.want = tb;
+  } else if (a === 'ligaResult' || a === 'ligaRecall') {
+    const d = findMatch(L, msg.id), m = d && d.matches[msg.id];
+    if (!m || !m.p[0]) throw new Error('Diese Partie ist noch nicht aufgestellt.');
+    E.adminAction(d, Object.assign({}, msg, { a: a === 'ligaResult' ? 'result' : 'recall' }));
+    update(d); finishDay(L, d);
+  } else throw new Error('Unbekannte Aktion.');
+}
+
+// Aktion eines Tisch-Tablets; true, wenn sie zu einer Ligapartie gehörte
+function table(state, msg) {
+  const d = findMatch(state.liga || {}, msg.id);
+  if (!d) return false;
+  E.tableAction(d, msg); update(d); finishDay(state.liga, d);
+  return true;
+}
+
+module.exports = { sync, admin, table, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };

@@ -10,6 +10,7 @@ const E = require('./engine');
 const SU = require('./signups');
 const MAIL = require('./mailer');
 const ST = require('./streams');
+const LG = require('./liga');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
@@ -27,6 +28,7 @@ let state = { current: null, archive: [], signups: [] };
 try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { /* erster Start */ }
 state.signups = state.signups || [];
 state.streams = state.streams || {};
+LG.init(state);
 delete state.players; // frühere Spielerkonten (gibt es nicht mehr)
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -45,7 +47,7 @@ function save() {
 }
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
-const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, tableKeyRequired: !!TABLE_KEY });
+const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: state.liga, tableKeyRequired: !!TABLE_KEY });
 
 // ---------- HTTP ----------
 const TYPES = {
@@ -98,6 +100,8 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 const fails = new Map(); // falsche PIN-Eingaben je IP bremsen
 const signupRate = new Map(); // Anmeldungen je IP begrenzen
+
+const syncTables = () => LG.sync(state);
 
 function broadcast() {
   const msg = JSON.stringify({ t: 'state', state: publicState() });
@@ -158,9 +162,15 @@ function handle(msg, ip) {
       broadcast();
       return { t: 'ok' };
     }
+    if (String(a).startsWith('liga')) {
+      LG.admin(state, msg);
+      syncTables();
+      broadcast();
+      return { t: 'ok' };
+    }
     if (a === 'create') {
       if (state.current && state.current.stage !== 'done' && !msg.force) throw new Error('Es läuft noch ein Turnier. Erst beenden oder „Trotzdem neu starten“ wählen.');
-      const t = E.create(msg.cfg || {});
+      const t = E.create(Object.assign({}, msg.cfg || {}, { extraBusy: LG.busyTables(state) }));
       if (state.current) state.archive.unshift(state.current);
       state.current = t;
     } else if (a === 'end') {
@@ -171,6 +181,7 @@ function handle(msg, ip) {
       if (!state.current) throw new Error('Kein Turnier aktiv.');
       E.adminAction(state.current, msg);
     }
+    syncTables();
     state.archive = state.archive.slice(0, 100);
     broadcast();
     return { t: 'ok' };
@@ -178,8 +189,11 @@ function handle(msg, ip) {
 
   if (msg.t === 'table') {
     if (TABLE_KEY && msg.key !== TABLE_KEY) throw new Error('Dieses Tablet ist nicht freigeschaltet. Link mit Schlüssel neu öffnen.');
-    if (!state.current) throw new Error('Kein Turnier aktiv.');
-    E.tableAction(state.current, msg);
+    if (!LG.table(state, msg)) {
+      if (!state.current) throw new Error('Kein Turnier aktiv.');
+      E.tableAction(state.current, msg);
+    }
+    syncTables();
     broadcast();
     return { t: 'ok' };
   }

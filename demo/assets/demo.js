@@ -3,17 +3,453 @@
 (function(){
 const rndHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
 const fakeCrypto={randomBytes:n=>({toString:()=>rndHex(n)}),createHash:()=>({update:s=>({digest:()=>'h'+String(s)})}),randomInt:(a,b)=>a+Math.floor(Math.random()*(b-a))};
-const load=(src)=>{const module={exports:{}};new Function('module','exports','require','process',src)(module,module.exports,()=>fakeCrypto,{env:{}});return module.exports};
-const E=load("'use strict';\n// Turnierlogik: Auslosung, Turnierbaum (K.-o., Doppel-K.-o. bis zu den letzten 8,\n// Gruppen mit anschließender K.-o.-Runde), Tabellen und Tischzuteilung.\n// Reine Funktionen auf einem JSON-Objekt, damit der Zustand einfach gespeichert werden kann.\n\nconst BYE = '__FREILOS__';\n\nfunction shuffle(a, rnd = Math.random) {\n  a = a.slice();\n  for (let i = a.length - 1; i > 0; i--) {\n    const j = Math.floor(rnd() * (i + 1));\n    [a[i], a[j]] = [a[j], a[i]];\n  }\n  return a;\n}\nconst pow2 = n => { let s = 1; while (s < n) s *= 2; return s; };\n\n// Setzpositionen 1,16,8,9,4,13,... damit Freilose gleichmäßig verteilt sind\nfunction seedOrder(size) {\n  let arr = [1];\n  while (arr.length < size) {\n    const n = arr.length * 2, next = [];\n    for (const s of arr) next.push(s, n + 1 - s);\n    arr = next;\n  }\n  return arr;\n}\n\nconst koRoundName = remaining => ({ 2: 'Finale', 4: 'Halbfinale', 8: 'Viertelfinale', 16: 'Achtelfinale' }[remaining] || `Runde der letzten ${remaining}`);\n\nfunction newMatch(t, m) {\n  const id = 'm' + (++t.seq);\n  t.matches[id] = Object.assign({\n    id, p: [null, null], src: [null, null], score: [0, 0], status: 'pending',\n    table: null, winner: null, breaker: null, rack: 1, confirm: [false, false], prio: 0, idx: 0,\n  }, m);\n  return id;\n}\n\n// Einfacher K.-o.-Baum aus einer Liste von Startplätzen (Spielername, BYE oder Quelle {m,r}).\nfunction buildKo(t, entries, { stage = 'K', prioBase = 1000, labelPrefix = '' } = {}) {\n  let cur = [];\n  for (let i = 0; i < entries.length; i += 2) {\n    const id = newMatch(t, { stage, label: labelPrefix + koRoundName(entries.length), prio: prioBase, idx: i / 2 });\n    [entries[i], entries[i + 1]].forEach((e, k) => {\n      if (e && typeof e === 'object') t.matches[id].src[k] = e; else t.matches[id].p[k] = e;\n    });\n    cur.push(id);\n  }\n  let round = 1;\n  while (cur.length > 1) {\n    const next = [];\n    for (let i = 0; i < cur.length; i += 2) {\n      const id = newMatch(t, { stage, label: labelPrefix + koRoundName(cur.length), prio: prioBase + round, idx: i / 2 });\n      t.matches[id].src = [{ m: cur[i], r: 'W' }, { m: cur[i + 1], r: 'W' }];\n      next.push(id);\n    }\n    cur = next; round++;\n  }\n  t.finalId = cur[0];\n}\n\nfunction seededEntries(seeds, size) {\n  return seedOrder(size).map(s => (s <= seeds.length ? seeds[s - 1] : BYE));\n}\n\n// Doppel-K.-o., bis 8 Spieler übrig sind (4 ohne Niederlage, 4 aus der Verliererrunde), danach K.-o.\nfunction buildDoubleTo8(t, players) {\n  const size = Math.max(16, pow2(players.length));\n  const k = Math.log2(size);\n  const entries = seededEntries(players, size);\n  let prio = 1;\n  // Gewinnerrunde 1\n  let wb = [];\n  for (let i = 0; i < size / 2; i++) {\n    const id = newMatch(t, { stage: 'W', label: 'Gewinnerrunde 1', prio, idx: i });\n    t.matches[id].p = [entries[2 * i], entries[2 * i + 1]];\n    wb.push(id);\n  }\n  // Verliererrunde 1: Verlierer aus Gewinnerrunde 1\n  prio++;\n  let lb = [];\n  for (let i = 0; i < wb.length; i += 2) {\n    const id = newMatch(t, { stage: 'L', label: 'Verliererrunde 1', prio, idx: i / 2 });\n    t.matches[id].src = [{ m: wb[i], r: 'L' }, { m: wb[i + 1], r: 'L' }];\n    lb.push(id);\n  }\n  let lbRound = 1;\n  for (let w = 2; w <= k - 2; w++) {\n    prio++;\n    const nwb = [];\n    for (let i = 0; i < wb.length; i += 2) {\n      const id = newMatch(t, { stage: 'W', label: 'Gewinnerrunde ' + w, prio, idx: i / 2 });\n      t.matches[id].src = [{ m: wb[i], r: 'W' }, { m: wb[i + 1], r: 'W' }];\n      nwb.push(id);\n    }\n    wb = nwb;\n    // Einstiegsrunde: Überlebende der Verliererrunde gegen neue Verlierer (umgekehrte Reihenfolge gegen Wiederholungen)\n    prio++; lbRound++;\n    const drop = [];\n    const losers = (w % 2 === 0) ? wb.slice().reverse() : wb.slice();\n    for (let i = 0; i < lb.length; i++) {\n      const id = newMatch(t, { stage: 'L', label: 'Verliererrunde ' + lbRound, prio, idx: i });\n      t.matches[id].src = [{ m: lb[i], r: 'W' }, { m: losers[i], r: 'L' }];\n      drop.push(id);\n    }\n    lb = drop;\n    if (w < k - 2) {\n      prio++; lbRound++;\n      const cons = [];\n      for (let i = 0; i < lb.length; i += 2) {\n        const id = newMatch(t, { stage: 'L', label: 'Verliererrunde ' + lbRound, prio, idx: i / 2 });\n        t.matches[id].src = [{ m: lb[i], r: 'W' }, { m: lb[i + 1], r: 'W' }];\n        cons.push(id);\n      }\n      lb = cons;\n    }\n  }\n  // Letzte 8: je ein Spieler aus der Gewinnerrunde gegen einen aus der Verliererrunde\n  const ko = [];\n  for (let i = 0; i < 4; i++) ko.push({ m: wb[i], r: 'W' }, { m: lb[3 - i], r: 'W' });\n  buildKo(t, ko, { prioBase: 100 });\n}\n\n// Gruppen: Jeder gegen jeden (Rundenplan nach dem Kreisverfahren)\nfunction roundRobin(players) {\n  const list = players.slice();\n  if (list.length % 2) list.push(null);\n  const n = list.length, rounds = [];\n  for (let r = 0; r < n - 1; r++) {\n    const pairs = [];\n    for (let i = 0; i < n / 2; i++) {\n      const a = list[i], b = list[n - 1 - i];\n      if (a != null && b != null) pairs.push(r % 2 ? [b, a] : [a, b]);\n    }\n    rounds.push(pairs);\n    list.splice(1, 0, list.pop());\n  }\n  return rounds;\n}\n\nfunction buildGroups(t, players) {\n  const G = Math.max(1, Math.min(t.groupCfg.groups, Math.floor(players.length / 2)));\n  t.groups = Array.from({ length: G }, (_, g) => ({ name: 'Gruppe ' + String.fromCharCode(65 + g), players: [] }));\n  players.forEach((p, i) => {\n    const row = Math.floor(i / G), col = i % G;\n    t.groups[row % 2 ? G - 1 - col : col].players.push(p);\n  });\n  t.groups.forEach((g, gi) => {\n    roundRobin(g.players).forEach((pairs, r) => pairs.forEach((pr, i) => {\n      const id = newMatch(t, { stage: 'G', group: gi, label: g.name, prio: r + 1, idx: gi * 100 + i });\n      t.matches[id].p = pr.slice();\n    }));\n  });\n}\n\nfunction standings(t, gi) {\n  const g = t.groups[gi];\n  const rows = Object.fromEntries(g.players.map(p => [p, { name: p, played: 0, won: 0, lost: 0, rf: 0, ra: 0 }]));\n  const ms = Object.values(t.matches).filter(m => m.stage === 'G' && m.group === gi && m.status === 'done');\n  for (const m of ms) {\n    for (const k of [0, 1]) {\n      const r = rows[m.p[k]];\n      r.played++; r.rf += m.score[k]; r.ra += m.score[1 - k];\n      if (m.winner === k) r.won++; else r.lost++;\n    }\n  }\n  const h2h = (a, b) => {\n    const m = ms.find(x => x.p.includes(a) && x.p.includes(b));\n    return m ? (m.p[m.winner] === a ? -1 : 1) : 0;\n  };\n  const list = Object.values(rows).map(r => Object.assign(r, { diff: r.rf - r.ra }));\n  list.sort((a, b) => b.won - a.won || b.diff - a.diff || b.rf - a.rf || a.name.localeCompare(b.name));\n  // Bei genau zwei Punktgleichen entscheidet der direkte Vergleich\n  for (let i = 0; i < list.length - 1; i++) {\n    const same = list.filter(r => r.won === list[i].won);\n    if (same.length === 2 && list[i + 1].won === list[i].won && h2h(list[i].name, list[i + 1].name) > 0) {\n      [list[i], list[i + 1]] = [list[i + 1], list[i]];\n      i++;\n    }\n  }\n  const total = g.players.length * (g.players.length - 1) / 2;\n  return { rows: list, complete: ms.length === total };\n}\n\nfunction startKoAfterGroups(t) {\n  const adv = t.groupCfg.advance, G = t.groups.length;\n  const tables = t.groups.map((_, gi) => standings(t, gi).rows);\n  const q = [];\n  for (let place = 0; place < adv; place++) for (let g = 0; g < G; g++) if (tables[g][place]) q.push({ name: tables[g][place].name, g, place });\n  const size = pow2(q.length);\n  let seeds;\n  if (adv === 2 && G >= 2 && size === 2 * G) {\n    // Kreuzspiele: Gruppensieger gegen Zweite einer anderen Gruppe (A1–B2, B1–A2, ...)\n    seeds = new Array(size);\n    for (let g = 0; g < G; g++) {\n      seeds[g] = q.find(x => x.g === g && x.place === 0).name;\n      const partner = (g ^ 1) < G ? (g ^ 1) : g;\n      seeds[size - 1 - g] = q.find(x => x.g === partner && x.place === 1).name;\n    }\n  } else seeds = q.map(x => x.name);\n  buildKo(t, seededEntries(seeds, size), { prioBase: 1000 });\n  t.stage = 'ko';\n}\n\n// Ergebnisse weiterreichen, Freilose auflösen, spielbereite Spiele markieren\nfunction resolve(t) {\n  let changed = true;\n  while (changed) {\n    changed = false;\n    for (const m of Object.values(t.matches)) {\n      if (m.status !== 'pending') continue;\n      for (const k of [0, 1]) {\n        const s = m.src[k];\n        if (m.p[k] == null && s) {\n          const f = t.matches[s.m];\n          if (f.status === 'done') { m.p[k] = s.r === 'W' ? f.p[f.winner] : f.p[1 - f.winner]; changed = true; }\n        }\n      }\n      if (m.p[0] != null && m.p[1] != null) {\n        if (m.p[0] === BYE || m.p[1] === BYE) {\n          m.winner = m.p[0] === BYE ? 1 : 0; m.status = 'done'; m.bye = true;\n        } else m.status = 'ready';\n        changed = true;\n      }\n    }\n  }\n  if (t.stage === 'groups' && t.groups.every((_, gi) => standings(t, gi).complete)) {\n    startKoAfterGroups(t);\n    return resolve(t);\n  }\n  const fin = t.finalId && t.matches[t.finalId];\n  if (fin && fin.status === 'done' && !fin.bye) { t.champion = fin.p[fin.winner]; t.stage = 'done'; }\n  else if (fin && fin.status === 'done') { t.champion = fin.p[fin.winner]; t.stage = 'done'; }\n}\n\nconst ACTIVE = ['called', 'live', 'confirm'];\n\nfunction assignTables(t) {\n  if (t.stage === 'done') return [];\n  const ms = Object.values(t.matches);\n  const usedTables = new Set(ms.filter(m => ACTIVE.includes(m.status)).map(m => m.table));\n  const busy = new Set(ms.filter(m => ACTIVE.includes(m.status)).flatMap(m => m.p));\n  const ready = ms.filter(m => m.status === 'ready').sort((a, b) => a.prio - b.prio || a.idx - b.idx);\n  const called = [];\n  for (let tb = 1; tb <= t.tables; tb++) {\n    if (usedTables.has(tb) || (t.blocked || []).includes(tb)) continue;\n    const m = ready.find(x => x.status === 'ready' && !busy.has(x.p[0]) && !busy.has(x.p[1]));\n    if (!m) break;\n    m.status = 'called'; m.table = tb; m.calledAt = Date.now();\n    busy.add(m.p[0]); busy.add(m.p[1]);\n    called.push(m.id);\n  }\n  return called;\n}\n\nfunction create(cfg, rnd = Math.random) {\n  const players = [...new Set((cfg.players || []).map(s => String(s).trim()).filter(Boolean))];\n  const mode = cfg.mode || 'ko';\n  if (players.length < 2) throw new Error('Mindestens 2 Spieler eintragen.');\n  if (mode === 'double' && players.length < 9) throw new Error('Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler. Bitte K.-o. oder Gruppen wählen.');\n  if (mode === 'groups') {\n    const G = cfg.groupCfg?.groups || 2;\n    if (players.length < G * 2) throw new Error(`Für ${G} Gruppen braucht es mindestens ${G * 2} Spieler.`);\n    if ((cfg.groupCfg?.advance || 2) * G < 2) throw new Error('Es müssen mindestens 2 Spieler weiterkommen.');\n  }\n  const t = {\n    id: 't' + Date.now().toString(36),\n    // Bei 14.1 ist „race“ das Punkteziel (z. B. 75)\n    name: cfg.name || 'Turnier', disc: cfg.disc || '9', race: +cfg.race || (cfg.disc === '14.1' ? 75 : 5), raceKo: +cfg.raceKo || +cfg.race || (cfg.disc === '14.1' ? 75 : 5),\n    brk: cfg.brk || 'alternate', mode, tables: +cfg.tables || 6,\n    groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2 },\n    players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,\n    finalId: null, groups: [], blocked: [], createdAt: Date.now(),\n  };\n  const drawn = shuffle(players, rnd);\n  if (mode === 'ko') buildKo(t, seededEntries(drawn, pow2(drawn.length)), { prioBase: 1 });\n  else if (mode === 'double') buildDoubleTo8(t, drawn);\n  else buildGroups(t, drawn);\n  resolve(t);\n  assignTables(t);\n  return t;\n}\n\nconst raceFor = (t, m) => (m.stage === 'G' ? t.race : t.raceKo);\n\n// ---------- 14.1 endlos am Tisch-Tablet ----------\n// Eingabe wie auf der Anzeigetafel: Wie viele Kugeln liegen jetzt noch auf dem Tisch?\n// m.st hält den Spielstand mit Aufnahmen (inn) und Höchstserie (high) für die Statistik.\nconst is141 = t => t.disc === '14.1';\nconst potted = (T, n) => (n <= T.table ? T.table - n : (T.table - 1) + (15 - n));\nconst new141 = k => ({ score: [0, 0], run: [0, 0], high: [0, 0], inn: [0, 0], fouls: [0, 0], active: k, table: 15, bp: true, bf: false });\nfunction endInning(T, p) { T.high[p] = Math.max(T.high[p], T.run[p]); T.run[p] = 0; T.inn[p]++; }\nconst ballsLeft = n => { n = +n; if (!Number.isInteger(n) || n < 1 || n > 15) throw new Error('Ungültige Anzahl Kugeln.'); return n; };\n\n// Kugeln gutschreiben. Bei 1 Kugel wird neu aufgebaut und der Spieler spielt weiter.\nfunction pot141(T, n) {\n  if (n === T.table) return 0;\n  const k = potted(T, n), a = T.active;\n  T.table = n === 1 ? 15 : n;\n  if (k > 0) { T.bp = false; T.fouls[a] = 0; }\n  T.score[a] += k; T.run[a] += k;\n  return k;\n}\n\nfunction action141(t, m, a, race) {\n  const T = m.st;\n  if (a.a === 'undo' || a.a === 'fix') {\n    const prev = (m.hist || []).pop();\n    if (prev) { m.st = prev; m.score = prev.score.slice(); }\n    m.status = 'live'; m.confirm = [false, false];\n    return;\n  }\n  if (m.status !== 'live') return;\n  if (T.bf && !['bfTake', 'bfRe'].includes(a.a)) throw new Error('Erst entscheiden: Tisch übernehmen oder neu eröffnen.');\n  m.hist = (m.hist || []).concat([JSON.parse(JSON.stringify(T))]).slice(-40);\n  const p = T.active;\n  const win = () => { if (T.score[p] >= race) { endInning(T, p); m.status = 'confirm'; m.confirm = [false, false]; return true; } return false; };\n  switch (a.a) {\n    case 'pot': pot141(T, ballsLeft(a.n)); win(); break;\n    case 'miss':\n      if (a.n != null) { pot141(T, ballsLeft(a.n)); if (win()) break; }\n      T.fouls[p] = 0; endInning(T, p); T.active = 1 - p; break;\n    case 'foul':\n      if (a.n != null) pot141(T, ballsLeft(a.n));\n      T.score[p] -= 1; T.fouls[p]++; T.bp = false; endInning(T, p);\n      if (T.fouls[p] >= 3) { T.score[p] -= 15; T.fouls[p] = 0; T.table = 15; T.bp = true; } // 3. Foul in Folge: −15, neu aufbauen, gleicher Spieler eröffnet\n      else T.active = 1 - p;\n      break;\n    case 'bfoul':\n      if (!T.bp) throw new Error('Break-Foul gibt es nur beim Eröffnungsstoß.');\n      T.score[p] -= 2; endInning(T, p); T.bf = true; break;\n    case 'bfTake': if (!T.bf) return; T.bf = false; T.bp = false; T.active = 1 - p; break; // Gegner übernimmt den Tisch\n    case 'bfRe': if (!T.bf) return; T.bf = false; T.bp = true; T.table = 15; break; // Fehlbarer eröffnet neu\n    case 'swap': T.active = 1 - p; break;\n    default: m.hist.pop(); throw new Error('Unbekannte Aktion.');\n  }\n  m.score = T.score.slice();\n}\n\n// Aktionen vom Tisch-Tablet\nfunction tableAction(t, a) {\n  const m = t.matches[a.id];\n  if (!m || m.table !== +a.table || !ACTIVE.includes(m.status)) throw new Error('Dieses Spiel läuft nicht an diesem Tisch.');\n  const race = raceFor(t, m);\n  if (is141(t) && !['lag', 'confirm'].includes(a.a)) return action141(t, m, a, race);\n  switch (a.a) {\n    case 'lag':\n      if (m.status !== 'called') return;\n      m.breaker = a.k ? 1 : 0; m.status = 'live'; m.startedAt = Date.now();\n      if (is141(t)) { m.st = new141(m.breaker); m.hist = []; m.score = [0, 0]; }\n      break;\n    case 'rack': {\n      if (m.status !== 'live') return;\n      const k = a.k ? 1 : 0;\n      if (a.d > 0) {\n        m.score[k]++; m.rack++;\n        m.breaker = t.brk === 'winner' ? k : 1 - m.breaker;\n        if (m.score[k] >= race) { m.status = 'confirm'; m.confirm = [false, false]; }\n      } else if (m.score[k] > 0) { m.score[k]--; m.rack = Math.max(1, m.rack - 1); m.breaker = 1 - m.breaker; }\n      break;\n    }\n    case 'fix':\n      if (m.status !== 'confirm') return;\n      { const w = m.score[0] >= race ? 0 : 1; m.score[w]--; m.rack = Math.max(1, m.rack - 1); m.breaker = 1 - m.breaker; }\n      m.status = 'live'; m.confirm = [false, false]; break;\n    case 'confirm':\n      if (m.status !== 'confirm') return;\n      m.confirm[a.k ? 1 : 0] = true;\n      if (m.confirm[0] && m.confirm[1]) finish(t, m);\n      break;\n    default: throw new Error('Unbekannte Aktion.');\n  }\n}\n\nfunction finish(t, m) {\n  m.winner = m.score[0] > m.score[1] ? 0 : 1;\n  m.status = 'done'; m.finishedAt = Date.now();\n  if (m.st) { m.inn = m.st.inn.slice(); m.hs = m.st.high.slice(); m.st = null; m.hist = []; } // 14.1-Statistik bleibt am Spiel\n  resolve(t);\n  assignTables(t);\n}\n\n// Aktionen der Turnierleitung\nfunction adminAction(t, a) {\n  const m = a.id && t.matches[a.id];\n  switch (a.a) {\n    case 'result': {\n      if (!m || m.status === 'done' || m.status === 'pending' || m.bye) throw new Error('Für dieses Spiel kann kein Ergebnis eingetragen werden.');\n      const s = [Math.max(0, +a.s0 | 0), Math.max(0, +a.s1 | 0)];\n      if (s[0] === s[1]) throw new Error('Ein Spiel kann nicht unentschieden enden.');\n      m.score = s; if (!m.table) m.table = null;\n      finish(t, m); break;\n    }\n    case 'recall': // Spiel vom Tisch nehmen, kommt wieder in die Warteschlange\n      if (!m || !ACTIVE.includes(m.status)) throw new Error('Spiel läuft nicht.');\n      Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false], st: null, hist: [] });\n      assignTables(t); break;\n    case 'block': {\n      const tb = +a.table;\n      t.blocked = t.blocked || [];\n      if (t.blocked.includes(tb)) t.blocked = t.blocked.filter(x => x !== tb); else t.blocked.push(tb);\n      assignTables(t); break;\n    }\n    case 'tables':\n      t.tables = Math.max(1, Math.min(24, +a.n || t.tables)); assignTables(t); break;\n    default: throw new Error('Unbekannte Aktion.');\n  }\n}\n\nmodule.exports = { BYE, create, tableAction, adminAction, standings, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };\n");
+const mods={};
+const load=(src)=>{const module={exports:{}};new Function('module','exports','require','process',src)(module,module.exports,n=>mods[n]||fakeCrypto,{env:{}});return module.exports};
+const E=mods['./engine']=load("'use strict';\n// Turnierlogik: Auslosung, Turnierbaum (K.-o., Doppel-K.-o. bis zu den letzten 8,\n// Gruppen mit anschließender K.-o.-Runde), Tabellen und Tischzuteilung.\n// Reine Funktionen auf einem JSON-Objekt, damit der Zustand einfach gespeichert werden kann.\n\nconst BYE = '__FREILOS__';\n\nfunction shuffle(a, rnd = Math.random) {\n  a = a.slice();\n  for (let i = a.length - 1; i > 0; i--) {\n    const j = Math.floor(rnd() * (i + 1));\n    [a[i], a[j]] = [a[j], a[i]];\n  }\n  return a;\n}\nconst pow2 = n => { let s = 1; while (s < n) s *= 2; return s; };\n\n// Setzpositionen 1,16,8,9,4,13,... damit Freilose gleichmäßig verteilt sind\nfunction seedOrder(size) {\n  let arr = [1];\n  while (arr.length < size) {\n    const n = arr.length * 2, next = [];\n    for (const s of arr) next.push(s, n + 1 - s);\n    arr = next;\n  }\n  return arr;\n}\n\nconst koRoundName = remaining => ({ 2: 'Finale', 4: 'Halbfinale', 8: 'Viertelfinale', 16: 'Achtelfinale' }[remaining] || `Runde der letzten ${remaining}`);\n\nfunction newMatch(t, m) {\n  const id = 'm' + (++t.seq);\n  t.matches[id] = Object.assign({\n    id, p: [null, null], src: [null, null], score: [0, 0], status: 'pending',\n    table: null, winner: null, breaker: null, rack: 1, confirm: [false, false], prio: 0, idx: 0,\n  }, m);\n  return id;\n}\n\n// Einfacher K.-o.-Baum aus einer Liste von Startplätzen (Spielername, BYE oder Quelle {m,r}).\nfunction buildKo(t, entries, { stage = 'K', prioBase = 1000, labelPrefix = '' } = {}) {\n  let cur = [];\n  for (let i = 0; i < entries.length; i += 2) {\n    const id = newMatch(t, { stage, label: labelPrefix + koRoundName(entries.length), prio: prioBase, idx: i / 2 });\n    [entries[i], entries[i + 1]].forEach((e, k) => {\n      if (e && typeof e === 'object') t.matches[id].src[k] = e; else t.matches[id].p[k] = e;\n    });\n    cur.push(id);\n  }\n  let round = 1;\n  while (cur.length > 1) {\n    const next = [];\n    for (let i = 0; i < cur.length; i += 2) {\n      const id = newMatch(t, { stage, label: labelPrefix + koRoundName(cur.length), prio: prioBase + round, idx: i / 2 });\n      t.matches[id].src = [{ m: cur[i], r: 'W' }, { m: cur[i + 1], r: 'W' }];\n      next.push(id);\n    }\n    cur = next; round++;\n  }\n  t.finalId = cur[0];\n}\n\nfunction seededEntries(seeds, size) {\n  return seedOrder(size).map(s => (s <= seeds.length ? seeds[s - 1] : BYE));\n}\n\n// Doppel-K.-o., bis 8 Spieler übrig sind (4 ohne Niederlage, 4 aus der Verliererrunde), danach K.-o.\nfunction buildDoubleTo8(t, players) {\n  const size = Math.max(16, pow2(players.length));\n  const k = Math.log2(size);\n  const entries = seededEntries(players, size);\n  let prio = 1;\n  // Gewinnerrunde 1\n  let wb = [];\n  for (let i = 0; i < size / 2; i++) {\n    const id = newMatch(t, { stage: 'W', label: 'Gewinnerrunde 1', prio, idx: i });\n    t.matches[id].p = [entries[2 * i], entries[2 * i + 1]];\n    wb.push(id);\n  }\n  // Verliererrunde 1: Verlierer aus Gewinnerrunde 1\n  prio++;\n  let lb = [];\n  for (let i = 0; i < wb.length; i += 2) {\n    const id = newMatch(t, { stage: 'L', label: 'Verliererrunde 1', prio, idx: i / 2 });\n    t.matches[id].src = [{ m: wb[i], r: 'L' }, { m: wb[i + 1], r: 'L' }];\n    lb.push(id);\n  }\n  let lbRound = 1;\n  for (let w = 2; w <= k - 2; w++) {\n    prio++;\n    const nwb = [];\n    for (let i = 0; i < wb.length; i += 2) {\n      const id = newMatch(t, { stage: 'W', label: 'Gewinnerrunde ' + w, prio, idx: i / 2 });\n      t.matches[id].src = [{ m: wb[i], r: 'W' }, { m: wb[i + 1], r: 'W' }];\n      nwb.push(id);\n    }\n    wb = nwb;\n    // Einstiegsrunde: Überlebende der Verliererrunde gegen neue Verlierer (umgekehrte Reihenfolge gegen Wiederholungen)\n    prio++; lbRound++;\n    const drop = [];\n    const losers = (w % 2 === 0) ? wb.slice().reverse() : wb.slice();\n    for (let i = 0; i < lb.length; i++) {\n      const id = newMatch(t, { stage: 'L', label: 'Verliererrunde ' + lbRound, prio, idx: i });\n      t.matches[id].src = [{ m: lb[i], r: 'W' }, { m: losers[i], r: 'L' }];\n      drop.push(id);\n    }\n    lb = drop;\n    if (w < k - 2) {\n      prio++; lbRound++;\n      const cons = [];\n      for (let i = 0; i < lb.length; i += 2) {\n        const id = newMatch(t, { stage: 'L', label: 'Verliererrunde ' + lbRound, prio, idx: i / 2 });\n        t.matches[id].src = [{ m: lb[i], r: 'W' }, { m: lb[i + 1], r: 'W' }];\n        cons.push(id);\n      }\n      lb = cons;\n    }\n  }\n  // Letzte 8: je ein Spieler aus der Gewinnerrunde gegen einen aus der Verliererrunde\n  const ko = [];\n  for (let i = 0; i < 4; i++) ko.push({ m: wb[i], r: 'W' }, { m: lb[3 - i], r: 'W' });\n  buildKo(t, ko, { prioBase: 100 });\n}\n\n// Gruppen: Jeder gegen jeden (Rundenplan nach dem Kreisverfahren)\nfunction roundRobin(players) {\n  const list = players.slice();\n  if (list.length % 2) list.push(null);\n  const n = list.length, rounds = [];\n  for (let r = 0; r < n - 1; r++) {\n    const pairs = [];\n    for (let i = 0; i < n / 2; i++) {\n      const a = list[i], b = list[n - 1 - i];\n      if (a != null && b != null) pairs.push(r % 2 ? [b, a] : [a, b]);\n    }\n    rounds.push(pairs);\n    list.splice(1, 0, list.pop());\n  }\n  return rounds;\n}\n\nfunction buildGroups(t, players) {\n  const G = Math.max(1, Math.min(t.groupCfg.groups, Math.floor(players.length / 2)));\n  t.groups = Array.from({ length: G }, (_, g) => ({ name: 'Gruppe ' + String.fromCharCode(65 + g), players: [] }));\n  players.forEach((p, i) => {\n    const row = Math.floor(i / G), col = i % G;\n    t.groups[row % 2 ? G - 1 - col : col].players.push(p);\n  });\n  t.groups.forEach((g, gi) => {\n    roundRobin(g.players).forEach((pairs, r) => pairs.forEach((pr, i) => {\n      const id = newMatch(t, { stage: 'G', group: gi, label: g.name, prio: r + 1, idx: gi * 100 + i });\n      t.matches[id].p = pr.slice();\n    }));\n  });\n}\n\nfunction standings(t, gi) {\n  const g = t.groups[gi];\n  const rows = Object.fromEntries(g.players.map(p => [p, { name: p, played: 0, won: 0, lost: 0, rf: 0, ra: 0 }]));\n  const ms = Object.values(t.matches).filter(m => m.stage === 'G' && m.group === gi && m.status === 'done');\n  for (const m of ms) {\n    for (const k of [0, 1]) {\n      const r = rows[m.p[k]];\n      r.played++; r.rf += m.score[k]; r.ra += m.score[1 - k];\n      if (m.winner === k) r.won++; else r.lost++;\n    }\n  }\n  const h2h = (a, b) => {\n    const m = ms.find(x => x.p.includes(a) && x.p.includes(b));\n    return m ? (m.p[m.winner] === a ? -1 : 1) : 0;\n  };\n  const list = Object.values(rows).map(r => Object.assign(r, { diff: r.rf - r.ra }));\n  list.sort((a, b) => b.won - a.won || b.diff - a.diff || b.rf - a.rf || a.name.localeCompare(b.name));\n  // Bei genau zwei Punktgleichen entscheidet der direkte Vergleich\n  for (let i = 0; i < list.length - 1; i++) {\n    const same = list.filter(r => r.won === list[i].won);\n    if (same.length === 2 && list[i + 1].won === list[i].won && h2h(list[i].name, list[i + 1].name) > 0) {\n      [list[i], list[i + 1]] = [list[i + 1], list[i]];\n      i++;\n    }\n  }\n  const total = g.players.length * (g.players.length - 1) / 2;\n  return { rows: list, complete: ms.length === total };\n}\n\nfunction startKoAfterGroups(t) {\n  const adv = t.groupCfg.advance, G = t.groups.length;\n  const tables = t.groups.map((_, gi) => standings(t, gi).rows);\n  const q = [];\n  for (let place = 0; place < adv; place++) for (let g = 0; g < G; g++) if (tables[g][place]) q.push({ name: tables[g][place].name, g, place });\n  const size = pow2(q.length);\n  let seeds;\n  if (adv === 2 && G >= 2 && size === 2 * G) {\n    // Kreuzspiele: Gruppensieger gegen Zweite einer anderen Gruppe (A1–B2, B1–A2, ...)\n    seeds = new Array(size);\n    for (let g = 0; g < G; g++) {\n      seeds[g] = q.find(x => x.g === g && x.place === 0).name;\n      const partner = (g ^ 1) < G ? (g ^ 1) : g;\n      seeds[size - 1 - g] = q.find(x => x.g === partner && x.place === 1).name;\n    }\n  } else seeds = q.map(x => x.name);\n  buildKo(t, seededEntries(seeds, size), { prioBase: 1000 });\n  t.stage = 'ko';\n}\n\n// Ergebnisse weiterreichen, Freilose auflösen, spielbereite Spiele markieren\nfunction resolve(t) {\n  let changed = true;\n  while (changed) {\n    changed = false;\n    for (const m of Object.values(t.matches)) {\n      if (m.status !== 'pending') continue;\n      for (const k of [0, 1]) {\n        const s = m.src[k];\n        if (m.p[k] == null && s) {\n          const f = t.matches[s.m];\n          if (f.status === 'done') { m.p[k] = s.r === 'W' ? f.p[f.winner] : f.p[1 - f.winner]; changed = true; }\n        }\n      }\n      if (m.p[0] != null && m.p[1] != null) {\n        if (m.p[0] === BYE || m.p[1] === BYE) {\n          m.winner = m.p[0] === BYE ? 1 : 0; m.status = 'done'; m.bye = true;\n        } else m.status = 'ready';\n        changed = true;\n      }\n    }\n  }\n  if (t.stage === 'groups' && t.groups.every((_, gi) => standings(t, gi).complete)) {\n    startKoAfterGroups(t);\n    return resolve(t);\n  }\n  const fin = t.finalId && t.matches[t.finalId];\n  if (fin && fin.status === 'done' && !fin.bye) { t.champion = fin.p[fin.winner]; t.stage = 'done'; }\n  else if (fin && fin.status === 'done') { t.champion = fin.p[fin.winner]; t.stage = 'done'; }\n}\n\nconst ACTIVE = ['called', 'live', 'confirm'];\n\nfunction assignTables(t) {\n  if (t.stage === 'done' || t.kind === 'liga') return [];\n  const ms = Object.values(t.matches);\n  const usedTables = new Set(ms.filter(m => ACTIVE.includes(m.status)).map(m => m.table).concat(t.extraBusy || []));\n  const busy = new Set(ms.filter(m => ACTIVE.includes(m.status)).flatMap(m => m.p));\n  const ready = ms.filter(m => m.status === 'ready').sort((a, b) => a.prio - b.prio || a.idx - b.idx);\n  const called = [];\n  for (let tb = 1; tb <= t.tables; tb++) {\n    if (usedTables.has(tb) || (t.blocked || []).includes(tb)) continue;\n    const m = ready.find(x => x.status === 'ready' && !busy.has(x.p[0]) && !busy.has(x.p[1]));\n    if (!m) break;\n    m.status = 'called'; m.table = tb; m.calledAt = Date.now();\n    busy.add(m.p[0]); busy.add(m.p[1]);\n    called.push(m.id);\n  }\n  return called;\n}\n\nfunction create(cfg, rnd = Math.random) {\n  const players = [...new Set((cfg.players || []).map(s => String(s).trim()).filter(Boolean))];\n  const mode = cfg.mode || 'ko';\n  if (players.length < 2) throw new Error('Mindestens 2 Spieler eintragen.');\n  if (mode === 'double' && players.length < 9) throw new Error('Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler. Bitte K.-o. oder Gruppen wählen.');\n  if (mode === 'groups') {\n    const G = cfg.groupCfg?.groups || 2;\n    if (players.length < G * 2) throw new Error(`Für ${G} Gruppen braucht es mindestens ${G * 2} Spieler.`);\n    if ((cfg.groupCfg?.advance || 2) * G < 2) throw new Error('Es müssen mindestens 2 Spieler weiterkommen.');\n  }\n  const t = {\n    id: 't' + Date.now().toString(36),\n    // Bei 14.1 ist „race“ das Punkteziel (z. B. 75)\n    name: cfg.name || 'Turnier', disc: cfg.disc || '9', race: +cfg.race || (cfg.disc === '14.1' ? 75 : 5), raceKo: +cfg.raceKo || +cfg.race || (cfg.disc === '14.1' ? 75 : 5),\n    brk: cfg.brk || 'alternate', mode, tables: +cfg.tables || 6,\n    groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2 },\n    players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,\n    finalId: null, groups: [], blocked: [], createdAt: Date.now(), extraBusy: Array.isArray(cfg.extraBusy) ? cfg.extraBusy : [],\n  };\n  const drawn = shuffle(players, rnd);\n  if (mode === 'ko') buildKo(t, seededEntries(drawn, pow2(drawn.length)), { prioBase: 1 });\n  else if (mode === 'double') buildDoubleTo8(t, drawn);\n  else buildGroups(t, drawn);\n  resolve(t);\n  assignTables(t);\n  return t;\n}\n\n// Ligaspieltag: jede Partie hat eigene Disziplin (m.disc) und eigenes Ziel (m.race)\nconst raceFor = (t, m) => (m.race != null ? m.race : m.stage === 'G' ? t.race : t.raceKo);\n\n// ---------- 14.1 endlos am Tisch-Tablet ----------\n// Eingabe wie auf der Anzeigetafel: Wie viele Kugeln liegen jetzt noch auf dem Tisch?\n// m.st hält den Spielstand mit Aufnahmen (inn) und Höchstserie (high) für die Statistik.\nconst is141 = (t, m) => (m && m.disc ? m.disc : t.disc) === '14.1';\nconst potted = (T, n) => (n <= T.table ? T.table - n : (T.table - 1) + (15 - n));\nconst new141 = k => ({ score: [0, 0], run: [0, 0], high: [0, 0], inn: [0, 0], fouls: [0, 0], active: k, table: 15, bp: true, bf: false });\nfunction endInning(T, p) { T.high[p] = Math.max(T.high[p], T.run[p]); T.run[p] = 0; T.inn[p]++; }\nconst ballsLeft = n => { n = +n; if (!Number.isInteger(n) || n < 1 || n > 15) throw new Error('Ungültige Anzahl Kugeln.'); return n; };\n\n// Kugeln gutschreiben. Bei 1 Kugel wird neu aufgebaut und der Spieler spielt weiter.\nfunction pot141(T, n) {\n  if (n === T.table) return 0;\n  const k = potted(T, n), a = T.active;\n  T.table = n === 1 ? 15 : n;\n  if (k > 0) { T.bp = false; T.fouls[a] = 0; }\n  T.score[a] += k; T.run[a] += k;\n  return k;\n}\n\nfunction action141(t, m, a, race) {\n  const T = m.st;\n  if (a.a === 'undo' || a.a === 'fix') {\n    const prev = (m.hist || []).pop();\n    if (prev) { m.st = prev; m.score = prev.score.slice(); }\n    m.status = 'live'; m.confirm = [false, false];\n    return;\n  }\n  if (m.status !== 'live') return;\n  if (T.bf && !['bfTake', 'bfRe'].includes(a.a)) throw new Error('Erst entscheiden: Tisch übernehmen oder neu eröffnen.');\n  m.hist = (m.hist || []).concat([JSON.parse(JSON.stringify(T))]).slice(-40);\n  const p = T.active;\n  const win = () => { if (T.score[p] >= race) { endInning(T, p); m.status = 'confirm'; m.confirm = [false, false]; return true; } return false; };\n  switch (a.a) {\n    case 'pot': pot141(T, ballsLeft(a.n)); win(); break;\n    case 'miss':\n      if (a.n != null) { pot141(T, ballsLeft(a.n)); if (win()) break; }\n      T.fouls[p] = 0; endInning(T, p); T.active = 1 - p; break;\n    case 'foul':\n      if (a.n != null) pot141(T, ballsLeft(a.n));\n      T.score[p] -= 1; T.fouls[p]++; T.bp = false; endInning(T, p);\n      if (T.fouls[p] >= 3) { T.score[p] -= 15; T.fouls[p] = 0; T.table = 15; T.bp = true; } // 3. Foul in Folge: −15, neu aufbauen, gleicher Spieler eröffnet\n      else T.active = 1 - p;\n      break;\n    case 'bfoul':\n      if (!T.bp) throw new Error('Break-Foul gibt es nur beim Eröffnungsstoß.');\n      T.score[p] -= 2; endInning(T, p); T.bf = true; break;\n    case 'bfTake': if (!T.bf) return; T.bf = false; T.bp = false; T.active = 1 - p; break; // Gegner übernimmt den Tisch\n    case 'bfRe': if (!T.bf) return; T.bf = false; T.bp = true; T.table = 15; break; // Fehlbarer eröffnet neu\n    case 'swap': T.active = 1 - p; break;\n    default: m.hist.pop(); throw new Error('Unbekannte Aktion.');\n  }\n  m.score = T.score.slice();\n}\n\n// Aktionen vom Tisch-Tablet\nfunction tableAction(t, a) {\n  const m = t.matches[a.id];\n  if (!m || m.table !== +a.table || !ACTIVE.includes(m.status)) throw new Error('Dieses Spiel läuft nicht an diesem Tisch.');\n  const race = raceFor(t, m);\n  if (is141(t, m) && !['lag', 'confirm'].includes(a.a)) return action141(t, m, a, race);\n  switch (a.a) {\n    case 'lag':\n      if (m.status !== 'called') return;\n      m.breaker = a.k ? 1 : 0; m.status = 'live'; m.startedAt = Date.now();\n      if (is141(t, m)) { m.st = new141(m.breaker); m.hist = []; m.score = [0, 0]; }\n      break;\n    case 'rack': {\n      if (m.status !== 'live') return;\n      const k = a.k ? 1 : 0;\n      if (a.d > 0) {\n        m.score[k]++; m.rack++;\n        m.breaker = t.brk === 'winner' ? k : 1 - m.breaker;\n        if (m.score[k] >= race) { m.status = 'confirm'; m.confirm = [false, false]; }\n      } else if (m.score[k] > 0) { m.score[k]--; m.rack = Math.max(1, m.rack - 1); m.breaker = 1 - m.breaker; }\n      break;\n    }\n    case 'fix':\n      if (m.status !== 'confirm') return;\n      { const w = m.score[0] >= race ? 0 : 1; m.score[w]--; m.rack = Math.max(1, m.rack - 1); m.breaker = 1 - m.breaker; }\n      m.status = 'live'; m.confirm = [false, false]; break;\n    case 'confirm':\n      if (m.status !== 'confirm') return;\n      m.confirm[a.k ? 1 : 0] = true;\n      if (m.confirm[0] && m.confirm[1]) finish(t, m);\n      break;\n    default: throw new Error('Unbekannte Aktion.');\n  }\n}\n\nfunction finish(t, m) {\n  m.winner = m.score[0] > m.score[1] ? 0 : 1;\n  m.status = 'done'; m.finishedAt = Date.now();\n  if (m.st) { m.inn = m.st.inn.slice(); m.hs = m.st.high.slice(); m.st = null; m.hist = []; } // 14.1-Statistik bleibt am Spiel\n  resolve(t);\n  assignTables(t);\n}\n\n// Aktionen der Turnierleitung\nfunction adminAction(t, a) {\n  const m = a.id && t.matches[a.id];\n  switch (a.a) {\n    case 'result': {\n      if (!m || m.status === 'done' || m.status === 'pending' || m.bye) throw new Error('Für dieses Spiel kann kein Ergebnis eingetragen werden.');\n      const s = [Math.max(0, +a.s0 | 0), Math.max(0, +a.s1 | 0)];\n      if (s[0] === s[1]) throw new Error('Ein Spiel kann nicht unentschieden enden.');\n      m.score = s; if (!m.table) m.table = null;\n      finish(t, m); break;\n    }\n    case 'recall': // Spiel vom Tisch nehmen, kommt wieder in die Warteschlange\n      if (!m || !ACTIVE.includes(m.status)) throw new Error('Spiel läuft nicht.');\n      Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false], st: null, hist: [] });\n      assignTables(t); break;\n    case 'block': {\n      const tb = +a.table;\n      t.blocked = t.blocked || [];\n      if (t.blocked.includes(tb)) t.blocked = t.blocked.filter(x => x !== tb); else t.blocked.push(tb);\n      assignTables(t); break;\n    }\n    case 'tables':\n      t.tables = Math.max(1, Math.min(24, +a.n || t.tables)); assignTables(t); break;\n    default: throw new Error('Unbekannte Aktion.');\n  }\n}\n\nmodule.exports = { BYE, create, tableAction, adminAction, standings, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };\n");
+mods['./liga-data.json']={
+ "saison": "2026/27",
+ "quelle": "VeVeTo (HPBV), Stand 02.12.2026",
+ "teams": [
+  {
+   "id": "g1",
+   "name": "PBC Gelnhausen 1",
+   "liga": "Oberliga 41",
+   "klasse": "OL"
+  },
+  {
+   "id": "g2",
+   "name": "PBC Gelnhausen 2",
+   "liga": "Verbandsliga 51",
+   "klasse": "VL"
+  },
+  {
+   "id": "g3",
+   "name": "PBC Gelnhausen 3",
+   "liga": "Landesliga 62",
+   "klasse": "LL"
+  },
+  {
+   "id": "g4",
+   "name": "PBC Gelnhausen 4",
+   "liga": "Landesliga 62",
+   "klasse": "LL"
+  },
+  {
+   "id": "g5",
+   "name": "PBC Gelnhausen 5",
+   "liga": "Bezirksliga 72",
+   "klasse": "BL"
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "f0",
+   "team": "g1",
+   "date": "2026-10-03",
+   "spieltag": 2,
+   "home": "PBC Gelnhausen 1",
+   "away": "TuS Makkabi Frankfurt 2",
+   "result": "5:3"
+  },
+  {
+   "id": "f1",
+   "team": "g1",
+   "date": "2026-10-24",
+   "spieltag": 4,
+   "home": "PBC Gelnhausen 1",
+   "away": "BV Mörfelden-Walldorf 2",
+   "result": "3:5"
+  },
+  {
+   "id": "f2",
+   "team": "g1",
+   "date": "2026-12-19",
+   "spieltag": 7,
+   "home": "PBC Gelnhausen 1",
+   "away": "BV Mörfelden-Walldorf 1",
+   "result": ""
+  },
+  {
+   "id": "f3",
+   "team": "g1",
+   "date": "2027-01-23",
+   "spieltag": 9,
+   "home": "PBC Gelnhausen 1",
+   "away": "BV Mörfelden-Walldorf 3",
+   "result": ""
+  },
+  {
+   "id": "f4",
+   "team": "g1",
+   "date": "2027-02-06",
+   "spieltag": 10,
+   "home": "PBC Gelnhausen 1",
+   "away": "BC Wiesbaden 2000 1",
+   "result": ""
+  },
+  {
+   "id": "f5",
+   "team": "g1",
+   "date": "2027-02-27",
+   "spieltag": 12,
+   "home": "PBC Gelnhausen 1",
+   "away": "SG Johannesberg 2",
+   "result": ""
+  },
+  {
+   "id": "f6",
+   "team": "g1",
+   "date": "2027-03-27",
+   "spieltag": 14,
+   "home": "PBC Gelnhausen 1",
+   "away": "PBC Dreieich-Sprendlingen 1",
+   "result": ""
+  },
+  {
+   "id": "f7",
+   "team": "g1",
+   "date": "2027-04-17",
+   "spieltag": 15,
+   "home": "PBC Gelnhausen 1",
+   "away": "Billard Bianco Dieburg 1",
+   "result": ""
+  },
+  {
+   "id": "f8",
+   "team": "g1",
+   "date": "2027-05-22",
+   "spieltag": 17,
+   "home": "PBC Gelnhausen 1",
+   "away": "PBV Limburg 1",
+   "result": ""
+  },
+  {
+   "id": "f9",
+   "team": "g2",
+   "date": "2026-09-19",
+   "spieltag": 1,
+   "home": "PBC Gelnhausen 2",
+   "away": "BV Mörfelden-Walldorf 5",
+   "result": "2:6"
+  },
+  {
+   "id": "f10",
+   "team": "g2",
+   "date": "2026-10-03",
+   "spieltag": 2,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Bad Wildungen 1",
+   "result": "5:3"
+  },
+  {
+   "id": "f11",
+   "team": "g2",
+   "date": "2026-12-12",
+   "spieltag": 6,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Gießen 1986 1",
+   "result": ""
+  },
+  {
+   "id": "f12",
+   "team": "g2",
+   "date": "2027-01-09",
+   "spieltag": 8,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Bad Wildungen 2",
+   "result": ""
+  },
+  {
+   "id": "f13",
+   "team": "g2",
+   "date": "2027-01-23",
+   "spieltag": 9,
+   "home": "PBC Gelnhausen 2",
+   "away": "SG Johannesberg 3",
+   "result": ""
+  },
+  {
+   "id": "f14",
+   "team": "g2",
+   "date": "2027-02-27",
+   "spieltag": 12,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Karben 1",
+   "result": ""
+  },
+  {
+   "id": "f15",
+   "team": "g2",
+   "date": "2027-03-13",
+   "spieltag": 13,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. BSC 96 Dill Katzenfurt 1",
+   "result": ""
+  },
+  {
+   "id": "f16",
+   "team": "g2",
+   "date": "2027-03-27",
+   "spieltag": 14,
+   "home": "PBC Gelnhausen 2",
+   "away": "PBC Ronshausen 1",
+   "result": ""
+  },
+  {
+   "id": "f17",
+   "team": "g2",
+   "date": "2027-05-01",
+   "spieltag": 16,
+   "home": "PBC Gelnhausen 2",
+   "away": "Billard Wölfe Gießen 1",
+   "result": ""
+  },
+  {
+   "id": "f18",
+   "team": "g3",
+   "date": "2026-09-19",
+   "spieltag": 1,
+   "home": "PBC Gelnhausen 3",
+   "away": "PBC Gelnhausen 4",
+   "result": "5:3"
+  },
+  {
+   "id": "f19",
+   "team": "g3",
+   "date": "2026-10-23",
+   "spieltag": 3,
+   "home": "PBC Gelnhausen 3",
+   "away": "PBC Pool Sharks Ortenberg 1",
+   "result": "4:4"
+  },
+  {
+   "id": "f20",
+   "team": "g3",
+   "date": "2026-10-25",
+   "spieltag": 4,
+   "home": "PBC Gelnhausen 3",
+   "away": "Billard Bianco Dieburg 3",
+   "result": "8:0"
+  },
+  {
+   "id": "f21",
+   "team": "g3",
+   "date": "2026-11-28",
+   "spieltag": 5,
+   "home": "PBC Gelnhausen 3",
+   "away": "BV Schierstein 3",
+   "result": "3:5"
+  },
+  {
+   "id": "f22",
+   "team": "g3",
+   "date": "2027-02-13",
+   "spieltag": 11,
+   "home": "PBC Gelnhausen 3",
+   "away": "1. PBC Karben 2",
+   "result": ""
+  },
+  {
+   "id": "f23",
+   "team": "g3",
+   "date": "2027-04-17",
+   "spieltag": 15,
+   "home": "PBC Gelnhausen 3",
+   "away": "Billard Bianco Dieburg 4",
+   "result": ""
+  },
+  {
+   "id": "f24",
+   "team": "g3",
+   "date": "2027-05-01",
+   "spieltag": 16,
+   "home": "PBC Gelnhausen 3",
+   "away": "BV Kahl a. Main 2",
+   "result": ""
+  },
+  {
+   "id": "f25",
+   "team": "g3",
+   "date": "2027-05-22",
+   "spieltag": 17,
+   "home": "PBC Gelnhausen 3",
+   "away": "BC Frankfurt 1912 1",
+   "result": ""
+  },
+  {
+   "id": "f26",
+   "team": "g3",
+   "date": "2027-06-05",
+   "spieltag": 18,
+   "home": "PBC Gelnhausen 3",
+   "away": "BV Mörfelden-Walldorf 8",
+   "result": ""
+  },
+  {
+   "id": "f27",
+   "team": "g4",
+   "date": "2026-10-17",
+   "spieltag": 3,
+   "home": "PBC Gelnhausen 4",
+   "away": "BC Frankfurt 1912 1",
+   "result": "1:7"
+  },
+  {
+   "id": "f28",
+   "team": "g4",
+   "date": "2026-10-24",
+   "spieltag": 4,
+   "home": "PBC Gelnhausen 4",
+   "away": "BV Schierstein 3",
+   "result": "1:7"
+  },
+  {
+   "id": "f29",
+   "team": "g4",
+   "date": "2026-11-29",
+   "spieltag": 5,
+   "home": "PBC Gelnhausen 4",
+   "away": "Billard Bianco Dieburg 3",
+   "result": "7:1"
+  },
+  {
+   "id": "f30",
+   "team": "g4",
+   "date": "2026-12-19",
+   "spieltag": 7,
+   "home": "PBC Gelnhausen 4",
+   "away": "PBC Pool Sharks Ortenberg 1",
+   "result": ""
+  },
+  {
+   "id": "f31",
+   "team": "g4",
+   "date": "2027-01-23",
+   "spieltag": 9,
+   "home": "PBC Gelnhausen 4",
+   "away": "1. PBC Karben 2",
+   "result": ""
+  },
+  {
+   "id": "f32",
+   "team": "g4",
+   "date": "2027-02-06",
+   "spieltag": 10,
+   "home": "PBC Gelnhausen 4",
+   "away": "PBC Gelnhausen 3",
+   "result": ""
+  },
+  {
+   "id": "f33",
+   "team": "g4",
+   "date": "2027-02-13",
+   "spieltag": 11,
+   "home": "PBC Gelnhausen 4",
+   "away": "BV Kahl a. Main 2",
+   "result": ""
+  },
+  {
+   "id": "f34",
+   "team": "g4",
+   "date": "2027-04-17",
+   "spieltag": 15,
+   "home": "PBC Gelnhausen 4",
+   "away": "BV Mörfelden-Walldorf 8",
+   "result": ""
+  },
+  {
+   "id": "f35",
+   "team": "g4",
+   "date": "2027-05-22",
+   "spieltag": 17,
+   "home": "PBC Gelnhausen 4",
+   "away": "Billard Bianco Dieburg 4",
+   "result": ""
+  },
+  {
+   "id": "f36",
+   "team": "g5",
+   "date": "2026-10-03",
+   "spieltag": 2,
+   "home": "PBC Gelnhausen 5",
+   "away": "BC Frankfurt 1912 3",
+   "result": "3:5"
+  },
+  {
+   "id": "f37",
+   "team": "g5",
+   "date": "2026-12-12",
+   "spieltag": 6,
+   "home": "PBC Gelnhausen 5",
+   "away": "SG Johannesberg 6",
+   "result": ""
+  },
+  {
+   "id": "f38",
+   "team": "g5",
+   "date": "2026-12-19",
+   "spieltag": 7,
+   "home": "PBC Gelnhausen 5",
+   "away": "PBC Pool Sharks Ortenberg 2",
+   "result": ""
+  },
+  {
+   "id": "f39",
+   "team": "g5",
+   "date": "2027-01-09",
+   "spieltag": 8,
+   "home": "PBC Gelnhausen 5",
+   "away": "Pool Devils Neu Anspach 4",
+   "result": ""
+  },
+  {
+   "id": "f40",
+   "team": "g5",
+   "date": "2027-02-27",
+   "spieltag": 12,
+   "home": "PBC Gelnhausen 5",
+   "away": "BV Kahl a. Main 4",
+   "result": ""
+  },
+  {
+   "id": "f41",
+   "team": "g5",
+   "date": "2027-03-13",
+   "spieltag": 13,
+   "home": "PBC Gelnhausen 5",
+   "away": "1. PBC Karben 3",
+   "result": ""
+  },
+  {
+   "id": "f42",
+   "team": "g5",
+   "date": "2027-03-27",
+   "spieltag": 14,
+   "home": "PBC Gelnhausen 5",
+   "away": "1. PBC Karben 4",
+   "result": ""
+  },
+  {
+   "id": "f43",
+   "team": "g5",
+   "date": "2027-06-05",
+   "spieltag": 18,
+   "home": "PBC Gelnhausen 5",
+   "away": "SG Johannesberg 8",
+   "result": ""
+  }
+ ]
+};
+const LG=load("'use strict';\n// Ligaspieltage (HPBV): Spielplan der Heimspiele, Aufstellung je Durchgang, Partien an die Tische.\n// Ein laufender Spieltag ist ein „Container“ wie ein Turnier (t.matches), damit die Tisch-Tablets\n// ihn mit denselben Aktionen bedienen (engine.tableAction). Partien haben eigene Disziplin und Ziel.\nconst E = require('./engine');\nconst DATA = require('./liga-data.json');\n\n// Spielmodus laut HPBV-Spielberichten: 8 Partien in 2 Durchgängen\nconst DISC = ['14.1', '8', '9', '10', '14.1', '8', '10', '9'];\n// Ausspielziele (14.1 in Bällen, sonst Race to) je Klasse\nconst ZIEL = {\n  OL: { '14.1': 125, 8: 7, 9: 9, 10: 7 },\n  VL: { '14.1': 100, 8: 6, 9: 7, 10: 6 },\n  LL: { '14.1': 75, 8: 5, 9: 6, 10: 5 },\n  BL: { '14.1': 50, 8: 4, 9: 5, 10: 4 },\n};\nconst discName = d => (d === '14.1' ? '14.1 endlos' : d + '-Ball');\nconst clean = (s, max) => String(s ?? '').replace(/[\\u0000-\\u001f<>]/g, '').replace(/\\s+/g, ' ').trim().slice(0, max);\nconst norm = s => clean(s, 60).toLowerCase();\n\nfunction init(state) {\n  state.liga = state.liga || {};\n  const L = state.liga;\n  L.teams = L.teams && L.teams.length ? L.teams : DATA.teams;\n  L.fixtures = L.fixtures && L.fixtures.length ? L.fixtures : DATA.fixtures.map(f => Object.assign({}, f));\n  L.saison = L.saison || DATA.saison;\n  L.days = L.days || {};\n  return L;\n}\n\nconst team = (L, id) => L.teams.find(t => t.id === id);\nconst fixture = (L, fid) => L.fixtures.find(f => f.id === fid);\nconst dayOf = (L, fid) => L.days[fid];\nconst activeDays = L => Object.values(L.days || {}).filter(d => d.stage !== 'done');\n\nfunction start(L, fid) {\n  const f = fixture(L, fid);\n  if (!f) throw new Error('Begegnung nicht gefunden.');\n  if (L.days[fid]) return L.days[fid];\n  const tm = team(L, f.team);\n  const ziel = ZIEL[tm.klasse] || ZIEL.LL;\n  const d = { id: 'L' + fid, kind: 'liga', fid, name: `${f.home} – ${f.away}`, liga: tm.liga, klasse: tm.klasse,\n    home: f.home, away: f.away, date: f.date, brk: 'alternate', tables: 6, stage: 'lineup', round: 1, matches: {}, startedAt: Date.now() };\n  DISC.forEach((disc, i) => {\n    const id = `${d.id}-p${i + 1}`;\n    d.matches[id] = { id, idx: i, prio: i, round: i < 4 ? 1 : 2, disc, race: ziel[disc], label: `Partie ${i + 1} · ${discName(disc)}`,\n      p: [null, null], src: [null, null], score: [0, 0], status: 'open', table: null, want: null, winner: null, breaker: null, rack: 1, confirm: [false, false] };\n  });\n  L.days[fid] = d;\n  return d;\n}\n\nconst list = d => Object.values(d.matches).sort((a, b) => a.idx - b.idx);\n\n// Aufstellung eines Durchgangs: rows = [{home, away, table}] für die 4 Partien\nfunction lineup(L, fid, round, rows) {\n  const d = dayOf(L, fid);\n  if (!d) throw new Error('Spieltag nicht gestartet.');\n  round = +round === 2 ? 2 : 1;\n  const ms = list(d);\n  if (round === 2 && ms.slice(0, 4).some(m => m.status !== 'done')) throw new Error('Der 2. Durchgang wird erst aufgestellt, wenn der 1. fertig ist.');\n  const part = ms.filter(m => m.round === round);\n  if (part.some(m => m.status !== 'open')) throw new Error(`Der ${round}. Durchgang ist schon aufgestellt.`);\n  if (!Array.isArray(rows) || rows.length !== 4) throw new Error('Bitte alle 4 Partien aufstellen.');\n  const errs = [];\n  rows.forEach((r, k) => {\n    const m = part[k];\n    const h = clean(r.home, 40), a = clean(r.away, 40), tb = +r.table;\n    if (!h || !a) errs.push(`Partie ${m.idx + 1}: bitte beide Spieler eintragen.`);\n    if (!(tb >= 1 && tb <= d.tables)) errs.push(`Partie ${m.idx + 1}: bitte einen Tisch 1–${d.tables} wählen.`);\n  });\n  // Ein Spieler darf an einem Spieltag dieselbe Disziplin nicht zweimal spielen\n  const taken = ms.filter(m => m.round !== round && m.p[0]).flatMap(m => [[0, norm(m.p[0]), m.disc, m.idx], [1, norm(m.p[1]), m.disc, m.idx]]);\n  rows.forEach((r, k) => {\n    const m = part[k];\n    [[0, r.home], [1, r.away]].forEach(([side, nm]) => {\n      const n = norm(nm); if (!n) return;\n      const clash = taken.find(x => x[0] === side && x[1] === n && x[2] === m.disc);\n      if (clash) errs.push(`${clean(nm, 40)} hat ${discName(m.disc)} schon in Partie ${clash[3] + 1} gespielt.`);\n      taken.push([side, n, m.disc, m.idx]);\n    });\n  });\n  if (errs.length) throw new Error(errs.join(' '));\n  rows.forEach((r, k) => {\n    Object.assign(part[k], { p: [clean(r.home, 40), clean(r.away, 40)], want: +r.table, status: 'ready' });\n  });\n  d.round = round; d.stage = 'running';\n}\n\n// Partien auf ihre gewählten Tische setzen, sobald der Tisch frei ist (busy = Tische, die anderswo belegt sind)\nfunction assign(d, busy) {\n  if (d.stage === 'done') return;\n  const used = new Set(busy);\n  for (const m of list(d)) if (E.ACTIVE.includes(m.status)) used.add(m.table);\n  for (const m of list(d)) {\n    if (m.status !== 'ready' || used.has(m.want)) continue;\n    m.status = 'called'; m.table = m.want; m.calledAt = Date.now(); used.add(m.table);\n  }\n}\n\n// Stand: Punkte (je Partie 1), Spiele (Summe aus 8-/9-/10-Ball; 14.1-Bälle zählen nicht)\nfunction totals(d) {\n  const t = { pkt: [0, 0], sp: [0, 0], done: 0 };\n  for (const m of list(d)) {\n    if (m.status !== 'done') continue;\n    t.done++; t.pkt[m.winner]++;\n    if (m.disc !== '14.1') { t.sp[0] += m.score[0]; t.sp[1] += m.score[1]; }\n  }\n  return t;\n}\n\nfunction update(d) {\n  const ms = list(d);\n  if (ms.every(m => m.status === 'done')) { d.stage = 'done'; d.finishedAt = d.finishedAt || Date.now(); }\n  else if (d.stage === 'running' && ms.filter(m => m.round === d.round).every(m => m.status === 'done') && d.round === 1) d.stage = 'lineup';\n}\n\nfunction findMatch(L, id) {\n  for (const d of Object.values(L.days || {})) if (d.matches[id]) return d;\n  return null;\n}\n\nfunction addFixture(L, a) {\n  const tm = team(L, a.team);\n  if (!tm) throw new Error('Mannschaft wählen.');\n  const date = clean(a.date, 10), away = clean(a.away, 60);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !away) throw new Error('Datum und Gegner eintragen.');\n  const id = 'x' + Date.now().toString(36);\n  L.fixtures.push({ id, team: tm.id, date, spieltag: null, home: tm.name, away, result: '' });\n  return id;\n}\n\nfunction reset(L, fid) { delete L.days[fid]; }\n\n\n// --- Zusammenspiel mit dem Server-Zustand {current, liga} (Server und Demo nutzen dasselbe) ---\nconst activeTables = t => (t ? Object.values(t.matches).filter(m => E.ACTIVE.includes(m.status)).map(m => m.table) : []);\nconst running = state => (state.current && state.current.stage !== 'done' ? state.current : null);\n// Tische, die gerade durch Ligapartien belegt sind (für ein neues Turnier)\nconst busyTables = state => activeDays(state.liga || {}).flatMap(activeTables);\n\n// Tische zwischen Turnier und Ligaspieltagen abstimmen: niemand bekommt einen Tisch, der anderswo belegt ist\nfunction sync(state) {\n  const days = activeDays(state.liga || {});\n  const cur = running(state);\n  if (cur) { cur.extraBusy = days.flatMap(activeTables); E.assignTables(cur); }\n  for (const d of days) assign(d, activeTables(cur).concat(days.filter(x => x !== d).flatMap(activeTables)));\n}\n\n// Fertiger Spieltag: Ergebnis (Punkte) in den Spielplan schreiben\nfunction finishDay(L, d) {\n  if (d.stage !== 'done') return;\n  const f = fixture(L, d.fid);\n  const tt = totals(d);\n  if (f) f.result = `${tt.pkt[0]}:${tt.pkt[1]}`;\n}\n\n// Aktionen des Spielführers (Turnierleitung, mit PIN)\nfunction admin(state, msg) {\n  const L = state.liga, a = msg.a;\n  if (a === 'ligaStart') start(L, msg.fid);\n  else if (a === 'ligaLineup') lineup(L, msg.fid, msg.round, msg.rows);\n  else if (a === 'ligaReset') {\n    const d = L.days[msg.fid];\n    if (d && Object.values(d.matches).some(m => E.ACTIVE.includes(m.status))) throw new Error('Es laufen noch Partien an den Tischen. Erst vom Tisch nehmen.');\n    reset(L, msg.fid);\n  } else if (a === 'ligaFixture') addFixture(L, msg);\n  else if (a === 'ligaTable') { // Tisch einer wartenden Partie ändern\n    const d = findMatch(L, msg.id), m = d && d.matches[msg.id], tb = +msg.table;\n    if (!m || m.status !== 'ready') throw new Error('Nur wartende Partien können umgesetzt werden.');\n    if (!(tb >= 1 && tb <= d.tables)) throw new Error('Bitte einen Tisch 1–' + d.tables + ' wählen.');\n    m.want = tb;\n  } else if (a === 'ligaResult' || a === 'ligaRecall') {\n    const d = findMatch(L, msg.id), m = d && d.matches[msg.id];\n    if (!m || !m.p[0]) throw new Error('Diese Partie ist noch nicht aufgestellt.');\n    E.adminAction(d, Object.assign({}, msg, { a: a === 'ligaResult' ? 'result' : 'recall' }));\n    update(d); finishDay(L, d);\n  } else throw new Error('Unbekannte Aktion.');\n}\n\n// Aktion eines Tisch-Tablets; true, wenn sie zu einer Ligapartie gehörte\nfunction table(state, msg) {\n  const d = findMatch(state.liga || {}, msg.id);\n  if (!d) return false;\n  E.tableAction(d, msg); update(d); finishDay(state.liga, d);\n  return true;\n}\n\nmodule.exports = { sync, admin, table, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };\n");
 const SU=load("'use strict';\n// Online-Anmeldung: Ausschreibungen, Selbst-Anmeldung der Spieler ohne Konto, Abmeldung mit Code.\n// Kontaktdaten sieht nur die Turnierleitung; öffentlich erscheinen nur Name und Verein.\nconst crypto = require('node:crypto');\n\nconst clean = (s, max) => String(s ?? '').replace(/[\\u0000-\\u001f<>]/g, '').replace(/\\s+/g, ' ').trim().slice(0, max);\nconst hash = s => crypto.createHash('sha256').update(String(s)).digest('hex');\nconst today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); // JJJJ-MM-TT\n\nfunction isOpen(s) {\n  return s.open && (!s.deadline || today() <= s.deadline) && (!s.max || s.entries.length < s.max);\n}\n\nfunction publicView(list) {\n  return list.map(s => ({\n    id: s.id, name: s.name, date: s.date, time: s.time, deadline: s.deadline, disc: s.disc, mode: s.mode,\n    max: s.max, info: s.info, fee: s.fee, open: s.open, accepting: isOpen(s),\n    entries: s.entries.map(e => ({ id: e.id, name: e.name, club: e.club })),\n  }));\n}\n\nfunction adminView(list) {\n  return list.map(s => Object.assign(publicView([s])[0], {\n    entries: s.entries.map(e => ({ id: e.id, name: e.name, club: e.club, email: e.email || '', phone: e.phone || '', online: !!e.online, at: e.at })),\n  }));\n}\n\nfunction create(list, cfg) {\n  const name = clean(cfg.name, 80);\n  if (!name) throw new Error('Bitte einen Namen für die Ausschreibung eintragen.');\n  const s = {\n    id: 's' + crypto.randomBytes(5).toString('hex'), name,\n    date: clean(cfg.date, 10), time: clean(cfg.time, 5), deadline: clean(cfg.deadline, 10),\n    disc: ['8', '9', '10', '14.1'].includes(cfg.disc) ? cfg.disc : '9',\n    mode: ['groups', 'double', 'ko'].includes(cfg.mode) ? cfg.mode : 'double',\n    max: Math.max(0, Math.min(256, +cfg.max || 0)), fee: clean(cfg.fee, 40), info: clean(cfg.info, 500),\n    open: true, entries: [], createdAt: Date.now(),\n  };\n  list.unshift(s);\n  return s;\n}\n\n// Selbst-Anmeldung ohne Konto: Name, Verein, Telefon oder E-Mail (eins reicht).\n// Der Spieler bekommt einen kurzen Abmelde-Code; das Gerät merkt sich die Anmeldung.\nconst CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // ohne 0/O, 1/I/L\nconst newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[crypto.randomInt(0, CODE_CHARS.length)]).join('');\nconst normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');\nconst validEmail = e => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(e);\nconst normPhone = p => clean(p, 30).replace(/[^\\d+ ()/-]/g, '');\n\nfunction register(list, msg) {\n  const s = list.find(x => x.id === msg.sid);\n  if (!s) throw new Error('Diese Ausschreibung gibt es nicht mehr.');\n  const name = clean(msg.name, 40), club = clean(msg.club, 60), email = clean(msg.email, 120).toLowerCase(), phone = normPhone(msg.phone);\n  if (name.length < 3 || !/\\s/.test(name)) throw new Error('Bitte Vor- und Nachnamen eintragen.');\n  if (!email && phone.replace(/\\D/g, '').length < 6) throw new Error('Bitte Telefonnummer oder E-Mail-Adresse eintragen, damit die Turnierleitung dich bei Änderungen erreicht.');\n  if (email && !validEmail(email)) throw new Error('Die E-Mail-Adresse sieht nicht richtig aus.');\n  if (!msg.consent) throw new Error('Bitte der Veröffentlichung deines Namens zustimmen.');\n  if (!s.open) throw new Error('Die Anmeldung ist geschlossen.');\n  if (s.deadline && today() > s.deadline) throw new Error('Der Meldeschluss ist vorbei.');\n  if (s.max && s.entries.length >= s.max) throw new Error('Das Teilnehmerfeld ist voll.');\n  if (s.entries.some(e => e.name.toLowerCase() === name.toLowerCase())) throw new Error(`„${name}“ ist schon angemeldet.`);\n  const code = newCode();\n  const e = { id: 'e' + crypto.randomBytes(5).toString('hex'), name, club, email, phone, tokenHash: hash(s.id + ':' + code), online: true, at: Date.now() };\n  s.entries.push(e);\n  return { sid: s.id, eid: e.id, code, entry: e, tournament: s };\n}\n\n// Abmelden mit dem Abmelde-Code (das Gerät schickt ihn automatisch mit, sonst eintippen)\nfunction cancel(list, msg) {\n  const s = list.find(x => x.id === msg.sid);\n  if (!s) throw new Error('Diese Ausschreibung gibt es nicht mehr.');\n  const h = hash(s.id + ':' + normCode(msg.code));\n  const e = s.entries.find(x => x.tokenHash && x.tokenHash === h && (!msg.eid || x.id === msg.eid));\n  if (!e) throw new Error(msg.eid && s.entries.some(x => x.id === msg.eid) ? 'Der Abmelde-Code stimmt nicht.' : 'Zu diesem Abmelde-Code gibt es keine Anmeldung.');\n  s.entries = s.entries.filter(x => x !== e);\n  return { tournament: s, entry: e };\n}\n\n// Datensparsamkeit: eine Woche nach dem Turnier werden Telefon und E-Mail gelöscht.\nfunction purgeContacts(list, now = Date.now()) {\n  let n = 0;\n  for (const s of list) {\n    const day = s.date || (s.createdAt ? new Date(s.createdAt + 60 * 86400000).toISOString().slice(0, 10) : '');\n    if (!day || now < new Date(day + 'T00:00:00Z').getTime() + 8 * 86400000) continue;\n    for (const e of s.entries) if (e.email || e.phone) { e.email = ''; e.phone = ''; n++; }\n  }\n  return n;\n}\n\nfunction adminAction(list, a) {\n  const s = list.find(x => x.id === a.sid);\n  if (a.a === 'signupCreate') return create(list, a.cfg || {});\n  if (!s) throw new Error('Ausschreibung nicht gefunden.');\n  switch (a.a) {\n    case 'signupToggle': s.open = !s.open; break;\n    case 'signupRemove': s.entries = s.entries.filter(e => e.id !== a.eid); break;\n    case 'signupAdd': { // Nachmeldung durch die Turnierleitung\n      const name = clean(a.name, 40);\n      if (!name) throw new Error('Bitte einen Namen eintragen.');\n      if (s.entries.some(e => e.name.toLowerCase() === name.toLowerCase())) throw new Error(`„${name}“ ist schon angemeldet.`);\n      s.entries.push({ id: 'e' + crypto.randomBytes(5).toString('hex'), name, club: clean(a.club, 60), email: clean(a.email, 120), phone: clean(a.phone, 30), tokenHash: '', at: Date.now() });\n      break;\n    }\n    case 'signupDelete': list.splice(list.indexOf(s), 1); break;\n    default: throw new Error('Unbekannte Aktion.');\n  }\n}\n\nmodule.exports = { publicView, adminView, register, cancel, adminAction, isOpen, purgeContacts, normCode };\n");
 const MAIL=load("'use strict';\n// E-Mail-Versand. Ohne SMTP-Einstellungen landen die Mails nur im „Postausgang“,\n// den die Turnierleitung sehen kann (zum Testen, bevor der Vereins-Mailserver steht).\nconst SMTP_HOST = process.env.SMTP_HOST || '';\nconst FROM = process.env.MAIL_FROM || process.env.SMTP_USER || 'turnier@localhost';\nconst PUBLIC_URL = (process.env.PUBLIC_URL || (process.env.DOMAIN ? 'https://' + process.env.DOMAIN : '')).replace(/\\/$/, '');\n\nlet transport = null;\nif (SMTP_HOST) {\n  const nodemailer = require('nodemailer');\n  transport = nodemailer.createTransport({\n    host: SMTP_HOST,\n    port: +process.env.SMTP_PORT || 587,\n    secure: process.env.SMTP_SECURE === 'true',\n    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,\n  });\n}\n\nconst outbox = []; // die letzten Mails (ohne SMTP: alle, mit SMTP: nur Fehlversuche)\n\nasync function send(mail) {\n  const entry = Object.assign({ at: Date.now(), status: transport ? 'wird gesendet' : 'nicht versendet (kein Mailserver eingerichtet)' }, mail);\n  if (!transport) {\n    outbox.unshift(entry); outbox.length = Math.min(outbox.length, 50);\n    console.log(`[Mail] an ${mail.to}: ${mail.subject}`);\n    return entry;\n  }\n  try {\n    await transport.sendMail({ from: FROM, to: mail.to, subject: mail.subject, text: mail.text });\n    entry.status = 'versendet';\n  } catch (e) {\n    entry.status = 'Fehler: ' + e.message;\n    outbox.unshift(entry); outbox.length = Math.min(outbox.length, 50);\n    console.error('[Mail] Fehler', e.message);\n  }\n  return entry;\n}\n\nconst signature = '\\n\\nSportliche Grüße\\nPBC Gelnhausen e.V.';\nconst link = p => (PUBLIC_URL ? PUBLIC_URL + p : '');\nconst fmtDate = d => (d ? new Date(d + 'T12:00:00').toLocaleDateString('de-DE') : '');\n\nconst templates = {\n  signedUp: (name, t, token) => ({\n    subject: `Anmeldung bestätigt: ${t.name}`,\n    text: `Hallo ${name},\\n\\ndu bist angemeldet für:\\n${t.name}${t.date ? '\\n' + fmtDate(t.date) + (t.time ? ', ' + t.time + ' Uhr' : '') : ''}\\n\\nDein Abmelde-Code: ${token}\\n\\nAbmelden kannst du dich jederzeit auf der Anmeldeseite${link('/anmeldung') ? ':\\n' + link('/anmeldung') : '.'}\\nAuf dem Gerät, mit dem du dich angemeldet hast, reicht ein Tipp, sonst gibst du dort diesen Code ein.\\n\\nDeine Telefonnummer und E-Mail-Adresse sieht nur die Turnierleitung. Eine Woche nach dem Turnier werden sie gelöscht.${signature}`,\n  }),\n  cancelled: (name, t) => ({\n    subject: `Abmeldung: ${t.name}`,\n    text: `Hallo ${name},\\n\\ndu bist vom Turnier „${t.name}“ abgemeldet.${signature}`,\n  }),\n};\n\nmodule.exports = { send, templates, outbox, configured: () => !!transport };\n");
 const ST=load("'use strict';\n// YouTube-Livestreams je Tisch: Die Turnierleitung trägt pro Tisch einen Link ein,\n// gespeichert wird nur die Video-ID (11 Zeichen). Die Seite /live bettet sie ein.\nconst MAX_TABLES = 12;\n\n// Akzeptiert die üblichen Formen: watch?v=ID, youtu.be/ID, /live/ID, /embed/ID,\n// studio.youtube.com/video/ID/livestreaming oder nur die ID. Leer = kein Stream.\nfunction videoId(input) {\n  const s = String(input ?? '').trim();\n  if (!s) return '';\n  if (/^[\\w-]{11}$/.test(s)) return s;\n  let u;\n  try { u = new URL(/^https?:\\/\\//i.test(s) ? s : 'https://' + s); } catch { u = null; }\n  if (u && /(^|\\.)(youtube\\.com|youtube-nocookie\\.com|youtu\\.be)$/i.test(u.hostname)) {\n    const v = u.searchParams.get('v');\n    if (v && /^[\\w-]{11}$/.test(v)) return v;\n    const m = u.pathname.match(/^\\/(?:live\\/|embed\\/|shorts\\/|video\\/)?([\\w-]{11})(?:\\/|$)/);\n    if (m) return m[1];\n  }\n  throw new Error(`„${s.slice(0, 60)}“ ist kein YouTube-Link. Bitte den Link zum Livestream eintragen (z. B. https://youtube.com/live/…).`);\n}\n\n// links: { \"1\": \"https://…\", \"2\": \"\", … } → { \"1\": \"ID\", … } (nur Tische mit Stream)\nfunction set(links) {\n  const out = {};\n  for (const [k, v] of Object.entries(links || {})) {\n    const nr = +k;\n    if (!Number.isInteger(nr) || nr < 1 || nr > MAX_TABLES) continue;\n    const id = videoId(v);\n    if (id) out[nr] = id;\n  }\n  return out;\n}\n\nmodule.exports = { videoId, set };\n");
 const KEY='pbc-demo-stand',PIN='1234';
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
-let state=read()||{current:null,archive:[],signups:[]};state.signups=state.signups||[];delete state.players;
+let state=read()||{current:null,archive:[],signups:[]};state.signups=state.signups||[];delete state.players;LG.init(state);
 const ch='BroadcastChannel' in window?new BroadcastChannel('pbc-demo'):null;
 let listener=null;
-const pub=()=>({streams:state.streams||{},current:state.current,archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),tableKeyRequired:false});
+const pub=()=>({streams:state.streams||{},current:state.current,archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),liga:state.liga,tableKeyRequired:false});
 function emit(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(ch)ch.postMessage('neu');listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})}
 if(ch)ch.onmessage=()=>{state=read()||state;listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})};
 window.addEventListener('storage',e=>{if(e.key===KEY){state=read()||state;listener&&listener({t:'state',state:pub()})}});
@@ -27,12 +463,13 @@ function handle(m){
     if(a==='signupDetails')return{t:'signups',list:SU.adminView(state.signups)};
     if(a==='outbox')return{t:'outbox',list:MAIL.outbox,configured:false};
     if(a==='streams'){state.streams=ST.set(m.links);emit();return{t:'ok'}}
+    if(String(a).startsWith('liga')){LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}
     if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}
-    if(a==='create'){if(state.current&&state.current.stage!=='done'&&!m.force)throw new Error('Es läuft noch ein Turnier.');const t=E.create(m.cfg||{});if(state.current)state.archive.unshift(state.current);state.current=t}
+    if(a==='create'){if(state.current&&state.current.stage!=='done'&&!m.force)throw new Error('Es läuft noch ein Turnier.');const t=E.create(Object.assign({},m.cfg||{},{extraBusy:LG.busyTables(state)}));if(state.current)state.archive.unshift(state.current);state.current=t}
     else if(a==='end'){if(state.current){state.archive.unshift(state.current);state.current=null}}
     else{if(!state.current)throw new Error('Kein Turnier aktiv.');E.adminAction(state.current,m)}
-    state.archive=state.archive.slice(0,20);emit();return{t:'ok'}}
-  if(m.t==='table'){if(!state.current)throw new Error('Kein Turnier aktiv.');E.tableAction(state.current,m);emit();return{t:'ok'}}
+    LG.sync(state);state.archive=state.archive.slice(0,20);emit();return{t:'ok'}}
+  if(m.t==='table'){if(!LG.table(state,m)){if(!state.current)throw new Error('Kein Turnier aktiv.');E.tableAction(state.current,m)}LG.sync(state);emit();return{t:'ok'}}
   throw new Error('Unbekannte Nachricht.');
 }
 window.PBC_DEMO={connect(cb){listener=cb;setTimeout(()=>cb({t:'state',state:pub()}),0);

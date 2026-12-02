@@ -33,7 +33,7 @@ html,body{background:transparent!important;height:100%;overflow:hidden}
 const q=new URLSearchParams(location.search),nr=+(q.get('tisch')||1),ov=document.getElementById('ov');
 document.getElementById('wrap').className='wrap '+(q.get('pos')==='oben'?'oben':'unten');
 PBC.onState(s=>{
-  const t=s.current,m=t&&PBC.atTable(t,nr);
+  const f=PBC.findAt(s,nr),t=f&&f.t,m=f&&f.m;
   if(!m){ov.classList.add('off');return}
   const race=PBC.raceFor(t,m),showBrk=m.status==='live'&&!m.st;
   ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}</div>

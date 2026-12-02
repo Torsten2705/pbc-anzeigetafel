@@ -29,6 +29,7 @@ table{border-collapse:collapse;width:100%;font-size:11pt}
 th{text-align:left;font-size:9.5pt;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:2mm 3mm;border-bottom:.6mm solid var(--ink)}
 td{padding:2.2mm 3mm;border-bottom:.3mm solid #d3dbe6;vertical-align:top}
 td.who{font-weight:700;white-space:nowrap}
+table.help td{padding:1mm 2.5mm;line-height:1.3}
 .toc{columns:2;column-gap:10mm;font-size:10.5pt;margin:0;padding-left:6mm}
 .toc li{margin-bottom:.6mm!important}
 .toc li{margin-bottom:1.5mm;break-inside:avoid}
@@ -70,14 +71,14 @@ li{margin-bottom:1mm}
     <tr><td class="who">Alle</td><td>Ergebnisse, Tische, Turnierbaum, frühere Turniere</td><td><a href="https://pbc.thor27.de/">pbc.thor27.de</a></td></tr>
     <tr><td class="who">Zuschauer zu Hause</td><td>Livestreams aller Tische mit Spielstand</td><td><a href="https://pbc.thor27.de/live">pbc.thor27.de/live</a></td></tr>
     <tr><td class="who">Tablet am Tisch</td><td>Tisch-App: bekommt im Turnier die Spiele</td><td>eigener Link je Tisch, steht in der Turnierleitung unter „Tablets &amp; OBS“</td></tr>
-    <tr><td class="who">Turnierleitung</td><td>Turniere anlegen, auslosen, steuern</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> (mit PIN)</td></tr>
+    <tr><td class="who">Turnierleitung, Spielführer</td><td>Turniere und Ligaspieltage steuern</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> (mit PIN)</td></tr>
     <tr><td class="who">Monitore im Vereinsheim</td><td>Ein Tisch groß oder die Turnierübersicht</td><td><a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a></td></tr>
     <tr><td class="who">Zum Üben</td><td>Demo ohne Server, nichts kann kaputtgehen (PIN 1234)</td><td><a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo öffnen</a></td></tr>
     <tr><td class="who">Rechtliches</td><td>Impressum und Datenschutz</td><td><a href="https://pbc.thor27.de/impressum">pbc.thor27.de/impressum</a></td></tr>
   </table></div>
 
   <div><h2 style="font-size:19pt">Inhalt</h2>
-  <p style="font-size:10.5pt;margin:0"><b>1</b> Die Anzeigetafel (ohne Turnier) · <b>2</b> Zum Turnier anmelden (für Spieler) · <b>3</b> Am Tisch im Turnier (Tisch-App) · <b>4</b> Die Turnierleitung · <b>5</b> Monitore im Vereinsheim · <b>6</b> Livestream und OBS · <b>7</b> Wenn etwas nicht klappt · <b>8</b> Für die Technik</p></div>
+  <p style="font-size:10.5pt;margin:0"><b>1</b> Die Anzeigetafel (ohne Turnier) · <b>2</b> Zum Turnier anmelden (für Spieler) · <b>3</b> Am Tisch im Turnier (Tisch-App) · <b>4</b> Die Turnierleitung · <b>5</b> Ligaspieltag (für Spielführer) · <b>6</b> Monitore im Vereinsheim · <b>7</b> Livestream und OBS · <b>8</b> Wenn etwas nicht klappt · <b>9</b> Für die Technik</p></div>
 </section>
 
 <!-- ============ 1 ANZEIGETAFEL ============ -->
@@ -107,7 +108,7 @@ li{margin-bottom:1mm}
 </ul>
 
 <h3>14.1 endlos zählen</h3>
-<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/tafel-141.png" alt="" style="width:90mm">
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/tafel-141.png" alt="" style="width:74mm">
 <ol class="steps">
 <li><div>Am Ende der Aufnahme tippen, <b>wie viele Kugeln jetzt noch auf dem Tisch liegen</b>. Die Tafel rechnet die Punkte selbst aus.</div></li>
 <li><div>Dann tippen, <b>wie die Aufnahme endet</b>: <span class="btn">Fehler / Safe</span>, <span class="btn bad">Foul −1</span> oder <span class="btn bad">Break-Foul −2</span> (nur beim Eröffnungsstoß).</div></li>
@@ -225,9 +226,59 @@ li{margin-bottom:1mm}
 <p>Hier stehen alle fertigen Links: <b>Tisch-Tablets 1–6</b> (mit Schlüssel), <b>Monitore</b>, <b>OBS-Einblendungen</b> und die Felder für die <b>YouTube-Livestreams</b> je Tisch (<span class="btn light">Streams speichern</span>). Mit <span class="btn light">Kopieren</span> holt man jeden Link.</p>
 </section>
 
+<!-- ============ 5 LIGASPIELTAG ============ -->
+<section class="chapter">
+<h2>5 · Ligaspieltag (für Spielführer)</h2>
+<p>Bei einem Heimspiel in der Liga steuert der <b>Spielführer</b> alles am Laptop: <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a>, mit der PIN anmelden, links <span class="btn light">Ligaspieltag</span> antippen. Die Spieler spielen an den Tisch-Tablets ganz normal, wie im Turnier.</p>
+<div class="box info"><b class="t">So läuft ein Ligaspieltag</b>8 Partien in 2 Durchgängen. <b>1. Durchgang:</b> 14.1 endlos, 8-Ball, 9-Ball, 10-Ball. <b>2. Durchgang:</b> 14.1 endlos, 8-Ball, 10-Ball, 9-Ball. Jede gewonnene Partie gibt <b>1 Punkt</b>. Die <b>Spiele</b> werden nur aus 8-, 9- und 10-Ball zusammengezählt. Die Ziele (z. B. „Race to 5“ oder „auf 75 Bälle“) stellt die App je Liga von selbst ein.</div>
+
+<h3>A · Begegnung auswählen und starten</h3>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/liga-plan.png" alt="" style="width:110mm">
+<ol class="steps">
+<li><div>Oben die eigene <b>Mannschaft</b> antippen, z. B. <span class="btn light">Gelnhausen 3 · LL</span>. Jetzt stehen nur noch deren Heimspiele da.</div></li>
+<li><div>Bei der Begegnung von heute <span class="btn light">Spieltag starten</span> tippen.</div></li>
+</ol>
+<ul><li>Fehlt ein Spiel (Verlegung, Pokal)? Ganz unten bei <b>„Begegnung nachtragen“</b>: Mannschaft, Datum und Gegner eintragen, <span class="btn light">Hinzufügen</span>.</li></ul>
+
+<h3>B · Aufstellen: 1. Durchgang</h3>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/liga-aufstellung.png" alt="" style="width:125mm">
+<ol class="steps">
+<li><div>Für jede der 4 Partien den <b>eigenen Spieler</b> (links) und den <b>Gastspieler</b> (rechts) eintippen.</div></li>
+<li><div>Rechts für jede Partie einen <b>Tisch</b> (1–6) wählen.</div></li>
+<li><div><span class="btn">Aufstellung übernehmen · Partien an die Tische</span> tippen. Fertig! Die Partien erscheinen <b>von selbst</b> auf den Tablets.</div></li>
+</ol>
+<div class="box tip"><b class="t">Gut zu wissen</b>Haben <b>zwei Partien denselben Tisch</b>, wartet die zweite und kommt automatisch, sobald der Tisch frei ist. Niemand darf am selben Tag <b>dieselbe Disziplin zweimal</b> spielen. Passiert das aus Versehen, zeigt die App einen roten Hinweis und nimmt die Aufstellung nicht an.</div>
+
+<h3>C · Am Tisch spielen</h3>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/liga-tisch.png" alt="" style="width:85mm">
+<p>Am Tablet läuft es <b>genau wie im Turnier</b> (Kapitel 3): Ausstoßen, wer gewinnt, antippen, zählen, am Ende <b>bestätigen beide Spieler</b>. Bei 14.1 zählt das Tablet auch Aufnahmen und Höchstserie.</p>
+
+<h3>D · Den Spieltag im Blick behalten</h3>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/liga-tag.png" alt="" style="width:118mm">
+<ul>
+<li>Oben stehen <b>Punkte</b>, <b>Spiele</b> und wie viele Partien fertig sind.</li>
+<li>In der Liste steht jede Partie mit Spielern, Stand, Status und Tisch.</li>
+<li><span class="btn light">Ergebnis</span>: Ergebnis von Hand eintragen, z. B. wenn ein Tablet streikt.</li>
+<li><span class="btn light">Vom Tisch</span>: Die Partie geht zurück und startet neu. Bei einer wartenden Partie kann man in der Spalte „Tisch“ einen <b>anderen Tisch</b> wählen.</li>
+</ul>
+
+<h3>E · 2. Durchgang und Ende</h3>
+<ol class="steps">
+<li><div>Sind alle 4 Partien des 1. Durchgangs fertig, erscheint die <b>Aufstellung für den 2. Durchgang</b>. Genauso ausfüllen wie oben. Die Namen vom 1. Durchgang werden beim Tippen vorgeschlagen.</div></li>
+<li><div>Nach Partie 8 steht oben der <b>Endstand</b>. Er wird auch im Spielplan eingetragen.</div></li>
+<li><div><span class="btn light">Spielbericht drucken</span> druckt alle Partien mit Ergebnis und Platz für die Unterschriften. Die Ergebnisse trägt der Spielführer wie gewohnt in VeVeTo ein.</div></li>
+</ol>
+<ul>
+<li><span class="btn light">← Spielplan</span> führt zurück zur Liste. Der Spieltag läuft dabei weiter.</li>
+<li><span class="btn bad">Spieltag verwerfen</span> löscht den Spieltag (nur, wenn gerade keine Partie am Tisch läuft).</li>
+<li>Ein <b>Turnier und ein Ligaspieltag</b> können gleichzeitig laufen. Die App gibt einen Tisch nie doppelt aus.</li>
+<li>Die <b>Monitore</b> zeigen in der Übersicht den Ligastand mit allen Partien, das Tisch-Bild den Spielstand der Partie.</li>
+</ul>
+</section>
+
 <!-- ============ 5 MONITORE ============ -->
 <section class="chapter">
-<h2>5 · Monitore im Vereinsheim</h2>
+<h2>6 · Monitore im Vereinsheim</h2>
 <p>Jeder Monitor braucht ein kleines Gerät mit Browser (Streaming-Stick, Mini-PC oder Smart-TV). Darauf <a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a> im Vollbild öffnen.</p>
 <img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/monitor-ov.png" alt="" style="width:120mm">
 <ol class="steps">
@@ -242,7 +293,7 @@ li{margin-bottom:1mm}
 </ul>
 
 <!-- ============ 6 LIVESTREAM ============ -->
-<h2 style="margin-top:8mm">6 · Livestream und OBS</h2>
+<h2 style="margin-top:8mm">7 · Livestream und OBS</h2>
 <ul>
 <li><b>Für Zuschauer:</b> <a href="https://pbc.thor27.de/live">pbc.thor27.de/live</a> zeigt alle gestreamten Tische nebeneinander, darunter den Spielstand. Erst auf <span class="btn">Streams anzeigen</span> tippen (Datenschutz). Ein Tipp auf einen Tisch zeigt ihn groß, mit Ton.</li>
 <li>Einen Tisch direkt verlinken: <span class="url">pbc.thor27.de/live#tisch3</span>.</li>
@@ -254,8 +305,8 @@ li{margin-bottom:1mm}
 
 <!-- ============ 7 HILFE ============ -->
 <section class="chapter">
-<h2>7 · Wenn etwas nicht klappt</h2>
-<table>
+<h2>8 · Wenn etwas nicht klappt</h2>
+<table style="font-size:9.5pt" class="help">
 <tr><th style="width:62mm">Problem</th><th>Lösung</th></tr>
 <tr><td><b>Roter Punkt</b> oben am Tablet</td><td>Keine Verbindung. WLAN prüfen. Die App verbindet sich von selbst wieder und verliert nichts.</td></tr>
 <tr><td>„Dieses Tablet ist nicht freigeschaltet“</td><td>Den Tisch-Link aus der Turnierleitung (Tablets &amp; OBS) noch einmal auf dem Tablet öffnen.</td></tr>
@@ -270,13 +321,13 @@ li{margin-bottom:1mm}
 </table>
 
 <!-- ============ 8 TECHNIK ============ -->
-<h2 style="margin-top:8mm">8 · Für die Technik</h2>
+<h2 style="margin-top:8mm">9 · Für die Technik</h2>
 <ul>
 <li><b>Server:</b> Hetzner Cloud, Adresse <a href="https://pbc.thor27.de/">pbc.thor27.de</a>, sichere Verbindung (HTTPS), Firewall, tägliche Sicherung des Turnierstands.</li>
 <li><b>Updates kommen automatisch:</b> Jede Nacht holt der Server neue Versionen. Vorher laufen alle Tests. Wird gerade gespielt, wartet er. Klappt etwas nicht, geht er von selbst auf die alte Version zurück. Protokoll: <span class="url">/var/log/pbc-update.log</span>.</li>
 <li><b>Zugangsdaten</b> (PIN, Tischschlüssel, Server-Zugang) stehen nur in „Zugangsdaten_PBC“ und nie im Internet.</li>
 <li><b>Quellcode und technische Doku:</b> <a href="https://github.com/Torsten2705/pbc-anzeigetafel">github.com/Torsten2705/pbc-anzeigetafel</a> (dort auch HANDOFF.md und server/README.md).</li>
-<li><b>Bald:</b> Ligaspieltage mit den Heimspielen aus VeVeTo direkt in der App (Entwurf ansehen: <a href="https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html">Ligaspieltag-Entwurf</a>).</li>
+<li><b>Ligaspielplan:</b> Die 44 Heimspiele der Saison 2026/27 kommen aus VeVeTo (HPBV) und sind fest in der App hinterlegt. Zur nächsten Saison wird er neu eingelesen.</li>
 </ul>
 <div class="box tip"><b class="t">Zum Üben ohne Risiko</b>Die <a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo</a> hat alle Seiten (Turnierleitung mit PIN 1234, Tische, Anmeldung, Monitor). Alles bleibt im eigenen Browser und stört den echten Betrieb nicht. Unten links „zurücksetzen“ fängt von vorn an.</div>
 </section>

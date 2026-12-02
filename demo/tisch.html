@@ -129,7 +129,8 @@ let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navig
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 
 async function act(a,extra){if(busy)return;busy=true;const m=cur();try{await PBC.send(Object.assign({t:'table',key,table:nr,id:m&&m.id,a},extra))}catch(e){toast=e.message;clearTimeout(toastT);toastT=setTimeout(()=>{toast='';render()},4000);render()}finally{busy=false}}
-function cur(){const t=PBC.state&&PBC.state.current;return t&&nr?PBC.atTable(t,nr):null}
+function found(){return PBC.findAt(PBC.state,nr)}
+function cur(){const f=found();return f?f.m:null}
 
 // 14.1: pend = angetippte Zahl „Kugeln jetzt auf dem Tisch“, wird mit dem Ende der Aufnahme gesendet
 let pend=null,pendFor=null;
@@ -167,12 +168,13 @@ function straight(t,m,race){
 function bar(t){return `<div class="bar"><span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span><div class="ttl">PBC Gelnhausen<small>${t?PBC.esc(t.name):'Kein Turnier aktiv'}</small></div><span class="sp"></span><span class="cdot ${online?'on':''}" title="${online?'verbunden':'keine Verbindung'}"></span>${nr?`<span class="tnum" data-a="change">Tisch ${nr}</span>`:''}</div>`}
 
 function render(){
-  const s=PBC.state,t=s&&s.current;
+  const s=PBC.state,f=found(),liga=s?PBC.ligaDays(s):[];
+  const t=f?f.t:(s&&s.current&&s.current.stage!=='done'?s.current:liga[0]?Object.assign({},liga[0]):s&&s.current);
   if(!nr){scr.innerHTML=bar(t)+`<div class="body"><div class="wait"><div><h3>An welchem Tisch steht dieses Tablet?</h3><p>Die Auswahl wird gespeichert.</p><div class="pick">${Array.from({length:Math.max(6,t?t.tables:6)},(_,i)=>`<button data-nr="${i+1}">${i+1}</button>`).join('')}</div></div></div></div>`;return}
   const m=cur();let body='';
   if(!s){body='<div class="wait"><div><h3>Verbinde…</h3></div></div>'}
   else if(!m){
-    const msg=!t?['Kein Turnier aktiv','Für ein freies Spiel die Anzeigetafel öffnen.']:t.champion?['Turnier beendet','Sieger: '+t.champion]:(t.blocked||[]).includes(nr)?['Tisch gesperrt','Die Turnierleitung hat diesen Tisch gesperrt.']:['Tisch frei','Das nächste Spiel kommt automatisch.'];
+    const msg=!t?['Kein Turnier aktiv','Für ein freies Spiel die Anzeigetafel öffnen.']:t.kind==='liga'?['Ligaspieltag: Tisch frei','Die nächste Partie kommt, sobald der Spielführer sie diesem Tisch zuteilt.']:t.champion?['Turnier beendet','Sieger: '+t.champion]:(t.blocked||[]).includes(nr)?['Tisch gesperrt','Die Turnierleitung hat diesen Tisch gesperrt.']:['Tisch frei','Das nächste Spiel kommt automatisch.'];
     body=`<div class="wait"><div><div class="big">${nr}</div><h3>${t&&!t.champion?'<span class="pulse"></span>':''}${PBC.esc(msg[0])}</h3><p>${PBC.esc(msg[1])}</p>${!t||t.champion?'<a class="btn light" href="../">Anzeigetafel öffnen</a>':''}</div></div>`;
   }else{
     const race=PBC.raceFor(t,m);

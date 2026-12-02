@@ -1,0 +1,434 @@
+{
+ "saison": "2026/27",
+ "quelle": "VeVeTo (HPBV), Stand 02.12.2026",
+ "teams": [
+  {
+   "id": "g1",
+   "name": "PBC Gelnhausen 1",
+   "liga": "Oberliga 41",
+   "klasse": "OL"
+  },
+  {
+   "id": "g2",
+   "name": "PBC Gelnhausen 2",
+   "liga": "Verbandsliga 51",
+   "klasse": "VL"
+  },
+  {
+   "id": "g3",
+   "name": "PBC Gelnhausen 3",
+   "liga": "Landesliga 62",
+   "klasse": "LL"
+  },
+  {
+   "id": "g4",
+   "name": "PBC Gelnhausen 4",
+   "liga": "Landesliga 62",
+   "klasse": "LL"
+  },
+  {
+   "id": "g5",
+   "name": "PBC Gelnhausen 5",
+   "liga": "Bezirksliga 72",
+   "klasse": "BL"
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "f0",
+   "team": "g1",
+   "date": "2026-10-03",
+   "spieltag": 2,
+   "home": "PBC Gelnhausen 1",
+   "away": "TuS Makkabi Frankfurt 2",
+   "result": "5:3"
+  },
+  {
+   "id": "f1",
+   "team": "g1",
+   "date": "2026-10-24",
+   "spieltag": 4,
+   "home": "PBC Gelnhausen 1",
+   "away": "BV Mörfelden-Walldorf 2",
+   "result": "3:5"
+  },
+  {
+   "id": "f2",
+   "team": "g1",
+   "date": "2026-12-19",
+   "spieltag": 7,
+   "home": "PBC Gelnhausen 1",
+   "away": "BV Mörfelden-Walldorf 1",
+   "result": ""
+  },
+  {
+   "id": "f3",
+   "team": "g1",
+   "date": "2027-01-23",
+   "spieltag": 9,
+   "home": "PBC Gelnhausen 1",
+   "away": "BV Mörfelden-Walldorf 3",
+   "result": ""
+  },
+  {
+   "id": "f4",
+   "team": "g1",
+   "date": "2027-02-06",
+   "spieltag": 10,
+   "home": "PBC Gelnhausen 1",
+   "away": "BC Wiesbaden 2000 1",
+   "result": ""
+  },
+  {
+   "id": "f5",
+   "team": "g1",
+   "date": "2027-02-27",
+   "spieltag": 12,
+   "home": "PBC Gelnhausen 1",
+   "away": "SG Johannesberg 2",
+   "result": ""
+  },
+  {
+   "id": "f6",
+   "team": "g1",
+   "date": "2027-03-27",
+   "spieltag": 14,
+   "home": "PBC Gelnhausen 1",
+   "away": "PBC Dreieich-Sprendlingen 1",
+   "result": ""
+  },
+  {
+   "id": "f7",
+   "team": "g1",
+   "date": "2027-04-17",
+   "spieltag": 15,
+   "home": "PBC Gelnhausen 1",
+   "away": "Billard Bianco Dieburg 1",
+   "result": ""
+  },
+  {
+   "id": "f8",
+   "team": "g1",
+   "date": "2027-05-22",
+   "spieltag": 17,
+   "home": "PBC Gelnhausen 1",
+   "away": "PBV Limburg 1",
+   "result": ""
+  },
+  {
+   "id": "f9",
+   "team": "g2",
+   "date": "2026-09-19",
+   "spieltag": 1,
+   "home": "PBC Gelnhausen 2",
+   "away": "BV Mörfelden-Walldorf 5",
+   "result": "2:6"
+  },
+  {
+   "id": "f10",
+   "team": "g2",
+   "date": "2026-10-03",
+   "spieltag": 2,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Bad Wildungen 1",
+   "result": "5:3"
+  },
+  {
+   "id": "f11",
+   "team": "g2",
+   "date": "2026-12-12",
+   "spieltag": 6,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Gießen 1986 1",
+   "result": ""
+  },
+  {
+   "id": "f12",
+   "team": "g2",
+   "date": "2027-01-09",
+   "spieltag": 8,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Bad Wildungen 2",
+   "result": ""
+  },
+  {
+   "id": "f13",
+   "team": "g2",
+   "date": "2027-01-23",
+   "spieltag": 9,
+   "home": "PBC Gelnhausen 2",
+   "away": "SG Johannesberg 3",
+   "result": ""
+  },
+  {
+   "id": "f14",
+   "team": "g2",
+   "date": "2027-02-27",
+   "spieltag": 12,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. PBC Karben 1",
+   "result": ""
+  },
+  {
+   "id": "f15",
+   "team": "g2",
+   "date": "2027-03-13",
+   "spieltag": 13,
+   "home": "PBC Gelnhausen 2",
+   "away": "1. BSC 96 Dill Katzenfurt 1",
+   "result": ""
+  },
+  {
+   "id": "f16",
+   "team": "g2",
+   "date": "2027-03-27",
+   "spieltag": 14,
+   "home": "PBC Gelnhausen 2",
+   "away": "PBC Ronshausen 1",
+   "result": ""
+  },
+  {
+   "id": "f17",
+   "team": "g2",
+   "date": "2027-05-01",
+   "spieltag": 16,
+   "home": "PBC Gelnhausen 2",
+   "away": "Billard Wölfe Gießen 1",
+   "result": ""
+  },
+  {
+   "id": "f18",
+   "team": "g3",
+   "date": "2026-09-19",
+   "spieltag": 1,
+   "home": "PBC Gelnhausen 3",
+   "away": "PBC Gelnhausen 4",
+   "result": "5:3"
+  },
+  {
+   "id": "f19",
+   "team": "g3",
+   "date": "2026-10-23",
+   "spieltag": 3,
+   "home": "PBC Gelnhausen 3",
+   "away": "PBC Pool Sharks Ortenberg 1",
+   "result": "4:4"
+  },
+  {
+   "id": "f20",
+   "team": "g3",
+   "date": "2026-10-25",
+   "spieltag": 4,
+   "home": "PBC Gelnhausen 3",
+   "away": "Billard Bianco Dieburg 3",
+   "result": "8:0"
+  },
+  {
+   "id": "f21",
+   "team": "g3",
+   "date": "2026-11-28",
+   "spieltag": 5,
+   "home": "PBC Gelnhausen 3",
+   "away": "BV Schierstein 3",
+   "result": "3:5"
+  },
+  {
+   "id": "f22",
+   "team": "g3",
+   "date": "2027-02-13",
+   "spieltag": 11,
+   "home": "PBC Gelnhausen 3",
+   "away": "1. PBC Karben 2",
+   "result": ""
+  },
+  {
+   "id": "f23",
+   "team": "g3",
+   "date": "2027-04-17",
+   "spieltag": 15,
+   "home": "PBC Gelnhausen 3",
+   "away": "Billard Bianco Dieburg 4",
+   "result": ""
+  },
+  {
+   "id": "f24",
+   "team": "g3",
+   "date": "2027-05-01",
+   "spieltag": 16,
+   "home": "PBC Gelnhausen 3",
+   "away": "BV Kahl a. Main 2",
+   "result": ""
+  },
+  {
+   "id": "f25",
+   "team": "g3",
+   "date": "2027-05-22",
+   "spieltag": 17,
+   "home": "PBC Gelnhausen 3",
+   "away": "BC Frankfurt 1912 1",
+   "result": ""
+  },
+  {
+   "id": "f26",
+   "team": "g3",
+   "date": "2027-06-05",
+   "spieltag": 18,
+   "home": "PBC Gelnhausen 3",
+   "away": "BV Mörfelden-Walldorf 8",
+   "result": ""
+  },
+  {
+   "id": "f27",
+   "team": "g4",
+   "date": "2026-10-17",
+   "spieltag": 3,
+   "home": "PBC Gelnhausen 4",
+   "away": "BC Frankfurt 1912 1",
+   "result": "1:7"
+  },
+  {
+   "id": "f28",
+   "team": "g4",
+   "date": "2026-10-24",
+   "spieltag": 4,
+   "home": "PBC Gelnhausen 4",
+   "away": "BV Schierstein 3",
+   "result": "1:7"
+  },
+  {
+   "id": "f29",
+   "team": "g4",
+   "date": "2026-11-29",
+   "spieltag": 5,
+   "home": "PBC Gelnhausen 4",
+   "away": "Billard Bianco Dieburg 3",
+   "result": "7:1"
+  },
+  {
+   "id": "f30",
+   "team": "g4",
+   "date": "2026-12-19",
+   "spieltag": 7,
+   "home": "PBC Gelnhausen 4",
+   "away": "PBC Pool Sharks Ortenberg 1",
+   "result": ""
+  },
+  {
+   "id": "f31",
+   "team": "g4",
+   "date": "2027-01-23",
+   "spieltag": 9,
+   "home": "PBC Gelnhausen 4",
+   "away": "1. PBC Karben 2",
+   "result": ""
+  },
+  {
+   "id": "f32",
+   "team": "g4",
+   "date": "2027-02-06",
+   "spieltag": 10,
+   "home": "PBC Gelnhausen 4",
+   "away": "PBC Gelnhausen 3",
+   "result": ""
+  },
+  {
+   "id": "f33",
+   "team": "g4",
+   "date": "2027-02-13",
+   "spieltag": 11,
+   "home": "PBC Gelnhausen 4",
+   "away": "BV Kahl a. Main 2",
+   "result": ""
+  },
+  {
+   "id": "f34",
+   "team": "g4",
+   "date": "2027-04-17",
+   "spieltag": 15,
+   "home": "PBC Gelnhausen 4",
+   "away": "BV Mörfelden-Walldorf 8",
+   "result": ""
+  },
+  {
+   "id": "f35",
+   "team": "g4",
+   "date": "2027-05-22",
+   "spieltag": 17,
+   "home": "PBC Gelnhausen 4",
+   "away": "Billard Bianco Dieburg 4",
+   "result": ""
+  },
+  {
+   "id": "f36",
+   "team": "g5",
+   "date": "2026-10-03",
+   "spieltag": 2,
+   "home": "PBC Gelnhausen 5",
+   "away": "BC Frankfurt 1912 3",
+   "result": "3:5"
+  },
+  {
+   "id": "f37",
+   "team": "g5",
+   "date": "2026-12-12",
+   "spieltag": 6,
+   "home": "PBC Gelnhausen 5",
+   "away": "SG Johannesberg 6",
+   "result": ""
+  },
+  {
+   "id": "f38",
+   "team": "g5",
+   "date": "2026-12-19",
+   "spieltag": 7,
+   "home": "PBC Gelnhausen 5",
+   "away": "PBC Pool Sharks Ortenberg 2",
+   "result": ""
+  },
+  {
+   "id": "f39",
+   "team": "g5",
+   "date": "2027-01-09",
+   "spieltag": 8,
+   "home": "PBC Gelnhausen 5",
+   "away": "Pool Devils Neu Anspach 4",
+   "result": ""
+  },
+  {
+   "id": "f40",
+   "team": "g5",
+   "date": "2027-02-27",
+   "spieltag": 12,
+   "home": "PBC Gelnhausen 5",
+   "away": "BV Kahl a. Main 4",
+   "result": ""
+  },
+  {
+   "id": "f41",
+   "team": "g5",
+   "date": "2027-03-13",
+   "spieltag": 13,
+   "home": "PBC Gelnhausen 5",
+   "away": "1. PBC Karben 3",
+   "result": ""
+  },
+  {
+   "id": "f42",
+   "team": "g5",
+   "date": "2027-03-27",
+   "spieltag": 14,
+   "home": "PBC Gelnhausen 5",
+   "away": "1. PBC Karben 4",
+   "result": ""
+  },
+  {
+   "id": "f43",
+   "team": "g5",
+   "date": "2027-06-05",
+   "spieltag": 18,
+   "home": "PBC Gelnhausen 5",
+   "away": "SG Johannesberg 8",
+   "result": ""
+  }
+ ]
+}

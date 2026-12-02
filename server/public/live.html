@@ -75,7 +75,7 @@ function consentView(){
 
 // Spielstand unter dem Video (aus dem Turnierbetrieb)
 function info(nr){
-  const t=PBC.state.current,m=t&&PBC.atTable(t,nr);
+  const f=PBC.findAt(PBC.state,nr),t=f&&f.t,m=f&&f.m;
   let score,sub='';
   if(m){
     const showScore=m.status!=='called';

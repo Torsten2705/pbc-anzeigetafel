@@ -54,8 +54,8 @@ try:
     s = json.load(open(sys.argv[1]))
 except Exception:
     sys.exit(1)
-t = s.get('current') or {}
-busy = any(m.get('status') in ('called', 'live', 'confirm') for m in (t.get('matches') or {}).values())
+conts = [s.get('current') or {}] + list(((s.get('liga') or {}).get('days') or {}).values())
+busy = any(m.get('status') in ('called', 'live', 'confirm') for t in conts for m in (t.get('matches') or {}).values())
 sys.exit(0 if busy else 1)
 PY
 then

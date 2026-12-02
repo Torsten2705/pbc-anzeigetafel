@@ -108,7 +108,7 @@ let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navig
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});wake();
 
 const clock=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-function bar(t,right){return `<div class="bar"><span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span><h1>PBC Gelnhausen e.V.<small>${t?esc(t.name)+' · '+esc(PBC.discName(t.disc)):'Billard'}</small></h1><span class="sp"></span>${right||''}<span class="clock">${clock()}</span></div>`}
+function bar(t,right){return `<div class="bar"><span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span><h1>PBC Gelnhausen e.V.<small>${t?esc(t.name)+' · '+(t.kind==='liga'?esc(t.liga)+(t.disc?' · '+esc(PBC.discName(t.disc)):''):esc(PBC.discName(t.disc))):'Billard'}</small></h1><span class="sp"></span>${right||''}<span class="clock">${clock()}</span></div>`}
 
 function picker(){
   document.body.classList.add('pick');
@@ -126,9 +126,12 @@ function upcoming(t,n){return PBC.matches(t).filter(m=>m.status==='ready').sort(
 function recent(t,n){return PBC.matches(t).filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,n)}
 
 function tableView(nr){
-  const t=PBC.state&&PBC.state.current;
+  const s=PBC.state,f=PBC.findAt(s,nr),days=PBC.ligaDays(s);
+  const t=f?f.t:s&&s.current&&s.current.stage!=='done'?s.current:days[0]||(s&&s.current);
   if(!t)return bar(null,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body">${noTournament()}</div>`;
-  const m=PBC.atTable(t,nr);
+  const m=f&&f.m;
+  if(!m&&t.kind==='liga'){const tt=PBC.ligaTotals(t);
+    return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="free"><div><div class="n">${nr}</div><h2>Ligaspieltag · Tisch frei</h2><p>${esc(t.home)} <b>${tt.pkt[0]} : ${tt.pkt[1]}</b> ${esc(t.away)}</p><p>Die nächste Partie kommt, sobald der Spielführer sie diesem Tisch zuteilt.</p></div></div></div>`}
   if(!m){
     const nx=upcoming(t,4),msg=t.champion?['Turnier beendet','Sieger: '+t.champion]:(t.blocked||[]).includes(nr)?['Tisch gesperrt','']:['Tisch frei','Das nächste Spiel kommt gleich.'];
     return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="free"><div><div class="n">${nr}</div><h2>${esc(msg[0])}</h2>${msg[1]?`<p>${esc(msg[1])}</p>`:''}
@@ -146,8 +149,20 @@ function tableView(nr){
     ${T?`<div class="state">${esc(PBC.stat141(m))}${T.run[T.active]?' · Serie '+T.run[T.active]:''}</div>`:''}${state?`<div class="state">${state}</div>`:''}</div>`;
 }
 
+function ligaOverview(d){
+  const tt=PBC.ligaTotals(d),ms=Object.values(d.matches).sort((a,b)=>a.idx-b.idx);
+  let cards='';
+  for(let nr=1;nr<=d.tables;nr++){const f=PBC.findAt(PBC.state,nr),m=f&&f.m;
+    cards+=`<div class="tc ${m?m.status:''}"><div class="h">Tisch ${nr}<span class="dot"></span></div>${m?`<div class="s">${esc(m.label)} · ${({called:'aufgerufen',live:'läuft',confirm:'Bestätigung'})[m.status]}</div>
+      <div class="vs"><span>${esc(m.p[0])}</span><b>${m.status==='called'?'':m.score[0]}</b><span>${esc(m.p[1])}</span><b>${m.status==='called'?'':m.score[1]}</b></div>`:`<div class="empty2">frei</div>`}</div>`}
+  return bar(d,`<span class="tag">Ligaspieltag</span>`)+`<div class="body"><div class="champ2">${esc(d.home)} <b>${tt.pkt[0]} : ${tt.pkt[1]}</b> ${esc(d.away)} <span style="font-size:.6em;opacity:.75">· Spiele ${tt.sp[0]} : ${tt.sp[1]}</span></div>
+    <div class="ov"><div class="tgrid" style="grid-template-columns:repeat(3,1fr)">${cards}</div>
+    <div class="col"><div class="panel" style="flex:1"><h3>Partien</h3>${ms.map(m=>`<div class="row"><span class="${m.status==='done'&&m.winner===0?'w':''}">${esc(m.p[0]||m.label)}</span><b>${['live','confirm','done'].includes(m.status)?m.score[0]+':'+m.score[1]:'–'}</b><span class="${m.status==='done'&&m.winner===1?'w':''}">${esc(m.p[1]||'')}</span></div>`).join('')}</div></div></div></div>`;
+}
 function overview(){
-  const t=PBC.state&&PBC.state.current;
+  const s0=PBC.state,days=PBC.ligaDays(s0);
+  if(days.length&&!(s0.current&&s0.current.stage!=='done'))return ligaOverview(days[0]);
+  const t=s0&&s0.current;
   if(!t)return bar(null,'<span class="tag">Übersicht</span>')+`<div class="body">${noTournament()}</div>`;
   const showTree=ROTATE>0&&phase%2===1&&!t.champion;
   if(showTree){
@@ -158,7 +173,7 @@ function overview(){
     return bar(t,`<span class="tag">${esc(title)}</span>`)+`<div class="body"><div class="zoom" id="zoom"><div id="zin" style="transform-origin:0 0;display:inline-block">${tree}</div></div></div>`;
   }
   let cards='';
-  for(let nr=1;nr<=t.tables;nr++){const m=PBC.atTable(t,nr);const bl=(t.blocked||[]).includes(nr);
+  for(let nr=1;nr<=t.tables;nr++){const f0=PBC.findAt(PBC.state,nr),m=f0&&f0.m;const bl=(t.blocked||[]).includes(nr);
     cards+=`<div class="tc ${m?m.status:''}"><div class="h">Tisch ${nr}<span class="dot"></span></div>${m?`<div class="s">${esc(m.label)} · ${({called:'aufgerufen',live:'läuft',confirm:'Bestätigung'})[m.status]}</div>
       <div class="vs"><span>${esc(m.p[0])}</span><b>${m.status==='called'?'':m.score[0]}</b><span>${esc(m.p[1])}</span><b>${m.status==='called'?'':m.score[1]}</b></div>`:`<div class="empty2">${bl?'gesperrt':'frei'}</div>`}</div>`}
   const nx=upcoming(t,6),rc=recent(t,8);

@@ -193,7 +193,11 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
 - **Online-Anmeldung:** nur mit Konto, ein Tipp pro Turnier, **pro Konto nur eine
   Anmeldung je Turnier**, Bestätigungsmail mit Abmelde-Code, Abmelden per Tipp.
 - **Mailversand** (`server/src/mailer.js`, nodemailer): SMTP über `.env` (`SMTP_*`,
-  `MAIL_FROM`). **Zugangsdaten fehlen noch** (Vorstand klärt Mailserver). Ohne SMTP
+  `MAIL_FROM`). **Zugangsdaten fehlen noch** (Vorstand klärt Mailserver). Stand
+  02.12.2026: Nutzer wartet die Entscheidung des Vorstands ab. Für die Anmeldung ist
+  Mail nicht nötig. Vorübergehend über thor27.de ginge nur mit Versanddienst (z. B. Brevo)
+  plus SPF/DKIM-Einträgen bei Cloudflare (Mail-Einträge nur mit ausdrücklicher Zustimmung
+  ändern) oder über ein eigenes Gratis-Postfach (Port 587; Hetzner sperrt 25/465). Ohne SMTP
   landen Mails im „Postausgang“ der Turnierleitung. In der Demo wird die Mail angezeigt.
 - **Turnierleitung als Leitstand für den Laptop:** Seitenleiste, Kennzahlen, Tische,
   „Als Nächstes“, „Zuletzt beendet“, Turnierbaum/Gruppen/Alle Spiele mit Spielersuche;
@@ -237,7 +241,7 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
    Ligaspieltage (Mannschaften), Check-in am Turniertag, Setzliste,
    Ergebnis-Korrektur bereits beendeter Spiele, mehrere Turniere gleichzeitig.
 6. Overlay und Tablets im Vereins-WLAN mit echten Geräten testen.
-7. **Ligaspieltage (gewünscht, noch nicht gebaut):** Der Verein hat Mannschaften in
+7. **Ligaspieltage (seit 02.12.2026 im Server eingebaut, siehe unten):** Der Verein hat Mannschaften in
    allen Klassen des HPBV. Spielplan mit Terminen, Heim und Gast soll in die App, der
    Spielführer wählt nur die Begegnung, stellt auf, Partien gehen an die Tische, Gesamtstand
    und Spielbericht. Offen: Datenquelle (ClubCloud? CueScore? PDF?), Spielmodus je Klasse
@@ -274,7 +278,28 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
      steht aber je Partie im Spielbericht.
    - Bei 14.1 werden **Aufnahmen und Höchstserie** je Spieler für die Statistik gebraucht
      (VeVeTo erfasst sie). Das Tisch-Tablet zählt und meldet beides (siehe Punkt 4).
-   - **Nächster Schritt:** Ligaspieltag aus dem Entwurf in den Server übernehmen.
+   - **Eingebaut (02.12.2026):** Der Entwurf ist jetzt Teil der App.
+     - `server/src/liga-data.json`: Saison, 5 Mannschaften, 44 Heimspiele (aus dem Entwurf).
+       Für eine neue Saison diese Datei neu erzeugen (VeVeTo-Abruf siehe oben). Der Server
+       übernimmt den Spielplan nur, solange `stand.json` noch keinen hat (`liga.init`).
+     - `server/src/liga.js`: Spieltag starten, Aufstellung je Durchgang mit Prüfung
+       (Namen, Tisch 1–6, gleiche Disziplin), Partien auf den gewählten Tisch, sobald frei
+       (`assign`), Wertung (`totals`), Ergebnis in den Spielplan (`finishDay`), Abstimmung
+       der Tische mit einem laufenden Turnier (`sync`, Turnier bekommt `extraBusy`).
+       Admin-Aktionen `ligaStart`, `ligaLineup`, `ligaTable`, `ligaResult`, `ligaRecall`,
+       `ligaReset`, `ligaFixture`. Server und Demo nutzen denselben Code.
+     - Ein Spieltag ist ein „Container“ wie ein Turnier (`kind:'liga'`, `matches`); jede
+       Partie hat eigene `disc` und `race`. Die Tisch-Tablets spielen ihn mit denselben
+       Aktionen (`engine.tableAction`), 14.1 mit Aufnahmen/Höchstserie.
+     - Oberfläche: Turnierleitung → **„Ligaspieltag“** (Spielplan je Mannschaft, Starten,
+       Aufstellung, Partienliste mit Ergebnis/Vom Tisch/Tisch ändern, Spielbericht drucken).
+       `client.js` hat `findAt` (Turnier oder Liga an Tisch n), `ligaDays`, `ligaTotals`;
+       Tisch-App, Monitor (Übersicht zeigt Ligastand), Overlay und Livestream nutzen das.
+     - Test: `server/test/liga.test.js` spielt einen ganzen Bezirksliga-Spieltag.
+     - `auto-update.sh` wartet auch, wenn eine Ligapartie läuft.
+     - Handbuch-PDF hat Kapitel 5 „Ligaspieltag“. Der alte Entwurf
+       (`entwuerfe/ligaspieltag.html`) bleibt nur noch als Referenz liegen.
+     - Ergebnisse gehen **nicht** automatisch nach VeVeTo (Spielführer trägt sie dort ein).
 8. **Tablets:** Wunsch größer als 11 Zoll (Lenovo Idea Tab Pro 12,7/13", SVITOO 12",
    Doogee 14" besprochen); bei Dauerbetrieb Ladegrenze oder Zeitschaltuhr wegen Akku.
    Server: kleiner VPS, ca. 5–7 €/Monat (Hetzner CX23, netcup).
