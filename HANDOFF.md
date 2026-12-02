@@ -33,6 +33,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Entwurf Ligaspieltag (Claude-Artifact) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
 | Entwurf Ligaspieltag (GitHub Pages, aus der Demo verlinkt) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
+| Anleitung für die ganze App (11 Seiten, mit Links) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
 | Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`

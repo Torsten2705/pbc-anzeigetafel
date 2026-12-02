@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>PBC-App – Anleitung</title>
+<style>
+@font-face{font-family:'Barlow';font-weight:400;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Saira Condensed';font-weight:800;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/saira-condensed-latin-800-normal.woff2)}
+@page{size:A4;margin:14mm 15mm 16mm}
+*{box-sizing:border-box}
+:root{--blue:#156eba;--night:#071629;--ink:#14213d;--soft:#eef3f9;--gold:#ffb020;--green:#1f9d57;--red:#d0342c;--muted:#4a5568}
+body{margin:0;font:11.5pt/1.45 'Barlow',Arial,sans-serif;color:var(--ink)}
+a{color:var(--blue);font-weight:700;text-decoration:underline}
+h1,h2,h3{font-family:'Saira Condensed',Arial,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:24pt;text-transform:uppercase;color:var(--blue);margin:0 0 3mm;padding-bottom:2mm;border-bottom:1mm solid var(--gold)}
+h3{font-size:15pt;margin:5mm 0 2mm;color:var(--night);break-after:avoid}
+p{margin:0 0 2.5mm}
+.chapter{break-before:page}
+.cover{display:flex;flex-direction:column;gap:4mm}
+.cover td{padding:1.4mm 2.5mm;font-size:10pt}
+.cover .box{margin:0;padding:2.5mm 3.5mm;font-size:10.5pt}
+.hero{background:var(--blue);color:#fff;border-radius:5mm;padding:6mm 8mm;display:flex;gap:8mm;align-items:center;border-bottom:2.5mm solid var(--gold)}
+.hero img{width:28mm;height:28mm;object-fit:contain;filter:drop-shadow(0 0 1px #fff)}
+.hero h1{font-size:34pt;text-transform:uppercase}
+.hero p{font-size:14pt;margin:2mm 0 0}
+table{border-collapse:collapse;width:100%;font-size:11pt}
+th{text-align:left;font-size:9.5pt;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:2mm 3mm;border-bottom:.6mm solid var(--ink)}
+td{padding:2.2mm 3mm;border-bottom:.3mm solid #d3dbe6;vertical-align:top}
+td.who{font-weight:700;white-space:nowrap}
+.toc{columns:2;column-gap:10mm;font-size:10.5pt;margin:0;padding-left:6mm}
+.toc li{margin-bottom:.6mm!important}
+.toc li{margin-bottom:1.5mm;break-inside:avoid}
+ol.steps{margin:0 0 3mm;padding:0;list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:9mm 1fr;gap:3mm;margin-bottom:2.2mm;break-inside:avoid}
+ol.steps>li::before{content:counter(s);width:8mm;height:8mm;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 13pt/1 'Saira Condensed',Arial}
+ul{margin:0 0 3mm;padding-left:5mm}
+li{margin-bottom:1mm}
+.box{border-radius:3.5mm;padding:3mm 4mm;margin:3mm 0;break-inside:avoid}
+.tip{background:#e8f6ee;border:.5mm solid var(--green)}
+.warn{background:#fff6e0;border:.5mm solid var(--gold)}
+.info{background:var(--soft);border:.5mm solid #c9d6e6}
+.box b.t{display:block;margin-bottom:1mm}
+.shot{display:block;max-width:100%;border-radius:3mm;border:.4mm solid #c9d6e6;margin:2mm auto 3mm;break-inside:avoid}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm;align-items:start}
+.key{display:inline-block;border:.4mm solid #9aa9bc;border-bottom-width:.9mm;border-radius:1.5mm;padding:0 1.8mm;font-weight:700;font-size:10.5pt;background:#fff;white-space:nowrap}
+.btn{display:inline-block;background:var(--blue);color:#fff;border-radius:1.5mm;padding:0 2mm;font-weight:700;font-size:10.5pt;white-space:nowrap}
+.btn.bad{background:#fdecea;color:var(--red);border:.3mm solid var(--red)}
+.btn.light{background:#fff;color:var(--ink);border:.3mm solid #9aa9bc}
+.url{font-family:'Saira Condensed',Arial;font-weight:800;font-size:13pt}
+.links td:first-child{width:52mm}
+</style>
+</head>
+<body>
+
+<!-- ============ DECKBLATT ============ -->
+<section class="cover">
+  <div class="hero"><img src="file:///home/user/pbc-anzeigetafel/logo.png" alt=""><div><h1>Die PBC-App</h1><p>Anleitung für alles: Anzeigetafel, Turniere, Anmeldung, Monitore und Livestream</p><p style="font-size:11pt;opacity:.9">PBC Gelnhausen e.V. · Stand Dezember 2026</p></div></div>
+  <div class="box tip"><b class="t">Das Wichtigste in 3 Sätzen</b>
+  1. Zum Zählen ohne Turnier: Wappen <b>„PBC Tafel“</b> auf dem Tablet antippen.<br>
+  2. Im Turnier kommt das Spiel <b>von selbst</b> aufs Tablet am Tisch. Einfach zählen und am Ende <b>beide Spieler bestätigen</b>.<br>
+  3. Wer etwas nicht weiß: <b>die Turnierleitung fragen</b> oder hinten bei „Wenn etwas nicht klappt“ nachsehen.</div>
+
+  <div><h2 style="font-size:19pt">Wer braucht was?</h2>
+  <table class="links">
+    <tr><th>Wer</th><th>Was</th><th>Wo</th></tr>
+    <tr><td class="who">Alle, die zählen wollen</td><td>Anzeigetafel für Training, Liga und Freundschaftsspiel</td><td><a href="https://pbc.thor27.de/tafel/">pbc.thor27.de/tafel</a></td></tr>
+    <tr><td class="who">Spieler</td><td>Zum Turnier anmelden oder abmelden</td><td><a href="https://pbc.thor27.de/anmeldung">pbc.thor27.de/anmeldung</a></td></tr>
+    <tr><td class="who">Alle</td><td>Ergebnisse, Tische, Turnierbaum, frühere Turniere</td><td><a href="https://pbc.thor27.de/">pbc.thor27.de</a></td></tr>
+    <tr><td class="who">Zuschauer zu Hause</td><td>Livestreams aller Tische mit Spielstand</td><td><a href="https://pbc.thor27.de/live">pbc.thor27.de/live</a></td></tr>
+    <tr><td class="who">Tablet am Tisch</td><td>Tisch-App: bekommt im Turnier die Spiele</td><td>eigener Link je Tisch, steht in der Turnierleitung unter „Tablets &amp; OBS“</td></tr>
+    <tr><td class="who">Turnierleitung</td><td>Turniere anlegen, auslosen, steuern</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> (mit PIN)</td></tr>
+    <tr><td class="who">Monitore im Vereinsheim</td><td>Ein Tisch groß oder die Turnierübersicht</td><td><a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a></td></tr>
+    <tr><td class="who">Zum Üben</td><td>Demo ohne Server, nichts kann kaputtgehen (PIN 1234)</td><td><a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo öffnen</a></td></tr>
+    <tr><td class="who">Rechtliches</td><td>Impressum und Datenschutz</td><td><a href="https://pbc.thor27.de/impressum">pbc.thor27.de/impressum</a></td></tr>
+  </table></div>
+
+  <div><h2 style="font-size:19pt">Inhalt</h2>
+  <p style="font-size:10.5pt;margin:0"><b>1</b> Die Anzeigetafel (ohne Turnier) · <b>2</b> Zum Turnier anmelden (für Spieler) · <b>3</b> Am Tisch im Turnier (Tisch-App) · <b>4</b> Die Turnierleitung · <b>5</b> Monitore im Vereinsheim · <b>6</b> Livestream und OBS · <b>7</b> Wenn etwas nicht klappt · <b>8</b> Für die Technik</p></div>
+</section>
+
+<!-- ============ 1 ANZEIGETAFEL ============ -->
+<section class="chapter">
+<h2>1 · Die Anzeigetafel</h2>
+<div class="box info"><b class="t">Die App installieren</b>Wie die App auf die Tablets kommt, steht Schritt für Schritt in der eigenen „Anleitung Tablets“ (3 Seiten). Kurz: Link in Chrome öffnen → oben rechts <span class="key">⋮</span> → <b>„App installieren“</b> → ab dann über das PBC-Wappen starten.</div>
+<p>Die Anzeigetafel zählt jedes Spiel, auch <b>ohne Turnier und ohne Internet</b>: Training, Ligaspiel, Freundschaftsspiel. Sie läuft unter <a href="https://pbc.thor27.de/tafel/">pbc.thor27.de/tafel</a> oder über das Wappen „PBC Tafel“ auf dem Tablet. Läuft kein Turnier, hat auch die Tisch-App einen Knopf <span class="btn light">Anzeigetafel öffnen</span>.</p>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/tafel-9ball.png" alt="" style="width:105mm">
+
+<h3>Ein neues Spiel starten</h3>
+<ol class="steps">
+<li><div>Oben rechts auf das <b>Zahnrad ⚙</b> tippen. Die Seite „Neues Spiel“ geht auf.</div></li>
+<li><div>Das <b>Spiel</b> antippen: 8-Ball, 9-Ball, 10-Ball, 14.1 endlos, One Pocket oder Bank Pool.</div></li>
+<li><div><b>Anstoß-Regel</b> wählen: <b>Winnerbreak</b> (Sieger des Racks stößt an) oder <b>Wechselbreak</b> (abwechselnd).</div></li>
+<li><div><b>Erster Anstoß:</b> Heim, Gast oder Ausstoßen.</div></li>
+<li><div><b>Namen</b> eintippen und das <b>Ausspielziel</b> mit <span class="key">−</span> und <span class="key">+</span> einstellen (oder Schnellwahl antippen). Jeder Spieler kann ein eigenes Ziel haben, zum Beispiel bei Vorgabe.</div></li>
+<li><div><span class="btn">Spiel starten</span> tippen.</div></li>
+</ol>
+<div class="box tip"><b class="t">Tischnummer eintragen (einmal pro Tablet)</b>Auf der Seite „Neues Spiel“ oben rechts noch einmal auf das <b>Zahnrad ⚙</b>. Bei „Tischnummer“ zum Beispiel „Tisch 3“ eintragen und <span class="btn">Übernehmen</span>.</div>
+
+<h3>8-Ball, 9-Ball, 10-Ball zählen</h3>
+<ul>
+<li><span class="btn">+ Rack gewonnen</span> beim Gewinner tippen. Der Anstoß wechselt automatisch nach der gewählten Regel.</li>
+<li><span class="key">−</span> nimmt ein Rack wieder weg. <b>„Anstoß tauschen“</b> korrigiert, wer anstößt.</li>
+<li><b>Fouls</b> (nur 9- und 10-Ball): <span class="key">+ Foul</span> zählt Fouls in Folge. Nach dem 2. kommt ein Hinweis zur Verwarnung, beim 3. ist das Rack automatisch verloren.</li>
+<li>Ist das Ziel erreicht, zeigt die Tafel den Sieger.</li>
+</ul>
+
+<h3>14.1 endlos zählen</h3>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/tafel-141.png" alt="" style="width:90mm">
+<ol class="steps">
+<li><div>Am Ende der Aufnahme tippen, <b>wie viele Kugeln jetzt noch auf dem Tisch liegen</b>. Die Tafel rechnet die Punkte selbst aus.</div></li>
+<li><div>Dann tippen, <b>wie die Aufnahme endet</b>: <span class="btn">Fehler / Safe</span>, <span class="btn bad">Foul −1</span> oder <span class="btn bad">Break-Foul −2</span> (nur beim Eröffnungsstoß).</div></li>
+</ol>
+<ul>
+<li><b>Taste „1 · Neuaufbau“:</b> Liegt nur noch eine Kugel, „1“ tippen. Die Punkte werden gutgeschrieben, es wird neu aufgebaut, der Spieler spielt weiter.</li>
+<li>Wurde der Neuaufbau vergessen, einfach die echte Zahl tippen. Die Tafel rechnet ihn mit ein.</li>
+<li><b>3. Foul in Folge:</b> zusätzlich −15, alle 15 Kugeln neu aufbauen, der Spieler eröffnet neu. <b>Break-Foul:</b> −2, der Gegner wählt, ob er den Tisch übernimmt oder neu eröffnen lässt.</li>
+<li>Serie, Höchstserie, Aufnahmen und Schnitt zählt die Tafel mit.</li>
+</ul>
+
+<h3>One Pocket und Bank Pool</h3>
+<ul>
+<li>Je Rack bis <b>8 Kugeln</b> (Bank Pool mit 9 Kugeln: bis 5). Gespielt wird auf gewonnene Racks.</li>
+<li><span class="btn">+1 eigene Tasche</span> bzw. <span class="btn">+1 gültiger Bank</span> für jede Kugel. Bei One Pocket gibt es auch <span class="btn light">+1 für Gegner</span> (Kugel in der Tasche des Gegners).</li>
+<li><span class="btn light">Aufnahme Ende</span> wechselt den Spieler. <span class="btn bad">Foul −1</span> zieht eine Kugel ab. Unter 0 steht „schuldet 1 Kugel“. Beim 3. Foul in Folge ist das Rack verloren.</li>
+<li>Der Knopf <b>„Regeln“</b> zeigt die Kurzregeln direkt auf der Tafel.</li>
+</ul>
+<div class="box info"><b class="t">Vertippt?</b>Oben rechts der <b>runde Pfeil ↶</b> (oder „Zurück“) nimmt den letzten Schritt zurück, beliebig oft.</div>
+</section>
+
+<!-- ============ 2 ANMELDEN ============ -->
+<section class="chapter">
+<h2>2 · Zum Turnier anmelden</h2>
+<p>Für Spieler, auf dem eigenen Handy: <a href="https://pbc.thor27.de/anmeldung">pbc.thor27.de/anmeldung</a>. Ein Konto braucht man nicht.</p>
+<div class="two">
+<div>
+<ol class="steps">
+<li><div>Beim gewünschten Turnier auf <span class="btn">Anmelden</span> tippen.</div></li>
+<li><div><b>Vor- und Nachname</b> eintragen, Verein wenn man will, und <b>Telefon oder E-Mail</b> (eins reicht).</div></li>
+<li><div>Häkchen setzen, dass der Name öffentlich in Teilnehmerliste und Ergebnissen stehen darf.</div></li>
+<li><div><span class="btn">Verbindlich anmelden</span> tippen.</div></li>
+<li><div>Es erscheint ein <b>6-stelliger Abmelde-Code</b>. Am besten abfotografieren.</div></li>
+</ol>
+</div>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/anmeldung3.png" alt="" style="width:85mm;margin-top:0">
+</div>
+<h3>Abmelden</h3>
+<ul>
+<li><b>Auf demselben Handy:</b> beim Turnier auf <span class="btn bad">Abmelden</span> tippen, fertig.</li>
+<li><b>Auf einem anderen Gerät:</b> den <b>Abmelde-Code</b> eingeben.</li>
+<li>Das Handy merkt sich die Angaben. Beim nächsten Turnier ist alles schon ausgefüllt.</li>
+</ul>
+<div class="box info"><b class="t">Datenschutz</b>Öffentlich sind nur Name und Verein. Telefon und E-Mail sieht nur die Turnierleitung. Sie werden <b>eine Woche nach dem Turnier automatisch gelöscht</b>.</div>
+
+<h3>Ergebnisse ansehen</h3>
+<p><a href="https://pbc.thor27.de/">pbc.thor27.de</a> zeigt das laufende Turnier live: <b>Tische</b>, <b>Gruppen</b>, <b>Turnierbaum</b> und <b>Ergebnisse</b>. Weiter unten stehen frühere Turniere. Die Seite aktualisiert sich von selbst.</p>
+</section>
+
+<!-- ============ 3 TISCH-APP ============ -->
+<section class="chapter">
+<h2>3 · Am Tisch im Turnier</h2>
+<p>Im Turnier bekommt das Tablet am Tisch die Spiele <b>automatisch</b>. Niemand muss etwas suchen.</p>
+<div class="two">
+<div>
+<ol class="steps">
+<li><div>Das Tablet <b>piept</b> und zeigt oben gelb <b>„Neues Spiel an Tisch …“</b> mit den beiden Namen.</div></li>
+<li><div>Die Spieler stoßen aus. Wer gewonnen hat, wird angetippt: <span class="btn">… stößt an</span>.</div></li>
+<li><div>Racks zählen mit <span class="btn">+ Rack</span>. <span class="key">−</span> nimmt eins zurück. Der Anstoß wird angezeigt.</div></li>
+<li><div>Ist das Race erreicht, erscheint <b>„… gewinnt“</b>. <b>Beide Spieler</b> tippen nacheinander auf ihren Namen und <b>bestätigen</b> so das Ergebnis.</div></li>
+<li><div>Fertig. Das Ergebnis geht an die Turnierleitung, der Sieger rückt vor, und der Tisch bekommt das nächste Spiel.</div></li>
+</ol>
+</div>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/tisch-bestaetigen.png" alt="" style="width:85mm;margin-top:0">
+</div>
+<div class="box warn"><b class="t">Falsch gezählt?</b>Vor dem Bestätigen auf <b>„Falsch? Letztes Rack zurücknehmen“</b> tippen und richtig weiterzählen. <b>Erst bestätigen, wenn der Stand stimmt.</b> Ein bestätigtes Ergebnis lässt sich bisher nicht mehr ändern.</div>
+<h3>14.1 im Turnier</h3>
+<p>Genau wie auf der Anzeigetafel: Kugeln tippen, die noch auf dem Tisch liegen, dann Fehler/Safe, Foul oder Break-Foul. Aufnahmen und Höchstserie werden für die Statistik mitgeschickt.</p>
+<h3>Oben rechts am Tablet</h3>
+<ul>
+<li><b>„TISCH 3“</b> zeigt, welcher Tisch das Tablet ist. <b>Zweimal schnell</b> darauf tippen, um die Nummer zu ändern.</li>
+<li><b>Grüner Punkt</b> = verbunden. <b>Roter Punkt</b> = keine Verbindung (WLAN prüfen).</li>
+</ul>
+</section>
+
+<!-- ============ 4 TURNIERLEITUNG ============ -->
+<section class="chapter">
+<h2>4 · Die Turnierleitung</h2>
+<p>Am Laptop: <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a>. Mit der <b>PIN</b> anmelden. Sie steht in der Datei „Zugangsdaten_PBC“ beim Vorstand. Links ist die Seitenleiste mit allen Bereichen.</p>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/leitstand.png" alt="" style="width:145mm">
+
+<h3>A · Turnier ausschreiben (Bereich „Anmeldungen“)</h3>
+<ol class="steps">
+<li><div>Unten bei „Neue Ausschreibung“: <b>Name</b>, <b>Datum, Beginn, Meldeschluss</b>, max. Teilnehmer, Startgeld, Disziplin, Modus und Infos eintragen.</div></li>
+<li><div><span class="btn">Ausschreibung veröffentlichen</span>.</div></li>
+<li><div>Den Link zur Anmeldung mit <span class="btn light">Kopieren</span> holen und per WhatsApp, Vereinsseite oder Aushang verteilen.</div></li>
+</ol>
+<ul>
+<li>Die Liste zeigt alle Angemeldeten mit Telefon/E-Mail. <span class="btn light">E-Mail-Adressen kopieren</span> und <span class="btn light">Telefonliste kopieren</span> helfen bei Absagen.</li>
+<li><b>Nachmelden:</b> Name (und wenn bekannt Telefon/E-Mail) eintragen → <span class="btn light">Nachmelden</span>. Gut für Spieler ohne Handy.</li>
+<li><span class="btn light">Entfernen</span> löscht einen Eintrag, <span class="btn light">Anmeldung schließen</span> beendet die Anmeldung.</li>
+</ul>
+
+<h3>B · Turnier anlegen und auslosen</h3>
+<ol class="steps">
+<li><div>In der Ausschreibung <span class="btn">Ins Turnier übernehmen</span> tippen. Alle Namen landen im Bereich „Neues Turnier“. Ohne Ausschreibung die Namen dort einfach eintippen, einen pro Zeile.</div></li>
+<li><div><b>Disziplin</b> (8-, 9-, 10-Ball oder 14.1 endlos), <b>Modus</b> (Gruppen, Doppel-K.-o., K.-o.), <b>Race to</b> bzw. Punkte, <b>Anstoß-Regel</b> und Anzahl der <b>Tische</b> wählen. Bei Gruppen: Anzahl Gruppen und wie viele weiterkommen.</div></li>
+<li><div><span class="btn">Auslosen &amp; starten</span>. Die ersten Spiele gehen sofort an die freien Tische.</div></li>
+</ol>
+<div class="box info"><b class="t">Modi kurz erklärt</b><b>Gruppen:</b> jeder gegen jeden, die Besten über Kreuz in die K.-o.-Runde. <b>Doppel-K.-o.:</b> raus erst nach der zweiten Niederlage, ab den letzten 8 einfaches K.-o. (ab 9 Spielern). <b>K.-o.:</b> eine Niederlage, raus. Freilose verteilt die App gleichmäßig.</div>
+
+<h3>C · Während des Turniers (Bereich „Leitstand“)</h3>
+<ul>
+<li>Oben die <b>Kennzahlen</b>: Fortschritt, laufende, aufgerufene und wartende Spiele, freie Tische.</li>
+<li>Die <b>6 Tische</b> mit Spielstand. Je Tisch:
+  <span class="btn light">Ergebnis eintragen</span> (wenn ein Tablet streikt),
+  <span class="btn light">Vom Tisch nehmen</span> (das Spiel kommt zurück in die Warteschlange),
+  <span class="btn light">Sperren</span> (der Tisch bekommt keine Spiele mehr).</li>
+<li>Rechts <b>„Als Nächstes“</b> und <b>„Zuletzt beendet“</b>.</li>
+<li>Unten <b>Turnierbaum, Gruppen oder „Alle Spiele“</b> mit <b>Spielersuche</b> („Wann spielt Jana?“). Ein Klick auf ein Spiel öffnet „Ergebnis eintragen“.</li>
+</ul>
+<h3>D · Turnier beenden</h3>
+<p>Nach dem Finale steht der Turniersieger oben. <span class="btn bad">Turnier beenden</span> legt das Turnier ins Archiv. Auf der Ergebnisseite bleibt es sichtbar.</p>
+<h3>E · Tablets &amp; OBS</h3>
+<p>Hier stehen alle fertigen Links: <b>Tisch-Tablets 1–6</b> (mit Schlüssel), <b>Monitore</b>, <b>OBS-Einblendungen</b> und die Felder für die <b>YouTube-Livestreams</b> je Tisch (<span class="btn light">Streams speichern</span>). Mit <span class="btn light">Kopieren</span> holt man jeden Link.</p>
+</section>
+
+<!-- ============ 5 MONITORE ============ -->
+<section class="chapter">
+<h2>5 · Monitore im Vereinsheim</h2>
+<p>Jeder Monitor braucht ein kleines Gerät mit Browser (Streaming-Stick, Mini-PC oder Smart-TV). Darauf <a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a> im Vollbild öffnen.</p>
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/monitor-ov.png" alt="" style="width:120mm">
+<ol class="steps">
+<li><div>Beim ersten Öffnen fragt der Monitor: <b>„Was soll dieser Monitor zeigen?“</b></div></li>
+<li><div><b>Tisch 1–6:</b> großer Spielstand dieses Tisches. Ohne Spiel steht „Tisch frei“ und die nächsten Paarungen.</div></li>
+<li><div><b>Turnierübersicht:</b> alle Tische, „Als Nächstes“, „Zuletzt beendet“. Wechselt alle 20 Sekunden mit dem Turnierbaum.</div></li>
+</ol>
+<ul>
+<li>Die Auswahl wird gespeichert. <b>Ändern:</b> unten rechts <b>zweimal schnell</b> tippen oder klicken.</li>
+<li>Feste Links ohne Frage: <span class="url">…/monitor?tisch=3</span> oder <span class="url">…/monitor?ansicht=uebersicht</span>.</li>
+<li>Freie Spiele (Anzeigetafel ohne Turnier) erscheinen <b>nicht</b> auf den Monitoren.</li>
+</ul>
+
+<!-- ============ 6 LIVESTREAM ============ -->
+<h2 style="margin-top:8mm">6 · Livestream und OBS</h2>
+<ul>
+<li><b>Für Zuschauer:</b> <a href="https://pbc.thor27.de/live">pbc.thor27.de/live</a> zeigt alle gestreamten Tische nebeneinander, darunter den Spielstand. Erst auf <span class="btn">Streams anzeigen</span> tippen (Datenschutz). Ein Tipp auf einen Tisch zeigt ihn groß, mit Ton.</li>
+<li>Einen Tisch direkt verlinken: <span class="url">pbc.thor27.de/live#tisch3</span>.</li>
+<li><b>Für den Stream-Rechner:</b> In OBS je Tisch eine <b>„Browser“-Quelle</b> mit 1920 × 1080 anlegen und den <b>Overlay-Link</b> aus der Turnierleitung (Tablets &amp; OBS) eintragen. Der Balken mit Namen und Stand erscheint durchsichtig über dem Kamerabild.</li>
+<li>Die YouTube-Links der Streams trägt die Turnierleitung unter „Tablets &amp; OBS → YouTube-Livestreams“ ein.</li>
+</ul>
+<div class="box warn"><b class="t">Wichtig</b>Wenn gefilmt wird, muss ein <b>Aushang im Vereinsheim</b> darauf hinweisen. Am besten steht es auch in der Ausschreibung.</div>
+</section>
+
+<!-- ============ 7 HILFE ============ -->
+<section class="chapter">
+<h2>7 · Wenn etwas nicht klappt</h2>
+<table>
+<tr><th style="width:62mm">Problem</th><th>Lösung</th></tr>
+<tr><td><b>Roter Punkt</b> oben am Tablet</td><td>Keine Verbindung. WLAN prüfen. Die App verbindet sich von selbst wieder und verliert nichts.</td></tr>
+<tr><td>„Dieses Tablet ist nicht freigeschaltet“</td><td>Den Tisch-Link aus der Turnierleitung (Tablets &amp; OBS) noch einmal auf dem Tablet öffnen.</td></tr>
+<tr><td>Falsche Tischnummer am Tablet</td><td>Oben rechts zweimal schnell auf „TISCH …“ tippen und die richtige Nummer wählen.</td></tr>
+<tr><td>Es kommt kein Spiel an den Tisch</td><td>Läuft ein Turnier? Ist der Tisch gesperrt? Warten Spiele? In der Turnierleitung im Leitstand nachsehen.</td></tr>
+<tr><td>Tablet ausgefallen</td><td>In der Turnierleitung beim Tisch <span class="btn light">Ergebnis eintragen</span> oder <span class="btn light">Vom Tisch nehmen</span> und den Tisch <span class="btn light">Sperren</span>.</td></tr>
+<tr><td>Ergebnis falsch bestätigt</td><td>Lässt sich bisher nicht mehr ändern. Deshalb vor dem Bestätigen genau prüfen. Die Turnierleitung notiert es und klärt es mit den Spielern.</td></tr>
+<tr><td>Anzeige sieht komisch aus</td><td>App schließen (in der Übersicht nach oben wegwischen) und über das Wappen neu starten.</td></tr>
+<tr><td>PIN vergessen</td><td>Steht in „Zugangsdaten_PBC“ beim Vorstand.</td></tr>
+<tr><td>Spieler hat Abmelde-Code verloren</td><td>Die Turnierleitung entfernt ihn unter „Anmeldungen“.</td></tr>
+<tr><td>Bildschirm geht aus</td><td>Tablet-Einstellungen → Display → Bildschirm-Timeout auf den längsten Wert.</td></tr>
+</table>
+
+<!-- ============ 8 TECHNIK ============ -->
+<h2 style="margin-top:8mm">8 · Für die Technik</h2>
+<ul>
+<li><b>Server:</b> Hetzner Cloud, Adresse <a href="https://pbc.thor27.de/">pbc.thor27.de</a>, sichere Verbindung (HTTPS), Firewall, tägliche Sicherung des Turnierstands.</li>
+<li><b>Updates kommen automatisch:</b> Jede Nacht holt der Server neue Versionen. Vorher laufen alle Tests. Wird gerade gespielt, wartet er. Klappt etwas nicht, geht er von selbst auf die alte Version zurück. Protokoll: <span class="url">/var/log/pbc-update.log</span>.</li>
+<li><b>Zugangsdaten</b> (PIN, Tischschlüssel, Server-Zugang) stehen nur in „Zugangsdaten_PBC“ und nie im Internet.</li>
+<li><b>Quellcode und technische Doku:</b> <a href="https://github.com/Torsten2705/pbc-anzeigetafel">github.com/Torsten2705/pbc-anzeigetafel</a> (dort auch HANDOFF.md und server/README.md).</li>
+<li><b>Bald:</b> Ligaspieltage mit den Heimspielen aus VeVeTo direkt in der App (Entwurf ansehen: <a href="https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html">Ligaspieltag-Entwurf</a>).</li>
+</ul>
+<div class="box tip"><b class="t">Zum Üben ohne Risiko</b>Die <a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo</a> hat alle Seiten (Turnierleitung mit PIN 1234, Tische, Anmeldung, Monitor). Alles bleibt im eigenen Browser und stört den echten Betrieb nicht. Unten links „zurücksetzen“ fängt von vorn an.</div>
+</section>
+</body>
+</html>
