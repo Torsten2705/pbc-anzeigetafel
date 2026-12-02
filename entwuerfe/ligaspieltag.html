@@ -92,6 +92,24 @@ ol.q{margin:0;padding-left:1.2em;display:grid;gap:10px}
 ol.q b{font-weight:600}
 ol.q p{margin:2px 0 0;color:var(--muted);font-size:15px}
 .err{color:var(--bad);font-weight:600}
+.fixture.past{opacity:.55}
+.fixture.next{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,rgba(0,0,0,.2))}
+.fixture .tw{grid-column:1/-1;font-size:14px}
+.warn{color:var(--warn);font-weight:600}
+.res{font:800 20px var(--f-display);color:var(--muted)}
+.tb.off{opacity:.4}
+.tb.clash{border-color:var(--bad)}
+.tb.clash span{color:var(--bad)}
+.tset{display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(0,0,0,.2)}
+@media (max-width:760px){.trow{grid-template-columns:1fr}}
+.trow .nm{font:700 18px/1.2 var(--f-display)}
+.trow .nm small{display:block;font:500 13px var(--f-body);color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);font:800 18px var(--f-display)}
+.chips button[aria-pressed="true"]{background:var(--c1);border-color:color-mix(in srgb,var(--c1) 60%,#fff)}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.cnt{font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -104,39 +122,79 @@ ol.q p{margin:2px 0 0;color:var(--muted);font-size:15px}
 const DISC=['14.1','8-Ball','10-Ball','9-Ball','14.1','8-Ball','9-Ball','10-Ball'];
 // Race to je Disziplin: Platzhalter, bis die HPBV-Ligaordnung vorliegt
 const RACE={'14.1':'auf 75 Pkt.','8-Ball':'Race to 6','9-Ball':'Race to 7','10-Ball':'Race to 6'};
+// Mannschaften und Heimspiele: echte Termine aus VeVeTo (HPBV), Saison 2026/27, Stand 02.12.2026.
+// Ohne Uhrzeit: Für die Tischplanung zählt nur der Tag. Spielernamen sind Beispiele.
 const TEAMS=[
- {id:'g1',name:'PBC Gelnhausen 1',liga:'Oberliga',players:['Andreas Klein','Christian Maier','Daniel Weber','Frank Huber','Holger Peters']},
- {id:'g2',name:'PBC Gelnhausen 2',liga:'Verbandsliga',players:['Birgit Sommer','Elena Roth','Ingo Thiel','Jana Fischer','Kai Lang']},
- {id:'g3',name:'PBC Gelnhausen 3',liga:'Landesliga',players:['Lena Brandt','Marco Diehl','Nina Ott','Oliver Kraus']},
- {id:'g4',name:'PBC Gelnhausen 4',liga:'Bezirksliga',players:['Paul Seidel','Rita Wolf','Sven Hahn','Tom Becker']}];
-const OPP={g1:['BC Kassel 1','PBC Dreieich 1','BSV Darmstadt 1'],g2:['PBC Gießen 2','BC Fulda 1','Pool Hanau 1'],g3:['BV Kahl 2','PBC Wetzlar 2','BC Offenbach 3'],g4:['PBC Büdingen 1','BC Schlüchtern 1','Pool Wächtersbach 1']};
-const OPPPL={'BC Kassel 1':['M. Schulz','T. Neumann','R. Braun','J. Vogel'],'PBC Gießen 2':['S. Koch','D. Richter','F. Wagner','L. Krüger']};
-const today=new Date();const iso=d=>d.toISOString().slice(0,10);
-const addDays=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
-const FIX=[];
-TEAMS.forEach((t,ti)=>OPP[t.id].forEach((o,oi)=>{const day=oi===0?(ti<2?0:7):oi*14+ti;FIX.push({id:t.id+'-'+oi,team:t.id,date:iso(addDays(day)),time:ti%2?'19:30':'19:00',home:oi!==1,opp:o})}));
-const S={step:'wahl',team:'g1',fix:null,H:[],G:[],oppNames:[],games:[],msg:''};
+ {id:'g1',name:'PBC Gelnhausen 1',liga:'Oberliga 41',players:['Andreas Klein','Christian Maier','Daniel Weber','Frank Huber','Holger Peters']},
+ {id:'g2',name:'PBC Gelnhausen 2',liga:'Verbandsliga 51',players:['Birgit Sommer','Elena Roth','Ingo Thiel','Jana Fischer','Kai Lang']},
+ {id:'g3',name:'PBC Gelnhausen 3',liga:'Landesliga 62',players:['Lena Brandt','Marco Diehl','Nina Ott','Oliver Kraus']},
+ {id:'g4',name:'PBC Gelnhausen 4',liga:'Landesliga 62',players:['Paul Seidel','Rita Wolf','Sven Hahn','Tom Becker']},
+ {id:'g5',name:'PBC Gelnhausen 5',liga:'Bezirksliga 72',players:['Uwe Lorenz','Vera Kurz','Werner Busch','Yvonne Hart']}];
+const FIX=[
+ ['g1','2026-10-03',2,'TuS Makkabi Frankfurt 2','5:3'],['g1','2026-10-24',4,'BV Mörfelden-Walldorf 2','3:5'],['g1','2027-02-06',10,'BC Wiesbaden 2000 1'],['g1','2027-02-27',12,'SG Johannesberg 2'],['g1','2027-03-27',14,'PBC Dreieich-Sprendlingen 1'],
+ ['g2','2026-09-19',1,'BV Mörfelden-Walldorf 5','2:6'],['g2','2026-10-03',2,'1. PBC Bad Wildungen 1','5:3'],['g2','2027-02-27',12,'1. PBC Karben 1'],['g2','2027-03-13',13,'1. BSC 96 Dill Katzenfurt 1'],['g2','2027-03-27',14,'PBC Ronshausen 1'],
+ ['g3','2026-09-19',1,'PBC Gelnhausen 4','5:3'],['g3','2026-10-23',3,'PBC Pool Sharks Ortenberg 1','4:4'],['g3','2026-10-25',4,'Billard Bianco Dieburg 3','8:0'],['g3','2026-11-28',5,'BV Schierstein 3','3:5'],['g3','2027-02-13',11,'1. PBC Karben 2'],
+ ['g4','2026-10-17',3,'BC Frankfurt 1912 1','1:7'],['g4','2026-10-24',4,'BV Schierstein 3','1:7'],['g4','2026-11-29',5,'Billard Bianco Dieburg 3','7:1'],['g4','2027-02-06',10,'PBC Gelnhausen 3'],['g4','2027-02-13',11,'BV Kahl a. Main 2'],
+ ['g5','2026-10-03',2,'BC Frankfurt 1912 3','3:5'],['g5','2026-12-12',6,'SG Johannesberg 6'],['g5','2027-02-27',12,'BV Kahl a. Main 4'],['g5','2027-03-13',13,'1. PBC Karben 3'],['g5','2027-03-27',14,'1. PBC Karben 4']
+].map(([team,date,day,opp,erg],i)=>({id:'f'+i,team,date,day,opp,erg:erg||'',home:true}));
+
+// Tische je Mannschaft: Anzahl und welche Tische. Im Gerät gespeichert.
+const TKEY='pbc-liga-tische';
+const DEF={g1:[1,2,3],g2:[4,5,6],g3:[1,2,3],g4:[4,5,6],g5:[1,2,3]};
+let TABLES;try{TABLES=Object.assign({},DEF,JSON.parse(localStorage.getItem(TKEY)||'{}'))}catch(e){TABLES={...DEF}}
+const saveTables=()=>{try{localStorage.setItem(TKEY,JSON.stringify(TABLES))}catch(e){}};
+const rangeTxt=a=>{if(!a.length)return 'keine Tische';const s=[...a].sort((x,y)=>x-y);const parts=[];let st=s[0],pr=s[0];
+  for(const n of s.slice(1).concat([null])){if(n===pr+1){pr=n;continue}parts.push(st===pr?`${st}`:pr===st+1?`${st}, ${pr}`:`${st}–${pr}`);st=pr=n}
+  return (s.length===1?'Tisch ':'Tische ')+parts.join(', ')};
+
+const todayIso=new Date().toISOString().slice(0,10);
+const S={step:'wahl',team:'g1',fix:null,H:[],G:[],oppNames:[],games:[],msg:'',showTables:false};
 const $=s=>document.querySelector(s);const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
-const team=()=>TEAMS.find(t=>t.id===S.team);
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+const teamById=id=>TEAMS.find(t=>t.id===id);
+const team=()=>teamById(S.team);
 const fix=()=>FIX.find(f=>f.id===S.fix);
-const homeName=f=>f.home?TEAMS.find(t=>t.id===f.team).name:f.opp;
-const awayName=f=>f.home?f.opp:TEAMS.find(t=>t.id===f.team).name;
+const short=n=>{const p=String(n).split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):n};
+const homeName=f=>f.home?teamById(f.team).name:f.opp;
+const awayName=f=>f.home?f.opp:teamById(f.team).name;
+// Andere Heimspiele am selben Tag (ohne Uhrzeit = alle Heimspiele des Tages teilen sich die Tische)
+const sameDay=f=>FIX.filter(x=>x.date===f.date&&x.team!==f.team);
+const clashes=f=>{const mine=TABLES[f.team];return sameDay(f).map(o=>({o,both:TABLES[o.team].filter(n=>mine.includes(n))})).filter(c=>c.both.length)};
 
 function steps(){const s=[['wahl','1 · Begegnung wählen'],['aufstellung','2 · Aufstellung'],['abend','3 · Spielabend']];
   return `<div class="steps">${s.map(([k,l])=>`<button data-step="${k}" aria-pressed="${S.step===k}" ${k!=='wahl'&&!S.fix?'disabled':''} ${k==='abend'&&!S.games.length?'disabled':''}>${l}</button>`).join('')}</div>`}
 
+function tablesSetup(){
+  return `<section class="box tset">
+    <div class="head"><div><div class="h2">Tische je Mannschaft</div><div class="meta">Lege fest, wie viele und welche Tische jede Mannschaft an ihren Heimspieltagen bekommt. Tippe die Tische an oder nimm eine Vorgabe.</div></div>
+      <button class="btn light" data-act="tablesDone">Fertig</button></div>
+    ${TEAMS.map(t=>{const a=TABLES[t.id];return `<div class="trow">
+      <div class="nm">${esc(t.name)}<small>${esc(t.liga)} · <span class="cnt">${a.length} ${a.length===1?'Tisch':'Tische'}</span></small></div>
+      <div class="chips" role="group" aria-label="Tische für ${esc(t.name)}">${[1,2,3,4,5,6].map(n=>`<button data-tt="${t.id}" data-tn="${n}" aria-pressed="${a.includes(n)}" aria-label="Tisch ${n}">${n}</button>`).join('')}</div>
+      <div class="presets">${[['1–3',[1,2,3]],['4–6',[4,5,6]],['1–2',[1,2]],['3–4',[3,4]],['5–6',[5,6]],['alle',[1,2,3,4,5,6]]].map(([l,v])=>`<button class="btn ghost small" data-tt="${t.id}" data-preset="${v.join(',')}">${l}</button>`).join('')}</div>
+    </div>`}).join('')}
+    <p class="meta" style="margin:0">Spielen zwei Mannschaften am selben Tag zu Hause und haben dieselben Tische, zeigt der Spielplan eine Warnung.</p>
+  </section>`;
+}
+
 function wahl(){
+  if(S.showTables)return tablesSetup();
   const list=FIX.filter(f=>f.team===S.team).sort((a,b)=>a.date.localeCompare(b.date));
+  const next=list.find(f=>f.date>=todayIso&&!f.erg);
   return `<section class="box" style="display:grid;gap:14px">
-    <div class="head"><div><div class="h2">Welche Mannschaft?</div><div class="meta">Jeder Spielführer sieht nur die Termine seiner Mannschaft.</div></div><span class="ex">Beispieldaten</span></div>
-    <div class="teams">${TEAMS.map(t=>`<button data-team="${t.id}" aria-pressed="${S.team===t.id}">${esc(t.name)} <small class="meta">· ${t.liga}</small></button>`).join('')}</div>
-    <div class="lbl">Spielplan ${esc(team().name)} · ${team().liga}</div>
-    <div class="fx">${list.map(f=>{const isToday=f.date===iso(today);return `<div class="fixture ${isToday?'today':''}">
-      <div class="d">${isToday?'Heute':fmt(f.date)}<small>${f.time} Uhr</small></div>
-      <div class="m">${esc(homeName(f))} – ${esc(awayName(f))}<small>${f.home?'Heimspiel im Vereinsheim':'Auswärtsspiel'}</small></div>
-      <button class="btn ${isToday?'light':'ghost'}" data-pick="${f.id}">${isToday?'Begegnung starten':'Auswählen'}</button></div>`}).join('')}</div>
+    <div class="head"><div><div class="h2">Welche Mannschaft?</div><div class="meta">Jeder Spielführer sieht nur die Heimspiele seiner Mannschaft. Termine aus VeVeTo, Saison 2026/27.</div></div>
+      <button class="btn ghost" data-act="tables">Tische festlegen</button></div>
+    <div class="teams">${TEAMS.map(t=>`<button data-team="${t.id}" aria-pressed="${S.team===t.id}">${esc(t.name)} <small class="meta">· ${esc(t.liga)}</small></button>`).join('')}</div>
+    <div class="lbl">Heimspiele ${esc(team().name)} · ${esc(team().liga)} · ${rangeTxt(TABLES[S.team])}</div>
+    <div class="fx">${list.map(f=>{const past=!!f.erg,isNext=f===next;const cl=clashes(f),others=sameDay(f);
+      const note=cl.length?`<div class="tw warn">⚠ Gleicher Tag, gleiche Tische: ${cl.map(c=>`${esc(teamById(c.o.team).name)} (${rangeTxt(c.both)})`).join(', ')}. Tische anpassen.</div>`
+        :others.length?`<div class="tw meta">Am selben Tag zu Hause: ${others.map(o=>`${esc(teamById(o.team).name)} (${rangeTxt(TABLES[o.team])})`).join(', ')}</div>`:'';
+      return `<div class="fixture ${past?'past':''} ${isNext?'next':''}">
+      <div class="d">${fmt(f.date)}<small>${f.day}. Spieltag</small></div>
+      <div class="m">${esc(homeName(f))} – ${esc(awayName(f))}<small>${isNext?'Nächstes Heimspiel · ':''}${rangeTxt(TABLES[f.team])}</small></div>
+      ${past?`<span class="res">${esc(f.erg)}</span>`:`<button class="btn ${isNext?'light':'ghost'}" data-pick="${f.id}" ${TABLES[f.team].length?'':'disabled'}>${isNext?'Begegnung starten':'Auswählen'}</button>`}
+      ${note}</div>`}).join('')}</div>
   </section>`;
 }
 
@@ -150,29 +208,30 @@ function lineupTable(from){
   return {filled,html:`<div class="lineup"><table><thead><tr><th></th><th>Disziplin</th><th>Ausspielziel</th><th>${esc(homeName(f))} (Heim)</th><th>${esc(awayName(f))} (Gast)</th></tr></thead><tbody>${rows}</tbody></table></div>`};
 }
 function aufstellung(){
-  const f=fix(),t=team();const lt=lineupTable(0);const filled=lt.filled;
+  const f=fix(),t=team();const lt=lineupTable(0);const filled=lt.filled;const n=TABLES[f.team].length;
   return `<section class="box" style="display:grid;gap:14px">
-    <div class="head"><div><div class="lbl">${esc(t.liga)} · ${fmt(f.date)}, ${f.time} Uhr</div><div class="vs">${esc(homeName(f))}<span>–</span>${esc(awayName(f))}</div></div>
+    <div class="head"><div><div class="lbl">${esc(t.liga)} · ${fmt(f.date)} · ${rangeTxt(TABLES[f.team])}</div><div class="vs">${esc(homeName(f))}<span>–</span>${esc(awayName(f))}</div></div>
     <button class="btn ghost small" data-act="auto" data-from="0">Beispiel-Aufstellung eintragen</button></div>
     <div class="round">1. Durchgang aufstellen</div>
-    <p class="meta" style="margin:0">Wie üblich wird zuerst nur der 1. Durchgang aufgestellt und gespielt. Den 2. Durchgang stellen die Spielführer erst danach auf.</p>
+    <p class="meta" style="margin:0">Wie üblich wird zuerst nur der 1. Durchgang aufgestellt und gespielt. Den 2. Durchgang stellen die Spielführer erst danach auf.${n<4?` Ihr habt ${n} ${n===1?'Tisch':'Tische'}: Die übrigen Partien warten und rücken nach, sobald ein Tisch frei wird.`:''}</p>
     ${lt.html}
-    <p class="meta" style="margin:0">Die Ausspielziele sind Platzhalter, bis ich die HPBV-Ligaordnung habe. Die Namen der Gäste trägt der Spielführer ein oder sie kommen aus dem Spielplan des Verbands.</p>
+    <p class="meta" style="margin:0">Die Ausspielziele sind Platzhalter, bis ich die HPBV-Ligaordnung habe. Die Namen der Gäste trägt der Spielführer ein.</p>
     ${S.msg?`<p class="err" style="margin:0">${esc(S.msg)}</p>`:''}
     <div><button class="btn light" data-act="send" ${filled?'':'disabled'}>1. Durchgang an die Tische senden</button></div>
   </section>`;
 }
 
 function tablesHTML(){
+  const f=fix(),mine=TABLES[f.team];
   const occ={};S.games.filter(g=>g.status==='live').forEach(g=>occ[g.table]=g);
-  const other={5:'Gelnhausen 3: Partie 2',6:'Gelnhausen 3: Partie 3'};
-  const otherOn=S.team!=='g3';
-  let h='';for(let n=1;n<=6;n++){const g=occ[n];
-    h+=g?`<div class="tb on"><b>Tisch ${n}</b><span>${esc(g.disc)}: ${esc(short(g.h))} – ${esc(short(g.a))}</span></div>`:
-       (otherOn&&other[n]&&!S.games.every(x=>x.status==='done')?`<div class="tb other"><b>Tisch ${n}</b><span>${other[n]}</span></div>`:`<div class="tb"><b>Tisch ${n}</b><span>frei</span></div>`)}
+  const other={};sameDay(f).forEach(o=>TABLES[o.team].forEach(n=>{(other[n]=other[n]||[]).push(teamById(o.team).name.replace('PBC ',''))}));
+  let h='';for(let n=1;n<=6;n++){const g=occ[n],own=mine.includes(n),oth=other[n];
+    if(g)h+=`<div class="tb on ${oth?'clash':''}"><b>Tisch ${n}</b><span>${esc(g.disc)}: ${esc(short(g.h))} – ${esc(short(g.a))}</span>${oth?`<span>auch ${esc(oth.join(', '))}</span>`:''}</div>`;
+    else if(own)h+=`<div class="tb ${oth?'clash':''}"><b>Tisch ${n}</b><span>${oth?'auch '+esc(oth.join(', ')):'frei'}</span></div>`;
+    else if(oth)h+=`<div class="tb other"><b>Tisch ${n}</b><span>${esc(oth.join(', '))}</span></div>`;
+    else h+=`<div class="tb off"><b>Tisch ${n}</b><span>nicht eingeteilt</span></div>`}
   return `<div class="tables">${h}</div>`;
 }
-const short=n=>{const p=String(n).split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):n};
 
 function abend(){
   const f=fix(),pts=[0,0];S.games.forEach(g=>{if(g.status==='done')pts[g.win]++});
@@ -181,10 +240,10 @@ function abend(){
   return `<section class="box" style="display:grid;gap:16px">
     <div class="head"><div><div class="lbl">${esc(team().liga)} · Gesamtstand</div><div class="vs">${esc(homeName(f))}<span>–</span>${esc(awayName(f))}</div></div>
       <div class="score"><div class="big">${pts[0]} : ${pts[1]}</div>${done?`<span class="ex" style="color:var(--live);border-color:var(--live);background:transparent">${esc(result)}</span>`:''}</div></div>
-    <div><div class="lbl" style="margin-bottom:6px">Tische im Vereinsheim</div>${tablesHTML()}<p class="meta" style="margin:6px 0 0">Orange: Eine zweite Mannschaft spielt am selben Abend zu Hause und belegt zwei Tische. Die App verteilt die Partien auf die freien Tische.</p></div>
+    <div><div class="lbl" style="margin-bottom:6px">Tische im Vereinsheim · eure: ${rangeTxt(TABLES[f.team])}</div>${tablesHTML()}<p class="meta" style="margin:6px 0 0">Die Partien laufen nur auf euren Tischen. Orange: Tische einer anderen Gelnhausener Mannschaft mit Heimspiel am selben Tag. Rot: doppelt eingeteilt.</p></div>
     ${round2Panel()}
     <div class="games">${S.games.map((g,i)=>g.status==='open'?`<div class="g wait"><div class="t"><span>Partie ${i+1} · ${esc(g.disc)}</span><span>noch nicht aufgestellt</span></div></div>`:`<div class="g ${g.status}">
-      <div class="t"><span>Partie ${i+1} · ${esc(g.disc)}</span>${g.status==='live'?`<b>Tisch ${g.table} · läuft</b>`:g.status==='wait'?'<span>wartet</span>':'<span>beendet</span>'}</div>
+      <div class="t"><span>Partie ${i+1} · ${esc(g.disc)}</span>${g.status==='live'?`<b>Tisch ${g.table} · läuft</b>`:g.status==='wait'?'<span>wartet auf freien Tisch</span>':'<span>beendet</span>'}</div>
       <div class="p"><span class="${g.status==='done'&&g.win===0?'w':''}">${esc(g.h)}</span><b>${g.status==='wait'?'':g.s[0]}</b><span class="${g.status==='done'&&g.win===1?'w':''}">${esc(g.a)}</span><b>${g.status==='wait'?'':g.s[1]}</b></div>
       ${g.status==='live'?`<div class="acts"><button class="btn ghost small" data-fin="${i}" data-w="0">Heim gewinnt</button><button class="btn ghost small" data-fin="${i}" data-w="1">Gast gewinnt</button></div><div class="meta">Im echten Betrieb zählen die Spieler am Tisch-Tablet und bestätigen dort.</div>`:''}
     </div>`).join('')}</div>
@@ -211,43 +270,50 @@ function report(f,pts){
 }
 
 function render(){
-  app.innerHTML=`<p class="intro">So könnte ein Ligaspieltag mit der App ablaufen: Der Spielführer wählt die Begegnung aus dem Spielplan, stellt auf, und die Partien gehen automatisch an die Tisch-Tablets. Spielmodus wie besprochen: 8 Partien in zwei Durchgängen (14.1, 8-Ball, 10-Ball, 9-Ball, dann 14.1, 8-Ball, 9-Ball, 10-Ball). Der 2. Durchgang wird erst nach dem 1. aufgestellt.</p>`+steps()+
+  app.innerHTML=`<p class="intro">So könnte ein Ligaspieltag mit der App ablaufen: Der Spielführer wählt die Begegnung aus dem Spielplan, stellt auf, und die Partien gehen automatisch an die Tisch-Tablets seiner Mannschaft. Uhrzeiten braucht die App nicht: Jede Mannschaft hat feste Tische, und spielen mehrere Mannschaften am selben Tag zu Hause, sieht man sofort, ob sich die Tische überschneiden. Spielmodus: 8 Partien in zwei Durchgängen (14.1, 8-Ball, 10-Ball, 9-Ball, dann 14.1, 8-Ball, 9-Ball, 10-Ball).</p>`+steps()+
     (S.step==='wahl'?wahl():S.step==='aufstellung'?aufstellung():abend())+questions();
 }
 function questions(){return `<div class="grid2"><section class="box"><div class="h2" style="font-size:22px">Was noch fehlt</div><ol class="q">
-  <li><b>Spielplan vom HPBV</b><p>Den genauen Link zur Seite mit euren Ligaterminen. Die HPBV-Seite kann ich von hier aus nicht öffnen. Sonst geht auch: einmal pro Saison den Spielplan in die App kopieren.</p></li>
   <li><b>Ausspielziele je Klasse</b><p>Race to bzw. Punkte für 14.1, 8-, 9- und 10-Ball von der Oberliga bis zur Bezirksliga. Steht in der Ligaordnung oder auf dem Spielberichtsbogen.</p></li>
   <li><b>Wer spielt gegen wen?</b><p>Gibt es feste Regeln für die Paarungen im 2. Durchgang, oder stellt jeder Spielführer frei auf?</p></li>
-  <li><b>Punkte und Wertung</b><p>Zählt jede Partie einen Punkt (8:0 bis 0:8, Unentschieden möglich), oder gibt es Zusatzpunkte?</p></li></ol></section>
+  <li><b>Punkte und Wertung</b><p>Zählt jede Partie einen Punkt (8:0 bis 0:8, Unentschieden möglich), oder gibt es Zusatzpunkte?</p></li>
+  <li><b>Tage mit drei Heimspielen</b><p>Am 27.02. und 27.03.2027 spielen drei Mannschaften zu Hause. Sollen sich dann z. B. je zwei Tische teilen, oder reicht die Grundeinteilung und eine Mannschaft wartet?</p></li></ol></section>
   <section class="box"><div class="h2" style="font-size:22px">Was die App dabei übernimmt</div><ol class="q">
-  <li><b>Termine</b><p>Jede Mannschaft sieht ihren Spielplan, die heutige Begegnung steht oben.</p></li>
-  <li><b>Tische</b><p>Spielen zwei Mannschaften am selben Abend zu Hause, teilen sie sich die 6 Tische automatisch.</p></li>
+  <li><b>Termine</b><p>Heimspiele aus dem HPBV-Spielplan (VeVeTo), das nächste steht hervorgehoben.</p></li>
+  <li><b>Tische</b><p>Jede Mannschaft hat ihre festen Tische. Hat sie weniger als 4, rücken die Partien nach, sobald ein Tisch frei ist.</p></li>
   <li><b>Zählen am Tisch</b><p>Wie beim Turnier: Partie kommt aufs Tablet, beide Spieler bestätigen.</p></li>
   <li><b>Spielbericht</b><p>Am Ende fertig zum Abschreiben oder Weiterleiten an den Verband.</p></li></ol></section></div>`}
 
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.step){S.step=b.dataset.step}
+  if(b.dataset.step){S.step=b.dataset.step;S.showTables=false}
+  else if(b.dataset.act==='tables'){S.showTables=true}
+  else if(b.dataset.act==='tablesDone'){S.showTables=false}
+  else if(b.dataset.tt){const id=b.dataset.tt;
+    if(b.dataset.preset)TABLES[id]=b.dataset.preset.split(',').map(Number);
+    else{const n=+b.dataset.tn,a=TABLES[id];TABLES[id]=a.includes(n)?a.filter(x=>x!==n):[...a,n].sort((x,y)=>x-y)}
+    saveTables()}
   else if(b.dataset.team){S.team=b.dataset.team}
-  else if(b.dataset.pick){S.fix=b.dataset.pick;const f=fix();S.H=Array(8).fill('');S.G=Array(8).fill('');S.oppNames=OPPPL[f.opp]||['Gast 1','Gast 2','Gast 3','Gast 4'];S.games=[];S.step='aufstellung'}
+  else if(b.dataset.pick){S.fix=b.dataset.pick;S.H=Array(8).fill('');S.G=Array(8).fill('');S.oppNames=['Gast 1','Gast 2','Gast 3','Gast 4'];S.games=[];S.step='aufstellung'}
   else if(b.dataset.act==='auto'){const f=fix(),t=team(),us=f.home?0:1;const p=t.players.slice(0,4),o=S.oppNames;
     const ord1=[0,1,2,3],ord2=[1,0,3,2],from=+b.dataset.from;
     for(let i=from;i<from+4;i++){const a=p[i<4?ord1[i]:ord2[i-4]],c=o[i<4?i:[2,3,0,1][i-4]];if(us===0){S.H[i]=a;S.G[i]=c}else{S.H[i]=c;S.G[i]=a}}}
   else if(b.dataset.act==='send'){
     S.games=DISC.map((d,i)=>({disc:d,h:i<4?S.H[i]:'',a:i<4?S.G[i]:'',status:i<4?'wait':'open',s:[0,0],win:null,table:null}));
-    startRound(0);S.step='abend'}
-  else if(b.dataset.fin){const g=S.games[+b.dataset.fin],w=+b.dataset.w;const r=g.disc==='14.1'?[75,40+Math.floor(Math.random()*30)]:[6,Math.floor(Math.random()*6)];g.s=w===0?r:[r[1],r[0]];g.win=w;g.status='done';
-}
-  else if(b.dataset.act==='send2'){for(let i=4;i<8;i++){S.games[i].h=S.H[i];S.games[i].a=S.G[i];S.games[i].status='wait'}startRound(4)}
+    assign();S.step='abend'}
+  else if(b.dataset.fin){const g=S.games[+b.dataset.fin],w=+b.dataset.w;const r=g.disc==='14.1'?[75,40+Math.floor(Math.random()*30)]:[6,Math.floor(Math.random()*6)];g.s=w===0?r:[r[1],r[0]];g.win=w;g.status='done';assign()}
+  else if(b.dataset.act==='send2'){for(let i=4;i<8;i++){S.games[i].h=S.H[i];S.games[i].a=S.G[i];S.games[i].status='wait'}assign()}
   else if(b.dataset.act==='copy'){const f=fix();const txt=S.games.map((g,i)=>`${i+1}. ${g.disc}: ${g.h} – ${g.a} ${g.s[0]}:${g.s[1]}`).join('\n');
     navigator.clipboard.writeText(`${homeName(f)} – ${awayName(f)}\n${txt}`).then(()=>{b.textContent='Kopiert'}).catch(()=>{b.textContent='Kopieren nicht möglich'});return}
   render();
 });
 app.addEventListener('change',e=>{const s=e.target;if(s.dataset.line==null)return;const i=+s.dataset.line;
   if(+s.dataset.side===0)S.H[i]=s.value;else S.G[i]=s.value;render()});
-function startRound(from){
-  // Freie Tische: 1-4 (5 und 6 belegt die zweite Heimmannschaft im Beispiel)
-  const free=[1,2,3,4];for(let i=from;i<from+4;i++){S.games[i].status='live';S.games[i].table=free[i-from]}
+// Wartende Partien der Reihe nach auf freie Tische der eigenen Mannschaft legen
+function assign(){
+  const busy=new Set(S.games.filter(g=>g.status==='live').map(g=>g.table));
+  const free=TABLES[fix().team].filter(n=>!busy.has(n));
+  S.games.forEach(g=>{if(g.status==='wait'&&free.length){g.status='live';g.table=free.shift()}});
 }
 render();
 })();

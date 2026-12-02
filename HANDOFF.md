@@ -1,6 +1,6 @@
 # Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
 
-Stand: 01.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Stand: 02.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
 Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
 weitergehen kann.
 
@@ -151,8 +151,21 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
    und Spielbericht. Offen: Datenquelle (ClubCloud? CueScore? PDF?), Spielmodus je Klasse
    (Spielberichtsbogen), Erlaubnis/Schnittstelle beim Verband. Mehrere Heimspiele am selben
    Abend müssen sich die 6 Tische teilen.
-   Bekannt: Mannschaften von Oberliga bis Bezirksliga; Spielplan steht auf der HPBV-Seite
-   (aus der Claude-Umgebung nicht erreichbar). Ligaspiel = 8 Partien in 2 Durchgängen:
+   **Stand 02.12.2026 (Entwurf `entwuerfe/ligaspieltag.html`):**
+   - Datenquelle geklärt: **VeVeTo** (`hpbv-veveto.de`, Login nötig). Spielpläne kommen
+     als JSON über `/api/season/{saison}/{staffelId}/league/leg/{1|2}/matches/public`
+     (Saison 2026/27 = 9; Staffel-IDs: OL41=67, VL51=66, VL52=65, LL61=68, LL62=69,
+     LL63=75, BL71=70, BL72=72, BL73=71, BL74=73, BL75=79). Excel-Export gibt es dort auch.
+   - Gelnhausen hat 5 Mannschaften: 1 = OL 41, 2 = VL 51, 3 und 4 = LL 62, 5 = BL 72.
+     Der Entwurf enthält deren **25 echte Heimspiele** (Spielernamen sind Beispiele).
+   - **Keine Uhrzeiten** (vom Nutzer entschieden): Für die Planung zählt nur der Tag.
+   - **„Tische festlegen“:** pro Mannschaft Anzahl und welche Tische (Tische 1–6 antippen
+     oder Vorgabe 1–3, 4–6, 1–2, 3–4, 5–6, alle), im Gerät gespeichert. Der Spielplan
+     warnt, wenn zwei Mannschaften am selben Tag zu Hause spielen und dieselben Tische
+     haben. Partien laufen nur auf den eigenen Tischen. Bei weniger als 4 Tischen warten
+     die übrigen Partien und rücken nach.
+   - Offen: Was gilt an Tagen mit drei Heimspielen (27.02. und 27.03.2027)?
+   Bekannt: Mannschaften von Oberliga bis Bezirksliga. Ligaspiel = 8 Partien in 2 Durchgängen:
    14.1, 8-Ball, 10-Ball, 9-Ball, 14.1, 8-Ball, 9-Ball, 10-Ball. **Erst der 1. Durchgang
    wird aufgestellt und gespielt, danach der 2.** Ausspielziele je Klasse,
    Paarungsregeln und Wertung noch offen.
