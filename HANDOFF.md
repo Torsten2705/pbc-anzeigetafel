@@ -184,9 +184,9 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
 
 ## Offene Punkte / nächste Schritte
 
-1. **Mietserver einrichten** (Anleitung in `server/README.md`), Domain oder
-   Subdomain festlegen (z. B. `turnier.pbc-gelnhausen.de`), `.env` mit
-   `DOMAIN`, `ADMIN_PIN`, optional `TABLE_KEY`. Caddy/HTTPS ist noch nicht live getestet.
+1. ~~Mietserver einrichten~~ **erledigt 02.12.2026:** live unter https://pbc.thor27.de
+   (Hetzner, Caddy/HTTPS getestet). Offen: Vorstandsnamen und VR-Nummer im Impressum,
+   Tablets einrichten, Probeturnier.
 2. **Logo in voller Auflösung** (PNG/SVG) vom Verein besorgen und
    `logo.png`, `icons/*`, `server/public/assets/*`, `server/public/tafel/*` ersetzen.
 3. **Regeln gegen Originaltexte prüfen** (WPA/DBU waren aus der Claude-Umgebung
