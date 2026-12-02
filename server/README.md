@@ -73,9 +73,9 @@ vom Tisch nehmen oder einen Tisch sperren (z. B. wenn ein Tablet ausfällt).
    erreichbar, z. B. `https://203-0-113-10.sslip.io`.
 3. **Impressum eintragen:** `nano /opt/pbc-anzeigetafel/server/.env`
    (Zeilen `IMPRESSUM_…`), danach `docker compose up -d` im Ordner `server`.
-4. **Eigene Domain (später):** beim Domain-Anbieter einen A-Record, z. B.
-   `turnier.pbc-gelnhausen.de`, auf die IP setzen, in `.env` `DOMAIN=` ändern
-   und `docker compose up -d`. Tablets bekommen dann die neuen Links.
+4. **Eigene Adresse:** beim Domain-Anbieter einen A-Record (bei Cloudflare „DNS
+   only“), z. B. `pbc.thor27.de`, auf die IP setzen, in `.env` `DOMAIN=` ändern
+   und die alte Adresse als `REDIRECT_FROM=` eintragen, dann `docker compose up -d`.
 
 ## Aktualisieren
 

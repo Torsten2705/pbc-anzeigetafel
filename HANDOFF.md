@@ -118,14 +118,19 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   aus `.env` (`IMPRESSUM_*`, `|` = Zeilenumbruch), fehlende Angaben rot markiert.
   Verlinkt auf Ergebnis- und Anmeldeseite. **Vereinsdaten trägt der Nutzer ein.**
 - Turnierleitung bekommt nach PIN-Login den `TABLE_KEY` und zeigt fertige Tablet-Links.
-- **Live seit 02.12.2026:** https://5-222-78-197.sslip.io (Let's Encrypt, Firewall,
+- **Adresse seit 02.12.2026: https://pbc.thor27.de** – Domain thor27.de gehört dem
+  Nutzer (privat gekauft, auch für Thor genutzt), DNS bei **Cloudflare**: nur ein
+  A-Eintrag `pbc` → 5.222.78.197, „DNS only“. Mail (Email Routing) und Cloudflare
+  Tunnel von Thor nicht anfassen. `pbc-gelnhausen.de` gehört NICHT dem Verein
+  (Domain-Parking). Alte Adresse 5-222-78-197.sslip.io leitet per `REDIRECT_FROM` weiter.
+- **Live seit 02.12.2026:** zuerst unter https://5-222-78-197.sslip.io (Let's Encrypt, Firewall,
   2 GB Swap, tägliche Sicherung). PIN, Tischschlüssel und alle Links stehen in
   `Zugangsdaten_PBC.xlsx` (lokal beim Nutzer, per `.git/info/exclude` nie im Repo).
 - Impressum eingetragen (Anschrift Zum Warturm 5, vertreten durch den Vorstand,
   Kontakt-Mail). Empfohlen: Namen der vertretungsberechtigten Vorstände und
   VR-Nummer ergänzen (`IMPRESSUM_VERTRETEN`, `IMPRESSUM_REGISTER`).
-- 2FA bei Hetzner ist an, AV-Vertrag abgeschlossen (02.12.2026). Offen: Tablets einrichten, später eigene Domain
-  `turnier.pbc-gelnhausen.de` (A-Record durch den Verein).
+- 2FA bei Hetzner ist an, AV-Vertrag abgeschlossen (02.12.2026). Offen: Tablets einrichten, eigene Vereinsdomain ist
+  erledigt (pbc.thor27.de).
 
 ## Stand 02.12.2026: Anmeldung ohne Konto
 
