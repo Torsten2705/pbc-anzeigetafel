@@ -3,3 +3,8 @@
 	encode gzip
 	reverse_proxy app:3000
 }
+
+# Optional: alte Adresse (REDIRECT_FROM) leitet dauerhaft auf DOMAIN weiter
+{$REDIRECT_FROM} {
+	redir https://{$DOMAIN}{uri} permanent
+}
