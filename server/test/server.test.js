@@ -46,41 +46,44 @@ const client = () => new Promise(res => {
     const m = tab.st.current.matches[m0.id];
     assert.deepStrictEqual([m.score, m.inn, m.hs], [[5, 20], [1, 1], [5, 20]]);
     assert.strictEqual(tab.st.current.champion, m.p[1]); }
-  // Spielerkonto und Online-Anmeldung
+  // Online-Anmeldung ohne Konto
   const MAIL = require('../src/mailer');
-  const lastCode = () => MAIL.outbox[0].text.match(/Code lautet: (\d{6})/)[1];
   let r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupCreate', cfg: { name: 'Herbstturnier', disc: '9', mode: 'double', max: 8 } });
   const sid = r2.list[0].id;
-  assert.strictEqual((await tab.send({ t: 'signup', sid, token: 'x' })).t, 'err', 'ohne Konto keine Anmeldung');
-  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'max@example.org', consent: false })).t, 'err', 'ohne Einwilligung');
-  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'kaputt', consent: true })).t, 'err', 'E-Mail pruefen');
-  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'Max@Example.org', phone: '0170 1234567', consent: true })).t, 'codeSent');
-  assert.strictEqual((await tab.send({ t: 'acctVerify', email: 'max@example.org', code: '000000' })).t, 'err', 'falscher Code');
-  const ses = await tab.send({ t: 'acctVerify', email: 'max@example.org', code: lastCode() });
-  assert.strictEqual(ses.t, 'session', JSON.stringify(ses));
-  assert.strictEqual((await tab.send({ t: 'acctRegister', name: 'Max Muster', email: 'max@example.org', consent: true })).t, 'err', 'Konto existiert');
-  const su1 = await tab.send({ t: 'signup', sid, token: ses.token });
-  assert.strictEqual(su1.t, 'signedUp', JSON.stringify(su1));
-  assert.deepStrictEqual(su1.mine, [sid]);
-  assert.match(MAIL.outbox[0].text, /Abmelde-Code: [0-9A-F]{8}/);
-  assert.strictEqual((await tab.send({ t: 'signup', sid, token: ses.token })).t, 'err', 'keine Doppelanmeldung');
+  const su = x => tab.send(Object.assign({ t: 'signup', sid, consent: true }, x));
+  assert.match((await su({ name: 'Max', phone: '0170 1234567' })).msg, /Vor- und Nachnamen/);
+  assert.match((await su({ name: 'Max Muster' })).msg, /Telefonnummer oder E-Mail/);
+  assert.match((await su({ name: 'Max Muster', email: 'kaputt' })).msg, /E-Mail-Adresse/);
+  assert.match((await su({ name: 'Max Muster', phone: '0170 1234567', consent: false })).msg, /zustimmen/);
+  const a1 = await su({ name: 'Max Muster', club: 'PBC Gelnhausen', phone: '0170 1234567' });
+  assert.strictEqual(a1.t, 'signedUp', JSON.stringify(a1));
+  assert.match(a1.code, /^[A-HJKMNP-Z2-9]{6}$/);
+  assert.strictEqual(MAIL.outbox.length, 0, 'ohne E-Mail keine Mail');
+  assert.match((await su({ name: 'max muster', phone: '06051 12345' })).msg, /schon angemeldet/);
+  const a2 = await su({ name: 'Erika Beispiel', email: 'Erika@Example.org' });
+  assert.strictEqual(a2.t, 'signedUp');
+  assert.match(MAIL.outbox[0].text, new RegExp('Abmelde-Code: ' + a2.code));
   await new Promise(r => setTimeout(r, 30));
-  assert.strictEqual(tab.st.signups[0].entries[0].email, undefined, 'E-Mail bleibt privat');
+  assert.deepStrictEqual(Object.keys(tab.st.signups[0].entries[0]).sort(), ['club', 'id', 'name'], 'Kontakt bleibt privat');
   r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupDetails' });
-  assert.strictEqual(r2.list[0].entries[0].email, 'max@example.org');
   assert.strictEqual(r2.list[0].entries[0].phone, '0170 1234567');
-  // zweites Geraet: Anmeldung per Code
-  assert.strictEqual((await lead.send({ t: 'acctLogin', email: 'max@example.org' })).t, 'codeSent');
-  const ses2 = await lead.send({ t: 'acctVerify', email: 'max@example.org', code: lastCode() });
-  assert.deepStrictEqual((await lead.send({ t: 'acctMe', token: ses2.token })).mine, [sid]);
-  const can = await tab.send({ t: 'signupCancel', sid, token: ses.token });
-  assert.deepStrictEqual(can.mine, []);
-  r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupAdd', sid, name: 'Erika Beispiel' });
-  assert.strictEqual(r2.list[0].entries.length, 1);
-  assert.strictEqual((await lead.send({ t: 'admin', pin: '4711', a: 'players' })).list.length, 1);
+  assert.strictEqual(r2.list[0].entries[1].email, 'erika@example.org');
+  // Abmelden: falscher Code, dann Code von einem anderen Gerät (ohne eid), klein geschrieben
+  assert.match((await tab.send({ t: 'signupCancel', sid, eid: a1.eid, code: 'XXXXXX' })).msg, /stimmt nicht/);
+  assert.strictEqual((await lead.send({ t: 'signupCancel', sid, code: ' ' + a1.code.toLowerCase() })).t, 'cancelled');
+  assert.match((await tab.send({ t: 'signupCancel', sid, eid: a1.eid, code: a1.code })).msg, /keine Anmeldung/);
+  r2 = await lead.send({ t: 'admin', pin: '4711', a: 'signupAdd', sid, name: 'Hans Nachmelder' });
+  assert.deepStrictEqual(r2.list[0].entries.map(e => [e.name, e.online]), [['Erika Beispiel', true], ['Hans Nachmelder', false]]);
+  assert.strictEqual((await lead.send({ t: 'admin', pin: '4711', a: 'players' })).t, 'err', 'keine Spielerkonten mehr');
+  // Kontaktdaten verschwinden eine Woche nach dem Turnier
+  const SU = require('../src/signups');
+  const L = [{ date: '2026-03-01', entries: [{ name: 'A B', email: 'a@b.de', phone: '1' }] }];
+  assert.strictEqual(SU.purgeContacts(L, Date.parse('2026-03-08T12:00:00Z')), 0);
+  assert.strictEqual(SU.purgeContacts(L, Date.parse('2026-03-09T01:00:00Z')), 1);
+  assert.deepStrictEqual([L[0].entries[0].email, L[0].entries[0].phone], ['', '']);
   const http = await fetch('http://localhost:3911/api/stand').then(r => r.json());
   assert.strictEqual(http.current.champion, tab.st.current.champion);
-  for (const u of ['/', '/leitung', '/tisch', '/overlay', '/tafel/', '/assets/app.css', '/assets/fonts/barlow-latin-400-normal.woff2'])
+  for (const u of ['/', '/impressum', '/leitung', '/tisch', '/overlay', '/tafel/', '/assets/app.css', '/assets/fonts/barlow-latin-400-normal.woff2'])
     assert.strictEqual((await fetch('http://localhost:3911' + u)).status, 200, u);
   assert.strictEqual((await fetch('http://localhost:3911/../src/server.js')).status !== 200, true);
   await new Promise(r => setTimeout(r, 300));

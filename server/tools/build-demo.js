@@ -12,7 +12,6 @@ fs.cpSync(path.join(SRV, 'public'), OUT, { recursive: true, filter: src => !src.
 
 const engine = fs.readFileSync(path.join(SRV, 'src', 'engine.js'), 'utf8');
 const signups = fs.readFileSync(path.join(SRV, 'src', 'signups.js'), 'utf8');
-const accounts = fs.readFileSync(path.join(SRV, 'src', 'accounts.js'), 'utf8');
 const mailer = fs.readFileSync(path.join(SRV, 'src', 'mailer.js'), 'utf8');
 
 const mock = `'use strict';
@@ -23,11 +22,10 @@ const fakeCrypto={randomBytes:n=>({toString:()=>rndHex(n)}),createHash:()=>({upd
 const load=(src)=>{const module={exports:{}};new Function('module','exports','require','process',src)(module,module.exports,()=>fakeCrypto,{env:{}});return module.exports};
 const E=load(${JSON.stringify(engine)});
 const SU=load(${JSON.stringify(signups)});
-const AC=load(${JSON.stringify(accounts)});
 const MAIL=load(${JSON.stringify(mailer)});
 const KEY='pbc-demo-stand',PIN='1234';
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
-let state=read()||{current:null,archive:[],signups:[]};state.signups=state.signups||[];state.players=state.players||[];
+let state=read()||{current:null,archive:[],signups:[]};state.signups=state.signups||[];delete state.players;
 const ch='BroadcastChannel' in window?new BroadcastChannel('pbc-demo'):null;
 let listener=null;
 const pub=()=>({current:state.current,archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),tableKeyRequired:false});
@@ -37,19 +35,11 @@ window.addEventListener('storage',e=>{if(e.key===KEY){state=read()||state;listen
 function handle(m){
   const pin=()=>{if(String(m.pin)!==PIN)throw new Error('Falsche PIN. In der Demo ist die PIN 1234.')};
   if(m.t==='auth'){pin();return{t:'auth',ok:true}}
-  const me=p=>({player:AC.publicPlayer(p),mine:SU.playerStatus(state.signups,p)});
   const mail=(to,t)=>{const x=Object.assign({to},t);MAIL.outbox.unshift(Object.assign({at:Date.now(),status:'Demo: nicht versendet'},x));return x};
-  if(m.t==='acctRegister'||m.t==='acctLogin'){const isNew=m.t==='acctRegister';const r=isNew?AC.register(state.players,m):AC.requestLogin(state.players,m);emit();return{t:'codeSent',email:r.player.email,demoMail:mail(r.player.email,MAIL.templates.code(r.player.name,r.code,isNew))}}
-  if(m.t==='acctVerify'){const r=AC.verify(state.players,m);emit();return Object.assign({t:'session',token:r.token},me(r.player))}
-  if(m.t==='acctMe'){const p=AC.bySession(state.players,m.token);if(!p)throw new Error('Bitte erneut anmelden.');return Object.assign({t:'me'},me(p))}
-  if(m.t==='acctUpdate'){const p=AC.update(state.players,m.token,m);emit();return Object.assign({t:'me'},me(p))}
-  if(m.t==='acctLogout'){AC.logout(state.players,m.token);emit();return{t:'ok'}}
-  if(m.t==='signup'){const p=AC.bySession(state.players,m.token);if(!p)throw new Error('Bitte zuerst registrieren oder anmelden.');const r=SU.register(state.signups,m,p);emit();return Object.assign({t:'signedUp',sid:r.sid,name:r.name,demoMail:mail(p.email,MAIL.templates.signedUp(p.name,r.tournament,r.token))},me(p))}
-  if(m.t==='signupCancel'){const p=m.token&&!m.eid?AC.bySession(state.players,m.token):null;const r=SU.cancel(state.signups,m,p);emit();const dm=r.entry.email?mail(r.entry.email,MAIL.templates.cancelled(r.entry.name,r.tournament)):null;return p?Object.assign({t:'me',demoMail:dm},me(p)):{t:'ok',demoMail:dm}}
+  if(m.t==='signup'){const r=SU.register(state.signups,m);emit();return{t:'signedUp',sid:r.sid,eid:r.eid,code:r.code,name:r.entry.name,demoMail:r.entry.email?mail(r.entry.email,MAIL.templates.signedUp(r.entry.name,r.tournament,r.code)):null}}
+  if(m.t==='signupCancel'){const r=SU.cancel(state.signups,m);emit();return{t:'cancelled',sid:m.sid,eid:r.entry.id,demoMail:r.entry.email?mail(r.entry.email,MAIL.templates.cancelled(r.entry.name,r.tournament)):null}}
   if(m.t==='admin'){pin();const a=m.a;
     if(a==='signupDetails')return{t:'signups',list:SU.adminView(state.signups)};
-    if(a==='players')return{t:'players',list:AC.adminView(state.players)};
-    if(a==='playerDelete'){AC.remove(state.players,m.id);emit();return{t:'players',list:AC.adminView(state.players)}}
     if(a==='outbox')return{t:'outbox',list:MAIL.outbox,configured:false};
     if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}
     if(a==='create'){if(state.current&&state.current.stage!=='done'&&!m.force)throw new Error('Es läuft noch ein Turnier.');const t=E.create(m.cfg||{});if(state.current)state.archive.unshift(state.current);state.current=t}
@@ -75,6 +65,8 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
   h = h.replace(/(href|src)="\/assets\//g, '$1="assets/')
     .replace(/href="\/tafel\/"/g, 'href="../"')
     .replace(/href="\/anmeldung"/g, 'href="anmeldung.html"')
+    .replace(/href="\/impressum(#\w+)?"/g, 'href="impressum.html$1"')
+    .replace(/\{\{(\w+)\}\}/g, (m, k) => k === 'VEREIN' ? 'PBC Gelnhausen e.V.' : k === 'HOSTER' ? 'Hetzner Online GmbH' : '<span class="missing">in der Demo nicht eingetragen</span>')
     .replace(/href="\/"/g, 'href="index.html"')
     .replace(/'\/assets\//g, "'assets/")
     .replace(/src="\/assets\/logo.png"/g, 'src="assets/logo.png"')

@@ -11,7 +11,8 @@ Overlay für OBS.
 | Tisch-Tablet | `https://DOMAIN/tisch?nr=1` … `?nr=6` | Tablet am jeweiligen Tisch |
 | OBS-Overlay | `https://DOMAIN/overlay?tisch=1` | OBS-Browserquelle 1920×1080 |
 | Anzeigetafel | `https://DOMAIN/tafel/` | freies Spiel ohne Turnier |
-| Anmeldung | `https://DOMAIN/anmeldung` | Spieler registrieren sich und melden sich an |
+| Anmeldung | `https://DOMAIN/anmeldung` | Spieler melden sich zu Turnieren an (ohne Konto) |
+| Impressum/Datenschutz | `https://DOMAIN/impressum` | öffentlich, Angaben aus `.env` |
 | Monitore | `https://DOMAIN/monitor` | Monitore im Vereinsheim: Auswahl Tisch 1–6 oder Turnierübersicht (`?tisch=3`, `?ansicht=uebersicht`, `&wechsel=20`) |
 
 ## Turniermodi
@@ -29,18 +30,17 @@ Overlay für OBS.
 Freilose werden gleichmäßig verteilt. Ein Spieler bekommt nie zwei Tische
 gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
 
-## Spielerkonten und Anmeldung
+## Anmeldung
 
-- Beim ersten Mal registriert sich ein Spieler mit Name, E-Mail (Pflicht) und
-  Telefon (optional). Er bekommt einen 6-stelligen Code per E-Mail und bestätigt
-  damit seine Adresse. Ein Passwort gibt es nicht.
-- Danach meldet er sich für jedes Turnier mit einem Tipp an. Pro Konto ist nur
-  eine Anmeldung je Turnier möglich. Er bekommt eine Bestätigung mit Abmelde-Code.
-- Auf einem neuen Gerät: E-Mail eingeben, Code kommt per Mail.
-- Die Turnierleitung sieht unter „Anmeldungen“ und „Spieler & Kontakte“ E-Mail und
-  Telefon, kann Listen kopieren und Spieler ohne E-Mail nachmelden.
-- Mailversand über SMTP (`SMTP_*` in `.env`). Ohne Mailserver landen die Mails im
-  „Postausgang“ der Turnierleitung.
+- Kein Konto, kein Passwort, kein Mail-Code. Spieler tippen beim Turnier auf
+  „Anmelden“ und tragen Vor- und Nachname, Verein (optional) und Telefon oder
+  E-Mail ein.
+- Danach sehen sie sofort ihren **Abmelde-Code** (6 Zeichen). Das Gerät merkt
+  sich Anmeldung und Angaben: Abmelden dort mit einem Tipp, auf einem anderen
+  Gerät mit dem Code. Wer eine E-Mail angibt, bekommt eine Bestätigung.
+- Die Turnierleitung sieht unter „Anmeldungen“ Telefon und E-Mail, kann Listen
+  kopieren, Spieler entfernen und vor Ort nachmelden.
+- Telefon und E-Mail werden **eine Woche nach dem Turnier automatisch gelöscht**.
 
 ## Ablauf am Turniertag
 
@@ -57,43 +57,40 @@ gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
 Die Turnierleitung kann jederzeit ein Ergebnis selbst eintragen, ein Spiel
 vom Tisch nehmen oder einen Tisch sperren (z. B. wenn ein Tablet ausfällt).
 
-## Server einrichten (einmalig, ca. 30 Minuten)
+## Server einrichten (einmalig, ca. 15 Minuten)
 
-1. **Server mieten:** ein kleiner Linux-Server reicht, z. B. bei Hetzner
-   (CX22) oder netcup, ca. 5–7 € im Monat. Betriebssystem: Ubuntu 24.04.
-2. **Adresse:** bei eurem Domain-Anbieter einen DNS-Eintrag (A-Record) wie
-   `turnier.pbc-gelnhausen.de` auf die IP des Servers setzen. Ohne eigene
-   Domain geht auch `IP-mit-Bindestrichen.sslip.io`, z. B. `203-0-113-10.sslip.io`.
-3. **Docker installieren** (als root auf dem Server):
+1. **Server mieten:** ein kleiner Linux-Server reicht (1 vCPU, 1–2 GB RAM),
+   z. B. Hetzner Cloud oder netcup, Standort Deutschland, **Ubuntu 24.04**, x86
+   (nicht Arm). Bei der Bestellung den **SSH-Schlüssel** einfügen und Backups
+   dazubuchen. AV-Vertrag im Kundenkonto abschließen.
+2. **Einrichten** (als root auf dem Server, z. B. `ssh root@IP`):
    ```
-   curl -fsSL https://get.docker.com | sh
+   curl -fsSL https://raw.githubusercontent.com/Torsten2705/pbc-anzeigetafel/main/server/setup-server.sh | bash
    ```
-4. **Programm holen:**
-   ```
-   git clone https://github.com/Torsten2705/pbc-anzeigetafel.git
-   cd pbc-anzeigetafel/server
-   cp .env.example .env
-   nano .env        # DOMAIN und ADMIN_PIN eintragen
-   ```
-5. **Starten:**
-   ```
-   docker compose up -d --build
-   ```
-   Nach ca. einer Minute ist `https://DOMAIN/` erreichbar. Das
-   HTTPS-Zertifikat holt Caddy automatisch.
+   Das Skript installiert Updates, Docker und eine Firewall, schaltet die
+   Passwort-Anmeldung per SSH ab, legt `.env` mit zufälliger PIN und
+   Tischschlüssel an, richtet eine tägliche Sicherung ein und startet alles.
+   Ohne eigene Domain ist die Seite unter `IP-mit-Bindestrichen.sslip.io`
+   erreichbar, z. B. `https://203-0-113-10.sslip.io`.
+3. **Impressum eintragen:** `nano /opt/pbc-anzeigetafel/server/.env`
+   (Zeilen `IMPRESSUM_…`), danach `docker compose up -d` im Ordner `server`.
+4. **Eigene Domain (später):** beim Domain-Anbieter einen A-Record, z. B.
+   `turnier.pbc-gelnhausen.de`, auf die IP setzen, in `.env` `DOMAIN=` ändern
+   und `docker compose up -d`. Tablets bekommen dann die neuen Links.
 
 ## Aktualisieren
 
 ```
-cd pbc-anzeigetafel && git pull && cd server && docker compose up -d --build
+cd /opt/pbc-anzeigetafel && git pull && cd server && docker compose up -d --build
 ```
 
 Der Turnierstand liegt in `server/data/stand.json` und bleibt bei Updates
-erhalten. Zum Sichern diese Datei kopieren.
+erhalten. Jede Nacht kommt eine Kopie nach `server/sicherung/` (14 Tage).
 
 ## Tablets einrichten
 
-In der Turnierleitung unter „Tablets & OBS“ stehen alle Links. Jeden
+In der Turnierleitung unter „Tablets & OBS“ stehen alle Links (mit
+Tischschlüssel, falls `TABLE_KEY` gesetzt ist; diese Links nicht öffentlich teilen). Jeden
 Tisch-Link einmal auf dem Tablet am Tisch öffnen und zum Home-Bildschirm
 hinzufügen (iPad: Teilen → „Zum Home-Bildschirm“, Android: ⋮ → „App
 installieren“). Das Tablet merkt sich seine Tischnummer.

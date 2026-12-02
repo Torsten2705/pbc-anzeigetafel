@@ -41,13 +41,9 @@ const link = p => (PUBLIC_URL ? PUBLIC_URL + p : '');
 const fmtDate = d => (d ? new Date(d + 'T12:00:00').toLocaleDateString('de-DE') : '');
 
 const templates = {
-  code: (name, code, isNew) => ({
-    subject: `Dein Code: ${code}`,
-    text: `Hallo ${name},\n\n${isNew ? 'danke für deine Registrierung bei der Turnieranmeldung des PBC Gelnhausen.' : 'du möchtest dich bei der Turnieranmeldung anmelden.'}\n\nDein Code lautet: ${code}\n\nGib ihn auf der Anmeldeseite ein. Er ist 15 Minuten gültig.\nWenn du das nicht warst, kannst du diese Mail ignorieren.${signature}`,
-  }),
   signedUp: (name, t, token) => ({
     subject: `Anmeldung bestätigt: ${t.name}`,
-    text: `Hallo ${name},\n\ndu bist angemeldet für:\n${t.name}${t.date ? '\n' + fmtDate(t.date) + (t.time ? ', ' + t.time + ' Uhr' : '') : ''}\n\nDein Abmelde-Code: ${token}\n\nAbmelden kannst du dich jederzeit auf der Anmeldeseite${link('/anmeldung') ? ':\n' + link('/anmeldung') : '.'}\nDort reicht ein Tipp, wenn du angemeldet bist, oder dieser Code.${signature}`,
+    text: `Hallo ${name},\n\ndu bist angemeldet für:\n${t.name}${t.date ? '\n' + fmtDate(t.date) + (t.time ? ', ' + t.time + ' Uhr' : '') : ''}\n\nDein Abmelde-Code: ${token}\n\nAbmelden kannst du dich jederzeit auf der Anmeldeseite${link('/anmeldung') ? ':\n' + link('/anmeldung') : '.'}\nAuf dem Gerät, mit dem du dich angemeldet hast, reicht ein Tipp, sonst gibst du dort diesen Code ein.\n\nDeine Telefonnummer und E-Mail-Adresse sieht nur die Turnierleitung. Eine Woche nach dem Turnier werden sie gelöscht.${signature}`,
   }),
   cancelled: (name, t) => ({
     subject: `Abmeldung: ${t.name}`,

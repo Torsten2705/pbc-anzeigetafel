@@ -61,7 +61,7 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
 /server               Turnierbetrieb (Node.js 22, einzige Abhängigkeit: ws)
   src/engine.js       Turnierlogik: Auslosung, K.-o., Doppel-K.-o. bis 8, Gruppen,
                       Tabellen, Freilose, Tischzuteilung, Aktionen vom Tablet
-  src/signups.js      Online-Anmeldung (Ausschreibungen, Abmelde-Code)
+  src/signups.js      Online-Anmeldung ohne Konto (Ausschreibungen, Abmelde-Code, Löschfrist)
   src/server.js       HTTP + WebSocket, Zustand in data/stand.json, PIN-Schutz
   public/             Seiten: index (Ergebnisse), leitung, tisch, overlay, anmeldung,
                       tafel/ (Kopie der Anzeigetafel), assets/ (CSS, client.js, Schriften, Logo)
@@ -102,7 +102,41 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
-## Stand 01.12.2026: Spielerkonten und Leitstand
+## Stand 02.12.2026: Livegang vorbereitet
+
+- **Server:** Nutzer mietet ihn auf eigenen Namen, im Impressum/Datenschutz steht der
+  Verein als Verantwortlicher. Hetzner CX23 war nicht bestellbar (CX/CAX 2026 teils
+  ausverkauft, Preise gestiegen) → kleinster x86-Typ (z. B. CPX02), Ubuntu 24.04,
+  Standort DE, Backups an. Ausweichlösung netcup.
+- **`server/setup-server.sh`:** ein Befehl als root auf frischem Ubuntu: Updates,
+  Docker, ufw (22/80/443), SSH nur mit Schlüssel, Repo nach `/opt/pbc-anzeigetafel`,
+  `data/` für Benutzer 1000, `.env` mit zufälliger PIN + `TABLE_KEY` und
+  `IP.sslip.io`, tägliche Sicherung `server/sicherung/` (14 Tage), Start.
+- **`/impressum`** (auch `/datenschutz`): Impressum + Datenschutzhinweis, Vereinsdaten
+  aus `.env` (`IMPRESSUM_*`, `|` = Zeilenumbruch), fehlende Angaben rot markiert.
+  Verlinkt auf Ergebnis- und Anmeldeseite. **Vereinsdaten trägt der Nutzer ein.**
+- Turnierleitung bekommt nach PIN-Login den `TABLE_KEY` und zeigt fertige Tablet-Links.
+- Offen: Server bestellen (Nutzer), dann Einrichtung per SSH, Impressum füllen,
+  später eigene Domain `turnier.pbc-gelnhausen.de` (A-Record durch den Verein).
+
+## Stand 02.12.2026: Anmeldung ohne Konto
+
+Die Spielerkonten (Registrierung mit Mail-Code) waren zu umständlich und hingen am
+Mailversand. **Entschieden:** Anmeldung ohne Konto.
+- Spieler tippt „Anmelden“, trägt **Vor- und Nachname, Verein (optional), Telefon oder
+  E-Mail (eins reicht)** ein und stimmt der Veröffentlichung von Name/Verein zu.
+- Sofort auf dem Bildschirm: **6-stelliger Abmelde-Code** (ohne 0/O/1/I/L). Das Gerät
+  merkt sich Angaben und Anmeldung (localStorage `pbc-ich`, `pbc-anmeldungen`):
+  nächste Anmeldung vorausgefüllt, Abmelden dort mit einem Tipp, auf anderem Gerät
+  mit dem Code. Namensvorschläge aus den Teilnehmerlisten.
+- Mail nur, wenn eine E-Mail angegeben ist und SMTP läuft (Bestätigung mit Code).
+- **Datensparsamkeit:** Telefon und E-Mail werden eine Woche nach dem Turnierdatum
+  gelöscht (`SU.purgeContacts`, beim Start und stündlich).
+- `server/src/accounts.js` und der Bereich „Spieler & Kontakte“ sind entfernt, alte
+  Konten (`state.players`) werden beim Start verworfen. Postausgang steht jetzt unter
+  „Anmeldungen“, Spalte „Weg“ zeigt online/nachgemeldet.
+
+## Stand 01.12.2026: Spielerkonten und Leitstand (Konten am 02.12. wieder entfernt)
 
 - **Spielerkonten** (`server/src/accounts.js`): Registrierung mit Name, E-Mail (Pflicht),
   Telefon und Verein (optional), Bestätigung per 6-stelligem Mail-Code, kein Passwort,

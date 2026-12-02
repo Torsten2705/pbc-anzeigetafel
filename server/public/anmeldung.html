@@ -19,9 +19,6 @@
 form,.panel{display:grid;gap:12px}
 .field{display:grid;gap:5px}
 .in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-weight:600;font-size:16px}
-.in.code{font:800 30px var(--f-display);letter-spacing:.3em;text-align:center;max-width:260px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:600px){.two{grid-template-columns:1fr}}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
 .consent input{width:20px;height:20px;margin-top:2px;flex:none}
 .list{columns:2 220px;column-gap:24px;margin:0;padding-left:1.4em}
@@ -30,13 +27,13 @@ form,.panel{display:grid;gap:12px}
 .list li.me{color:var(--live);font-weight:700}
 .ok{background:color-mix(in srgb,var(--live) 15%,var(--panel));border:1px solid var(--live);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .ok b{font-size:17px}
-.acct{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-.acct .who{font-weight:700;font-size:18px}
-.acct .who small{display:block;font-weight:500;font-size:14px;color:var(--muted)}
 .big{font:800 20px var(--f-display);text-transform:uppercase;padding:13px 20px}
 .mail{background:#fff;color:#14213d;border-radius:12px;padding:14px 16px;white-space:pre-line;font-size:14px;border-left:6px solid var(--warn)}
 .mail b{display:block;margin-bottom:4px}
 .hint{font-size:14px;color:var(--muted);margin:0}
+.code{font:800 26px var(--f-display);letter-spacing:.18em;background:rgba(0,0,0,.3);border-radius:8px;padding:2px 10px}
+.in.cin{font:800 22px var(--f-display);letter-spacing:.2em;text-transform:uppercase;max-width:200px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .linkbtn{background:none;border:0;color:#8cc4ff;text-decoration:underline;padding:0;font-weight:600}
 </style>
 </head>
@@ -48,106 +45,101 @@ form,.panel{display:grid;gap:12px}
   <a class="conn" href="/" style="color:inherit">Ergebnisse →</a>
 </header>
 <main class="page">
-  <section class="box" id="acct"></section>
+  <section class="box"><div class="h2" style="font-size:22px;margin-bottom:6px">So geht’s</div><p class="hint" style="font-size:15px">Beim Turnier auf „Anmelden“ tippen, Namen und Telefon oder E-Mail eintragen, fertig. Ein Konto brauchst du nicht. Dieses Gerät merkt sich deine Angaben und deine Anmeldung, zum Abmelden reicht hier ein Tipp. Auf einem anderen Gerät meldest du dich mit deinem Abmelde-Code ab.</p></section>
   <div id="events" style="display:grid;gap:20px"><p class="empty">Lade Ausschreibungen…</p></div>
 </main>
+<footer style="text-align:center;padding:0 16px 30px;font-size:14px"><a href="/impressum" style="color:inherit;opacity:.7">Impressum</a> · <a href="/impressum#datenschutz" style="color:inherit;opacity:.7">Datenschutz</a></footer>
 <script src="/assets/client.js"></script>
 <script>
 (function(){
-const $=s=>document.querySelector(s),acct=$('#acct'),events=$('#events');
-const A={token:PBC.store.get('session')||'',player:null,mine:[],mode:'register',step:'form',email:'',err:'',mail:null,draft:{},busy:false,notice:{}};
+const $=s=>document.querySelector(s),events=$('#events'),esc=PBC.esc;
+const J=(k,d)=>{try{return JSON.parse(PBC.store.get(k)||'')||d}catch(e){return d}};
+const mine=J('anmeldungen',{});            // sid -> {eid, code, name}
+let me=J('ich',{name:'',club:'',phone:'',email:''}); // Angaben für die nächste Anmeldung
+const UI={};                                 // sid -> {form, err, busy, sure, cancel, mail, done}
+const ui=sid=>UI[sid]||(UI[sid]={});
+const saveMine=()=>PBC.store.set('anmeldungen',JSON.stringify(mine));
 const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}):'';
-const esc=PBC.esc;
+const mailBox=m=>m?`<div class="mail"><b>Demo: Diese E-Mail würde an ${esc(m.to)} verschickt</b>Betreff: ${esc(m.subject)}\n\n${esc(m.text)}</div>`:'';
 
-function setSession(r){if(r.token){A.token=r.token;PBC.store.set('session',r.token)}A.player=r.player;A.mine=r.mine||[];A.step='form';A.err='';}
-async function call(msg){A.busy=true;A.err='';renderAcct();try{const r=await PBC.send(msg);if(r.demoMail)A.mail=r.demoMail;return r}catch(e){A.err=e.message;return null}finally{A.busy=false;renderAcct()}}
-
-function renderAcct(){
-  if(A.player){
-    acct.innerHTML=`<div class="acct"><div class="who">Angemeldet als ${esc(A.player.name)}<small>${esc(A.player.email)}${A.player.phone?' · '+esc(A.player.phone):''}${A.player.club?' · '+esc(A.player.club):''}</small></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-a="edit">Telefon/Verein ändern</button><button class="btn ghost small" data-a="logout">Auf diesem Gerät abmelden</button></div></div>
-      ${A.edit?`<form id="f-edit" style="margin-top:12px"><div class="two"><div class="field"><label class="lbl" for="e-phone">Telefon (optional)</label><input class="in" id="e-phone" name="phone" inputmode="tel" value="${esc(A.player.phone||'')}"></div><div class="field"><label class="lbl" for="e-club">Verein (optional)</label><input class="in" id="e-club" name="club" value="${esc(A.player.club||'')}"></div></div><div><button class="btn light" type="submit">Speichern</button></div></form>`:''}
-      ${A.err?`<div class="err">${esc(A.err)}</div>`:''}${mailBox()}`;
-    return;
-  }
-  const tabs=`<div class="tabs"><button data-mode="register" aria-pressed="${A.mode==='register'}">Neu hier? Registrieren</button><button data-mode="login" aria-pressed="${A.mode==='login'}">Ich habe schon ein Konto</button></div>`;
-  let body='';
-  if(A.step==='code'){
-    body=`<form id="f-code" class="panel"><p style="margin:0">Wir haben dir einen <b>6-stelligen Code</b> an <b>${esc(A.email)}</b> geschickt. Bitte hier eingeben.</p>
-      <input class="in code" id="c-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn light" type="submit" ${A.busy?'disabled':''}>Bestätigen</button><button class="linkbtn" type="button" data-a="resend">Code erneut senden</button><button class="linkbtn" type="button" data-a="back">Andere E-Mail-Adresse</button></div>
-      <p class="hint">Keine Mail bekommen? Bitte auch im Spam-Ordner nachsehen. Der Code ist 15 Minuten gültig.</p></form>`;
-  }else if(A.mode==='register'){
-    const d=A.draft;
-    body=`<form id="f-reg" class="panel"><p class="hint">Einmal registrieren, danach meldest du dich für jedes Turnier mit einem Tipp an. Ein Passwort brauchst du nicht.</p>
-      <div class="two"><div class="field"><label class="lbl" for="r-name">Vor- und Nachname</label><input class="in" id="r-name" name="name" autocomplete="name" required maxlength="40" value="${esc(d.name||'')}"></div>
-      <div class="field"><label class="lbl" for="r-club">Verein (optional)</label><input class="in" id="r-club" name="club" maxlength="60" value="${esc(d.club||'')}"></div></div>
-      <div class="two"><div class="field"><label class="lbl" for="r-email">E-Mail-Adresse</label><input class="in" id="r-email" name="email" type="email" autocomplete="email" required value="${esc(d.email||'')}"></div>
-      <div class="field"><label class="lbl" for="r-phone">Telefon (optional, für kurzfristige Änderungen)</label><input class="in" id="r-phone" name="phone" type="tel" autocomplete="tel" value="${esc(d.phone||'')}"></div></div>
-      <label class="consent"><input type="checkbox" id="r-consent" name="consent" required ${d.consent?'checked':''}> Ich bin einverstanden, dass mein Name in Teilnehmerlisten, Turnierbäumen und Ergebnissen öffentlich angezeigt wird. E-Mail-Adresse und Telefonnummer sieht nur die Turnierleitung, um mich bei Änderungen zu erreichen.</label>
-      <div><button class="btn light big" type="submit" ${A.busy?'disabled':''}>Registrieren</button></div></form>`;
-  }else{
-    body=`<form id="f-login" class="panel"><p class="hint">Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Code, mit dem du dich auf diesem Gerät anmeldest.</p>
-      <div class="field" style="max-width:420px"><label class="lbl" for="l-email">E-Mail-Adresse</label><input class="in" id="l-email" name="email" type="email" autocomplete="email" required value="${esc(A.email||'')}"></div>
-      <div><button class="btn light" type="submit" ${A.busy?'disabled':''}>Code anfordern</button></div></form>`;
-  }
-  acct.innerHTML=`<div class="h2" style="font-size:22px;margin-bottom:10px">Dein Spielerkonto</div>${A.step==='code'?'':tabs}<div style="margin-top:12px;display:grid;gap:12px">${body}${A.err?`<div class="err">${esc(A.err)}</div>`:''}${mailBox()}</div>`;
+function known(){ // Namen und Vereine aus Teilnehmerlisten und laufendem Turnier für Vorschläge
+  const s=PBC.state||{},k={};
+  (s.signups||[]).forEach(x=>x.entries.forEach(e=>{if(!k[e.name]||e.club)k[e.name]=e.club||''}));
+  ((s.current&&s.current.players)||[]).forEach(n=>{if(!(n in k))k[n]=''});
+  return k;
 }
-function mailBox(){return A.mail?`<div class="mail"><b>Demo: Diese E-Mail würde an ${esc(A.mail.to)} verschickt</b>Betreff: ${esc(A.mail.subject)}\n\n${esc(A.mail.text)}</div>`:''}
-
+function form(s,u){
+  const d=u.draft||(u.draft=Object.assign({consent:false},me));
+  return `<form class="panel" data-form="${s.id}">
+    <div class="two"><div class="field"><label class="lbl" for="n-${s.id}">Vor- und Nachname</label><input class="in" id="n-${s.id}" name="name" list="namen" autocomplete="name" required maxlength="40" value="${esc(d.name)}"></div>
+    <div class="field"><label class="lbl" for="c-${s.id}">Verein (optional)</label><input class="in" id="c-${s.id}" name="club" maxlength="60" value="${esc(d.club)}"></div></div>
+    <div class="two"><div class="field"><label class="lbl" for="p-${s.id}">Telefon / Handy</label><input class="in" id="p-${s.id}" name="phone" type="tel" autocomplete="tel" value="${esc(d.phone)}"></div>
+    <div class="field"><label class="lbl" for="e-${s.id}">E-Mail (optional, für die Bestätigung)</label><input class="in" id="e-${s.id}" name="email" type="email" autocomplete="email" value="${esc(d.email)}"></div></div>
+    <p class="hint">Telefon oder E-Mail reicht, damit die Turnierleitung dich bei Änderungen erreicht.</p>
+    <label class="consent"><input type="checkbox" name="consent" required ${d.consent?'checked':''}> Mein Name und Verein dürfen in Teilnehmerliste, Turnierbaum und Ergebnissen öffentlich erscheinen. Telefon und E-Mail sieht nur die Turnierleitung; sie werden eine Woche nach dem Turnier gelöscht. <a href="/impressum#datenschutz" target="_blank" style="color:#8cc4ff">Datenschutz</a></label>
+    <div class="row"><button class="btn light big" type="submit" ${u.busy?'disabled':''}>Verbindlich anmelden</button><button class="linkbtn" type="button" data-a="close" data-sid="${s.id}">Abbrechen</button></div></form>`;
+}
 function ev(s){
-  const n=A.notice[s.id]||{};const mine=A.mine.includes(s.id);
+  const u=ui(s.id),m=mine[s.id],entry=m&&s.entries.find(e=>e.id===m.eid);
+  if(m&&!entry&&Date.now()-(m.at||0)>15000){delete mine[s.id];saveMine()} // von der Turnierleitung entfernt
   let action='';
-  if(mine)action=`<div class="ok"><b>✓ Du bist angemeldet</b><button class="btn bad small" data-cancel="${s.id}">${n.sure?'Wirklich abmelden? Nochmal tippen':'Wieder abmelden'}</button></div>`;
-  else if(!s.accepting)action='';
-  else if(A.player)action=`<div><button class="btn light big" data-signup="${s.id}">Jetzt anmelden als ${esc(A.player.name)}</button></div>`;
-  else action=`<p class="hint">Zum Anmelden bitte oben registrieren oder mit deinem Konto anmelden.</p>`;
+  if(entry)action=`<div class="ok"><div><b>✓ ${esc(m.name)} ist angemeldet</b><div class="hint" style="margin-top:4px">Abmelde-Code <span class="code">${esc(m.code)}</span> · für ein anderes Gerät notieren oder abfotografieren</div></div><button class="btn bad small" data-a="cancel" data-sid="${s.id}">${u.sure?'Wirklich abmelden? Nochmal tippen':'Wieder abmelden'}</button></div>`;
+  else if(s.accepting)action=u.form?form(s,u):`<div class="row"><button class="btn light big" data-a="open" data-sid="${s.id}">Anmelden</button>${me.name?`<span class="hint">als ${esc(me.name)} oder jemand anderes</span>`:''}</div>`;
+  const others=s.entries.length&&!entry;
   return `<section class="box ev">
     <div class="h2">${esc(s.name)}</div>
     <div class="facts">${s.date?`<span>${fmt(s.date)}${s.time?' · '+esc(s.time)+' Uhr':''}</span>`:''}<span>${PBC.discName(s.disc)}</span><span>${PBC.modeName(s.mode)}</span>${s.fee?`<span>Startgeld ${esc(s.fee)}</span>`:''}
       ${s.deadline?`<span>Meldeschluss ${fmt(s.deadline)}</span>`:''}<span class="${s.accepting?'open':'closed'}">${s.accepting?'Anmeldung offen':'Anmeldung geschlossen'}</span></div>
     ${s.info?`<p class="info">${esc(s.info)}</p>`:''}
-    ${action}${n.err?`<div class="err">${esc(n.err)}</div>`:''}
+    ${action}${u.err?`<div class="err">${esc(u.err)}</div>`:''}${u.done?`<p class="hint" style="color:var(--live)">${esc(u.done)}</p>`:''}${mailBox(u.mail)}
     <div><div class="lbl" style="margin-bottom:6px">Angemeldet: ${s.entries.length}${s.max?' von '+s.max:''}</div>
-      ${s.entries.length?`<ol class="list">${s.entries.map(e=>`<li class="${A.player&&mine&&e.name===A.player.name?'me':''}">${esc(e.name)}${e.club?` <small>· ${esc(e.club)}</small>`:''}</li>`).join('')}</ol>`:'<p class="empty" style="padding:0">Noch niemand angemeldet.</p>'}</div>
+      ${s.entries.length?`<ol class="list">${s.entries.map(e=>`<li class="${entry&&e.id===entry.id?'me':''}">${esc(e.name)}${e.club?` <small>· ${esc(e.club)}</small>`:''}</li>`).join('')}</ol>`:'<p class="empty" style="padding:0">Noch niemand angemeldet.</p>'}</div>
+    ${others?(u.cancel?`<form class="row" data-codeform="${s.id}"><input class="in cin" name="code" placeholder="CODE" maxlength="8" autocomplete="off" autocapitalize="characters" required aria-label="Abmelde-Code"><button class="btn bad small" type="submit">Abmelden</button><button class="linkbtn" type="button" data-a="nocode" data-sid="${s.id}">Abbrechen</button></form>`:`<div><button class="linkbtn" data-a="code" data-sid="${s.id}">Auf einem anderen Gerät angemeldet? Mit Abmelde-Code abmelden</button></div>`):''}
   </section>`;
 }
-function renderEvents(){
+function render(){
   const s=PBC.state;if(!s)return;
+  if(events.contains(document.activeElement)&&document.activeElement.matches('input'))return; // nicht beim Tippen neu zeichnen
   const list=s.signups||[];
-  events.innerHTML=list.length?list.map(ev).join(''):'<section class="box"><div class="h2">Gerade keine Ausschreibung</div><p class="meta">Sobald ein Turnier ausgeschrieben ist, kannst du dich hier anmelden.</p></section>';
+  const k=known();
+  events.innerHTML=`<datalist id="namen">${Object.keys(k).sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+(list.length?list.map(ev).join(''):'<section class="box"><div class="h2">Gerade keine Ausschreibung</div><p class="meta">Sobald ein Turnier ausgeschrieben ist, kannst du dich hier anmelden.</p></section>');
 }
-const render=()=>{renderAcct();renderEvents()};
+const rerender=()=>{const a=document.activeElement;if(a&&a.blur&&events.contains(a))a.blur();render()};
 
-acct.addEventListener('input',e=>{const f=e.target.closest('#f-reg');if(f){A.draft[e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value}});
-acct.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,fd=new FormData(f);
-  if(f.id==='f-reg'){A.email=String(fd.get('email')||'').trim();const r=await call({t:'acctRegister',name:fd.get('name'),club:fd.get('club'),email:A.email,phone:fd.get('phone'),consent:!!fd.get('consent')});if(r){A.step='code';A.email=r.email;renderAcct()}}
-  if(f.id==='f-login'){A.email=String(fd.get('email')||'').trim();const r=await call({t:'acctLogin',email:A.email});if(r){A.step='code';A.email=r.email;renderAcct()}}
-  if(f.id==='f-code'){const r=await call({t:'acctVerify',email:A.email,code:fd.get('code')});if(r){setSession(r);A.mail=null;A.draft={};render()}}
-  if(f.id==='f-edit'){const r=await call({t:'acctUpdate',token:A.token,phone:fd.get('phone'),club:fd.get('club')});if(r){A.player=r.player;A.edit=false;render()}}
+events.addEventListener('input',e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;const u=ui(f.dataset.form);
+  u.draft[e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(e.target.name==='name'){const k=known();const c=f.querySelector('[name=club]');if(e.target.value in k&&k[e.target.value]&&!c.value){c.value=k[e.target.value];u.draft.club=c.value}}
 });
-acct.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.mode){A.mode=b.dataset.mode;A.err='';A.mail=null;renderAcct();return}
-  const a=b.dataset.a;
-  if(a==='back'){A.step='form';A.err='';A.mail=null;renderAcct()}
-  if(a==='resend'){await call({t:'acctLogin',email:A.email}).then(r=>r||call({t:'acctRegister',...A.draft,email:A.email}))}
-  if(a==='edit'){A.edit=!A.edit;renderAcct()}
-  if(a==='logout'){await call({t:'acctLogout',token:A.token});A.token='';A.player=null;A.mine=[];PBC.store.set('session','');A.step='form';A.mode='login';render()}
+events.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.dataset.form){const sid=f.dataset.form,u=ui(sid),d=u.draft;u.busy=true;u.err='';
+    try{const r=await PBC.send({t:'signup',sid,name:d.name,club:d.club,phone:d.phone,email:d.email,consent:!!d.consent});
+      mine[sid]={eid:r.eid,code:r.code,name:r.name,at:Date.now()};saveMine();
+      me={name:d.name.trim(),club:(d.club||'').trim(),phone:(d.phone||'').trim(),email:(d.email||'').trim()};PBC.store.set('ich',JSON.stringify(me));
+      Object.assign(u,{form:false,draft:null,mail:r.demoMail||null,done:''})}
+    catch(err){u.err=err.message}
+    u.busy=false;rerender();}
+  if(f.dataset.codeform){const sid=f.dataset.codeform,u=ui(sid);
+    try{const r=await PBC.send({t:'signupCancel',sid,code:f.code.value});Object.assign(u,{cancel:false,err:'',mail:r.demoMail||null,done:'Abmeldung erledigt.'})}
+    catch(err){u.err=err.message}
+    rerender();}
 });
 events.addEventListener('click',async e=>{
-  const s=e.target.closest('[data-signup]'),c=e.target.closest('[data-cancel]');
-  if(s){const sid=s.dataset.signup;s.disabled=true;try{const r=await PBC.send({t:'signup',sid,token:A.token});A.mine=r.mine;if(r.demoMail)A.mail=r.demoMail;A.notice[sid]={}}catch(err){A.notice[sid]={err:err.message}}render()}
-  if(c){const sid=c.dataset.cancel;const n=A.notice[sid]||{};if(!n.sure){A.notice[sid]={sure:true};renderEvents();return}
-    try{const r=await PBC.send({t:'signupCancel',sid,token:A.token});A.mine=r.mine||[];if(r.demoMail)A.mail=r.demoMail;A.notice[sid]={}}catch(err){A.notice[sid]={err:err.message}}render()}
+  const b=e.target.closest('button[data-a]');if(!b)return;const sid=b.dataset.sid,u=ui(sid),a=b.dataset.a;
+  if(a==='open'){Object.assign(u,{form:true,err:'',done:'',mail:null});rerender();const n=$('#n-'+sid);if(n&&!n.value)n.focus();return}
+  if(a==='close'){Object.assign(u,{form:false,err:'',draft:null});rerender();return}
+  if(a==='code'){Object.assign(u,{cancel:true,err:'',done:''});rerender();const i=events.querySelector(`[data-codeform="${sid}"] input`);if(i)i.focus();return}
+  if(a==='nocode'){Object.assign(u,{cancel:false,err:''});rerender();return}
+  if(a==='cancel'){if(!u.sure){u.sure=true;rerender();return}
+    const m=mine[sid];
+    try{const r=await PBC.send({t:'signupCancel',sid,eid:m.eid,code:m.code});delete mine[sid];saveMine();Object.assign(u,{sure:false,err:'',mail:r.demoMail||null,done:'Du bist abgemeldet.'})}
+    catch(err){u.sure=false;u.err=err.message}
+    rerender();}
 });
-async function restore(){if(!A.token){render();return}try{const r=await PBC.send({t:'acctMe',token:A.token});A.player=r.player;A.mine=r.mine}catch(e){A.token='';PBC.store.set('session','')}render()}
-let first=true;
-PBC.onConnection(on=>{if(on&&first){first=false;setTimeout(restore,0)}});
-PBC.onState(()=>{renderEvents()});
-PBC.connect();render();
-if(PBC.demo)setTimeout(()=>{if(first){first=false;restore()}},50);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!events.contains(document.activeElement))render()},0));
+PBC.onState(render);
+PBC.connect();
 })();
 </script>
 </body>

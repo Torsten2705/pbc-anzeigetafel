@@ -8,7 +8,6 @@ const crypto = require('node:crypto');
 const { WebSocketServer } = require('ws');
 const E = require('./engine');
 const SU = require('./signups');
-const AC = require('./accounts');
 const MAIL = require('./mailer');
 
 const PORT = +process.env.PORT || 3000;
@@ -26,10 +25,14 @@ const STATE_FILE = path.join(DATA_DIR, 'stand.json');
 let state = { current: null, archive: [], signups: [] };
 try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { /* erster Start */ }
 state.signups = state.signups || [];
-state.players = state.players || [];
+delete state.players; // frühere Spielerkonten (gibt es nicht mehr)
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 let saveTimer = null;
+// Kontaktdaten eine Woche nach dem Turnier löschen (beim Start und stündlich)
+const purge = () => { if (SU.purgeContacts(state.signups)) save(); };
+setTimeout(purge, 0); setInterval(purge, 3600000).unref();
+
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
@@ -48,7 +51,17 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
+
+// Impressum und Datenschutz: Vereinsdaten kommen aus der .env (nicht ins Repository)
+const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function impressum(html) {
+  const env = k => (process.env['IMPRESSUM_' + k] || '').trim();
+  const val = (k, def) => { const v = env(k) || def || ''; return v ? escHtml(v).replace(/\s*\|\s*/g, '\n') : '<span class="missing">noch nicht eingetragen</span>'; };
+  const map = { VEREIN: val('VEREIN', 'PBC Gelnhausen e.V.'), ANSCHRIFT: val('ANSCHRIFT'), VERTRETEN: val('VERTRETEN'), KONTAKT: val('KONTAKT'),
+    KONTAKT_KURZ: val('KONTAKT').replace(/\n/g, ', '), REGISTER: val('REGISTER'), HOSTER: val('HOSTER', 'Hetzner Online GmbH, Gunzenhausen') };
+  return html.replace(/\{\{(\w+)\}\}/g, (m, k) => map[k] ?? m);
+}
 
 function send(res, code, body, type = 'text/plain; charset=utf-8', extra = {}) {
   res.writeHead(code, Object.assign({ 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' }, extra));
@@ -73,6 +86,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, buf) => {
     if (err) return send(res, 404, 'Nicht gefunden');
     const ext = path.extname(file);
+    if (rel === 'impressum.html') buf = impressum(buf.toString('utf8'));
     const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
     send(res, 200, buf, TYPES[ext] || 'application/octet-stream', { 'Cache-Control': cache });
   });
@@ -103,62 +117,34 @@ function pinOk(ip, pin) {
 }
 
 function handle(msg, ip) {
-  if (msg.t === 'auth') { pinOk(ip, msg.pin); return { t: 'auth', ok: true }; }
+  if (msg.t === 'auth') { pinOk(ip, msg.pin); return { t: 'auth', ok: true, tableKey: TABLE_KEY }; }
 
-  // ---- Spielerkonten und Online-Anmeldung ----
+  // ---- Online-Anmeldung (ohne Konto) ----
   const limit = () => {
     const r = signupRate.get(ip) || { n: 0, since: Date.now() };
     if (Date.now() - r.since > 3600000) { r.n = 0; r.since = Date.now(); }
     if (++r.n > 30) throw new Error('Zu viele Versuche von diesem Gerät. Bitte später erneut versuchen.');
     signupRate.set(ip, r);
   };
-  const me = p => ({ player: AC.publicPlayer(p), mine: SU.playerStatus(state.signups, p) });
-  if (msg.t === 'acctRegister' || msg.t === 'acctLogin') {
-    limit();
-    const isNew = msg.t === 'acctRegister';
-    const r = isNew ? AC.register(state.players, msg) : AC.requestLogin(state.players, msg);
-    MAIL.send(Object.assign({ to: r.player.email }, MAIL.templates.code(r.player.name, r.code, isNew)));
-    save();
-    return { t: 'codeSent', email: r.player.email };
-  }
-  if (msg.t === 'acctVerify') {
-    limit();
-    const r = AC.verify(state.players, msg);
-    save();
-    return Object.assign({ t: 'session', token: r.token }, me(r.player));
-  }
-  if (msg.t === 'acctMe') {
-    const p = AC.bySession(state.players, msg.token);
-    if (!p) throw new Error('Bitte erneut anmelden.');
-    return Object.assign({ t: 'me' }, me(p));
-  }
-  if (msg.t === 'acctUpdate') { const p = AC.update(state.players, msg.token, msg); save(); return Object.assign({ t: 'me' }, me(p)); }
-  if (msg.t === 'acctLogout') { AC.logout(state.players, msg.token); save(); return { t: 'ok' }; }
   if (msg.t === 'signup') {
     limit();
-    const p = AC.bySession(state.players, msg.token);
-    if (!p) throw new Error('Bitte zuerst registrieren oder anmelden.');
-    const r = SU.register(state.signups, msg, p);
-    MAIL.send(Object.assign({ to: p.email }, MAIL.templates.signedUp(p.name, r.tournament, r.token)));
+    const r = SU.register(state.signups, msg);
+    if (r.entry.email) MAIL.send(Object.assign({ to: r.entry.email }, MAIL.templates.signedUp(r.entry.name, r.tournament, r.code)));
     broadcast();
-    return Object.assign({ t: 'signedUp', sid: r.sid, name: r.name }, me(p));
+    return { t: 'signedUp', sid: r.sid, eid: r.eid, code: r.code, name: r.entry.name };
   }
   if (msg.t === 'signupCancel') {
     limit();
-    const p = msg.token && !msg.eid ? AC.bySession(state.players, msg.token) : null;
-    if (msg.token && !msg.eid && !p) throw new Error('Bitte erneut anmelden.');
-    const r = SU.cancel(state.signups, msg, p);
+    const r = SU.cancel(state.signups, msg);
     if (r.entry.email) MAIL.send(Object.assign({ to: r.entry.email }, MAIL.templates.cancelled(r.entry.name, r.tournament)));
     broadcast();
-    return p ? Object.assign({ t: 'me' }, me(p)) : { t: 'ok' };
+    return { t: 'cancelled', sid: msg.sid, eid: r.entry.id };
   }
 
   if (msg.t === 'admin') {
     pinOk(ip, msg.pin);
     const a = msg.a;
     if (a === 'signupDetails') return { t: 'signups', list: SU.adminView(state.signups) };
-    if (a === 'players') return { t: 'players', list: AC.adminView(state.players) };
-    if (a === 'playerDelete') { AC.remove(state.players, msg.id); save(); return { t: 'players', list: AC.adminView(state.players) }; }
     if (a === 'outbox') return { t: 'outbox', list: MAIL.outbox, configured: MAIL.configured() };
     if (String(a).startsWith('signup')) {
       SU.adminAction(state.signups, msg);

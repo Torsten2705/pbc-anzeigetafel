@@ -1,5 +1,5 @@
 'use strict';
-// Online-Anmeldung: Ausschreibungen, Selbst-Anmeldung der Spieler, Abmeldung mit Code.
+// Online-Anmeldung: Ausschreibungen, Selbst-Anmeldung der Spieler ohne Konto, Abmeldung mit Code.
 // Kontaktdaten sieht nur die Turnierleitung; öffentlich erscheinen nur Name und Verein.
 const crypto = require('node:crypto');
 
@@ -21,7 +21,7 @@ function publicView(list) {
 
 function adminView(list) {
   return list.map(s => Object.assign(publicView([s])[0], {
-    entries: s.entries.map(e => ({ id: e.id, name: e.name, club: e.club, email: e.email || '', phone: e.phone || '', contact: e.contact || '', account: !!e.playerId, at: e.at })),
+    entries: s.entries.map(e => ({ id: e.id, name: e.name, club: e.club, email: e.email || '', phone: e.phone || '', online: !!e.online, at: e.at })),
   }));
 }
 
@@ -40,36 +40,52 @@ function create(list, cfg) {
   return s;
 }
 
-// Anmeldung eines registrierten Spielers (Konto aus accounts.js). Pro Konto nur eine Anmeldung je Ausschreibung.
-function register(list, msg, player) {
+// Selbst-Anmeldung ohne Konto: Name, Verein, Telefon oder E-Mail (eins reicht).
+// Der Spieler bekommt einen kurzen Abmelde-Code; das Gerät merkt sich die Anmeldung.
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // ohne 0/O, 1/I/L
+const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[crypto.randomInt(0, CODE_CHARS.length)]).join('');
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const normPhone = p => clean(p, 30).replace(/[^\d+ ()/-]/g, '');
+
+function register(list, msg) {
   const s = list.find(x => x.id === msg.sid);
   if (!s) throw new Error('Diese Ausschreibung gibt es nicht mehr.');
-  if (!player) throw new Error('Bitte zuerst registrieren oder anmelden.');
-  if (s.entries.some(e => e.playerId === player.id)) throw new Error('Du bist für dieses Turnier schon angemeldet.');
+  const name = clean(msg.name, 40), club = clean(msg.club, 60), email = clean(msg.email, 120).toLowerCase(), phone = normPhone(msg.phone);
+  if (name.length < 3 || !/\s/.test(name)) throw new Error('Bitte Vor- und Nachnamen eintragen.');
+  if (!email && phone.replace(/\D/g, '').length < 6) throw new Error('Bitte Telefonnummer oder E-Mail-Adresse eintragen, damit die Turnierleitung dich bei Änderungen erreicht.');
+  if (email && !validEmail(email)) throw new Error('Die E-Mail-Adresse sieht nicht richtig aus.');
+  if (!msg.consent) throw new Error('Bitte der Veröffentlichung deines Namens zustimmen.');
   if (!s.open) throw new Error('Die Anmeldung ist geschlossen.');
   if (s.deadline && today() > s.deadline) throw new Error('Der Meldeschluss ist vorbei.');
   if (s.max && s.entries.length >= s.max) throw new Error('Das Teilnehmerfeld ist voll.');
-  if (s.entries.some(e => e.name.toLowerCase() === player.name.toLowerCase())) throw new Error(`„${player.name}“ ist schon angemeldet.`);
-  const token = crypto.randomBytes(4).toString('hex').toUpperCase();
-  const e = { id: 'e' + crypto.randomBytes(5).toString('hex'), playerId: player.id, name: player.name, club: player.club || '',
-    email: player.email, phone: player.phone || '', tokenHash: hash(token), at: Date.now() };
+  if (s.entries.some(e => e.name.toLowerCase() === name.toLowerCase())) throw new Error(`„${name}“ ist schon angemeldet.`);
+  const code = newCode();
+  const e = { id: 'e' + crypto.randomBytes(5).toString('hex'), name, club, email, phone, tokenHash: hash(s.id + ':' + code), online: true, at: Date.now() };
   s.entries.push(e);
-  return { sid: s.id, eid: e.id, token, name: e.name, tournament: s };
+  return { sid: s.id, eid: e.id, code, entry: e, tournament: s };
 }
 
-// Abmelden: angemeldet über das eigene Konto, oder mit dem Abmelde-Code aus der E-Mail
-function cancel(list, msg, player) {
+// Abmelden mit dem Abmelde-Code (das Gerät schickt ihn automatisch mit, sonst eintippen)
+function cancel(list, msg) {
   const s = list.find(x => x.id === msg.sid);
   if (!s) throw new Error('Diese Ausschreibung gibt es nicht mehr.');
-  let e;
-  if (player) e = s.entries.find(x => x.playerId === player.id);
-  else {
-    e = s.entries.find(x => x.id === msg.eid);
-    if (e && hash(String(msg.token || '').toUpperCase().trim()) !== e.tokenHash) throw new Error('Der Abmelde-Code stimmt nicht.');
-  }
-  if (!e) throw new Error('Diese Anmeldung gibt es nicht mehr.');
+  const h = hash(s.id + ':' + normCode(msg.code));
+  const e = s.entries.find(x => x.tokenHash && x.tokenHash === h && (!msg.eid || x.id === msg.eid));
+  if (!e) throw new Error(msg.eid && s.entries.some(x => x.id === msg.eid) ? 'Der Abmelde-Code stimmt nicht.' : 'Zu diesem Abmelde-Code gibt es keine Anmeldung.');
   s.entries = s.entries.filter(x => x !== e);
   return { tournament: s, entry: e };
+}
+
+// Datensparsamkeit: eine Woche nach dem Turnier werden Telefon und E-Mail gelöscht.
+function purgeContacts(list, now = Date.now()) {
+  let n = 0;
+  for (const s of list) {
+    const day = s.date || (s.createdAt ? new Date(s.createdAt + 60 * 86400000).toISOString().slice(0, 10) : '');
+    if (!day || now < new Date(day + 'T00:00:00Z').getTime() + 8 * 86400000) continue;
+    for (const e of s.entries) if (e.email || e.phone) { e.email = ''; e.phone = ''; n++; }
+  }
+  return n;
 }
 
 function adminAction(list, a) {
@@ -83,7 +99,7 @@ function adminAction(list, a) {
       const name = clean(a.name, 40);
       if (!name) throw new Error('Bitte einen Namen eintragen.');
       if (s.entries.some(e => e.name.toLowerCase() === name.toLowerCase())) throw new Error(`„${name}“ ist schon angemeldet.`);
-      s.entries.push({ id: 'e' + crypto.randomBytes(5).toString('hex'), playerId: null, name, club: clean(a.club, 60), email: clean(a.email, 120), phone: clean(a.phone, 30), tokenHash: '', at: Date.now() });
+      s.entries.push({ id: 'e' + crypto.randomBytes(5).toString('hex'), name, club: clean(a.club, 60), email: clean(a.email, 120), phone: clean(a.phone, 30), tokenHash: '', at: Date.now() });
       break;
     }
     case 'signupDelete': list.splice(list.indexOf(s), 1); break;
@@ -91,8 +107,4 @@ function adminAction(list, a) {
   }
 }
 
-function playerStatus(list, player) {
-  return player ? list.filter(s => s.entries.some(e => e.playerId === player.id)).map(s => s.id) : [];
-}
-
-module.exports = { publicView, adminView, register, cancel, adminAction, isOpen, playerStatus };
+module.exports = { publicView, adminView, register, cancel, adminAction, isOpen, purgeContacts, normCode };
