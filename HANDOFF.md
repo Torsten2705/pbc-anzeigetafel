@@ -121,8 +121,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - **Live seit 02.12.2026:** https://5-222-78-197.sslip.io (Let's Encrypt, Firewall,
   2 GB Swap, tägliche Sicherung). PIN, Tischschlüssel und alle Links stehen in
   `Zugangsdaten_PBC.xlsx` (lokal beim Nutzer, per `.git/info/exclude` nie im Repo).
-- Offen: Impressumsdaten in `/opt/pbc-anzeigetafel/server/.env` (Nutzer liefert sie),
-  AV-Vertrag und 2FA bei Hetzner (Nutzer), Tablets einrichten, später eigene Domain
+- Impressum eingetragen (Anschrift Zum Warturm 5, vertreten durch den Vorstand,
+  Kontakt-Mail). Empfohlen: Namen der vertretungsberechtigten Vorstände und
+  VR-Nummer ergänzen (`IMPRESSUM_VERTRETEN`, `IMPRESSUM_REGISTER`).
+- Offen: AV-Vertrag und 2FA bei Hetzner (Nutzer), Tablets einrichten, später eigene Domain
   `turnier.pbc-gelnhausen.de` (A-Record durch den Verein).
 
 ## Stand 02.12.2026: Anmeldung ohne Konto
