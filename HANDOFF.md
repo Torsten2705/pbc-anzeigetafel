@@ -104,10 +104,12 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 
 ## Stand 02.12.2026: Livegang vorbereitet
 
-- **Server:** Nutzer mietet ihn auf eigenen Namen, im Impressum/Datenschutz steht der
-  Verein als Verantwortlicher. Hetzner CX23 war nicht bestellbar (CX/CAX 2026 teils
-  ausverkauft, Preise gestiegen) → kleinster x86-Typ (z. B. CPX02), Ubuntu 24.04,
-  Standort DE, Backups an. Ausweichlösung netcup.
+- **Server bestellt (02.12.2026):** Hetzner Cloud, Projekt „PBC Turnier“, Server
+  `pbc-turnier`, **CPX02** (1 vCPU, 1 GB, 20 GB, x86), **Helsinki**, Ubuntu 24.04,
+  Backups an, ca. 7,72 €/Monat, stundengenau ohne Laufzeit. Auf den Namen des
+  Nutzers; im Impressum/Datenschutz steht der Verein als Verantwortlicher.
+  CX23/CAX11 waren ausverkauft, in DE nur die teurere CPX-Reihe. IP: `5.222.78.197`.
+  SSH: `ssh -i ~/.ssh/id_ed25519_pbc root@5.222.78.197` (Schlüssel nur auf dem Mac des Nutzers).
 - **`server/setup-server.sh`:** ein Befehl als root auf frischem Ubuntu: Updates,
   Docker, ufw (22/80/443), SSH nur mit Schlüssel, Repo nach `/opt/pbc-anzeigetafel`,
   `data/` für Benutzer 1000, `.env` mit zufälliger PIN + `TABLE_KEY` und

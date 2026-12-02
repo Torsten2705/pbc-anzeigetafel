@@ -60,8 +60,7 @@ vom Tisch nehmen oder einen Tisch sperren (z. B. wenn ein Tablet ausfällt).
 ## Server einrichten (einmalig, ca. 15 Minuten)
 
 1. **Server mieten:** ein kleiner Linux-Server reicht (1 vCPU, 1–2 GB RAM),
-   z. B. Hetzner Cloud oder netcup, Standort Deutschland, **Ubuntu 24.04**, x86
-   (nicht Arm). Bei der Bestellung den **SSH-Schlüssel** einfügen und Backups
+   z. B. Hetzner Cloud oder netcup, Standort in der EU, **Ubuntu 24.04**. Bei der Bestellung den **SSH-Schlüssel** einfügen und Backups
    dazubuchen. AV-Vertrag im Kundenkonto abschließen.
 2. **Einrichten** (als root auf dem Server, z. B. `ssh root@IP`):
    ```

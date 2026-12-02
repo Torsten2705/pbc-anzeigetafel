@@ -18,6 +18,12 @@ apt-get upgrade -yq
 apt-get install -yq git ufw unattended-upgrades curl ca-certificates
 dpkg-reconfigure -f noninteractive unattended-upgrades
 
+echo "== Auslagerungsdatei (bei wenig Arbeitsspeicher)"
+if [ ! -f /swapfile ] && [ "$(free -m | awk '/Mem:/{print $2}')" -lt 3000 ]; then
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
 echo "== Docker"
 command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh
 
