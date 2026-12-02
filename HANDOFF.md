@@ -118,8 +118,12 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   aus `.env` (`IMPRESSUM_*`, `|` = Zeilenumbruch), fehlende Angaben rot markiert.
   Verlinkt auf Ergebnis- und Anmeldeseite. **Vereinsdaten trägt der Nutzer ein.**
 - Turnierleitung bekommt nach PIN-Login den `TABLE_KEY` und zeigt fertige Tablet-Links.
-- Offen: Server bestellen (Nutzer), dann Einrichtung per SSH, Impressum füllen,
-  später eigene Domain `turnier.pbc-gelnhausen.de` (A-Record durch den Verein).
+- **Live seit 02.12.2026:** https://5-222-78-197.sslip.io (Let's Encrypt, Firewall,
+  2 GB Swap, tägliche Sicherung). PIN, Tischschlüssel und alle Links stehen in
+  `Zugangsdaten_PBC.xlsx` (lokal beim Nutzer, per `.git/info/exclude` nie im Repo).
+- Offen: Impressumsdaten in `/opt/pbc-anzeigetafel/server/.env` (Nutzer liefert sie),
+  AV-Vertrag und 2FA bei Hetzner (Nutzer), Tablets einrichten, später eigene Domain
+  `turnier.pbc-gelnhausen.de` (A-Record durch den Verein).
 
 ## Stand 02.12.2026: Anmeldung ohne Konto
 
