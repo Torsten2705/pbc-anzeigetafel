@@ -10,6 +10,7 @@ Overlay für OBS.
 | Turnierleitung | `https://DOMAIN/leitung` | Turnierleitung (PIN) |
 | Tisch-Tablet | `https://DOMAIN/tisch?nr=1` … `?nr=6` | Tablet am jeweiligen Tisch |
 | OBS-Overlay | `https://DOMAIN/overlay?tisch=1` | OBS-Browserquelle 1920×1080 |
+| Livestreams | `https://DOMAIN/live` | alle, öffentlich: YouTube-Streams der Tische nebeneinander mit Spielstand, Tippen = groß |
 | Anzeigetafel | `https://DOMAIN/tafel/` | freies Spiel ohne Turnier |
 | Anmeldung | `https://DOMAIN/anmeldung` | Spieler melden sich zu Turnieren an (ohne Konto) |
 | Impressum/Datenschutz | `https://DOMAIN/impressum` | öffentlich, Angaben aus `.env` |
@@ -93,6 +94,18 @@ Tischschlüssel, falls `TABLE_KEY` gesetzt ist; diese Links nicht öffentlich te
 Tisch-Link einmal auf dem Tablet am Tisch öffnen und zum Home-Bildschirm
 hinzufügen (iPad: Teilen → „Zum Home-Bildschirm“, Android: ⋮ → „App
 installieren“). Das Tablet merkt sich seine Tischnummer.
+
+## Livestreams (YouTube)
+
+Pro Tisch mit Kamera läuft ein eigener Livestream (eine OBS-Instanz je Tisch,
+alle im selben YouTube-Kanal mit je einem eigenen Stream-Schlüssel). In der
+Turnierleitung unter „Tablets & OBS → YouTube-Livestreams“ für jeden Tisch den
+Link zum Stream eintragen (YouTube Studio → Teilen) und speichern. Die Seite
+`/live` zeigt dann alle eingetragenen Tische im Raster mit dem Spielstand aus
+dem Turnier; Tippen auf einen Tisch zeigt ihn groß (mit Ton). Auf der
+Ergebnisseite erscheint ein Hinweis „Streams ansehen“. YouTube wird erst nach
+Zustimmung geladen (Zwei-Klick-Lösung, steht so in der Datenschutzerklärung).
+In YouTube muss beim Stream „Einbetten zulassen“ an sein.
 
 ## Entwicklung
 

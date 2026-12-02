@@ -178,9 +178,26 @@ function devView(){
     ${Array.from({length:n},(_,i)=>row('Tisch '+(i+1),PBC.link(`/tisch?nr=${i+1}${keyHint}`))).join('')}</div>
     <div class="box links"><div class="h2" style="font-size:22px">OBS-Overlay</div><p class="meta" style="margin:0">In OBS eine „Browser“-Quelle anlegen, Breite 1920, Höhe 1080, und diesen Link eintragen. Der Hintergrund ist durchsichtig. Mit <code>&pos=oben</code> sitzt der Balken oben.</p>
     ${Array.from({length:n},(_,i)=>row('Overlay Tisch '+(i+1),PBC.link(`/overlay?tisch=${i+1}`))).join('')}</div>
+    ${streamsBox(n,row)}
     <div class="box links"><div class="h2" style="font-size:22px">Monitore im Vereinsheim</div><p class="meta" style="margin:0">Den Link einmal im Browser des Monitors (Streaming-Stick, Mini-PC oder Smart-TV) öffnen. Auf dem Monitor lässt sich dann auswählen, welchen Tisch er zeigt oder ob er die Turnierübersicht zeigt. Die Übersicht wechselt alle 20 Sekunden zwischen Tischen und Turnierbaum.</p>
     ${row('Monitor (Auswahl am Gerät)',PBC.link('/monitor'))}${Array.from({length:n},(_,i)=>row('Monitor Tisch '+(i+1),PBC.link(`/monitor?tisch=${i+1}`))).join('')}${row('Monitor Turnierübersicht',PBC.link('/monitor?ansicht=uebersicht'))}</div>
     <div class="box links"><div class="h2" style="font-size:22px">Für Zuschauer</div>${row('Ergebnisse live',PBC.link('/'))}${row('Anzeigetafel für freies Spiel',PBC.link('/tafel/'))}</div>`;
+}
+
+// YouTube-Livestreams je Tisch (Entwurf bleibt beim Neuzeichnen erhalten, bis gespeichert wird)
+let yt=null,ytMsg='';
+function streamsBox(n,row){
+  const cur=PBC.state.streams||{},val=nr=>yt?(yt[nr]??''):cur[nr]?'https://youtube.com/live/'+cur[nr]:'';
+  const cnt=Object.keys(cur).length;
+  return `<div class="box links"><div class="h2" style="font-size:22px">YouTube-Livestreams</div><p class="meta" style="margin:0">Für jeden Tisch mit Kamera den Link zum YouTube-Livestream eintragen (in YouTube Studio unter „Teilen“ kopieren, z. B. <code>https://youtube.com/live/…</code>). Tische ohne Link erscheinen nicht. Die Seite „Livestreams“ zeigt alle eingetragenen Tische nebeneinander mit dem Spielstand.</p>
+    ${Array.from({length:n},(_,i)=>`<label class="field"><span class="lbl">Tisch ${i+1}</span><input class="in" id="yt-${i+1}" data-yt="${i+1}" value="${PBC.esc(val(i+1))}" placeholder="kein Stream" inputmode="url" autocomplete="off"></label>`).join('')}
+    ${ytMsg?`<div class="${ytMsg.startsWith('✓')?'meta':'err'}">${PBC.esc(ytMsg)}</div>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light small" data-act="saveStreams">Streams speichern</button>${cnt?`<button class="btn ghost small" data-act="clearStreams">Alle entfernen</button>`:''}</div>
+    ${row('Livestreams für Zuschauer',PBC.link('/live'))}</div>`;
+}
+async function saveStreams(links){
+  try{await PBC.send({t:'admin',pin,a:'streams',links});yt=null;ytMsg='✓ Gespeichert. Die Seite „Livestreams“ zeigt jetzt '+Object.keys(PBC.state.streams||{}).length+' Tisch(e).'}catch(e){ytMsg=e.message}
+  render();
 }
 
 let su=null;const suf={name:'',date:'',time:'18:00',deadline:'',disc:'9',mode:'double',max:32,fee:'',info:''};
@@ -259,10 +276,12 @@ document.addEventListener('click',async e=>{
   if(a==='close'){modal.innerHTML='';render();return}
   if(a==='resultForm')return resultForm(b.dataset.id);
   if(a==='saveResult'){try{await PBC.send({t:'admin',pin,a:'result',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${PBC.esc(err.message)}</div>`}return}
+  if(a==='saveStreams'){const links={};document.querySelectorAll('[data-yt]').forEach(i=>{links[i.dataset.yt]=i.value});return saveStreams(links)}
+  if(a==='clearStreams'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich alle entfernen?';return}return saveStreams({})}
   if(a==='recall')return admin('recall',{id:b.dataset.id});
   if(a==='block')return admin('block',{table:b.dataset.table});
 });
-document.addEventListener('input',e=>{if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
+document.addEventListener('input',e=>{if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login(e.target.value.trim())});
 PBC.onState(()=>{if(view==='anmeldung'&&authed){loadSu();loadOb()}if(!modal.innerHTML)render()});
 PBC.connect();render();

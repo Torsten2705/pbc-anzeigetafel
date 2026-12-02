@@ -81,9 +81,19 @@ const client = () => new Promise(res => {
   assert.strictEqual(SU.purgeContacts(L, Date.parse('2026-03-08T12:00:00Z')), 0);
   assert.strictEqual(SU.purgeContacts(L, Date.parse('2026-03-09T01:00:00Z')), 1);
   assert.deepStrictEqual([L[0].entries[0].email, L[0].entries[0].phone], ['', '']);
+  // YouTube-Livestreams je Tisch: Links werden zu Video-IDs, falsche Links abgelehnt
+  const STR = require('../src/streams');
+  for (const u of ['dQw4w9WgXcQ', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3', 'youtu.be/dQw4w9WgXcQ?si=x', 'https://youtube.com/live/dQw4w9WgXcQ?feature=share', 'https://studio.youtube.com/video/dQw4w9WgXcQ/livestreaming', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'])
+    assert.strictEqual(STR.videoId(u), 'dQw4w9WgXcQ', u);
+  assert.throws(() => STR.videoId('https://evil.example/watch?v=dQw4w9WgXcQ'));
+  assert.strictEqual((await tab.send({ t: 'admin', pin: 'x', a: 'streams', links: { 1: 'dQw4w9WgXcQ' } })).t, 'err', 'nur mit PIN');
+  assert.match((await lead.send({ t: 'admin', pin: '4711', a: 'streams', links: { 1: 'kein link' } })).msg, /kein YouTube-Link/);
+  assert.strictEqual((await lead.send({ t: 'admin', pin: '4711', a: 'streams', links: { 1: 'youtu.be/dQw4w9WgXcQ', 2: '', 3: 'https://youtube.com/live/abcdefghijk', 99: 'dQw4w9WgXcQ' } })).t, 'ok');
+  await new Promise(r => setTimeout(r, 30));
+  assert.deepStrictEqual(tab.st.streams, { 1: 'dQw4w9WgXcQ', 3: 'abcdefghijk' });
   const http = await fetch('http://localhost:3911/api/stand').then(r => r.json());
   assert.strictEqual(http.current.champion, tab.st.current.champion);
-  for (const u of ['/', '/impressum', '/leitung', '/tisch', '/overlay', '/tafel/', '/assets/app.css', '/assets/fonts/barlow-latin-400-normal.woff2'])
+  for (const u of ['/', '/impressum', '/leitung', '/tisch', '/overlay', '/live', '/tafel/', '/assets/app.css', '/assets/fonts/barlow-latin-400-normal.woff2'])
     assert.strictEqual((await fetch('http://localhost:3911' + u)).status, 200, u);
   assert.strictEqual((await fetch('http://localhost:3911/../src/server.js')).status !== 200, true);
   await new Promise(r => setTimeout(r, 300));

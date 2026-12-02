@@ -49,7 +49,9 @@
     if(archived){main.innerHTML=`<a href="#" class="meta">← zurück zum aktuellen Turnier</a>`+tournament(archived,false);return}
     const openSu=(s.signups||[]).filter(x=>x.accepting);
     const suBox=openSu.length?`<section class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><div class="lbl">Anmeldung offen</div><div style="font-weight:700;font-size:18px">${openSu.map(x=>PBC.esc(x.name)).join(' · ')}</div></div><a class="btn light" href="/anmeldung">Jetzt anmelden</a></section>`:'';
-    main.innerHTML=suBox+(s.current?tournament(s.current,true):'<section class="box"><div class="h2">Gerade läuft kein Turnier</div><p class="meta">Sobald die Turnierleitung auslost, erscheinen hier Tische, Gruppen und der Turnierbaum live.</p></section>')+archive(s);
+    const nSt=Object.keys(s.streams||{}).length;
+    const liveBox=nSt?`<section class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><div class="lbl"><span class="dot live"></span> Livestream</div><div style="font-weight:700;font-size:18px">${nSt===1?'Ein Tisch':nSt+' Tische'} live auf YouTube</div></div><a class="btn light" href="/live">Streams ansehen</a></section>`:'';
+    main.innerHTML=liveBox+suBox+(s.current?tournament(s.current,true):'<section class="box"><div class="h2">Gerade läuft kein Turnier</div><p class="meta">Sobald die Turnierleitung auslost, erscheinen hier Tische, Gruppen und der Turnierbaum live.</p></section>')+archive(s);
   }
   async function route(){
     const id=location.hash.slice(1);archived=null;view=null;

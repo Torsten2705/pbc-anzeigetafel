@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#156eba">
+<title>PBC Gelnhausen · Livestreams</title>
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+/* Alle Tisch-Streams nebeneinander. Die iframes werden nur einmal angelegt und beim
+   Umschalten nur per CSS umgestellt, damit die Videos nicht neu laden. */
+.page{max-width:none;padding-top:14px;gap:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.grid{--w:min(100%,calc((100vh - 320px) * 16 / 9 + 14px));width:var(--w);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid.n1{--w:min(100%,calc((100vh - 260px) * 16 / 9));grid-template-columns:1fr}
+.grid.focus{--w:min(100%,calc((100vh - 260px) * 16 / 9 / .75));grid-template-columns:minmax(0,3fr) minmax(0,1fr);align-items:start}
+.grid.focus .cell{grid-column:2}
+.grid.focus .cell.big{grid-column:1;grid-row:1 / span 5}
+.grid.focus .cell:not(.big) .info .sub{display:none}
+.grid.focus .cell:not(.big) .info{padding:6px 10px}
+.grid.focus .cell:not(.big) .score{font-size:14px}
+.grid.focus .cell:not(.big) .score b{font-size:18px}
+@media (max-width:800px){.grid,.grid.focus{--w:100%;grid-template-columns:1fr}.grid.focus .cell,.grid.focus .cell.big{grid-column:1;grid-row:auto}.grid.focus .cell.big{order:-1}}
+@media (max-width:800px){.go{display:none}.info{grid-template-columns:auto minmax(0,1fr)}}
+.cell{background:var(--panel);border:2px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.cell.live{border-color:color-mix(in srgb,var(--live) 60%,transparent)}
+.cell.big{border-color:var(--c2)}
+.vid{position:relative;aspect-ratio:16/9;background:#000}
+.vid iframe,.vid .ph{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ph{display:grid;place-items:center;text-align:center;color:var(--muted);padding:12px;background:radial-gradient(circle at 50% 40%,var(--panel2),#02070f)}
+.ph img{width:64px;height:64px;object-fit:contain;opacity:.6}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 12px;cursor:pointer;border:0;background:transparent;text-align:left;width:100%}
+.info:hover{background:rgba(255,255,255,.04)}
+.tnr{font:800 20px/1 var(--f-display);text-transform:uppercase;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:8px;align-items:center;font-weight:600;font-size:16px;min-width:0}
+.score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score span:first-child{text-align:right}
+.score b{font:800 24px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.score i{font-style:normal;color:var(--muted)}
+.score .free{grid-column:1/-1;text-align:left!important;color:var(--muted);font-weight:500}
+.go{font:600 12px var(--f-body);color:var(--muted);white-space:nowrap}
+.info .sub{grid-column:1/-1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.consent{max-width:620px;margin:40px auto;display:grid;gap:14px}
+.consent label{display:flex;gap:10px;align-items:center;font-weight:600}
+.consent input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="/"><img src="/assets/logo.png" alt="PBC Gelnhausen"></a>
+  <h1>PBC Gelnhausen e.V.<small>Livestreams</small></h1>
+  <span class="sp"></span>
+  <span class="conn" id="conn"><i></i><span>verbinde…</span></span>
+</header>
+<main class="page" id="main"><p class="empty">Lade…</p></main>
+<footer style="text-align:center;padding:0 16px 30px;font-size:14px"><a href="/" style="color:inherit;opacity:.7">Ergebnisse</a> · <a href="/impressum" style="color:inherit;opacity:.7">Impressum</a> · <a href="/impressum#datenschutz" style="color:inherit;opacity:.7">Datenschutz</a></footer>
+
+<script src="/assets/client.js"></script>
+<script>
+(function(){
+const main=document.getElementById('main'),conn=document.getElementById('conn');
+PBC.onConnection(on=>{conn.classList.toggle('on',on);conn.lastChild.textContent=on?'live':'keine Verbindung'});
+let ok=PBC.store.get('yt-ok')==='1',focus=+(location.hash.match(/^#tisch(\d+)$/)||[])[1]||0,shownKey='';
+const embed=(id,mute)=>`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=${mute?1:0}&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+const streams=()=>Object.entries((PBC.state&&PBC.state.streams)||{}).map(([nr,id])=>({nr:+nr,id})).sort((a,b)=>a.nr-b.nr);
+
+function consentView(){
+  return `<section class="box consent"><div class="h2">Livestreams von YouTube</div>
+  <p class="meta" style="margin:0">Die Streams der Tische laufen über YouTube. Beim Anzeigen lädt dein Browser die Videos von Servern von Google (YouTube); dabei werden unter anderem deine IP-Adresse und Geräteinformationen an Google übertragen, auch in Länder außerhalb der EU. Wir nutzen den Modus „erweiterter Datenschutz“ (youtube-nocookie.com). Mehr dazu in der <a href="/impressum#datenschutz" style="color:inherit">Datenschutzerklärung</a>.</p>
+  <label><input type="checkbox" id="remember" checked> Auf diesem Gerät merken</label>
+  <div><button class="btn light" data-act="ok">Streams anzeigen</button></div></section>`;
+}
+
+// Spielstand unter dem Video (aus dem Turnierbetrieb)
+function info(nr){
+  const t=PBC.state.current,m=t&&PBC.atTable(t,nr);
+  let score,sub='';
+  if(m){
+    const showScore=m.status!=='called';
+    score=`<span>${PBC.esc(m.p[0])}</span><b>${showScore?m.score[0]:''}</b><i>${showScore?':':'–'}</i><b>${showScore?m.score[1]:''}</b><span>${PBC.esc(m.p[1])}</span>`;
+    sub=`${PBC.esc(t.name)} · ${PBC.esc(m.label)} · ${t.disc==='14.1'?'auf '+PBC.raceFor(t,m)+' Punkte':'Race to '+PBC.raceFor(t,m)}${m.status==='called'?' · gleich geht’s los':m.status==='confirm'?' · Ergebnis wird bestätigt':''}${t.disc==='14.1'&&PBC.stat141(m)?' · '+PBC.stat141(m):''}`;
+  } else score=`<span class="free">${t?'Gerade kein Turnierspiel':'Freies Spiel'}</span>`;
+  return {live:!!m&&m.status==='live',html:`<span class="tnr"><span class="dot ${m&&m.status==='live'?'live':''}"></span>Tisch ${nr}</span><span class="score">${score}</span><span class="go">${focus===nr?'Alle Tische':'Groß ansehen'}</span>${sub?`<span class="sub">${sub}</span>`:''}`};
+}
+
+function build(list){
+  shownKey=list.map(s=>s.nr+':'+s.id).join(',');
+  main.innerHTML=`<div class="bar"><div><div class="h2">Livestreams</div><div class="meta">Auf einen Tisch tippen, um ihn groß zu sehen. Ton über das Lautsprecher-Symbol im Video.</div></div><div class="tabs" id="pick"></div></div>
+  <div class="grid" id="grid">${list.map(s=>`<div class="cell" data-nr="${s.nr}"><div class="vid"><iframe src="${embed(s.id,true)}" title="Livestream Tisch ${s.nr}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><button class="info" data-nr="${s.nr}"></button></div>`).join('')}</div>`;
+}
+
+// Ton nur beim groß gezeigten Tisch (YouTube-Player-Befehle per postMessage)
+function sound(){
+  document.querySelectorAll('.cell iframe').forEach(f=>{
+    const nr=+f.closest('.cell').dataset.nr;
+    try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:nr===focus?'unMute':'mute',args:[]}),'*')}catch(e){}
+  });
+}
+
+function render(){
+  const s=PBC.state;if(!s)return;
+  if(!ok){shownKey='';main.innerHTML=consentView();return}
+  const list=streams();
+  if(!list.length){shownKey='';main.innerHTML=`<section class="box"><div class="h2">Gerade laufen keine Livestreams</div><p class="meta">Sobald an den Tischen gestreamt wird, erscheinen die Streams hier nebeneinander mit dem Spielstand. Die <a href="/" style="color:inherit">Ergebnisse</a> gibt es jederzeit live.</p></section>`;return}
+  const key=list.map(x=>x.nr+':'+x.id).join(',');
+  if(key!==shownKey)build(list);
+  if(focus&&!list.some(x=>x.nr===focus))focus=0;
+  const grid=document.getElementById('grid');
+  grid.className='grid'+(list.length===1?' n1':'')+(focus&&list.length>1?' focus':'');
+  for(const c of grid.children){
+    const nr=+c.dataset.nr,i=info(nr);
+    c.classList.toggle('big',nr===focus);c.classList.toggle('live',i.live);
+    const b=c.querySelector('.info');if(b.innerHTML!==i.html)b.innerHTML=i.html;
+  }
+  document.getElementById('pick').innerHTML=list.length>1?[[0,'Alle Tische'],...list.map(x=>[x.nr,'Tisch '+x.nr])].map(([n,l])=>`<button data-nr="${n}" aria-pressed="${focus===n}">${l}</button>`).join(''):'';
+}
+
+function setFocus(nr){
+  focus=focus===nr&&nr?0:nr;
+  history.replaceState(null,'',focus?'#tisch'+focus:location.pathname+location.search);
+  render();sound();
+  if(focus&&matchMedia('(max-width:800px)').matches)window.scrollTo({top:0,behavior:'smooth'});
+}
+
+main.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act="ok"]');
+  if(a){ok=true;if(document.getElementById('remember').checked)PBC.store.set('yt-ok','1');render();return}
+  const b=e.target.closest('[data-nr]');
+  if(b&&b.tagName==='BUTTON')setFocus(+b.dataset.nr);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&focus)setFocus(0)});
+// Neu geladene Player bekommen den Ton-Zustand, sobald sie bereit sind
+window.addEventListener('message',e=>{if(/youtube/.test(e.origin)&&String(e.data).includes('onReady'))sound()});
+document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME'){const f=e.target;f.contentWindow.postMessage(JSON.stringify({event:'listening'}),'*');setTimeout(sound,800)}},true);
+PBC.onState(render);
+PBC.connect();render();
+})();
+</script>
+</body>
+</html>

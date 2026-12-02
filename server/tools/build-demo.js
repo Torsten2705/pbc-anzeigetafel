@@ -13,6 +13,7 @@ fs.cpSync(path.join(SRV, 'public'), OUT, { recursive: true, filter: src => !src.
 const engine = fs.readFileSync(path.join(SRV, 'src', 'engine.js'), 'utf8');
 const signups = fs.readFileSync(path.join(SRV, 'src', 'signups.js'), 'utf8');
 const mailer = fs.readFileSync(path.join(SRV, 'src', 'mailer.js'), 'utf8');
+const streams = fs.readFileSync(path.join(SRV, 'src', 'streams.js'), 'utf8');
 
 const mock = `'use strict';
 // Demo-Server im Browser (automatisch erzeugt von server/tools/build-demo.js)
@@ -23,12 +24,13 @@ const load=(src)=>{const module={exports:{}};new Function('module','exports','re
 const E=load(${JSON.stringify(engine)});
 const SU=load(${JSON.stringify(signups)});
 const MAIL=load(${JSON.stringify(mailer)});
+const ST=load(${JSON.stringify(streams)});
 const KEY='pbc-demo-stand',PIN='1234';
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
 let state=read()||{current:null,archive:[],signups:[]};state.signups=state.signups||[];delete state.players;
 const ch='BroadcastChannel' in window?new BroadcastChannel('pbc-demo'):null;
 let listener=null;
-const pub=()=>({current:state.current,archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),tableKeyRequired:false});
+const pub=()=>({streams:state.streams||{},current:state.current,archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),tableKeyRequired:false});
 function emit(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(ch)ch.postMessage('neu');listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})}
 if(ch)ch.onmessage=()=>{state=read()||state;listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})};
 window.addEventListener('storage',e=>{if(e.key===KEY){state=read()||state;listener&&listener({t:'state',state:pub()})}});
@@ -41,6 +43,7 @@ function handle(m){
   if(m.t==='admin'){pin();const a=m.a;
     if(a==='signupDetails')return{t:'signups',list:SU.adminView(state.signups)};
     if(a==='outbox')return{t:'outbox',list:MAIL.outbox,configured:false};
+    if(a==='streams'){state.streams=ST.set(m.links);emit();return{t:'ok'}}
     if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}
     if(a==='create'){if(state.current&&state.current.stage!=='done'&&!m.force)throw new Error('Es läuft noch ein Turnier.');const t=E.create(m.cfg||{});if(state.current)state.archive.unshift(state.current);state.current=t}
     else if(a==='end'){if(state.current){state.archive.unshift(state.current);state.current=null}}
@@ -65,6 +68,7 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
   h = h.replace(/(href|src)="\/assets\//g, '$1="assets/')
     .replace(/href="\/tafel\/"/g, 'href="../"')
     .replace(/href="\/anmeldung"/g, 'href="anmeldung.html"')
+    .replace(/href="\/live"/g, 'href="live.html"')
     .replace(/href="\/impressum(#\w+)?"/g, 'href="impressum.html$1"')
     .replace(/\{\{(\w+)\}\}/g, (m, k) => k === 'VEREIN' ? 'PBC Gelnhausen e.V.' : k === 'HOSTER' ? 'Hetzner Online GmbH' : k === 'REGISTER_BLOCK' ? '' : '<span class="missing">in der Demo nicht eingetragen</span>')
     .replace(/href="\/"/g, 'href="index.html"')
@@ -77,6 +81,6 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
 }
 // Startseite der Demo verlinkt alle Bereiche
 let idx = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
-idx = idx.replace('<main class="page" id="main">', `<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="../entwuerfe/ligaspieltag.html">Ligaspieltag (Entwurf)</a></div></div></nav>\n<main class="page" id="main">`);
+idx = idx.replace('<main class="page" id="main">', `<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="live.html">Livestreams</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="../entwuerfe/ligaspieltag.html">Ligaspieltag (Entwurf)</a></div></div></nav>\n<main class="page" id="main">`);
 fs.writeFileSync(path.join(OUT, 'index.html'), idx);
 console.log('Demo gebaut in', OUT);

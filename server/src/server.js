@@ -9,6 +9,7 @@ const { WebSocketServer } = require('ws');
 const E = require('./engine');
 const SU = require('./signups');
 const MAIL = require('./mailer');
+const ST = require('./streams');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
@@ -25,6 +26,7 @@ const STATE_FILE = path.join(DATA_DIR, 'stand.json');
 let state = { current: null, archive: [], signups: [] };
 try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { /* erster Start */ }
 state.signups = state.signups || [];
+state.streams = state.streams || {};
 delete state.players; // frühere Spielerkonten (gibt es nicht mehr)
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -43,7 +45,7 @@ function save() {
 }
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
-const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), tableKeyRequired: !!TABLE_KEY });
+const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, tableKeyRequired: !!TABLE_KEY });
 
 // ---------- HTTP ----------
 const TYPES = {
@@ -51,7 +53,7 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
 
 // Impressum und Datenschutz: Vereinsdaten kommen aus der .env (nicht ins Repository)
 const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -150,6 +152,11 @@ function handle(msg, ip) {
       SU.adminAction(state.signups, msg);
       broadcast();
       return { t: 'signups', list: SU.adminView(state.signups) };
+    }
+    if (a === 'streams') {
+      state.streams = ST.set(msg.links);
+      broadcast();
+      return { t: 'ok' };
     }
     if (a === 'create') {
       if (state.current && state.current.stage !== 'done' && !msg.force) throw new Error('Es läuft noch ein Turnier. Erst beenden oder „Trotzdem neu starten“ wählen.');

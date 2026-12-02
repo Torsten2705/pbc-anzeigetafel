@@ -63,7 +63,8 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
                       Tabellen, Freilose, Tischzuteilung, Aktionen vom Tablet
   src/signups.js      Online-Anmeldung ohne Konto (Ausschreibungen, Abmelde-Code, Löschfrist)
   src/server.js       HTTP + WebSocket, Zustand in data/stand.json, PIN-Schutz
-  public/             Seiten: index (Ergebnisse), leitung, tisch, overlay, anmeldung,
+  src/streams.js      YouTube-Links je Tisch → Video-IDs
+  public/             Seiten: index (Ergebnisse), leitung, tisch, overlay, live, anmeldung,
                       tafel/ (Kopie der Anzeigetafel), assets/ (CSS, client.js, Schriften, Logo)
   test/               engine.test.js (435 Zufallsturniere), server.test.js (WebSocket-Ablauf)
   tools/build-demo.js baut /demo
@@ -101,6 +102,26 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
+
+## Stand 02.12.2026: Livestream-Seite
+
+- **Ziel:** 4 Tische mit Webcam per OBS auf YouTube streamen (eine OBS-Instanz je Tisch,
+  ein Vereinskanal mit 4 wiederverwendbaren Stream-Schlüsseln; Kanal wird noch eingerichtet).
+  Gestreamt wird vom Rechner im Vereinsheim (Ausstattung noch unbekannt).
+- **Seite `/live`** (`server/public/live.html`): alle Tische mit Stream im 2×2-Raster,
+  darunter Spielstand aus dem Turnier; Tippen zeigt einen Tisch groß, die anderen klein daneben.
+  Die iframes werden nur einmal angelegt und nur per CSS umgestellt (Videos laden nicht neu).
+  Ton nur beim großen Tisch (YouTube-Befehle per postMessage). Link teilbar als `/live#tisch3`.
+- **Links pro Tisch** trägt die Turnierleitung unter „Tablets & OBS → YouTube-Livestreams“ ein.
+  `src/streams.js` macht daraus Video-IDs (watch?v=, youtu.be, /live/, Studio-Link, nackte ID),
+  gespeichert in `stand.json` als `streams: { "1": "ID" }`, öffentlich im Zustand.
+- **Datenschutz:** YouTube (youtube-nocookie.com) erst nach Klick auf „Streams anzeigen“,
+  optional auf dem Gerät gemerkt. Datenschutzerklärung um YouTube und Videoaufnahmen ergänzt.
+  **Offen:** Aushang im Vereinsheim / Hinweis in der Ausschreibung, dass gefilmt wird.
+- **Offen:** Spielstand im Overlay/auf `/live` gibt es nur im Turnierbetrieb. Freies Spiel
+  (`/tafel/`) speichert nur auf dem Tablet. Falls auch freies Spiel gestreamt werden soll,
+  müsste die Tafel ihren Stand an den Server schicken. Außerdem geplant: OBS-Paket
+  (Szenen, Übergänge, Profile, Startskript für Windows) für den Vereinsrechner.
 
 ## Stand 02.12.2026: Livegang vorbereitet
 

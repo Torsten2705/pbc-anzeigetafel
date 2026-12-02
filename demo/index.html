@@ -16,7 +16,7 @@
   <span class="sp"></span>
   <span class="conn" id="conn"><i></i><span>verbinde…</span></span>
 </header>
-<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="../entwuerfe/ligaspieltag.html">Ligaspieltag (Entwurf)</a></div></div></nav>
+<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="live.html">Livestreams</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="../entwuerfe/ligaspieltag.html">Ligaspieltag (Entwurf)</a></div></div></nav>
 <main class="page" id="main"><p class="empty">Lade Turnierstand…</p></main>
 <footer style="text-align:center;padding:0 16px 30px;font-size:14px"><a href="impressum.html" style="color:inherit;opacity:.7">Impressum</a> · <a href="impressum.html#datenschutz" style="color:inherit;opacity:.7">Datenschutz</a></footer>
 
@@ -51,7 +51,9 @@
     if(archived){main.innerHTML=`<a href="#" class="meta">← zurück zum aktuellen Turnier</a>`+tournament(archived,false);return}
     const openSu=(s.signups||[]).filter(x=>x.accepting);
     const suBox=openSu.length?`<section class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><div class="lbl">Anmeldung offen</div><div style="font-weight:700;font-size:18px">${openSu.map(x=>PBC.esc(x.name)).join(' · ')}</div></div><a class="btn light" href="anmeldung.html">Jetzt anmelden</a></section>`:'';
-    main.innerHTML=suBox+(s.current?tournament(s.current,true):'<section class="box"><div class="h2">Gerade läuft kein Turnier</div><p class="meta">Sobald die Turnierleitung auslost, erscheinen hier Tische, Gruppen und der Turnierbaum live.</p></section>')+archive(s);
+    const nSt=Object.keys(s.streams||{}).length;
+    const liveBox=nSt?`<section class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><div class="lbl"><span class="dot live"></span> Livestream</div><div style="font-weight:700;font-size:18px">${nSt===1?'Ein Tisch':nSt+' Tische'} live auf YouTube</div></div><a class="btn light" href="live.html">Streams ansehen</a></section>`:'';
+    main.innerHTML=liveBox+suBox+(s.current?tournament(s.current,true):'<section class="box"><div class="h2">Gerade läuft kein Turnier</div><p class="meta">Sobald die Turnierleitung auslost, erscheinen hier Tische, Gruppen und der Turnierbaum live.</p></section>')+archive(s);
   }
   async function route(){
     const id=location.hash.slice(1);archived=null;view=null;
