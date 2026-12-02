@@ -69,7 +69,8 @@ chmod +x /etc/cron.daily/pbc-sicherung
 echo "== Starten"
 docker compose up -d --build
 
-. ./.env
+env_get() { grep -m1 "^$1=" .env | cut -d= -f2-; }
+DOMAIN=$(env_get DOMAIN); ADMIN_PIN=$(env_get ADMIN_PIN)
 echo
 echo "Fertig. In ca. einer Minute erreichbar (HTTPS-Zertifikat wird geholt):"
 echo "  Ergebnisse:      https://$DOMAIN/"
