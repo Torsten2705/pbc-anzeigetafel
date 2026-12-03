@@ -117,6 +117,21 @@ assert.throws(() => E.create({ mode: 'double', players: players(8) }), /mindeste
   // Jede Aufnahme für den 14.1-Spielbericht: [Serie +, Foulpunkte −, Summe]
   assert.deepStrictEqual(m.log, [[[0, 2, -2], [3, 0, 1], [0, 1, 0], [0, 1, -1], [0, 16, -17], [0, 0, -17]], [[13, 0, 13], [0, 0, 13], [0, 0, 13], [10, 0, 23]]]);
 }
+// 14.1: Der zweite Spieler (Gast) gewinnt das Ausstoßen und eröffnet
+{
+  const t = E.create({ mode: 'ko', disc: '14.1', race: 10, players: ['Heim', 'Gast'], tables: 1 }, rnd);
+  const m = Object.values(t.matches).find(x => x.status === 'called');
+  const go = (a, x = {}) => E.tableAction(t, { a, id: m.id, table: m.table, ...x });
+  go('lag', { k: 1 });
+  assert.strictEqual(m.breaker, 1); assert.strictEqual(m.st.active, 1); assert.ok(m.st.bp);
+  go('miss', { n: 11 }); // Gast: 4 Kugeln, Fehler
+  assert.deepStrictEqual(m.st.inn, [0, 1]); assert.strictEqual(m.st.active, 0);
+  go('miss', { n: 9 }); // Heim: 2 Kugeln
+  go('pot', { n: 3 }); // Gast: 6 → 10 erreicht
+  go('confirm', { k: 0 }); go('confirm', { k: 1 });
+  assert.deepStrictEqual(m.log, [[[2, 0, 2]], [[4, 0, 4], [6, 0, 10]]]);
+  assert.deepStrictEqual(m.inn, [1, 2]); assert.strictEqual(m.breaker, 1);
+}
 // zufällige 14.1-Turniere komplett über das Tablet
 function play141(t, r) {
   let guard = 0;

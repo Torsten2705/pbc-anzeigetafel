@@ -18,6 +18,7 @@ body{margin:0;font:10pt/1 Arial,Helvetica,sans-serif;color:#000}
 .v{position:absolute;display:flex;align-items:center;padding-top:.5mm;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b3a9a;font-weight:700}
 .v.l{justify-content:flex-start;padding-left:2mm}
 .nr{background:#fff;color:#000;font-size:9pt}
+.brk{justify-content:flex-end;padding-right:1.5mm;font-size:7.5pt;font-weight:400;font-style:italic}
 @media print{html{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet:last-child{break-after:auto}}
 @media screen and (max-width:820px){.sheet{zoom:.45}}
 </style>
@@ -45,7 +46,7 @@ function page(info,logs,pg,last){
     h+=box(54.9,49.8,45.9,6.3,info.ziel);
     h+=box(54.9,58.2,45.9,6.1,info.partie+(pg?` · Blatt ${pg+1}`:''),'','9pt');
     h+=box(155,58.2,46,6.1,info.tisch);
-    [0,1].forEach(k=>{const x=k?127.3:27.2;h+=box(x,66.3,73.6,6.1,info.name[k],'l');h+=box(x,72.6,73.6,5.9,info.verein[k],'l','9pt')});
+    [0,1].forEach(k=>{const x=k?127.3:27.2;h+=box(x,66.3,73.6,6.1,info.name[k],'l');if(info.brk===k)h+=box(x+52.6,66.3,20,6.1,'Anstoß','brk');h+=box(x,72.6,73.6,5.9,info.verein[k],'l','9pt')});
   }
   [0,1].forEach(k=>{
     for(let i=0;i<50;i++){
@@ -75,7 +76,7 @@ function build(t,m,liga){
     datum:fdate(liga?liga.date:(m.startedAt||m.finishedAt||t.created||Date.now())),
     ziel:(m.race!=null?m.race:PBC.raceFor(t,m))+' Punkte',
     partie:m.label||'',tisch:m.table?String(m.table):'',
-    name:[PBC.name(m.p[0])||'',PBC.name(m.p[1])||''],
+    name:[PBC.name(m.p[0])||'',PBC.name(m.p[1])||''],brk:m.breaker===0||m.breaker===1?m.breaker:null,
     verein:liga?[liga.home,liga.away]:['',''],
     sum:{kugeln:has?sc.map(String):['',''],aufn:inn?inn.map(String):['',''],schnitt:[schnitt(0),schnitt(1)],hs:hs?hs.map(String):['','']}
   };

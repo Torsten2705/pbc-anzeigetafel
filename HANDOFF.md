@@ -109,6 +109,12 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 03.12.2026: 14.1 – auch der Gast kann eröffnen
+
+- Wer das Ausstoßen gewinnt, eröffnet (Tablet: `lag` mit k=0/1, `m.breaker`); Aufnahmen werden je
+  Spieler gezählt, daher stimmt der Bogen unabhängig davon, wer beginnt. Eigener Test in
+  `test/engine.test.js` (Gast eröffnet). `/bogen141` markiert den Eröffnenden mit „Anstoß“ neben dem Namen.
+
 ## Stand 03.12.2026: Vereinsstatistik und 14.1-Training allein
 
 Wunsch des Nutzers: „Ich habe gegen Peter 12-mal gespielt und nur 3-mal gewonnen“ sehen und bei
