@@ -130,7 +130,32 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Der scratchpad ist flüchtig: Bau-Skripte notfalls aus diesen Hinweisen neu schreiben.
 - Offen wie gehabt: siehe „Offene Punkte“ unten (Impressum, Tablets einrichten, Probeturnier,
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
-  Regeln prüfen, 3-Spieler-Regel, Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
+  Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
+
+## Stand 03.12.2026 (spät): Regeln geprüft, Mannschaft zu dritt, Winnerbreak in der Liga
+- **Regel-Check** gegen die Originaltexte (WPA Rules of Play, gültig ab 21.10.2026; HPBV
+  Sport- und Turnierordnung 03.07.2026; HPBV Sportprogramm Pool 2026/27 vom 04.09.2026).
+  Die DBU-Seite ist aus der Claude-Umgebung nicht erreichbar; laut STO 1.7.4 gelten die
+  offiziellen DBU-Regeln, und die DBU übernimmt die WPA-Regeln. Ergebnis: Tafel und Tisch-App
+  stimmen (Wechselbreak als Standard 1.3; drei Fouls = Spiel verloren bei 9-/10-Ball 5.8/6.10,
+  nicht bei 8-Ball; 14.1: Foul −1, Break-Foul −2 mit Wahl des Gegners, 3. Foul −1−15 und neu
+  aufbauen, Break-Foul zählt nicht zu den drei Fouls 7.9–7.11; One Pocket/Bank Pool 12.9/13.10).
+- **Einziger Fund, behoben:** Ligaspieltage laufen jetzt mit **Winnerbreak** (`brk: 'winner'` in
+  `liga.js` `start()`), Sportprogramm 1.2 „… mit Winnerbreak“. Vorher Wechselbreak.
+- **Mannschaft zu dritt** (STO 2.2.3 (3), 2.2.8 (2)/(3), 2.2.13.1; Sportprogramm 1.3 f):
+  - In `/liga` bei der Aufstellung Kästchen „Heim/Gast · Team tritt zu dritt an“, oder später im
+    Spieltag Knopf „Heim nur zu dritt“/„Gast nur zu dritt“ (mit Sicherheitsabfrage), z. B. wenn
+    der 4. Spieler nicht kommt. Geht nicht, solange Partie 4 oder 8 gerade läuft.
+  - Dann werden die letzten Partien jedes Durchgangs (Partie 4 und 8) gestrichen und als
+    „spiellos gewonnen“ für die vollständige Mannschaft gewertet (eingetragen mit vollem Race,
+    z. B. 5:0 – **Auslegung, vom Nutzer noch zu bestätigen**).
+  - Beide zu dritt: je eine Partie für jede Seite (umgesetzt: Partie 4 → Heim, Partie 8 → Gast –
+    **ebenfalls Auslegung**).
+  - Oberliga: nicht erlaubt (Fehlermeldung; laut STO gilt dann „nicht angetreten“, 0:8).
+    Zwei Spieler: gilt als nicht angetreten (nicht eigens eingebaut).
+  - Spielbericht zeigt einen Vermerk über der Fußnote. Code: `setShort`, `applyShort`,
+    `isStruck` in `server/src/liga.js`, Tests in `server/test/liga.test.js`.
+- Handbuch (14 Seiten) hat den Punkt „Nur drei Spieler?“ im Liga-Teil.
 
 ## Stand 03.12.2026: Sudden Death
 - Modus `sudden` (ab 3 Spielern): jeder hat `t.lives` Leben (Standard 3, in der Turnierleitung 1–9), jede
@@ -401,8 +426,8 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
    Tablets einrichten, Probeturnier.
 2. **Logo in voller Auflösung** (PNG/SVG) vom Verein besorgen und
    `logo.png`, `icons/*`, `server/public/assets/*`, `server/public/tafel/*` ersetzen.
-3. **Regeln gegen Originaltexte prüfen** (WPA/DBU waren aus der Claude-Umgebung
-   nicht abrufbar): 14.1-Fouls, Wechselbreak-Standard, Tabellenreihenfolge in Gruppen.
+3. ~~Regeln gegen Originaltexte prüfen~~ **erledigt 03.12.2026** (WPA 21.10.2026, HPBV-STO,
+   Sportprogramm; siehe Abschnitt „Regeln geprüft, Mannschaft zu dritt“). Liga jetzt Winnerbreak.
 4. ~~14.1 im Turnierbetrieb~~ **erledigt 02.12.2026:** Turnier mit Disziplin „14.1 endlos“
    und Punkteziel (Leitung: 10–300 in 5er-Schritten). Das Tisch-Tablet zählt wie die
    Anzeigetafel (Kugeln, die jetzt noch auf dem Tisch liegen; 1 = Neuaufbau; Fehler, Foul −1,
@@ -481,7 +506,7 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
        Button in der Turnierleitung: „Spielbericht ansehen/drucken“. Leere Vorlage als PDF:
        `docs/Spielbericht-HPBV-Vorlage.pdf`. Pass-Nummern, Spiel-Nr. und Unterschriften von Hand.
        Feldlagen (mm) stehen oben im Skript der Seite (`KL`, `NR`, `LINES`, `SP`, `ST`).
-       Fußnote „… die letzten Partien zu streichen (Ausgenommen Oberliga)“ steht so auf dem Original. Regel für 3-Spieler-Mannschaften fehlt in der App
+       Fußnote „… die letzten Partien zu streichen (Ausgenommen Oberliga)“ steht so auf dem Original. Regel für 3-Spieler-Mannschaften ist seit 03.12.2026 eingebaut
        (Sport- u. Turnierordnung 2.2.3 (3)/2.2.8 (2), Sportprogramm 1 f: ab Bezirks- bis
        Verbandsliga mit 3 Spielern statthaft, letzte Partie Hin- und Rückrunde geht an den Gegner;
        Oberliga mind. 4).

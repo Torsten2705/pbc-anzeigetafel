@@ -15,6 +15,7 @@ const d = LG.start(L, f.fid || f.id);
 const ms = () => LG.list(d);
 assert.deepStrictEqual(ms().map(m => m.disc), ['14.1', '8', '9', '10', '14.1', '8', '10', '9']);
 assert.deepStrictEqual(ms().map(m => m.race), [50, 4, 5, 4, 50, 4, 4, 5]);
+assert.strictEqual(d.brk, 'winner', 'HPBV-Liga: Winnerbreak (Sportprogramm 1.2)');
 
 assert.throws(() => LG.lineup(L, f.id, 2, []), /erst aufgestellt, wenn der 1\./);
 const r1 = [
@@ -85,3 +86,54 @@ assert.ok(ms().some(m => m.breaker === 1 && m.winner === 0) && ms().some(m => m.
 const exp = ms().filter(m => m.disc !== '14.1').reduce((a, m) => [a[0] + m.score[0], a[1] + m.score[1]], [0, 0]);
 assert.deepStrictEqual(t.sp, exp);
 console.log('OK, Ligaspieltag komplett durchgespielt:', t.pkt.join(':'), 'Punkte,', t.sp.join(':'), 'Spiele');
+
+// --- Mannschaft zu dritt (STO HPBV 2.2.8, 2.2.13.1, Sportprogramm 1.3 f) ---
+{
+  const res = (dd, i, s0, s1) => LG.admin(state, { a: 'ligaResult', id: LG.list(dd)[i].id, s0, s1 });
+  const rows = n => [0, 1, 2, 3].map(i => ({ home: `H${n}${i}`, away: `G${n}${i}`, table: i + 1 }));
+  const finish = (dd, round) => LG.list(dd).filter(m => m.round === round && !m.forfeit).forEach(m => res(dd, m.idx, m.race, 0));
+  const fx = team => L.fixtures.find(x => x.team === team && !x.result && !L.days[x.id]);
+
+  // 1) Gast nur zu dritt (Landesliga): Partie 4 und 8 spiellos für Heim, auch ohne Namen/Tisch
+  const f1 = fx('g3'), d1 = LG.start(L, f1.id);
+  const r = rows(1); r[3] = { home: '', away: '', table: '' };
+  LG.lineup(L, f1.id, 1, r, [false, true]);
+  let m4 = LG.list(d1)[3], m8 = LG.list(d1)[7];
+  assert.ok(m4.forfeit && m8.forfeit && m4.status === 'done' && m8.status === 'done', 'beide letzten Partien gestrichen');
+  assert.strictEqual(m4.winner, 0); assert.strictEqual(m8.winner, 0);
+  assert.deepStrictEqual(m4.score, [m4.race, 0], 'spiellos gewonnen mit vollem Ziel');
+  finish(d1, 1); assert.strictEqual(d1.stage, 'lineup');
+  const r2 = rows(2); r2[3] = { home: '', away: '', table: '' };
+  LG.lineup(L, f1.id, 2, r2); finish(d1, 2);
+  assert.strictEqual(d1.stage, 'done');
+  assert.deepStrictEqual(LG.totals(d1).pkt, [8, 0]);
+  assert.strictEqual(f1.result, '8:0');
+
+  // 2) Beide zu dritt: je eine Partie für jede Mannschaft (Hinrunde Heim, Rückrunde Gast)
+  const f2 = fx('g4'), d2 = LG.start(L, f2.id);
+  LG.lineup(L, f2.id, 1, rows(3), [true, true]);
+  assert.strictEqual(LG.list(d2)[3].winner, 0); assert.strictEqual(LG.list(d2)[7].winner, 1);
+  finish(d2, 1); LG.lineup(L, f2.id, 2, rows(4)); finish(d2, 2);
+  assert.deepStrictEqual(LG.totals(d2).pkt, [7, 1]);
+
+  // 3) 4. Spieler kommt nicht (Karenzzeit): Partie 4 wartet noch, dann „Gast nur zu dritt“
+  const f3 = fx('g2'), d3 = LG.start(L, f3.id);
+  LG.lineup(L, f3.id, 1, [{ home: 'A', away: 'B', table: 1 }, { home: 'C', away: 'D', table: 2 }, { home: 'E', away: 'F', table: 3 }, { home: 'G', away: 'X', table: 1 }]);
+  LG.assign(d3, []);
+  assert.strictEqual(LG.list(d3)[3].status, 'ready');
+  LG.admin(state, { a: 'ligaShort', fid: f3.id, side: 1 });
+  assert.ok(LG.list(d3)[3].forfeit && LG.list(d3)[7].forfeit);
+  assert.strictEqual(LG.list(d3)[3].winner, 0);
+  assert.strictEqual(LG.list(d3)[3].p[1], '— (zu dritt)');
+  // Läuft die Partie schon, geht es nicht
+  const f3b = fx('g2'), d3b = LG.start(L, f3b.id);
+  LG.lineup(L, f3b.id, 1, rows(5)); LG.assign(d3b, []);
+  assert.throws(() => LG.admin(state, { a: 'ligaShort', fid: f3b.id, side: 0 }), /läuft gerade/);
+
+  // 4) Oberliga: zu dritt nicht erlaubt
+  const f4 = fx('g1'), d4 = LG.start(L, f4.id);
+  assert.throws(() => LG.lineup(L, f4.id, 1, rows(6), [true, false]), /Oberliga/);
+  assert.throws(() => LG.admin(state, { a: 'ligaShort', fid: f4.id, side: 1 }), /Oberliga/);
+  void d4;
+  console.log('OK, Mannschaft zu dritt: gestrichen/spiellos, beide zu dritt 1:1, 4. Spieler fehlt, Oberliga gesperrt');
+}

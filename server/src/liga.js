@@ -40,7 +40,8 @@ function start(L, fid) {
   const tm = team(L, f.team);
   const ziel = ZIEL[tm.klasse] || ZIEL.LL;
   const d = { id: 'L' + fid, kind: 'liga', fid, name: `${f.home} – ${f.away}`, liga: tm.liga, klasse: tm.klasse,
-    home: f.home, away: f.away, date: f.date, brk: 'alternate', tables: 6, stage: 'lineup', round: 1, matches: {}, startedAt: Date.now() };
+    home: f.home, away: f.away, date: f.date, brk: 'winner', // Sportprogramm Pool 1.2: Ligabetrieb mit Winnerbreak
+    tables: 6, stage: 'lineup', round: 1, matches: {}, startedAt: Date.now() };
   DISC.forEach((disc, i) => {
     const id = `${d.id}-p${i + 1}`;
     d.matches[id] = { id, idx: i, prio: i, round: i < 4 ? 1 : 2, disc, race: ziel[disc], label: `Partie ${i + 1} · ${discName(disc)}`,
@@ -53,18 +54,21 @@ function start(L, fid) {
 const list = d => Object.values(d.matches).sort((a, b) => a.idx - b.idx);
 
 // Aufstellung eines Durchgangs: rows = [{home, away, table}] für die 4 Partien
-function lineup(L, fid, round, rows) {
+function lineup(L, fid, round, rows, short) {
   const d = dayOf(L, fid);
   if (!d) throw new Error('Spieltag nicht gestartet.');
   round = +round === 2 ? 2 : 1;
   const ms = list(d);
   if (round === 2 && ms.slice(0, 4).some(m => m.status !== 'done')) throw new Error('Der 2. Durchgang wird erst aufgestellt, wenn der 1. fertig ist.');
   const part = ms.filter(m => m.round === round);
-  if (part.some(m => m.status !== 'open')) throw new Error(`Der ${round}. Durchgang ist schon aufgestellt.`);
+  if (part.some(m => m.status !== 'open' && !m.forfeit)) throw new Error(`Der ${round}. Durchgang ist schon aufgestellt.`);
   if (!Array.isArray(rows) || rows.length !== 4) throw new Error('Bitte alle 4 Partien aufstellen.');
+  // Mit drei Spielern angetreten (Heim/Gast): bleibt für den ganzen Spieltag bestehen
+  if (Array.isArray(short)) [0, 1].forEach(k => { if (short[k] && !(d.short || [])[k]) setShort(d, k, false); });
   const errs = [];
   rows.forEach((r, k) => {
     const m = part[k];
+    if (m.forfeit || isStruck(d, m)) return;
     const h = clean(r.home, 40), a = clean(r.away, 40), tb = +r.table;
     if (!h || !a) errs.push(`Partie ${m.idx + 1}: bitte beide Spieler eintragen.`);
     if (!(tb >= 1 && tb <= d.tables)) errs.push(`Partie ${m.idx + 1}: bitte einen Tisch 1–${d.tables} wählen.`);
@@ -73,6 +77,7 @@ function lineup(L, fid, round, rows) {
   const taken = ms.filter(m => m.round !== round && m.p[0]).flatMap(m => [[0, norm(m.p[0]), m.disc, m.idx], [1, norm(m.p[1]), m.disc, m.idx]]);
   rows.forEach((r, k) => {
     const m = part[k];
+    if (m.forfeit || isStruck(d, m)) return;
     [[0, r.home], [1, r.away]].forEach(([side, nm]) => {
       const n = norm(nm); if (!n) return;
       const clash = taken.find(x => x[0] === side && x[1] === n && x[2] === m.disc);
@@ -82,9 +87,42 @@ function lineup(L, fid, round, rows) {
   });
   if (errs.length) throw new Error(errs.join(' '));
   rows.forEach((r, k) => {
+    if (part[k].forfeit || isStruck(d, part[k])) return;
     Object.assign(part[k], { p: [clean(r.home, 40), clean(r.away, 40)], want: +r.table, status: 'ready' });
   });
+  applyShort(d);
   d.round = round; d.stage = 'running';
+  update(d);
+}
+
+// --- Mannschaft nur zu dritt (STO HPBV 2.2.8 (2)/(3), 2.2.13.1, Sportprogramm Pool 1.3 f) ---
+// Kreis- bis Verbandsliga: In Hin- und Rückrunde wird die jeweils letzte Partie gestrichen und für die
+// Mannschaft mit vier Spielern als spiellos gewonnen gewertet. Treten beide zu dritt an, bekommt jede
+// Mannschaft eine der beiden Partien (hier: Hinrunde Heim, Rückrunde Gast). Oberliga: nicht erlaubt.
+const LAST = [3, 7];
+const isStruck = (d, m) => LAST.includes(m.idx) && (d.short || []).some(Boolean);
+function forfeitWinner(d, m) {
+  const sh = d.short || [false, false];
+  if (sh[0] && sh[1]) return m.idx === 3 ? 0 : 1;
+  return sh[0] ? 1 : 0;
+}
+// Gestrichene Partien eintragen, solange sie noch nicht gespielt werden
+function applyShort(d) {
+  if (!(d.short || []).some(Boolean)) return;
+  for (const m of list(d)) {
+    if (!LAST.includes(m.idx) || E.ACTIVE.includes(m.status) || (m.status === 'done' && !m.forfeit)) continue;
+    const w = forfeitWinner(d, m), sc = [0, 0]; sc[w] = m.race;
+    Object.assign(m, { status: 'done', forfeit: true, winner: w, score: sc, table: null, want: null,
+      p: [d.short[0] ? '— (zu dritt)' : (m.p[0] || 'spiellos'), d.short[1] ? '— (zu dritt)' : (m.p[1] || 'spiellos')] });
+  }
+}
+function setShort(d, k, run = true) {
+  if (d.klasse === 'OL') throw new Error('In der Oberliga muss eine Mannschaft vollständig (mit vier Spielern) antreten. Sonst gilt die Begegnung als nicht angetreten (0:8).');
+  const live = list(d).find(m => LAST.includes(m.idx) && E.ACTIVE.includes(m.status));
+  if (live) throw new Error(`Partie ${live.idx + 1} läuft gerade. Erst vom Tisch nehmen.`);
+  d.short = d.short || [false, false];
+  d.short[k] = true;
+  if (run) { applyShort(d); update(d); }
 }
 
 // Partien auf ihre gewählten Tische setzen, sobald der Tisch frei ist (busy = Tische, die anderswo belegt sind)
@@ -159,7 +197,12 @@ function finishDay(L, d) {
 function admin(state, msg) {
   const L = state.liga, a = msg.a;
   if (a === 'ligaStart') start(L, msg.fid);
-  else if (a === 'ligaLineup') lineup(L, msg.fid, msg.round, msg.rows);
+  else if (a === 'ligaLineup') { const d = dayOf(L, msg.fid); lineup(L, msg.fid, msg.round, msg.rows, msg.short); if (d) finishDay(L, d); }
+  else if (a === 'ligaShort') { // Mannschaft tritt nur mit drei Spielern an (z. B. 4. Spieler nicht erschienen)
+    const d = dayOf(L, msg.fid);
+    if (!d) throw new Error('Spieltag nicht gestartet.');
+    setShort(d, +msg.side === 1 ? 1 : 0); finishDay(L, d);
+  }
   else if (a === 'ligaReset') {
     const d = L.days[msg.fid];
     if (d && Object.values(d.matches).some(m => E.ACTIVE.includes(m.status))) throw new Error('Es laufen noch Partien an den Tischen. Erst vom Tisch nehmen.');
@@ -198,4 +241,4 @@ function table(state, msg) {
   return true;
 }
 
-module.exports = { sync, admin, table, allowed, teamOf, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };
+module.exports = { setShort, applyShort, isStruck, sync, admin, table, allowed, teamOf, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };

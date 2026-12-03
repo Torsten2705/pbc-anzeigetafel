@@ -69,6 +69,10 @@ function sheet(d){
     h+=pair(181.2,189.5,213.6,String(tot.pkt[0]),String(tot.pkt[1]));
     h+=box(37,231.4,140,5,`Spiele (8-/9-/10-Ball) ${tot.sp[0]} : ${tot.sp[1]}`,'l','9.5pt');
   }
+  // Mannschaft zu dritt (STO 2.2.8): Hinweis in die zweite Bemerkungszeile
+  const sh=d.short||[];
+  if(sh[0]||sh[1]){const who=[0,1].filter(k=>sh[k]).map(k=>k?d.away:d.home).join(' und ');
+    h+=box(15,239.6,178,5,`${who} mit 3 Spielern angetreten: Partie 4 und 8 gestrichen, ${sh[0]&&sh[1]?'je 1 Punkt für Heim und Gast':'spiellos gewonnen für '+(sh[0]?d.away:d.home)}`,'l','9pt');}
   return h;
 }
 

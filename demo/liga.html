@@ -7,7 +7,7 @@
 <title>PBC Ligaspieltage</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=190bf3f2">
+<link rel="stylesheet" href="assets/app.css?v=2c753a14">
 <style>
 .page{max-width:1400px;display:grid;gap:18px}
 .in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600}
@@ -40,6 +40,10 @@ table.all td.r,table.all th.r{text-align:right}
 .who-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .today{display:grid;gap:12px;border:2px solid var(--live)}
 .today-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.short{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 12px;border:1px dashed var(--line,rgba(255,255,255,.25));border-radius:10px}
+.short label{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+.short input{width:20px;height:20px}
+.short .meta{flex-basis:100%}
 </style>
 </head>
 <body>
@@ -52,15 +56,15 @@ table.all td.r,table.all th.r{text-align:right}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=190bf3f2"></script>
-<script src="assets/client.js?v=190bf3f2"></script>
+<script src="assets/demo.js?v=2c753a14"></script>
+<script src="assets/client.js?v=2c753a14"></script>
 <script>
 (function(){
 // Ligaspieltage für die Spielführer: jede Mannschaft hat eine eigene PIN und sieht nur ihre Spieltage.
 // Mit der Admin-PIN (Turnierleitung) sieht man alle Mannschaften und verwaltet die Spielführer-PINs.
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),esc=PBC.esc;
 let pin=PBC.store.get('ligaPin')||'',who=null,msg='',lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null,pins=null,autoOpen=false;
-const lu={},lfx={team:'',date:'',away:''};
+const lu={},luShort={},lfx={team:'',date:'',away:''};
 const L=()=>PBC.state.liga||{teams:[],fixtures:[],days:{}};
 const admin=()=>who&&who.role==='admin';
 const myTeam=()=>who&&who.team;
@@ -151,23 +155,27 @@ function dayView(d){
     const occ=occupancy(d.fid),free=Array.from({length:d.tables},(_,k)=>k+1).filter(k=>!occ[k]);
     // Vorschlag: zuerst freie Tische
     const r=lu[key]=lu[key]||part.map((m,i)=>({home:'',away:'',table:String(free.length?free[i%free.length]:i+1)}));
+    const sh=luShort[key]=luShort[key]||[!!(d.short||[])[0],!!(d.short||[])[1]],anyShort=sh[0]||sh[1];
+    const shortBox=d.klasse==='OL'?'':`<div class="short"><span class="lbl" style="margin:0">Nur drei Spieler da?</span>${[0,1].map(k=>`<label><input type="checkbox" data-lshort="${key}|${k}" ${sh[k]?'checked':''} ${(d.short||[])[k]?'disabled':''}> ${k?'Gast':'Heim'} · ${esc(k?d.away:d.home)} tritt zu dritt an</label>`).join('')}<span class="meta">Dann wird in beiden Durchgängen die letzte Partie gestrichen und spiellos für die Mannschaft mit vier Spielern gewertet (STO 2.2.8). Sind beide zu dritt, bekommt jede Mannschaft eine der beiden Partien.</span></div>`;
     form=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Aufstellung ${needRound}. Durchgang</div>
       <p class="meta" style="margin:0">Spieler eintragen und für jede Partie einen Tisch wählen. <b>Links Heim (${esc(d.home)}), rechts Gast (${esc(d.away)}).</b> Haben zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist. Niemand darf am Spieltag dieselbe Disziplin zweimal spielen.${needRound===2?' Ihr dürft die Spieler neu verteilen.':''}</p>
-      ${occText(occ)}
+      ${occText(occ)}${shortBox}
       <datalist id="lnames">${ligaNames(d).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
       <div class="scroll"><table class="all"><thead><tr><th>Partie</th><th>Heim · ${esc(d.home)}</th><th>Gast · ${esc(d.away)}</th><th>Tisch</th></tr></thead><tbody>
-      ${part.map((m,i)=>`<tr><td><b>${esc(m.label)}</b><div class="meta">${zielTxt(m)}</div></td>
+      ${part.map((m,i)=>m.forfeit||(anyShort&&(m.idx===3||m.idx===7))?`<tr><td><b>${esc(m.label)}</b></td><td colspan="3" class="meta"><b>Gestrichen</b> – ${esc(shortText(d,m,sh))}</td></tr>`:`<tr><td><b>${esc(m.label)}</b><div class="meta">${zielTxt(m)}</div></td>
         <td><input class="in" id="lu-${i}-home" data-lu="${key}|${i}|home" list="lnames" value="${esc(r[i].home)}" placeholder="Heimspieler"></td>
         <td><input class="in" id="lu-${i}-away" data-lu="${key}|${i}|away" value="${esc(r[i].away)}" placeholder="Gastspieler"></td>
         <td><select class="in" id="lu-${i}-table" data-lu="${key}|${i}|table">${tOptions(d,occ,r[i].table)}</select></td></tr>`).join('')}
       </tbody></table></div><div style="display:flex;justify-content:flex-end"><button class="btn light" data-act="ligaLineup" data-fid="${d.fid}" data-round="${needRound}">Aufstellung übernehmen · Partien an die Tische</button></div></div>`;
   }
   const occAll=occupancy(d.fid);
+  const shortBtns=d.klasse==='OL'||d.stage==='done'?'':[0,1].filter(k=>!(d.short||[])[k]).map(k=>`<button class="btn ghost small" data-act="ligaShort" data-fid="${d.fid}" data-side="${k}">${k?'Gast':'Heim'} nur zu dritt</button>`).join(' ');
+  const shortNote=(d.short||[]).some(Boolean)?`<div class="meta" style="font-weight:700">${[0,1].filter(k=>d.short[k]).map(k=>esc(k?d.away:d.home)).join(' und ')} ${d.short[0]&&d.short[1]?'treten':'tritt'} zu dritt an: In beiden Durchgängen ist die letzte Partie gestrichen.</div>`:'';
   const rows=ms.map(m=>{const show=['live','confirm','done'].includes(m.status),on=PBC.ACTIVE.includes(m.status);
     const tb=m.status==='ready'?`<select class="in" style="width:auto;padding:4px 8px" data-ltable="${m.id}">${tOptions(d,occAll,m.want)}</select>`:m.table?'Tisch '+m.table:'';
     return `<tr><td><b>${esc(m.label)}</b><div class="meta">${zielTxt(m)}${m.disc==='14.1'&&show?' · '+esc(PBC.stat141(m)):''}</div></td>
       <td style="${m.status==='done'&&m.winner===0?'color:var(--live);font-weight:700':''}">${esc(m.p[0]||'–')}</td><td class="r"><b>${show?m.score[0]+' : '+m.score[1]:'–'}</b></td><td style="${m.status==='done'&&m.winner===1?'color:var(--live);font-weight:700':''}">${esc(m.p[1]||'–')}</td>
-      <td><span class="pill ${m.status}">${st[m.status]}</span></td><td>${tb}</td>
+      <td><span class="pill ${m.status}">${m.forfeit?'gestrichen':st[m.status]}</span></td><td>${tb}</td>
       <td class="r" style="white-space:nowrap">${m.status!=='open'&&m.status!=='done'?`<button class="btn ghost small" data-act="ligaResultForm" data-id="${m.id}">Ergebnis</button>`:''}${on?` <button class="btn ghost small" data-act="ligaRecall" data-id="${m.id}">Vom Tisch</button>`:''}${bogenBtn(d,m)}</td></tr>`}).join('');
   const done=d.stage==='done';
   return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${esc(d.home)} – ${esc(d.away)}</div><div class="meta">${esc(d.liga)} · ${fdate(d.date)}</div></div>
@@ -178,8 +186,12 @@ function dayView(d){
       <div class="kpi"><span>Partien beendet</span><b>${t.done} / 8</b><div class="bar"><i style="width:${t.done/8*100}%"></i></div></div><div class="kpi"><span>An den Tischen</span><b>${ms.filter(m=>PBC.ACTIVE.includes(m.status)).length}</b></div></div>
     ${form}
     <div class="box" style="display:grid;gap:10px"><div class="lbl">Partien</div><div class="scroll"><table class="all"><thead><tr><th>Partie</th><th>Heim · ${esc(d.home)}</th><th class="r">Stand</th><th>Gast · ${esc(d.away)}</th><th>Status</th><th>Tisch</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${shortNote}${shortBtns?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="meta">4. Spieler nicht erschienen?</span>${shortBtns}</div>`:''}
     <p class="meta" style="margin:0">Die Partien laufen an den Tisch-Tablets: Ausstoßen, zählen, beide bestätigen. Wertung: 1 Punkt je Partie; Spiele zählen nur aus 8-, 9- und 10-Ball.</p></div>`;
 }
+// Text für eine gestrichene Partie (Mannschaft zu dritt)
+function shortText(d,m,sh){const both=sh[0]&&sh[1],w=both?(m.idx===3?0:1):(sh[0]?1:0);
+  return `${both?'beide Mannschaften zu dritt, Punkt an ':'spiellos gewonnen für '}${w?'Gast':'Heim'} (${w?d.away:d.home})`}
 function resultForm(id){
   const d=Object.values(L().days||{}).find(x=>x.matches[id]),m=d&&d.matches[id];if(!m)return;
   modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Ergebnis eintragen</div><div class="meta">${esc(m.label)}${m.table?' · Tisch '+m.table:''} · ${zielTxt(m)}</div>
@@ -226,7 +238,8 @@ document.addEventListener('click',async e=>{
   if(a==='ligaBack'){lSel=null;msg='';render();return}
   if(a==='ligaPrint')return window.open(PBC.link('/spielbericht?fid='+encodeURIComponent(lSel)),'_blank');
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)),'_blank');
-  if(a==='ligaLineup'){const key=b.dataset.fid+'-'+b.dataset.round;if(await act('ligaLineup',{fid:b.dataset.fid,round:+b.dataset.round,rows:lu[key]})){delete lu[key];render()}return}
+  if(a==='ligaLineup'){const key=b.dataset.fid+'-'+b.dataset.round;if(await act('ligaLineup',{fid:b.dataset.fid,round:+b.dataset.round,rows:lu[key],short:luShort[key]})){delete lu[key];delete luShort[key];render()}return}
+  if(a==='ligaShort'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Letzte Partie beider Durchgänge wird gestrichen';b.classList.add('bad');return}return act('ligaShort',{fid:b.dataset.fid,side:+b.dataset.side})}
   if(a==='ligaReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Alle Ergebnisse dieses Spieltags gehen verloren';return}if(await act('ligaReset',{fid:b.dataset.fid})){lSel=null;render()}return}
   if(a==='ligaFixture'){if(await act('ligaFixture',{team:admin()?lfx.team:myTeam(),date:lfx.date,away:lfx.away})){lfx.away='';lfx.date='';render()}return}
   if(a==='ligaResultForm')return resultForm(b.dataset.id);
@@ -239,7 +252,7 @@ document.addEventListener('click',async e=>{
   if(a==='close'){modal.innerHTML='';render();return}
 });
 document.addEventListener('input',e=>{if(e.target.dataset.lu){const[k,i,f]=e.target.dataset.lu.split('|');lu[k][+i][f]=e.target.value;return}if(e.target.dataset.lfx){lfx[e.target.dataset.lfx]=e.target.value}});
-document.addEventListener('change',e=>{if(e.target.dataset.ltable)act('ligaTable',{id:e.target.dataset.ltable,table:+e.target.value})});
+document.addEventListener('change',e=>{if(e.target.dataset.lshort){const[k,i]=e.target.dataset.lshort.split('|');luShort[k][+i]=e.target.checked;render();return}if(e.target.dataset.ltable)act('ligaTable',{id:e.target.dataset.ltable,table:+e.target.value})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login(e.target.value.trim())});
 PBC.onState(()=>{if(!modal.innerHTML)render()});
 PBC.connect();render();
