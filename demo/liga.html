@@ -114,6 +114,20 @@ function pinsView(){
     </tbody></table></div></div>`;
 }
 
+// Welche Tische gerade belegt sind: Turnier und alle laufenden Spieltage (auch anderer Mannschaften).
+// „vorgemerkt“ = eine wartende Partie eines anderen Spieltags will diesen Tisch.
+const shortName=s=>String(s||'').replace('PBC Gelnhausen ','Gelnhausen ');
+function occupancy(ownFid){
+  const occ={},add=(nr,who,wait)=>{if(nr)(occ[nr]=occ[nr]||[]).push({who,wait})};
+  const cur=PBC.state.current;
+  if(cur&&cur.stage!=='done')Object.values(cur.matches||{}).forEach(m=>{if(PBC.ACTIVE.includes(m.status))add(m.table,'Turnier')});
+  Object.values(L().days||{}).filter(x=>x.stage!=='done').forEach(x=>{const own=x.fid===ownFid,nm=own?'eigene Partie':shortName(tn(teamOfDay(x)).name||x.home);
+    lms(x).forEach(m=>{if(PBC.ACTIVE.includes(m.status))add(m.table,nm);else if(m.status==='ready'&&!own)add(m.want,nm,true)})});
+  return occ;
+}
+const tLabel=(occ,k)=>{const o=occ[k];if(!o)return `Tisch ${k} · frei`;const a=o.find(x=>!x.wait);return a?`Tisch ${k} · belegt (${a.who})`:`Tisch ${k} · vorgemerkt (${o[0].who})`};
+const tOptions=(d,occ,sel)=>Array.from({length:d.tables},(_,k)=>`<option value="${k+1}" ${+sel===k+1?'selected':''}>${esc(tLabel(occ,k+1))}</option>`).join('');
+function occText(occ){const busy=Object.keys(occ).sort((a,b)=>a-b).map(k=>tLabel(occ,+k));return busy.length?`<div class="meta" style="color:var(--warn)">Gerade nicht frei: ${esc(busy.join(' · '))}. Wählt ihr einen belegten Tisch, wartet die Partie, bis er frei ist.</div>`:'<div class="meta" style="color:var(--live)">Alle Tische sind gerade frei.</div>'}
 function ligaNames(d){const n=new Set(),team=teamOfDay(d);Object.values(L().days||{}).forEach(x=>{if(teamOfDay(x)===team)lms(x).forEach(m=>{if(m.p[0])n.add(m.p[0])})});return[...n].sort()}
 const bogenBtn=(d,m)=>m.disc==='14.1'&&['live','confirm','done'].includes(m.status)?` <button class="btn ghost small" data-act="bogen141" data-id="${m.id}">14.1-Bogen</button>`:'';
 function dayView(d){
@@ -122,19 +136,23 @@ function dayView(d){
   let form='';
   if(needRound){
     const part=ms.filter(m=>m.round===needRound),key=d.fid+'-'+needRound;
-    const r=lu[key]=lu[key]||part.map((m,i)=>({home:'',away:'',table:String(i+1)}));
+    const occ=occupancy(d.fid),free=Array.from({length:d.tables},(_,k)=>k+1).filter(k=>!occ[k]);
+    // Vorschlag: zuerst freie Tische
+    const r=lu[key]=lu[key]||part.map((m,i)=>({home:'',away:'',table:String(free.length?free[i%free.length]:i+1)}));
     form=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Aufstellung ${needRound}. Durchgang</div>
       <p class="meta" style="margin:0">Spieler eintragen und für jede Partie einen Tisch wählen. <b>Links Heim (${esc(d.home)}), rechts Gast (${esc(d.away)}).</b> Haben zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist. Niemand darf am Spieltag dieselbe Disziplin zweimal spielen.${needRound===2?' Ihr dürft die Spieler neu verteilen.':''}</p>
+      ${occText(occ)}
       <datalist id="lnames">${ligaNames(d).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
       <div class="scroll"><table class="all"><thead><tr><th>Partie</th><th>Heim · ${esc(d.home)}</th><th>Gast · ${esc(d.away)}</th><th>Tisch</th></tr></thead><tbody>
       ${part.map((m,i)=>`<tr><td><b>${esc(m.label)}</b><div class="meta">${zielTxt(m)}</div></td>
         <td><input class="in" id="lu-${i}-home" data-lu="${key}|${i}|home" list="lnames" value="${esc(r[i].home)}" placeholder="Heimspieler"></td>
         <td><input class="in" id="lu-${i}-away" data-lu="${key}|${i}|away" value="${esc(r[i].away)}" placeholder="Gastspieler"></td>
-        <td><select class="in" id="lu-${i}-table" data-lu="${key}|${i}|table">${Array.from({length:d.tables},(_,k)=>`<option ${+r[i].table===k+1?'selected':''}>${k+1}</option>`).join('')}</select></td></tr>`).join('')}
+        <td><select class="in" id="lu-${i}-table" data-lu="${key}|${i}|table">${tOptions(d,occ,r[i].table)}</select></td></tr>`).join('')}
       </tbody></table></div><div style="display:flex;justify-content:flex-end"><button class="btn light" data-act="ligaLineup" data-fid="${d.fid}" data-round="${needRound}">Aufstellung übernehmen · Partien an die Tische</button></div></div>`;
   }
+  const occAll=occupancy(d.fid);
   const rows=ms.map(m=>{const show=['live','confirm','done'].includes(m.status),on=PBC.ACTIVE.includes(m.status);
-    const tb=m.status==='ready'?`<select class="in" style="width:auto;padding:4px 8px" data-ltable="${m.id}">${Array.from({length:d.tables},(_,k)=>`<option ${m.want===k+1?'selected':''}>${k+1}</option>`).join('')}</select>`:m.table?'Tisch '+m.table:'';
+    const tb=m.status==='ready'?`<select class="in" style="width:auto;padding:4px 8px" data-ltable="${m.id}">${tOptions(d,occAll,m.want)}</select>`:m.table?'Tisch '+m.table:'';
     return `<tr><td><b>${esc(m.label)}</b><div class="meta">${zielTxt(m)}${m.disc==='14.1'&&show?' · '+esc(PBC.stat141(m)):''}</div></td>
       <td style="${m.status==='done'&&m.winner===0?'color:var(--live);font-weight:700':''}">${esc(m.p[0]||'–')}</td><td class="r"><b>${show?m.score[0]+' : '+m.score[1]:'–'}</b></td><td style="${m.status==='done'&&m.winner===1?'color:var(--live);font-weight:700':''}">${esc(m.p[1]||'–')}</td>
       <td><span class="pill ${m.status}">${st[m.status]}</span></td><td>${tb}</td>

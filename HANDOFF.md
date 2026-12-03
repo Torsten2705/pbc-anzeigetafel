@@ -110,6 +110,12 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 03.12.2026: Tischbelegung auf /liga
+- Mannschaften sperren sich gegenseitig nicht aus: Ein belegter Tisch wird nie doppelt vergeben, eine Partie
+  mit belegtem Wunschtisch wartet (`LG.sync`). Neu: Die Aufstellung zeigt „Gerade nicht frei: …“ und jede
+  Tischauswahl „Tisch k · frei / belegt (Mannschaft bzw. Turnier) / vorgemerkt (…)“; vorgeschlagen werden
+  freie Tische (reihum). Code: `occupancy/tLabel/tOptions/occText` in `server/public/liga.html`.
+
 ## Stand 03.12.2026: Ligaspieltage auf eigener Seite /liga mit Spielführer-PINs
 
 - **Entscheidung des Nutzers:** Spieltage getrennt von der Turnierleitung; jede Mannschaft hat ihren
