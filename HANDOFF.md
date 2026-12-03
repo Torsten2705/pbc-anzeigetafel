@@ -174,7 +174,7 @@ allein**. Daten **getrennt** vom Turnierbetrieb, Pflege **nicht in der Turnierle
   Ergebnis in `localStorage` (`pbc-tafel-stats`) und an den Server, ohne WLAN später.
   „Letzten Punkt zurück“ nimmt es wieder heraus. Funktioniert nur, wenn die Tafel über den
   Vereinsserver läuft (pbc.thor27.de/tafel/), nicht auf GitHub Pages. Service Worker lässt
-  `/api/` durch (Version `pbc-tafel-6`).
+  `/api/` durch (Version `pbc-tafel-7`).
 - Tests: `test/verein.test.js`, Server-Test (HTTP-Schnittstellen, Code nicht in `/api/stand`).
   Im Browser durchgespielt: Training bis 100, 9-Ball Max gegen Peter, Statistik mit Kurve.
 - Offen: Turnier- und Ligapartien fließen (noch) nicht ein (vom Nutzer so gewählt).
