@@ -309,8 +309,11 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
        Button in der Turnierleitung: „Spielbericht ansehen/drucken“. Leere Vorlage als PDF:
        `docs/Spielbericht-HPBV-Vorlage.pdf`. Pass-Nummern und Unterschriften von Hand.
        Vorlage war ein Foto eines echten Bogens vom Nutzer (Namen darauf nicht übernommen).
-       Offen: Fußnote des Bogens („Tritt eine oder beide Mannschaften mit 3 Spielern an …“)
-       war auf dem Foto abgeschnitten, Regel für 3-Spieler-Mannschaften fehlt noch in der App.
+       Zwischenstand: schwarz-weißer Nachbau in Arial (ohne HPBV-Logo). **Nutzer will den
+       echten Bogen mit Logo** → wartet auf das Original-PDF vom Nutzer (hpbv.de/VeVeTo von
+       hier gesperrt). Plan: Original als Hintergrundbild, Werte per absoluter Position in mm.
+       Fußnote „… die letzten Partien zu streichen (Ausgenommen Oberliga)“ ist vom unscharfen
+       Foto gelesen, Wortlaut am Original prüfen. Regel für 3-Spieler-Mannschaften fehlt in der App.
      - **Fehler nach dem ersten Update (behoben):** `client.js` wurde 1 Stunde im Browser
        zwischengespeichert, die neue `leitung.html` lief mit dem alten `client.js`, die
        Liga-Ansicht brach ab („ltot is not a function“). Jetzt: `.js/.css/.json` mit
