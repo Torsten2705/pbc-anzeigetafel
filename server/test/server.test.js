@@ -35,7 +35,9 @@ const client = () => new Promise(res => {
   await new Promise(r => setTimeout(r, 30));
   { const m0 = Object.values(tab.st.current.matches)[0], b = { t: 'table', table: m0.table, id: m0.id };
     await tab.send({ ...b, a: 'lag', k: 0 });
-    await tab.send({ ...b, a: 'miss', n: 10 });      // 5 Kugeln, dann Fehler
+    await tab.send({ ...b, a: 'miss', n: 10, aid: 'test-aid-1' });      // 5 Kugeln, dann Fehler
+    // Nach einem WLAN-Aussetzer schickt das Tablet dieselbe Eingabe noch einmal: nur einmal zählen
+    assert.strictEqual((await tab.send({ ...b, a: 'miss', n: 10, aid: 'test-aid-1' })).dup, true);
     await tab.send({ ...b, a: 'pot', n: 1 });        // Gegner 9, Neuaufbau
     assert.strictEqual((await tab.send({ ...b, a: 'pot', n: 99 })).t, 'err', 'ungültige Kugelzahl');
     await tab.send({ ...b, a: 'pot', n: 4 });        // +11 = 20, Ziel erreicht
@@ -93,9 +95,12 @@ const client = () => new Promise(res => {
   assert.deepStrictEqual(tab.st.streams, { 1: 'dQw4w9WgXcQ', 3: 'abcdefghijk' });
   const http = await fetch('http://localhost:3911/api/stand').then(r => r.json());
   assert.strictEqual(http.current.champion, tab.st.current.champion);
-  for (const u of ['/', '/impressum', '/leitung', '/tisch', '/overlay', '/live', '/tafel/', '/assets/app.css', '/assets/fonts/barlow-latin-400-normal.woff2'])
+  for (const u of ['/', '/impressum', '/leitung', '/tisch', '/overlay', '/live', '/tafel/', '/assets/app.css', '/assets/engine.js', '/bogen141', '/assets/spielbericht-141.png', '/assets/fonts/barlow-latin-400-normal.woff2'])
     assert.strictEqual((await fetch('http://localhost:3911' + u)).status, 200, u);
   assert.strictEqual((await fetch('http://localhost:3911/../src/server.js')).status !== 200, true);
+  assert.match(await fetch('http://localhost:3911/assets/engine.js').then(r => r.text()), /window\.PBC_ENGINE=module\.exports/);
+  { const bk = await lead.send({ t: 'admin', pin: '4711', a: 'backups' }); assert.strictEqual(bk.t, 'backups'); assert.ok(Array.isArray(bk.list)); }
+  assert.strictEqual((await tab.send({ t: 'admin', pin: 'x', a: 'backups' })).t, 'err', 'Sicherungen nur mit PIN');
   await new Promise(r => setTimeout(r, 300));
   assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'stand.json')), 'Stand gespeichert');
   console.log('OK, Server-Test bestanden. Sieger:', tab.st.current.champion);

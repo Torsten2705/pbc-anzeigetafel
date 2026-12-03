@@ -11,6 +11,9 @@ const SU = require('./signups');
 const MAIL = require('./mailer');
 const ST = require('./streams');
 const LG = require('./liga');
+const SNAP = require('./snapshots');
+// engine.js als Browser-Skript (window.PBC_ENGINE) für die Tablets
+const ENGINE_JS = '(function(){var module={exports:{}},exports=module.exports;\n' + fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8') + '\nwindow.PBC_ENGINE=module.exports;})();\n';
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
@@ -25,26 +28,45 @@ if (!ADMIN_PIN) {
 // ---------- Zustand ----------
 const STATE_FILE = path.join(DATA_DIR, 'stand.json');
 let state = { current: null, archive: [], signups: [] };
-try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { /* erster Start */ }
+let stateBroken = false;
+if (fs.existsSync(STATE_FILE)) {
+  try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) {
+    // Beschädigte Hauptdatei aufheben und laufendes Turnier/Spieltag aus der Minutensicherung holen
+    stateBroken = true;
+    console.error('[Stand] stand.json ist beschädigt:', e.message);
+    try { fs.renameSync(STATE_FILE, STATE_FILE + '.kaputt-' + Date.now()); } catch { /* egal */ }
+  }
+}
 state.signups = state.signups || [];
 state.streams = state.streams || {};
 LG.init(state);
 delete state.players; // frühere Spielerkonten (gibt es nicht mehr)
 fs.mkdirSync(DATA_DIR, { recursive: true });
+const snapshots = SNAP.create(DATA_DIR);
+if (stateBroken) {
+  const got = snapshots.recover(state);
+  console.error('[Stand] aus der Sicherung geholt:', got.length ? got.join(', ') : 'nichts');
+}
+// Jede Minute das laufende Turnier und die laufenden Spieltage sichern (die letzten 10 je Turnier/Spieltag)
+setInterval(() => snapshots.tick(state), +process.env.SNAPSHOT_MS || 60000).unref();
 
 let saveTimer = null;
 // Kontaktdaten eine Woche nach dem Turnier löschen (beim Start und stündlich)
 const purge = () => { if (SU.purgeContacts(state.signups)) save(); };
 setTimeout(purge, 0); setInterval(purge, 3600000).unref();
 
+function saveNow() {
+  clearTimeout(saveTimer); saveTimer = null;
+  const tmp = STATE_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(state));
+  fs.renameSync(tmp, STATE_FILE);
+}
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const tmp = STATE_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(state));
-    fs.renameSync(tmp, STATE_FILE);
-  }, 150);
+  saveTimer = setTimeout(saveNow, 150);
 }
+// Beim Beenden (Update, Neustart) den letzten Stand sofort schreiben und sichern
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { saveNow(); snapshots.tick(state); } catch (e) { console.error(e.message); } process.exit(0); });
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
 const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: state.liga, tableKeyRequired: !!TABLE_KEY });
@@ -82,6 +104,8 @@ const server = http.createServer((req, res) => {
     const t = state.archive.find(x => x.id === arch[1]) || (state.current && state.current.id === arch[1] ? state.current : null);
     return t ? send(res, 200, JSON.stringify(t), 'application/json', { 'Access-Control-Allow-Origin': '*' }) : send(res, 404, 'Nicht gefunden');
   }
+  // Turnierlogik für die Tablets (rechnen weiter, wenn das WLAN kurz weg ist)
+  if (p === '/assets/engine.js') return send(res, 200, ENGINE_JS, 'text/javascript; charset=utf-8', { 'Cache-Control': 'no-cache' });
   if (p === '/tafel') return send(res, 301, '', 'text/plain', { Location: '/tafel/' });
   if (p.endsWith('/') && p !== '/') p = p.slice(0, -1);
   const rel = ROUTES[p] || p.replace(/^\/+/, '');
@@ -103,6 +127,7 @@ const fails = new Map(); // falsche PIN-Eingaben je IP bremsen
 const signupRate = new Map(); // Anmeldungen je IP begrenzen
 
 const syncTables = () => LG.sync(state);
+const seenAids = new Map(); // schon verarbeitete Tablet-Eingaben (aid)
 
 function broadcast() {
   const msg = JSON.stringify({ t: 'state', state: publicState() });
@@ -152,6 +177,13 @@ function handle(msg, ip) {
     pinOk(ip, msg.pin);
     const a = msg.a;
     if (a === 'signupDetails') return { t: 'signups', list: SU.adminView(state.signups) };
+    if (a === 'backups') return { t: 'backups', list: snapshots.list(state) };
+    if (a === 'restore') {
+      snapshots.restore(state, String(msg.id || ''), msg.ts);
+      syncTables();
+      broadcast();
+      return { t: 'backups', list: snapshots.list(state) };
+    }
     if (a === 'outbox') return { t: 'outbox', list: MAIL.outbox, configured: MAIL.configured() };
     if (String(a).startsWith('signup')) {
       SU.adminAction(state.signups, msg);
@@ -190,10 +222,14 @@ function handle(msg, ip) {
 
   if (msg.t === 'table') {
     if (TABLE_KEY && msg.key !== TABLE_KEY) throw new Error('Dieses Tablet ist nicht freigeschaltet. Link mit Schlüssel neu öffnen.');
+    // Eingaben, die das Tablet nach einem WLAN-Aussetzer erneut schickt, nur einmal zählen
+    const aid = typeof msg.aid === 'string' && /^[\w-]{6,64}$/.test(msg.aid) ? msg.aid : null;
+    if (aid && seenAids.has(aid)) return { t: 'ok', dup: true };
     if (!LG.table(state, msg)) {
       if (!state.current) throw new Error('Kein Turnier aktiv.');
       E.tableAction(state.current, msg);
     }
+    if (aid) { seenAids.set(aid, 1); if (seenAids.size > 5000) seenAids.delete(seenAids.keys().next().value); }
     syncTables();
     broadcast();
     return { t: 'ok' };

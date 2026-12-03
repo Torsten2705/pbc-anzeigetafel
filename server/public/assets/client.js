@@ -20,10 +20,17 @@ const PBC = (() => {
   }
   function send(msg) {
     return new Promise((res, rej) => {
-      if (!ws || ws.readyState !== 1) return rej(new Error('Keine Verbindung zum Server. Bitte WLAN prüfen.'));
+      // offline = true: die Nachricht kam (vielleicht) nicht an, das Tablet darf sie später erneut schicken
+      const off = t => Object.assign(new Error(t), { offline: true });
+      if (!ws || ws.readyState !== 1) return rej(off('Keine Verbindung zum Server. Bitte WLAN prüfen.'));
       const r = ++ref; msg.ref = r; pending[r] = { res, rej };
       ws.send(JSON.stringify(msg));
-      setTimeout(() => { if (pending[r]) { delete pending[r]; rej(new Error('Der Server antwortet nicht.')); } }, 8000);
+      // Tablet-Eingaben warten nur kurz; antwortet der Server nicht, Verbindung neu aufbauen
+      setTimeout(() => {
+        if (!pending[r]) return;
+        delete pending[r]; rej(off('Der Server antwortet nicht.'));
+        if (!window.PBC_DEMO && ws && ws.readyState === 1) try { ws.close(); } catch { /* egal */ }
+      }, msg.t === 'table' ? 3000 : 8000);
     });
   }
 

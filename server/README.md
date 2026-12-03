@@ -47,6 +47,16 @@ gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
 - HPBV-Spielbericht: `/spielbericht?fid=…` (ausgefüllt) bzw. `/spielbericht` (leere Vorlage), druckfertig A4.
 - Logik in `src/liga.js`, Test `test/liga.test.js`.
 
+## Sicherungen und WLAN-Ausfall
+
+- Laufendes Turnier und laufende Ligaspieltage werden jede Minute gesichert (nur bei Änderungen),
+  die letzten 10 Stände je Turnier/Spieltag liegen in `data/sicherung/`. Zurückholen in der
+  Turnierleitung über „Sicherungen“. Ist `data/stand.json` beschädigt, holt der Server das Laufende
+  beim Start aus der neuesten Sicherung.
+- Fällt am Tisch das WLAN aus, zählt das Tablet weiter (Turnierlogik `/assets/engine.js`) und schickt
+  die Eingaben nach, sobald die Verbindung wieder steht. Doppelt gesendete Eingaben zählt der Server
+  nur einmal.
+
 ## Anmeldung
 
 - Kein Konto, kein Passwort, kein Mail-Code. Spieler tippen beim Turnier auf

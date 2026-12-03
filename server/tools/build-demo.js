@@ -49,6 +49,8 @@ function handle(m){
   if(m.t==='admin'){pin();const a=m.a;
     if(a==='signupDetails')return{t:'signups',list:SU.adminView(state.signups)};
     if(a==='outbox')return{t:'outbox',list:MAIL.outbox,configured:false};
+    if(a==='backups')return{t:'backups',list:[]};
+    if(a==='restore')throw new Error('In der Demo gibt es keine Sicherungen auf dem Server.');
     if(a==='streams'){state.streams=ST.set(m.links);emit();return{t:'ok'}}
     if(String(a).startsWith('liga')){LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}
     if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}
@@ -68,6 +70,8 @@ window.fetch=(u,o)=>{const x=String(u).match(/api\\/turnier\\/([\\w-]+)/);if(x){
 })();
 `;
 fs.writeFileSync(path.join(OUT, 'assets', 'demo.js'), mock);
+// Turnierlogik für das Tablet (rechnet ohne WLAN weiter), wie /assets/engine.js auf dem Server
+fs.writeFileSync(path.join(OUT, 'assets', 'engine.js'), '(function(){var module={exports:{}},exports=module.exports;\n' + engine + '\nwindow.PBC_ENGINE=module.exports;})();\n');
 
 const banner = `<div style="position:fixed;left:8px;bottom:8px;z-index:99;background:#ffb020;color:#111;font:700 12px/1.3 Barlow,system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)">DEMO · Daten nur auf diesem Gerät · <a href="index.html" style="color:#111">Start</a> · <a href="#" onclick="PBC_DEMO.reset();return false" style="color:#111">zurücksetzen</a></div>`;
 for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
@@ -85,7 +89,7 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
     .replace(/\/assets\/logo\.png/g, 'assets/logo.png')
     .replace('<script src="assets/client.js"></script>', '<script src="assets/demo.js"></script>\n<script src="assets/client.js"></script>')
     // Versionsnummer an Skripte/CSS hängen, damit Browser nach einem Update nicht die alten Dateien nehmen
-    .replace(/(assets\/(?:client|demo)\.js|assets\/app\.css)"/g, `$1?v=${VER}"`);
+    .replace(/(assets\/(?:client|demo|engine)\.js|assets\/app\.css)"/g, `$1?v=${VER}"`);
   if (f !== 'overlay.html' && f !== 'spielbericht.html' && f !== 'bogen141.html') h = h.replace('</body>', banner + '\n</body>');
   fs.writeFileSync(path.join(OUT, f), h);
 }

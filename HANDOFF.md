@@ -108,6 +108,32 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 03.12.2026: Minutensicherung und Tablet ohne WLAN
+
+- **Minutensicherung** (`server/src/snapshots.js`): Jede Minute (`SNAPSHOT_MS`, Standard 60000)
+  sichert der Server das **laufende Turnier** (`state.current`, solange nicht beendet) und jeden
+  **laufenden Ligaspieltag** – nur wenn sich seit der letzten Sicherung etwas geändert hat.
+  Ablage `data/sicherung/<id>/<Zeitstempel>.json`, **die letzten 10 je Turnier/Spieltag**.
+  Archiv, Anmeldungen, Einstellungen sind bewusst nicht dabei (Wunsch des Nutzers).
+- **Zurückholen** in der Turnierleitung: Knopf „Sicherungen“ beim laufenden Turnier und beim
+  laufenden Spieltag (Admin-Aktionen `backups`, `restore`). Ersetzt nur dieses Turnier bzw. diesen
+  Spieltag; der Stand davor wird vorher gesichert.
+- **Beschädigte `stand.json`:** wird als `stand.json.kaputt-<ts>` aufgehoben, laufendes Turnier und
+  Spieltage kommen aus der neuesten lesbaren Sicherung (`recover`). Beim Beenden (SIGTERM/SIGINT,
+  z. B. Update) wird der Stand sofort geschrieben und gesichert.
+- **Tablet ohne WLAN** (`server/public/tisch.html`): Der Server liefert die Turnierlogik als
+  `/assets/engine.js` (`window.PBC_ENGINE`). Antwortet der Server nicht (Tisch-Aktionen warten 3 s,
+  dann Neuaufbau der Verbindung) oder ist die Verbindung weg, rechnet das Tablet lokal weiter und
+  legt die Eingaben in `localStorage` (`pbc-queue`) ab; gelbes Schild „Kein WLAN · N gespeichert“.
+  Sobald die Verbindung steht, werden sie der Reihe nach nachgeschickt. Jede Eingabe hat eine
+  Kennung `aid`, der Server zählt sie nur einmal (Merkliste der letzten 5000). Vom Server
+  abgelehnte Eingaben (z. B. Partie inzwischen vom Tisch geholt) werden verworfen und gemeldet.
+  Grenze: Wird die Seite ohne WLAN neu geladen, lädt sie nicht; die gespeicherten Eingaben bleiben
+  aber erhalten und gehen nach dem nächsten Laden raus.
+- Tests: `test/snapshots.test.js`, Server-Test prüft `aid`, `/assets/engine.js`, `backups`.
+  Ausprobiert: Server mitten in einer 14.1-Partie gestoppt, 3 Eingaben offline, nach dem Neustart
+  korrekt übertragen.
+
 ## Stand 02.12.2026: Automatische Updates
 
 - `server/auto-update.sh` + `server/install-auto-update.sh` (cron `/etc/cron.d/pbc-update`, 3:17 UTC):

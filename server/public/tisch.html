@@ -30,6 +30,7 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 .tnum{font:800 calc(2.6*var(--u))/1 var(--f-display);background:var(--c2);color:#111;border-radius:calc(1*var(--u));padding:calc(.7*var(--u)) calc(1.4*var(--u));text-transform:uppercase;white-space:nowrap}
 .cdot{width:calc(1.4*var(--u));height:calc(1.4*var(--u));border-radius:50%;background:var(--bad);flex:none}
 .cdot.on{background:var(--live)}
+.qbadge{background:var(--gold,#ffb020);color:#111;border-radius:calc(1*var(--u));padding:calc(.5*var(--u)) calc(1.2*var(--u));font:700 calc(1.6*var(--u)) var(--f-body);white-space:nowrap}
 .body{flex:1;min-height:0;padding:calc(2*var(--u));display:flex;flex-direction:column;gap:calc(1.6*var(--u));position:relative}
 .wait{flex:1;display:grid;place-items:center;text-align:center}
 .wait .big{font:800 calc(22*var(--u))/0.9 var(--f-display);opacity:.16}
@@ -113,6 +114,7 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 <body>
 <div class="stage"><div class="screen" id="scr"></div></div>
 <div class="rotate">Bitte das Tablet quer halten.</div>
+<script src="/assets/engine.js"></script>
 <script src="/assets/client.js"></script>
 <script>
 (function(){
@@ -127,8 +129,42 @@ function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)
 let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 
-async function act(a,extra){if(busy)return;busy=true;const m=cur();try{await PBC.send(Object.assign({t:'table',key,table:nr,id:m&&m.id,a},extra))}catch(e){toast=e.message;clearTimeout(toastT);toastT=setTimeout(()=>{toast='';render()},4000);render()}finally{busy=false}}
-function found(){return PBC.findAt(PBC.state,nr)}
+function showToast(t){toast=t;clearTimeout(toastT);toastT=setTimeout(()=>{toast='';render()},5000);render()}
+
+// ---- WLAN weg? Das Tablet rechnet selbst weiter und schickt die Eingaben später nach ----
+// queue: noch nicht beim Server angekommene Eingaben (bleibt auch beim Neuladen erhalten).
+// Jede Eingabe hat eine eigene Kennung (aid), damit der Server sie nur einmal zählt.
+const E=window.PBC_ENGINE;
+let queue=[];try{queue=JSON.parse(PBC.store.get('queue')||'[]');if(!Array.isArray(queue))queue=[]}catch(e){queue=[]}
+const saveQ=()=>PBC.store.set('queue',JSON.stringify(queue));
+const newAid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+function containerOf(s,id){if(s.current&&s.current.matches&&s.current.matches[id])return s.current;
+  for(const d of Object.values((s.liga&&s.liga.days)||{}))if(d.matches&&d.matches[id])return d;return null}
+function applyLocal(s,msg){const c=containerOf(s,msg.id);if(!c)throw new Error('Dieses Spiel gibt es nicht mehr.');E.tableAction(c,msg)}
+// Stand, wie ihn das Tablet anzeigt: letzter Stand vom Server + eigene, noch nicht übertragene Eingaben
+let vcache=null;
+function vstate(){const s=PBC.state;if(!s||!queue.length||!E)return s;
+  if(vcache&&vcache.base===s&&vcache.n===queue.length)return vcache.st;
+  const st=JSON.parse(JSON.stringify(s));for(const m of queue){try{applyLocal(st,m)}catch(e){}}
+  vcache={base:s,n:queue.length,st};return st}
+function queueAct(msg){
+  delete msg.ref;
+  try{applyLocal(JSON.parse(JSON.stringify(vstate())),msg)}catch(e){return showToast(e.message)}
+  queue.push(msg);saveQ();vcache=null;render();flush()}
+let flushing=false;
+async function flush(){if(flushing||!online||!queue.length)return;flushing=true;const dropped=[];
+  try{while(queue.length&&online){const msg=Object.assign({},queue[0]);delete msg.ref;
+      try{await PBC.send(msg)}catch(e){if(e.offline)break;dropped.push(e.message)}
+      queue.shift();saveQ();vcache=null}}
+  finally{flushing=false;render();if(dropped.length)showToast(`${dropped.length} Eingabe${dropped.length>1?'n':''} vom Server abgelehnt: ${dropped[0]}`)}}
+PBC.onConnection(on=>{if(on)setTimeout(flush,300)});
+window.addEventListener('online',()=>setTimeout(flush,1000));
+
+async function act(a,extra){if(busy)return;const m=cur();
+  const msg=Object.assign({t:'table',key,table:nr,id:m&&m.id,a,aid:newAid()},extra);
+  if(E&&(queue.length||!online))return queueAct(msg);
+  busy=true;try{await PBC.send(msg)}catch(e){if(e.offline&&E)queueAct(msg);else showToast(e.message)}finally{busy=false}}
+function found(){return PBC.findAt(vstate(),nr)}
 function cur(){const f=found();return f?f.m:null}
 
 // 14.1: pend = angetippte Zahl „Kugeln jetzt auf dem Tisch“, wird mit dem Ende der Aufnahme gesendet
@@ -164,10 +200,10 @@ function straight(t,m,race){
   return h;
 }
 
-function bar(t){return `<div class="bar"><span class="logo"><img src="/assets/logo.png" alt="PBC Gelnhausen"></span><div class="ttl">PBC Gelnhausen<small>${t?PBC.esc(t.name):'Kein Turnier aktiv'}</small></div><span class="sp"></span><span class="cdot ${online?'on':''}" title="${online?'verbunden':'keine Verbindung'}"></span>${nr?`<span class="tnum" data-a="change">Tisch ${nr}</span>`:''}</div>`}
+function bar(t){return `<div class="bar"><span class="logo"><img src="/assets/logo.png" alt="PBC Gelnhausen"></span><div class="ttl">PBC Gelnhausen<small>${t?PBC.esc(t.name):'Kein Turnier aktiv'}</small></div><span class="sp"></span>${queue.length?`<span class="qbadge" title="Ohne WLAN gezählt, wird automatisch nachgeschickt">${online?'Wird übertragen':'Kein WLAN'} · ${queue.length} gespeichert</span>`:''}<span class="cdot ${online?'on':''}" title="${online?'verbunden':'keine Verbindung'}"></span>${nr?`<span class="tnum" data-a="change">Tisch ${nr}</span>`:''}</div>`}
 
 function render(){
-  const s=PBC.state,f=found(),liga=s?PBC.ligaDays(s):[];
+  const s=vstate(),f=found(),liga=s?PBC.ligaDays(s):[];
   const t=f?f.t:(s&&s.current&&s.current.stage!=='done'?s.current:liga[0]?Object.assign({},liga[0]):s&&s.current);
   if(!nr){scr.innerHTML=bar(t)+`<div class="body"><div class="wait"><div><h3>An welchem Tisch steht dieses Tablet?</h3><p>Die Auswahl wird gespeichert.</p><div class="pick">${Array.from({length:Math.max(6,t?t.tables:6)},(_,i)=>`<button data-nr="${i+1}">${i+1}</button>`).join('')}</div></div></div></div>`;return}
   const m=cur();let body='';
@@ -214,6 +250,7 @@ scr.addEventListener('click',e=>{
   act(a,{k:+b.dataset.k,d:+b.dataset.d});
 });
 PBC.onState(()=>{
+  if(flushing)return; // während des Nachschickens erst am Ende neu zeichnen
   const m=cur();
   if(m&&m.status==='called'&&m.id!==lastCalled){lastCalled=m.id;push=`${m.label}: ${m.p[0]} – ${m.p[1]}`;beep();clearTimeout(pushT);pushT=setTimeout(()=>{push=null;render()},5000)}
   render();

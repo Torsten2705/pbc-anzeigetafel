@@ -165,7 +165,7 @@ function runView(){
   if(!subs.some(x=>x[0]===sub))sub=subs[0][0];
   const lower=sub==='gruppen'?PBC.renderGroups(t):sub==='alle'?allMatches(t):PBC.renderBracket(t,{admin:true});
   return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${PBC.esc(t.name)}</div><div class="meta">${PBC.esc(PBC.metaLine(t))} · ${t.players.length} Spieler</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost small" href="${PBC.esc(PBC.link('/'))}" target="_blank" rel="noopener">Ergebnisseite öffnen</a><button class="btn bad small" data-act="endAsk">Turnier beenden</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost small" href="${PBC.esc(PBC.link('/'))}" target="_blank" rel="noopener">Ergebnisseite öffnen</a>${t.stage!=='done'?`<button class="btn ghost small" data-act="backups" data-cid="${PBC.esc(t.id)}">Sicherungen</button>`:''}<button class="btn bad small" data-act="endAsk">Turnier beenden</button></div></div>
     ${t.champion?`<div class="champ">Turniersieger <b>${PBC.esc(t.champion)}</b></div>`:''}
     ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}
     ${kpis(t)}
@@ -289,7 +289,7 @@ function ligaDayView(d){
       <td class="r" style="white-space:nowrap">${m.status!=='open'&&m.status!=='done'?`<button class="btn ghost small" data-act="ligaResultForm" data-id="${m.id}">Ergebnis</button>`:''}${act?` <button class="btn ghost small" data-act="ligaRecall" data-id="${m.id}">Vom Tisch</button>`:''}${bogenBtn(d,m)}</td></tr>`}).join('');
   const done=d.stage==='done';
   return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${PBC.esc(d.home)} – ${PBC.esc(d.away)}</div><div class="meta">${PBC.esc(d.liga)} · ${fdate(d.date)}</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="ligaBack">← Spielplan</button><button class="btn ghost small" data-act="ligaPrint">Spielbericht${done?' drucken':' ansehen'}</button><button class="btn bad small" data-act="ligaReset" data-fid="${d.fid}">${done?'Bericht löschen':'Spieltag verwerfen'}</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="ligaBack">← Spielplan</button><button class="btn ghost small" data-act="ligaPrint">Spielbericht${done?' drucken':' ansehen'}</button>${done?'':`<button class="btn ghost small" data-act="backups" data-cid="${PBC.esc(d.id)}">Sicherungen</button>`}<button class="btn bad small" data-act="ligaReset" data-fid="${d.fid}">${done?'Bericht löschen':'Spieltag verwerfen'}</button></div></div>
     ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}
     ${done?`<div class="champ">Endstand <b>${t.pkt[0]} : ${t.pkt[1]}</b> · Spiele ${t.sp[0]} : ${t.sp[1]}</div>`:''}
     <div class="kpis"><div class="kpi"><span>Punkte</span><b>${t.pkt[0]} : ${t.pkt[1]}</b></div><div class="kpi"><span>Spiele (8/9/10-Ball)</span><b>${t.sp[0]} : ${t.sp[1]}</b></div>
@@ -303,6 +303,20 @@ function ligaResultForm(id){
   modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Ergebnis eintragen</div><div class="meta">${PBC.esc(m.label)}${m.table?' · Tisch '+m.table:''} · ${zielTxt(m)}</div>
     <div class="scorein"><span>${PBC.esc(m.p[0])}</span><input class="in" id="s0" type="number" min="0" value="${m.score[0]}"><span>${PBC.esc(m.p[1])}</span><input class="in" id="s1" type="number" min="0" value="${m.score[1]}"></div>
     <div id="merr"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn light" data-act="ligaSaveResult" data-id="${id}">Speichern</button></div></div></div>`;
+}
+// Minutensicherungen des laufenden Turniers bzw. Spieltags (die letzten 10) ansehen und zurückholen
+let bkCid=null;
+async function backupsOpen(cid,note){bkCid=cid;
+  if(!note)modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Sicherungen</div><p class="meta" style="margin:0">Wird geladen …</p></div></div>`;
+  try{const r=await PBC.send({t:'admin',pin,a:'backups'});backupsShow(r.list,note)}catch(e){modal.innerHTML=`<div class="modal"><div class="box"><div class="err">${PBC.esc(e.message)}</div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-act="close">Schließen</button></div></div></div>`}}
+function backupsShow(list,note){
+  const c=list.find(x=>x.id===bkCid),items=c?c.items:[],was=c&&c.kind==='liga'?'diesen Spieltag':'dieses Turnier';
+  const hm=ts=>new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr';
+  modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Sicherungen${c?' · '+PBC.esc(c.name):''}</div>
+    <p class="meta" style="margin:0">Der Server sichert jede Minute den Stand, sobald sich etwas geändert hat. Die letzten 10 Stände bleiben. „Zurückholen“ betrifft nur ${was} – auch laufende Partien an den Tischen springen auf diesen Stand zurück. Der jetzige Stand wird vorher selbst gesichert.</p>
+    ${note?`<div class="meta" style="color:var(--live);font-weight:700">${PBC.esc(note)}</div>`:''}
+    <div class="list">${items.map((i,k)=>`<div class="li"><span class="who">${hm(i.ts)}${k===0?' <span class="meta">(neueste)</span>':''}</span><span class="sub">${i.info.done} von ${i.info.total} Spielen fertig${i.info.stand?' · '+PBC.esc(i.info.stand):''}</span><button class="btn ghost small" data-act="restore" data-ts="${i.ts}">Zurückholen</button></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Sicherung – die erste entsteht spätestens eine Minute nach der nächsten Änderung.</p>'}</div>
+    <div id="merr"></div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-act="close">Schließen</button></div></div></div>`;
 }
 function ligaPrint(){if(lSel)window.open(PBC.link('/spielbericht?fid='+encodeURIComponent(lSel)),'_blank')}
 function render(){
@@ -347,6 +361,9 @@ document.addEventListener('click',async e=>{
   if(a==='ligaOpen'){lSel=b.dataset.fid;msg='';render();return}
   if(a==='ligaBack'){lSel=null;msg='';render();return}
   if(a==='ligaPrint')return ligaPrint();
+  if(a==='backups')return backupsOpen(b.dataset.cid);
+  if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
+    try{await PBC.send({t:'admin',pin,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${PBC.esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
   if(a==='ligaLineup'){const key=b.dataset.fid+'-'+b.dataset.round;if(await admin('ligaLineup',{fid:b.dataset.fid,round:+b.dataset.round,rows:lu[key]})){delete lu[key];render()}return}
   if(a==='ligaReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Alle Ergebnisse dieses Spieltags gehen verloren';return}if(await admin('ligaReset',{fid:b.dataset.fid})){lSel=null;render()}return}

@@ -462,6 +462,8 @@ function handle(m){
   if(m.t==='admin'){pin();const a=m.a;
     if(a==='signupDetails')return{t:'signups',list:SU.adminView(state.signups)};
     if(a==='outbox')return{t:'outbox',list:MAIL.outbox,configured:false};
+    if(a==='backups')return{t:'backups',list:[]};
+    if(a==='restore')throw new Error('In der Demo gibt es keine Sicherungen auf dem Server.');
     if(a==='streams'){state.streams=ST.set(m.links);emit();return{t:'ok'}}
     if(String(a).startsWith('liga')){LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}
     if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}
