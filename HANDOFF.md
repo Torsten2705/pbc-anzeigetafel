@@ -148,9 +148,9 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
     der 4. Spieler nicht kommt. Geht nicht, solange Partie 4 oder 8 gerade läuft.
   - Dann werden die letzten Partien jedes Durchgangs (Partie 4 und 8) gestrichen und als
     „spiellos gewonnen“ für die vollständige Mannschaft gewertet (eingetragen mit vollem Race,
-    z. B. 5:0 – **Auslegung, vom Nutzer noch zu bestätigen**).
+    z. B. 5:0 – vom Nutzer bestätigt 03.12.2026).
   - Beide zu dritt: je eine Partie für jede Seite (umgesetzt: Partie 4 → Heim, Partie 8 → Gast –
-    **ebenfalls Auslegung**).
+    vom Nutzer bestätigt).
   - Oberliga: nicht erlaubt (Fehlermeldung; laut STO gilt dann „nicht angetreten“, 0:8).
     Zwei Spieler: gilt als nicht angetreten (nicht eigens eingebaut).
   - Spielbericht zeigt einen Vermerk über der Fußnote. Code: `setShort`, `applyShort`,
