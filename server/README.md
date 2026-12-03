@@ -14,6 +14,7 @@ Overlay für OBS.
 | Anzeigetafel | `https://DOMAIN/tafel/` | freies Spiel ohne Turnier |
 | Anmeldung | `https://DOMAIN/anmeldung` | Spieler melden sich zu Turnieren an (ohne Konto) |
 | Spielbericht | `https://DOMAIN/spielbericht` | leerer HPBV-Spielbericht; aus der Turnierleitung ausgefüllt |
+| 14.1-Bogen | `https://DOMAIN/bogen141` | Original-HPBV-„Spielbericht 14.1-Endlos“ mit jeder Aufnahme; Knopf „14.1-Bogen“ in der Turnierleitung |
 | Impressum/Datenschutz | `https://DOMAIN/impressum` | öffentlich, Angaben aus `.env` |
 | Monitore | `https://DOMAIN/monitor` | Monitore im Vereinsheim: Auswahl Tisch 1–6 oder Turnierübersicht (`?tisch=3`, `?ansicht=uebersicht`, `&wechsel=20`) |
 

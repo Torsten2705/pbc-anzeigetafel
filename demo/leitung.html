@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=96ee27a3">
+<link rel="stylesheet" href="assets/app.css?v=7ad6108b">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -79,8 +79,8 @@ table.all tr.hit td{background:color-mix(in srgb,var(--c1) 22%,transparent)}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=96ee27a3"></script>
-<script src="assets/client.js?v=96ee27a3"></script>
+<script src="assets/demo.js?v=7ad6108b"></script>
+<script src="assets/client.js?v=7ad6108b"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
@@ -150,11 +150,13 @@ function recentList(t){
   const ms=PBC.matches(t).filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,10);
   return `<div class="box"><div class="lbl" style="margin-bottom:8px">Zuletzt beendet</div><div class="list">${ms.map(m=>`<div class="li"><span class="who"><span style="${m.winner===0?'color:var(--live)':''}">${PBC.esc(m.p[0])}</span><b>${m.score[0]}:${m.score[1]}</b><span style="${m.winner===1?'color:var(--live)':''}">${PBC.esc(m.p[1])}</span></span><span class="meta">${hhmm(m.finishedAt)}</span><span class="sub">${PBC.esc(m.label)}${m.table?' · Tisch '+m.table:''}</span></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Ergebnisse.</p>'}</div></div>`;
 }
+// 14.1-Spielbericht (Original-HPBV-Bogen) mit jeder Aufnahme, sobald die Partie läuft
+const bogenBtn=(t,m)=>(m.disc||t.disc)==='14.1'&&['live','confirm','done'].includes(m.status)?` <button class="btn ghost small" data-act="bogen141" data-id="${m.id}" data-tid="${PBC.esc(t.id||'')}">14.1-Bogen</button>`:'';
 function allMatches(t){
   const ql=q.trim().toLowerCase();
   const ms=PBC.matches(t).filter(m=>!m.bye&&m.p.some(Boolean)).sort((a,b)=>a.prio-b.prio||a.idx-b.idx);
   const st={pending:'offen',ready:'wartet',called:'aufgerufen',live:'läuft',confirm:'Bestätigung',done:'beendet'};
-  const rows=ms.filter(m=>!ql||m.p.some(p=>p&&String(p).toLowerCase().includes(ql))).map(m=>`<tr class="${ql?'hit':''}"><td>${PBC.esc(m.label)}</td><td>${PBC.esc(PBC.name(m.p[0]))}</td><td class="r"><b>${['live','confirm','done'].includes(m.status)?m.score[0]+' : '+m.score[1]:'–'}</b></td><td>${PBC.esc(PBC.name(m.p[1]))}</td><td><span class="pill ${m.status}">${st[m.status]}</span></td><td>${m.table?'Tisch '+m.table:''}</td><td class="r">${['ready','called','live','confirm'].includes(m.status)?`<button class="btn ghost small" data-act="resultForm" data-id="${m.id}">Ergebnis</button>`:''}</td></tr>`).join('');
+  const rows=ms.filter(m=>!ql||m.p.some(p=>p&&String(p).toLowerCase().includes(ql))).map(m=>`<tr class="${ql?'hit':''}"><td>${PBC.esc(m.label)}</td><td>${PBC.esc(PBC.name(m.p[0]))}</td><td class="r"><b>${['live','confirm','done'].includes(m.status)?m.score[0]+' : '+m.score[1]:'–'}</b></td><td>${PBC.esc(PBC.name(m.p[1]))}</td><td><span class="pill ${m.status}">${st[m.status]}</span></td><td>${m.table?'Tisch '+m.table:''}</td><td class="r" style="white-space:nowrap">${['ready','called','live','confirm'].includes(m.status)?`<button class="btn ghost small" data-act="resultForm" data-id="${m.id}">Ergebnis</button>`:''}${bogenBtn(t,m)}</td></tr>`).join('');
   return `<div class="scroll"><table class="all"><thead><tr><th>Runde</th><th>Spieler</th><th class="r">Stand</th><th>Spieler</th><th>Status</th><th>Tisch</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="meta">Kein Spiel gefunden.</td></tr>'}</tbody></table></div>`;
 }
 function runView(){
@@ -285,7 +287,7 @@ function ligaDayView(d){
     return `<tr><td><b>${PBC.esc(m.label)}</b><div class="meta">${zielTxt(m)}${m.disc==='14.1'&&show?' · '+PBC.esc(PBC.stat141(m)):''}</div></td>
       <td style="${m.status==='done'&&m.winner===0?'color:var(--live);font-weight:700':''}">${PBC.esc(m.p[0]||'–')}</td><td class="r"><b>${show?m.score[0]+' : '+m.score[1]:'–'}</b></td><td style="${m.status==='done'&&m.winner===1?'color:var(--live);font-weight:700':''}">${PBC.esc(m.p[1]||'–')}</td>
       <td><span class="pill ${m.status}">${st[m.status]}</span></td><td>${tb}</td>
-      <td class="r" style="white-space:nowrap">${m.status!=='open'&&m.status!=='done'?`<button class="btn ghost small" data-act="ligaResultForm" data-id="${m.id}">Ergebnis</button>`:''}${act?` <button class="btn ghost small" data-act="ligaRecall" data-id="${m.id}">Vom Tisch</button>`:''}</td></tr>`}).join('');
+      <td class="r" style="white-space:nowrap">${m.status!=='open'&&m.status!=='done'?`<button class="btn ghost small" data-act="ligaResultForm" data-id="${m.id}">Ergebnis</button>`:''}${act?` <button class="btn ghost small" data-act="ligaRecall" data-id="${m.id}">Vom Tisch</button>`:''}${bogenBtn(d,m)}</td></tr>`}).join('');
   const done=d.stage==='done';
   return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${PBC.esc(d.home)} – ${PBC.esc(d.away)}</div><div class="meta">${PBC.esc(d.liga)} · ${fdate(d.date)}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="ligaBack">← Spielplan</button><button class="btn ghost small" data-act="ligaPrint">Spielbericht${done?' drucken':' ansehen'}</button><button class="btn bad small" data-act="ligaReset" data-fid="${d.fid}">${done?'Bericht löschen':'Spieltag verwerfen'}</button></div></div>
@@ -346,6 +348,7 @@ document.addEventListener('click',async e=>{
   if(a==='ligaOpen'){lSel=b.dataset.fid;msg='';render();return}
   if(a==='ligaBack'){lSel=null;msg='';render();return}
   if(a==='ligaPrint')return ligaPrint();
+  if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
   if(a==='ligaLineup'){const key=b.dataset.fid+'-'+b.dataset.round;if(await admin('ligaLineup',{fid:b.dataset.fid,round:+b.dataset.round,rows:lu[key]})){delete lu[key];render()}return}
   if(a==='ligaReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Alle Ergebnisse dieses Spieltags gehen verloren';return}if(await admin('ligaReset',{fid:b.dataset.fid})){lSel=null;render()}return}
   if(a==='ligaFixture'){if(await admin('ligaFixture',{team:lfx.team,date:lfx.date,away:lfx.away})){lfx.away='';lfx.date='';render()}return}

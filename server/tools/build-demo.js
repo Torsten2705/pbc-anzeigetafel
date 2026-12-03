@@ -80,12 +80,13 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
     .replace(/\{\{(\w+)\}\}/g, (m, k) => k === 'VEREIN' ? 'PBC Gelnhausen e.V.' : k === 'HOSTER' ? 'Hetzner Online GmbH' : k === 'REGISTER_BLOCK' ? '' : '<span class="missing">in der Demo nicht eingetragen</span>')
     .replace(/href="\/"/g, 'href="index.html"')
     .replace(/'\/assets\//g, "'assets/")
+    .replace(/url\(\/assets\//g, 'url(assets/')
     .replace(/src="\/assets\/logo.png"/g, 'src="assets/logo.png"')
     .replace(/\/assets\/logo\.png/g, 'assets/logo.png')
     .replace('<script src="assets/client.js"></script>', '<script src="assets/demo.js"></script>\n<script src="assets/client.js"></script>')
     // Versionsnummer an Skripte/CSS hängen, damit Browser nach einem Update nicht die alten Dateien nehmen
     .replace(/(assets\/(?:client|demo)\.js|assets\/app\.css)"/g, `$1?v=${VER}"`);
-  if (f !== 'overlay.html' && f !== 'spielbericht.html') h = h.replace('</body>', banner + '\n</body>');
+  if (f !== 'overlay.html' && f !== 'spielbericht.html' && f !== 'bogen141.html') h = h.replace('</body>', banner + '\n</body>');
   fs.writeFileSync(path.join(OUT, f), h);
 }
 // Startseite der Demo verlinkt alle Bereiche

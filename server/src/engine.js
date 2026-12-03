@@ -290,8 +290,14 @@ const raceFor = (t, m) => (m.race != null ? m.race : m.stage === 'G' ? t.race : 
 // m.st hält den Spielstand mit Aufnahmen (inn) und Höchstserie (high) für die Statistik.
 const is141 = (t, m) => (m && m.disc ? m.disc : t.disc) === '14.1';
 const potted = (T, n) => (n <= T.table ? T.table - n : (T.table - 1) + (15 - n));
-const new141 = k => ({ score: [0, 0], run: [0, 0], high: [0, 0], inn: [0, 0], fouls: [0, 0], active: k, table: 15, bp: true, bf: false });
-function endInning(T, p) { T.high[p] = Math.max(T.high[p], T.run[p]); T.run[p] = 0; T.inn[p]++; }
+const new141 = k => ({ score: [0, 0], run: [0, 0], high: [0, 0], inn: [0, 0], fouls: [0, 0], log: [[], []], active: k, table: 15, bp: true, bf: false });
+// Jede Aufnahme wird für den 14.1-Spielbericht festgehalten: [Serie +, Foulpunkte −, Summe danach]
+function endInning(T, p, minus = 0) {
+  T.high[p] = Math.max(T.high[p], T.run[p]);
+  if (!T.log) T.log = [[], []];
+  T.log[p].push([T.run[p], minus, T.score[p]]);
+  T.run[p] = 0; T.inn[p]++;
+}
 const ballsLeft = n => { n = +n; if (!Number.isInteger(n) || n < 1 || n > 15) throw new Error('Ungültige Anzahl Kugeln.'); return n; };
 
 // Kugeln gutschreiben. Bei 1 Kugel wird neu aufgebaut und der Spieler spielt weiter.
@@ -324,13 +330,13 @@ function action141(t, m, a, race) {
       T.fouls[p] = 0; endInning(T, p); T.active = 1 - p; break;
     case 'foul':
       if (a.n != null) pot141(T, ballsLeft(a.n));
-      T.score[p] -= 1; T.fouls[p]++; T.bp = false; endInning(T, p);
-      if (T.fouls[p] >= 3) { T.score[p] -= 15; T.fouls[p] = 0; T.table = 15; T.bp = true; } // 3. Foul in Folge: −15, neu aufbauen, gleicher Spieler eröffnet
-      else T.active = 1 - p;
+      T.score[p] -= 1; T.fouls[p]++; T.bp = false;
+      if (T.fouls[p] >= 3) { T.score[p] -= 15; endInning(T, p, 16); T.fouls[p] = 0; T.table = 15; T.bp = true; } // 3. Foul in Folge: −15, neu aufbauen, gleicher Spieler eröffnet
+      else { endInning(T, p, 1); T.active = 1 - p; }
       break;
     case 'bfoul':
       if (!T.bp) throw new Error('Break-Foul gibt es nur beim Eröffnungsstoß.');
-      T.score[p] -= 2; endInning(T, p); T.bf = true; break;
+      T.score[p] -= 2; endInning(T, p, 2); T.bf = true; break;
     case 'bfTake': if (!T.bf) return; T.bf = false; T.bp = false; T.active = 1 - p; break; // Gegner übernimmt den Tisch
     case 'bfRe': if (!T.bf) return; T.bf = false; T.bp = true; T.table = 15; break; // Fehlbarer eröffnet neu
     case 'swap': T.active = 1 - p; break;
@@ -377,7 +383,7 @@ function tableAction(t, a) {
 function finish(t, m) {
   m.winner = m.score[0] > m.score[1] ? 0 : 1;
   m.status = 'done'; m.finishedAt = Date.now();
-  if (m.st) { m.inn = m.st.inn.slice(); m.hs = m.st.high.slice(); m.st = null; m.hist = []; } // 14.1-Statistik bleibt am Spiel
+  if (m.st) { m.inn = m.st.inn.slice(); m.hs = m.st.high.slice(); m.log = m.st.log || null; m.st = null; m.hist = []; } // 14.1-Statistik bleibt am Spiel
   resolve(t);
   assignTables(t);
 }

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spielbericht 14.1-Endlos</title>
+<link rel="icon" href="assets/icon-192.png">
+<style>
+/* Original-HPBV-Bogen „Spielbericht 14.1-Endlos“ als Hintergrund, Werte in mm darüber */
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html{background:#e9edf2}
+body{margin:0;font:10pt/1 Arial,Helvetica,sans-serif;color:#000}
+.bar{position:sticky;top:0;z-index:5;background:#071629;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:system-ui,Arial,sans-serif}
+.bar b{flex:1;font-weight:600}
+.bar button{font:700 15px system-ui,Arial,sans-serif;border:0;border-radius:9px;padding:9px 16px;background:#fff;color:#071629;cursor:pointer}
+.sheet{position:relative;width:210mm;height:297mm;margin:16px auto;background:#fff url(assets/spielbericht-141.png) 0 0/210mm 297mm no-repeat;box-shadow:0 4px 24px rgba(0,0,0,.15);overflow:hidden}
+.v{position:absolute;display:flex;align-items:center;padding-top:.5mm;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b3a9a;font-weight:700}
+.v.l{justify-content:flex-start;padding-left:2mm}
+.nr{background:#fff;color:#000;font-size:9pt}
+@media print{html{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet:last-child{break-after:auto}}
+@media screen and (max-width:820px){.sheet{zoom:.45}}
+</style>
+</head>
+<body>
+<div class="bar"><b id="info">Spielbericht 14.1-Endlos</b><button onclick="print()">Drucken</button></div>
+<div id="out"><div class="sheet"></div></div>
+<script src="assets/demo.js?v=7ad6108b"></script>
+<script src="assets/client.js?v=7ad6108b"></script>
+<script>
+(function(){
+const esc=PBC.esc,q=new URLSearchParams(location.search),id=q.get('id'),tid=q.get('t');
+const KL={OL:'Oberliga',VL:'Verbandsliga',LL:'Landesliga',BL:'Bezirksliga',KL:'Kreisliga'};
+const fdate=x=>x?new Date(typeof x==='string'&&x.length===10?x+'T12:00:00':x).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+// Feld in mm: x, y, Breite, Höhe, Inhalt, Zusatzklasse, Schriftgröße
+const box=(x,y,w,h,txt,cls='',fs)=>txt==null||txt===''?'':`<div class="v ${cls}" style="left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm${fs?';font-size:'+fs:''}">${esc(txt)}</div>`;
+// Tabelle: 25 Zeilen ab 91,44 mm; je Spieler zwei Spalten (1–25, 26–50), rechter Spieler 98,17 mm weiter
+const Y0=91.44,RH=5.395,HALF=47.12,PL=98.17;
+const COL={nr:[8.51,10.03],plus:[18.54,19.05],minus:[37.59,6.99],su:[44.58,11.05]};
+
+function page(info,logs,pg,last){
+  let h='';
+  {
+    h+=box(44.7,33.8,92.5,14.2,info.klasse,'l','11pt');
+    h+=box(158.9,33.8,42,14.2,info.datum,'','11pt');
+    h+=box(54.9,49.8,45.9,6.3,info.ziel);
+    h+=box(54.9,58.2,45.9,6.1,info.partie+(pg?` · Blatt ${pg+1}`:''),'','9pt');
+    h+=box(155,58.2,46,6.1,info.tisch);
+    [0,1].forEach(k=>{const x=k?127.3:27.2;h+=box(x,66.3,73.6,6.1,info.name[k],'l');h+=box(x,72.6,73.6,5.9,info.verein[k],'l','9pt')});
+  }
+  [0,1].forEach(k=>{
+    for(let i=0;i<50;i++){
+      const n=pg*50+i,e=logs[k][n],half=i<25?0:1,row=i%25,x0=k*PL+half*HALF,y=Y0+row*RH;
+      if(pg)h+=box(x0+COL.nr[0]+.6,y+.5,COL.nr[1]-1.2,RH-1,String(n+1),'nr');
+      if(!e)continue;
+      h+=box(x0+COL.plus[0],y,COL.plus[1],RH,String(e[0]));
+      h+=box(x0+COL.minus[0],y,COL.minus[1],RH,e[1]?String(e[1]):'');
+      h+=box(x0+COL.su[0],y,COL.su[1],RH,String(e[2]));
+    }
+  });
+  if(last){
+    const S=info.sum;
+    [0,1].forEach(k=>{const x=k?136.65:8.51,w=k?64.26:64.01;
+      h+=box(x,228.35,w,8.12,S.kugeln[k],'','12pt');h+=box(x,236.47,w,7.88,S.aufn[k],'','12pt');
+      h+=box(x,244.35,w,12.06,S.schnitt[k],'','12pt');h+=box(x,256.41,w,8,S.hs[k],'','12pt')});
+  }
+  return `<div class="sheet">${h}</div>`;
+}
+
+function build(t,m,liga){
+  const st=m.st,log=(st&&st.log)||m.log||[[],[]],inn=st?st.inn:m.inn,hs=st?st.high:m.hs,done=m.status==='done';
+  const sc=m.score||[0,0],has=['live','confirm','done'].includes(m.status);
+  const schnitt=k=>inn&&inn[k]?(sc[k]/inn[k]).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+  const info={
+    klasse:liga?`${KL[liga.klasse]||''} ${liga.liga||''} · ${liga.home} – ${liga.away}`.trim():(t.name||'Turnier'),
+    datum:fdate(liga?liga.date:(m.startedAt||m.finishedAt||t.created||Date.now())),
+    ziel:(m.race!=null?m.race:PBC.raceFor(t,m))+' Punkte',
+    partie:m.label||'',tisch:m.table?String(m.table):'',
+    name:[PBC.name(m.p[0])||'',PBC.name(m.p[1])||''],
+    verein:liga?[liga.home,liga.away]:['',''],
+    sum:{kugeln:has?sc.map(String):['',''],aufn:inn?inn.map(String):['',''],schnitt:[schnitt(0),schnitt(1)],hs:hs?hs.map(String):['','']}
+  };
+  const pages=Math.max(1,Math.ceil(Math.max(log[0].length,log[1].length)/50));
+  let h='';for(let pg=0;pg<pages;pg++)h+=page(info,log,pg,pg===pages-1);
+  const nAuf=log[0].length+log[1].length;
+  info.msg=`Spielbericht 14.1 · ${info.name[0]} – ${info.name[1]}`+(done?'':' · läuft noch')+(has&&!nAuf&&inn?' · ohne Einzelaufnahmen (Ergebnis von Hand eingetragen)':'');
+  return {h,info};
+}
+
+function find(s){
+  if(!s||!id)return null;
+  const cur=s.current;
+  if(cur&&cur.matches&&cur.matches[id]&&(!tid||cur.id===tid))return {t:cur,m:cur.matches[id]};
+  for(const d of Object.values((s.liga&&s.liga.days)||{}))if(d.matches&&d.matches[id])return {t:d,m:d.matches[id],liga:d};
+  return null;
+}
+const out=document.getElementById('out'),info=document.getElementById('info');
+function show(f){
+  if(!f){info.textContent=id?'Partie nicht gefunden – leere Vorlage':'Spielbericht 14.1-Endlos · leere Vorlage';out.innerHTML='<div class="sheet"></div>';return}
+  if(f.m.disc&&f.m.disc!=='14.1'||!f.m.disc&&f.t.disc!=='14.1'){info.textContent='Diese Partie ist kein 14.1';out.innerHTML='<div class="sheet"></div>';return}
+  const r=build(f.t,f.m,f.liga);info.textContent=r.info.msg;out.innerHTML=r.h;
+}
+// Partien aus archivierten Turnieren holt die Seite einmal vom Server
+let arch=null,archTried=false;
+function render(s){
+  const f=find(s);
+  if(f||arch||!tid||archTried)return show(f||arch);
+  archTried=true;
+  fetch('/api/turnier/'+encodeURIComponent(tid)).then(r=>r.ok?r.json():null).then(t=>{arch=t&&t.matches&&t.matches[id]?{t,m:t.matches[id]}:null;show(arch)}).catch(()=>show(null));
+}
+if(id){PBC.onState(render);PBC.connect()}else show(null);
+})();
+</script>
+</body>
+</html>

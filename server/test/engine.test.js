@@ -114,6 +114,8 @@ assert.throws(() => E.create({ mode: 'double', players: players(8) }), /mindeste
   go('confirm', { k: 0 }); go('confirm', { k: 1 });
   assert.strictEqual(m.status, 'done'); assert.strictEqual(t.champion, m.p[1]);
   assert.deepStrictEqual(m.inn, [6, 4]); assert.deepStrictEqual(m.hs, [3, 13]); assert.strictEqual(m.st, null);
+  // Jede Aufnahme für den 14.1-Spielbericht: [Serie +, Foulpunkte −, Summe]
+  assert.deepStrictEqual(m.log, [[[0, 2, -2], [3, 0, 1], [0, 1, 0], [0, 1, -1], [0, 16, -17], [0, 0, -17]], [[13, 0, 13], [0, 0, 13], [0, 0, 13], [10, 0, 23]]]);
 }
 // zufällige 14.1-Turniere komplett über das Tablet
 function play141(t, r) {
@@ -136,6 +138,13 @@ function play141(t, r) {
   }
   for (const m of Object.values(t.matches).filter(x => !x.bye)) {
     assert.ok(Array.isArray(m.inn) && Array.isArray(m.hs), '14.1-Statistik am Spiel');
+    [0, 1].forEach(k => {
+      const L = m.log[k];
+      assert.strictEqual(L.length, m.inn[k], 'eine Zeile je Aufnahme');
+      assert.strictEqual(L.length ? L[L.length - 1][2] : 0, m.score[k], 'Summe der letzten Aufnahme = Endstand');
+      assert.strictEqual(Math.max(0, ...L.map(e => e[0])), m.hs[k], 'Höchstserie aus den Aufnahmen');
+      L.reduce((su, e) => { assert.strictEqual(su + e[0] - e[1], e[2], 'Summe stimmt'); return e[2]; }, 0);
+    });
     assert.ok(m.score[m.winner] >= E.raceFor(t, m));
     assert.ok(m.hs[m.winner] >= 1);
   }

@@ -35,6 +35,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
 | Anleitung für die ganze App (12 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
 | Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
+| Spielbericht 14.1-Endlos (Original-HPBV-Bogen mit Logo) | `docs/Spielbericht-14.1-HPBV-Vorlage.pdf`, online `/bogen141`, ausgefüllt `/bogen141?id=<Partie>&t=<Turnier>` |
 | Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
@@ -319,6 +320,16 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
        (Sport- u. Turnierordnung 2.2.3 (3)/2.2.8 (2), Sportprogramm 1 f: ab Bezirks- bis
        Verbandsliga mit 3 Spielern statthaft, letzte Partie Hin- und Rückrunde geht an den Gegner;
        Oberliga mind. 4).
+     - **14.1-Bogen mit jeder Aufnahme (03.12.2026):** Die Engine schreibt bei 14.1 jede Aufnahme
+       mit: `st.log[k]` = Liste `[Serie +, Foulpunkte −, Summe danach]` (Foul 1, Break-Foul 2,
+       3. Foul 16), am Ende `m.log`. Seite `/bogen141` (`server/public/bogen141.html`) legt den
+       **Original-HPBV-Bogen „Spielbericht 14.1-Endlos“ (hpbv.de-Download, mit Logo)** als
+       Hintergrund (`assets/spielbericht-141.png`) und schreibt die Werte per mm-Position darüber
+       (50 Aufnahmen je Blatt, ab 51 weitere Blätter mit überschriebenen Nummern; unten Kugeln,
+       Aufnahmen, Durchschnitt, Höchstserie). Knopf „14.1-Bogen“ in der Turnierleitung bei jeder
+       14.1-Partie (Turnier „Alle Spiele“ und Ligaspieltag), sobald sie läuft. Archivierte Turniere
+       über `&t=` und `/api/turnier/ID`. Partien, deren Ergebnis von Hand eingetragen wurde, haben
+       keine Einzelaufnahmen. Aufnahmebegrenzung und Verein (bei Turnieren) bleiben leer.
      - **Fehler nach dem ersten Update (behoben):** `client.js` wurde 1 Stunde im Browser
        zwischengespeichert, die neue `leitung.html` lief mit dem alten `client.js`, die
        Liga-Ansicht brach ab („ltot is not a function“). Jetzt: `.js/.css/.json` mit
