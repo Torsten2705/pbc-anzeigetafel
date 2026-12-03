@@ -118,6 +118,36 @@ const client = () => new Promise(res => {
     assert.ok(!JSON.stringify(await fetch('http://localhost:3911/api/stand').then(r => r.json())).includes(v.code), 'Code nicht öffentlich');
     assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'verein.json')), 'eigene Datei');
     for (const u of ['/verein', '/statistik']) assert.strictEqual((await fetch('http://localhost:3911' + u)).status, 200, u); }
+  // Ligaseite: eigene PIN je Mannschaft, jeder Spielführer nur für seine Mannschaft
+  { const pins = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'spielfuehrer.json'), 'utf8')).pins;
+    const teams = Object.keys(pins);
+    assert.ok(teams.length >= 2 && Object.values(pins).every(p => /^\d{6}$/.test(p) && p !== '4711'), 'je Mannschaft eine 6-stellige PIN');
+    assert.strictEqual(new Set(Object.values(pins)).size, teams.length, 'PINs verschieden');
+    assert.ok(!JSON.stringify(await fetch('http://localhost:3911/api/stand').then(r => r.json())).includes(pins[teams[0]]), 'PINs nicht öffentlich');
+    const L = s => s.liga;
+    const fxOf = (s, tm) => L(s).fixtures.find(f => f.team === tm && !f.result && !L(s).days[f.id]);
+    const [A, B] = teams;
+    const rej = async (pr, re) => { const r = await pr; assert.strictEqual(r.t, 'err', JSON.stringify(r)); assert.match(r.msg, re); };
+    const me = await lead.send({ t: 'liga', pin: pins[A], a: 'ligaAuth' });
+    assert.deepStrictEqual([me.role, me.team], ['team', A]);
+    assert.strictEqual((await lead.send({ t: 'liga', pin: '4711', a: 'ligaAuth' })).role, 'admin');
+    await rej(lead.send({ t: 'liga', pin: '000000', a: 'ligaAuth' }), /Falsche PIN/);
+    const fA = fxOf(lead.st, A), fB = fxOf(lead.st, B);
+    await rej(lead.send({ t: 'liga', pin: pins[A], a: 'ligaStart', fid: fB.id }), /nicht zu deiner Mannschaft/);
+    await rej(lead.send({ t: 'liga', pin: pins[A], a: 'ligaPins' }), /Admin-PIN/);
+    await rej(lead.send({ t: 'liga', pin: pins[A], a: 'ligaFixture', team: B, date: '2027-01-09', away: 'X' }), /nicht zu deiner Mannschaft/);
+    await lead.send({ t: 'liga', pin: pins[A], a: 'ligaStart', fid: fA.id });
+    await new Promise(r => setTimeout(r, 100));
+    const d = L(lead.st).days[fA.id];
+    assert.ok(d, 'Spielführer A hat seinen Spieltag gestartet');
+    await rej(lead.send({ t: 'liga', pin: pins[B], a: 'ligaReset', fid: fA.id }), /nicht zu deiner Mannschaft/);
+    await rej(lead.send({ t: 'liga', pin: pins[B], a: 'restore', id: d.id, ts: 1 }), /nicht zu deiner Mannschaft/);
+    assert.ok((await lead.send({ t: 'liga', pin: pins[B], a: 'backups' })).list.every(c => c.id !== d.id), 'fremde Sicherungen unsichtbar');
+    const np = (await lead.send({ t: 'liga', pin: '4711', a: 'ligaPinNew', team: B })).pins;
+    assert.notStrictEqual(np[B], pins[B]);
+    await rej(lead.send({ t: 'liga', pin: pins[B], a: 'ligaAuth' }), /Falsche PIN/);
+    await lead.send({ t: 'liga', pin: pins[A], a: 'ligaReset', fid: fA.id });
+    assert.strictEqual((await fetch('http://localhost:3911/liga')).status, 200); }
   await new Promise(r => setTimeout(r, 300));
   assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'stand.json')), 'Stand gespeichert');
   console.log('OK, Server-Test bestanden. Sieger:', tab.st.current.champion);

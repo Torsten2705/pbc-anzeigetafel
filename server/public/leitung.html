@@ -97,7 +97,7 @@ function loginView(){return `<div class="box login"><div class="h2">Anmelden</di
 
 function ligaBadge(){const ds=Object.values((PBC.state.liga&&PBC.state.liga.days)||{}).filter(d=>d.stage!=='done');const n=ds.reduce((a,d)=>a+Object.values(d.matches).filter(m=>PBC.ACTIVE.includes(m.status)).length,0);return ds.length?(n?n+' live':'aktiv'):''}
 function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduce((n,x)=>n+(x.accepting?x.entries.length:0),0);
-  const items=[['turnier',t?'Leitstand':'Kein Turnier',t&&!t.champion?PBC.matches(t).filter(m=>PBC.ACTIVE.includes(m.status)).length+' live':''],['anmeldung','Anmeldungen',open?String(open):''],['liga','Ligaspieltag',ligaBadge()],['neu','Neues Turnier',''],['geraete','Tablets & OBS','']];
+  const items=[['turnier',t?'Leitstand':'Kein Turnier',t&&!t.champion?PBC.matches(t).filter(m=>PBC.ACTIVE.includes(m.status)).length+' live':''],['anmeldung','Anmeldungen',open?String(open):''],['liga','Ligaspieltage ↗',ligaBadge()],['neu','Neues Turnier',''],['geraete','Tablets & OBS','']];
   return `<nav class="side" aria-label="Bereiche">${items.map(([k,l,b])=>`<button data-view="${k}" aria-pressed="${view===k}">${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>`}
 
 function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
@@ -238,72 +238,6 @@ function outboxView(){
     <p class="meta" style="margin:0">${ob.configured?'Der Mailserver ist eingerichtet. Hier erscheinen nur Mails, die nicht verschickt werden konnten.':'Es ist noch kein Mailserver eingerichtet. Bestätigungsmails werden nicht verschickt, sondern nur hier angezeigt. Die Anmeldung funktioniert trotzdem, Spieler sehen ihren Abmelde-Code direkt auf der Seite.'}</p>
     <div class="list">${ob.list.slice(0,20).map(m=>`<div class="li"><span class="who">${PBC.esc(m.subject)} → ${PBC.esc(m.to)}</span><span class="meta">${hhmm(m.at)}</span><span class="sub">${PBC.esc(m.status)}</span></div>`).join('')||'<p class="empty" style="padding:0">Keine Mails.</p>'}</div></div>`;
 }
-// Ligaspieltag (HPBV): Spielplan, Aufstellung je Durchgang, Partien an die Tische
-let lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null;const lu={},lfx={team:'',date:'',away:''};
-const L=()=>PBC.state.liga||{teams:[],fixtures:[],days:{}};
-const fdate=s=>{if(!s)return'';const d=new Date(s+'T12:00:00');return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})};
-const ltot=PBC.ligaTotals;
-const lms=d=>Object.values(d.matches).sort((a,b)=>a.idx-b.idx);
-const zielTxt=m=>m.disc==='14.1'?`auf ${m.race} Bälle`:`Race to ${m.race}`;
-function ligaNames(d){const n=new Set();Object.values(L().days||{}).forEach(x=>{if(L().fixtures.find(f=>f.id===x.fid&&f.team===(L().fixtures.find(g=>g.id===d.fid)||{}).team))lms(x).forEach(m=>{if(m.p[0])n.add(m.p[0])})});return[...n].sort()}
-function ligaView(){
-  const Lg=L(),d=lSel&&Lg.days[lSel];
-  if(d)return ligaDayView(d);
-  const teams=Lg.teams||[],fx=(Lg.fixtures||[]).filter(f=>lTeam==='alle'||f.team===lTeam).sort((a,b)=>a.date.localeCompare(b.date));
-  const today=new Date().toISOString().slice(0,10),run=Object.values(Lg.days||{}).filter(x=>x.stage!=='done');
-  const tn=id=>(teams.find(t=>t.id===id)||{});
-  const rows=fx.map(f=>{const dy=Lg.days[f.id],past=f.date<today;
-    const act=dy?`<button class="btn ${dy.stage==='done'?'ghost':'light'} small" data-act="ligaOpen" data-fid="${f.id}">${dy.stage==='done'?'Bericht':'Öffnen'}</button>`:f.result?'':`<button class="btn ghost small" data-act="ligaStart" data-fid="${f.id}">Spieltag starten</button>`;
-    return `<tr style="${past&&!dy?'opacity:.6':''}"><td>${fdate(f.date)}</td><td>${f.spieltag?f.spieltag+'.':''}</td><td>${PBC.esc(tn(f.team).liga||'')}</td><td><b>${PBC.esc(f.home)}</b> – ${PBC.esc(f.away)}</td><td class="r"><b>${PBC.esc(f.result||'')}</b></td><td class="r">${act}</td></tr>`}).join('');
-  return `<div><div class="h2">Ligaspieltage</div><div class="meta">Heimspiele der Saison ${PBC.esc(Lg.saison||'')} · 8 Partien in 2 Durchgängen (14.1 · 8 · 9 · 10, dann 14.1 · 8 · 10 · 9)${Lg.quelle?' · Spielplan: '+PBC.esc(Lg.quelle):''}</div></div>
-    ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}
-    ${run.length?`<div class="box" style="display:grid;gap:8px"><div class="lbl">Läuft gerade</div>${run.map(x=>{const t=ltot(x);return `<div class="li"><span class="who">${PBC.esc(x.home)}<b>${t.pkt[0]}:${t.pkt[1]}</b>${PBC.esc(x.away)}</span><button class="btn light small" data-act="ligaOpen" data-fid="${x.fid}">Öffnen</button><span class="sub">${PBC.esc(x.liga)} · ${x.stage==='lineup'?`Aufstellung ${x.round===1&&lms(x)[0].status==='open'?'1.':'2.'} Durchgang fehlt`:`${t.done} von 8 Partien beendet`}</span></div>`}).join('')}</div>`:''}
-    <div class="box" style="display:grid;gap:12px"><div class="tabs">${[['alle','Alle'],...teams.map(t=>[t.id,t.name.replace('PBC Gelnhausen ','Gelnhausen ')+' · '+t.klasse])].map(([k,l])=>`<button data-lteam="${k}" aria-pressed="${lTeam===k}">${PBC.esc(l)}</button>`).join('')}</div>
-    <div class="scroll"><table class="all"><thead><tr><th>Datum</th><th>ST</th><th>Liga</th><th>Begegnung</th><th class="r">Ergebnis</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="meta">Keine Begegnungen.</td></tr>'}</tbody></table></div></div>
-    <div class="box" style="display:grid;gap:10px"><div class="lbl">Begegnung nachtragen (z. B. Verlegung oder Pokal)</div>
-      <div class="row"><select class="in" id="lfx-team" data-lfx="team"><option value="">Mannschaft …</option>${teams.map(t=>`<option value="${t.id}" ${lfx.team===t.id?'selected':''}>${PBC.esc(t.name)}</option>`).join('')}</select>
-      <input class="in" id="lfx-date" data-lfx="date" type="date" value="${PBC.esc(lfx.date)}"><input class="in" id="lfx-away" data-lfx="away" placeholder="Gastmannschaft" value="${PBC.esc(lfx.away)}"><button class="btn ghost" data-act="ligaFixture">Hinzufügen</button></div></div>`;
-}
-function ligaDayView(d){
-  const t=ltot(d),ms=lms(d),st={open:'nicht aufgestellt',ready:'wartet auf Tisch',called:'aufgerufen',live:'läuft',confirm:'Bestätigung',done:'beendet'};
-  const needRound=d.stage==='lineup'?(ms[0].status==='open'?1:2):0;
-  let form='';
-  if(needRound){
-    const part=ms.filter(m=>m.round===needRound),key=d.fid+'-'+needRound;
-    const r=lu[key]=lu[key]||part.map((m,i)=>({home:'',away:'',table:String(i+1)}));
-    form=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Aufstellung ${needRound}. Durchgang</div>
-      <p class="meta" style="margin:0">Spieler eintragen und für jede Partie einen Tisch wählen. Haben zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist. Niemand darf am Spieltag dieselbe Disziplin zweimal spielen.${needRound===2?' Ihr dürft die Spieler neu verteilen.':''}</p>
-      <datalist id="lnames">${ligaNames(d).map(n=>`<option value="${PBC.esc(n)}">`).join('')}</datalist>
-      <div class="scroll"><table class="all"><thead><tr><th>Partie</th><th>${PBC.esc(d.home)}</th><th>${PBC.esc(d.away)}</th><th>Tisch</th></tr></thead><tbody>
-      ${part.map((m,i)=>`<tr><td><b>${PBC.esc(m.label)}</b><div class="meta">${zielTxt(m)}</div></td>
-        <td><input class="in" id="lu-${i}-home" data-lu="${key}|${i}|home" list="lnames" value="${PBC.esc(r[i].home)}" placeholder="Heimspieler"></td>
-        <td><input class="in" id="lu-${i}-away" data-lu="${key}|${i}|away" value="${PBC.esc(r[i].away)}" placeholder="Gastspieler"></td>
-        <td><select class="in" id="lu-${i}-table" data-lu="${key}|${i}|table">${Array.from({length:d.tables},(_,k)=>`<option ${+r[i].table===k+1?'selected':''}>${k+1}</option>`).join('')}</select></td></tr>`).join('')}
-      </tbody></table></div><div style="display:flex;justify-content:flex-end"><button class="btn light" data-act="ligaLineup" data-fid="${d.fid}" data-round="${needRound}">Aufstellung übernehmen · Partien an die Tische</button></div></div>`;
-  }
-  const rows=ms.map(m=>{const show=['live','confirm','done'].includes(m.status),act=PBC.ACTIVE.includes(m.status);
-    const tb=m.status==='ready'?`<select class="in" style="width:auto;padding:4px 8px" data-ltable="${m.id}">${Array.from({length:d.tables},(_,k)=>`<option ${m.want===k+1?'selected':''}>${k+1}</option>`).join('')}</select>`:m.table?'Tisch '+m.table:'';
-    return `<tr><td><b>${PBC.esc(m.label)}</b><div class="meta">${zielTxt(m)}${m.disc==='14.1'&&show?' · '+PBC.esc(PBC.stat141(m)):''}</div></td>
-      <td style="${m.status==='done'&&m.winner===0?'color:var(--live);font-weight:700':''}">${PBC.esc(m.p[0]||'–')}</td><td class="r"><b>${show?m.score[0]+' : '+m.score[1]:'–'}</b></td><td style="${m.status==='done'&&m.winner===1?'color:var(--live);font-weight:700':''}">${PBC.esc(m.p[1]||'–')}</td>
-      <td><span class="pill ${m.status}">${st[m.status]}</span></td><td>${tb}</td>
-      <td class="r" style="white-space:nowrap">${m.status!=='open'&&m.status!=='done'?`<button class="btn ghost small" data-act="ligaResultForm" data-id="${m.id}">Ergebnis</button>`:''}${act?` <button class="btn ghost small" data-act="ligaRecall" data-id="${m.id}">Vom Tisch</button>`:''}${bogenBtn(d,m)}</td></tr>`}).join('');
-  const done=d.stage==='done';
-  return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${PBC.esc(d.home)} – ${PBC.esc(d.away)}</div><div class="meta">${PBC.esc(d.liga)} · ${fdate(d.date)}</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="ligaBack">← Spielplan</button><button class="btn ghost small" data-act="ligaPrint">Spielbericht${done?' drucken':' ansehen'}</button>${done?'':`<button class="btn ghost small" data-act="backups" data-cid="${PBC.esc(d.id)}">Sicherungen</button>`}<button class="btn bad small" data-act="ligaReset" data-fid="${d.fid}">${done?'Bericht löschen':'Spieltag verwerfen'}</button></div></div>
-    ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}
-    ${done?`<div class="champ">Endstand <b>${t.pkt[0]} : ${t.pkt[1]}</b> · Spiele ${t.sp[0]} : ${t.sp[1]}</div>`:''}
-    <div class="kpis"><div class="kpi"><span>Punkte</span><b>${t.pkt[0]} : ${t.pkt[1]}</b></div><div class="kpi"><span>Spiele (8/9/10-Ball)</span><b>${t.sp[0]} : ${t.sp[1]}</b></div>
-      <div class="kpi"><span>Partien beendet</span><b>${t.done} / 8</b><div class="bar"><i style="width:${t.done/8*100}%"></i></div></div><div class="kpi"><span>An den Tischen</span><b>${ms.filter(m=>PBC.ACTIVE.includes(m.status)).length}</b></div></div>
-    ${form}
-    <div class="box" style="display:grid;gap:10px"><div class="lbl">Partien</div><div class="scroll"><table class="all"><thead><tr><th>Partie</th><th>${PBC.esc(d.home)}</th><th class="r">Stand</th><th>${PBC.esc(d.away)}</th><th>Status</th><th>Tisch</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="meta" style="margin:0">Die Partien laufen an den Tisch-Tablets wie Turnierspiele: Anstoß ausspielen, zählen, beide bestätigen. Wertung: 1 Punkt je Partie; Spiele zählen nur aus 8-, 9- und 10-Ball.</p></div>`;
-}
-function ligaResultForm(id){
-  const d=Object.values(L().days||{}).find(x=>x.matches[id]),m=d&&d.matches[id];if(!m)return;
-  modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Ergebnis eintragen</div><div class="meta">${PBC.esc(m.label)}${m.table?' · Tisch '+m.table:''} · ${zielTxt(m)}</div>
-    <div class="scorein"><span>Heim · ${PBC.esc(m.p[0])}</span><input class="in" id="s0" type="number" min="0" value="${m.score[0]}"><span>Gast · ${PBC.esc(m.p[1])}</span><input class="in" id="s1" type="number" min="0" value="${m.score[1]}"></div>
-    <div id="merr"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn light" data-act="ligaSaveResult" data-id="${id}">Speichern</button></div></div></div>`;
-}
 // Minutensicherungen des laufenden Turniers bzw. Spieltags (die letzten 10) ansehen und zurückholen
 let bkCid=null;
 async function backupsOpen(cid,note){bkCid=cid;
@@ -318,14 +252,13 @@ function backupsShow(list,note){
     <div class="list">${items.map((i,k)=>`<div class="li"><span class="who">${hm(i.ts)}${k===0?' <span class="meta">(neueste)</span>':''}</span><span class="sub">${i.info.done} von ${i.info.total} Spielen fertig${i.info.stand?' · '+PBC.esc(i.info.stand):''}</span><button class="btn ghost small" data-act="restore" data-ts="${i.ts}">Zurückholen</button></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Sicherung – die erste entsteht spätestens eine Minute nach der nächsten Änderung.</p>'}</div>
     <div id="merr"></div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-act="close">Schließen</button></div></div></div>`;
 }
-function ligaPrint(){if(lSel)window.open(PBC.link('/spielbericht?fid='+encodeURIComponent(lSel)),'_blank')}
 function render(){
   if(!PBC.state){main.innerHTML='<p class="empty">Verbinde mit dem Server…</p>';return}
   if(!authed){main.innerHTML=loginView();return}
   const t=PBC.state.current;$('#sub').textContent=t?t.name:'PBC Gelnhausen e.V.';if(!t&&view==='turnier'&&false)view='neu';
   const act=document.activeElement,fid=act&&act.id,sel=act&&act.selectionStart,scroll=window.scrollY;
   let html;
-  try{html=`<div class="shell">${nav()}<div class="content">${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='liga'?ligaView():runView()}</div></div>`}
+  try{html=`<div class="shell">${nav()}<div class="content">${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():runView()}</div></div>`}
   catch(err){console.error(err);html=`<div class="box" style="display:grid;gap:10px"><div class="h2">Seite neu laden</div><p class="meta" style="margin:0">Die Anzeige passt nicht zur Version auf dem Server (meist direkt nach einem Update). Bitte die Seite neu laden: am PC <b>Strg + F5</b>, am Mac <b>Cmd + Shift + R</b>.</p><p class="meta" style="margin:0">Technisch: ${PBC.esc(err.message)}</p><button class="btn light" onclick="location.reload()">Neu laden</button></div>`}
   main.innerHTML=html;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
@@ -340,8 +273,8 @@ function resultForm(id){
 }
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-lteam]');if(!b)return;
-  if(b.dataset.lteam){lTeam=b.dataset.lteam;PBC.store.set('ligaTeam',lTeam);render();return}
+  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset]');if(!b)return;
+  if(b.dataset.view==='liga'){location.href=PBC.link('/liga');return}
   if(b.dataset.view){view=b.dataset.view;msg='';if(view==='anmeldung'){su=null;ob=null}render();return}
   if(b.dataset.sub){sub=b.dataset.sub;render();return}
   if(b.dataset.set){const k=b.dataset.set;
@@ -357,20 +290,10 @@ document.addEventListener('click',async e=>{
   if(a==='suDelete'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}return suAct('signupDelete',{sid:b.dataset.sid})}
   if(a==='suAdd'){const id=b.dataset.sid;if(await suAct('signupAdd',{sid:id,name:$('#add-'+id).value,email:$('#adde-'+id).value,phone:$('#addp-'+id).value})){}return}
   if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if((x.disc==='14.1')!==(form.disc==='14.1')){if(x.disc==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';msg='';render();return}
-  if(a==='ligaStart'){if(await admin('ligaStart',{fid:b.dataset.fid})){lSel=b.dataset.fid;render()}return}
-  if(a==='ligaOpen'){lSel=b.dataset.fid;msg='';render();return}
-  if(a==='ligaBack'){lSel=null;msg='';render();return}
-  if(a==='ligaPrint')return ligaPrint();
   if(a==='backups')return backupsOpen(b.dataset.cid);
   if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
     try{await PBC.send({t:'admin',pin,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${PBC.esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
-  if(a==='ligaLineup'){const key=b.dataset.fid+'-'+b.dataset.round;if(await admin('ligaLineup',{fid:b.dataset.fid,round:+b.dataset.round,rows:lu[key]})){delete lu[key];render()}return}
-  if(a==='ligaReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Alle Ergebnisse dieses Spieltags gehen verloren';return}if(await admin('ligaReset',{fid:b.dataset.fid})){lSel=null;render()}return}
-  if(a==='ligaFixture'){if(await admin('ligaFixture',{team:lfx.team,date:lfx.date,away:lfx.away})){lfx.away='';lfx.date='';render()}return}
-  if(a==='ligaResultForm')return ligaResultForm(b.dataset.id);
-  if(a==='ligaSaveResult'){try{await PBC.send({t:'admin',pin,a:'ligaResult',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';msg='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${PBC.esc(err.message)}</div>`}return}
-  if(a==='ligaRecall')return admin('ligaRecall',{id:b.dataset.id});
   if(a==='login')return login($('#pin').value.trim());
   if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,mode:form.mode,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
@@ -383,8 +306,7 @@ document.addEventListener('click',async e=>{
   if(a==='recall')return admin('recall',{id:b.dataset.id});
   if(a==='block')return admin('block',{table:b.dataset.table});
 });
-document.addEventListener('input',e=>{if(e.target.dataset.lu){const[k,i,f]=e.target.dataset.lu.split('|');lu[k][+i][f]=e.target.value;return}if(e.target.dataset.lfx){lfx[e.target.dataset.lfx]=e.target.value;return}if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
-document.addEventListener('change',e=>{if(e.target.dataset.ltable)admin('ligaTable',{id:e.target.dataset.ltable,table:+e.target.value})});
+document.addEventListener('input',e=>{if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login(e.target.value.trim())});
 PBC.onState(()=>{if(view==='anmeldung'&&authed){loadSu();loadOb()}if(!modal.innerHTML)render()});
 PBC.connect();render();

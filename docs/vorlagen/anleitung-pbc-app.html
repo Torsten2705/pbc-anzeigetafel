@@ -14,7 +14,7 @@
 body{margin:0;font:11.5pt/1.45 'Barlow',Arial,sans-serif;color:var(--ink)}
 a{color:var(--blue);font-weight:700;text-decoration:underline}
 h1,h2,h3{font-family:'Saira Condensed',Arial,sans-serif;font-weight:800;line-height:1.05;margin:0}
-h2{font-size:24pt;text-transform:uppercase;color:var(--blue);margin:0 0 3mm;padding-bottom:2mm;border-bottom:1mm solid var(--gold)}
+h2{font-size:24pt;line-height:1.12;text-transform:uppercase;color:var(--blue);margin:0 0 3mm;padding-bottom:2mm;border-bottom:1mm solid var(--gold)}
 h3{font-size:15pt;margin:5mm 0 2mm;color:var(--night);break-after:avoid}
 p{margin:0 0 2.5mm}
 .chapter{break-before:page}
@@ -72,7 +72,8 @@ li{margin-bottom:1mm}
     <tr><td class="who">Vereinsmitglieder</td><td>Eigene Statistik (Spielerliste: /verein mit PIN)</td><td><a href="https://pbc.thor27.de/statistik">pbc.thor27.de/statistik</a> (Vereins-Code)</td></tr>
     <tr><td class="who">Zuschauer zu Hause</td><td>Livestreams aller Tische mit Spielstand</td><td><a href="https://pbc.thor27.de/live">pbc.thor27.de/live</a></td></tr>
     <tr><td class="who">Tablet am Tisch</td><td>Tisch-App: bekommt im Turnier die Spiele</td><td>eigener Link je Tisch, steht in der Turnierleitung unter „Tablets &amp; OBS“</td></tr>
-    <tr><td class="who">Turnierleitung, Spielführer</td><td>Turniere und Ligaspieltage steuern</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> (mit PIN)</td></tr>
+    <tr><td class="who">Turnierleitung</td><td>Turniere steuern</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> (Admin-PIN)</td></tr>
+    <tr><td class="who">Spielführer</td><td>Ligaspieltage der eigenen Mannschaft</td><td><a href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a> (Spielführer-PIN)</td></tr>
     <tr><td class="who">Monitore im Vereinsheim</td><td>Ein Tisch groß oder die Turnierübersicht</td><td><a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a></td></tr>
     <tr><td class="who">Zum Üben</td><td>Demo ohne Server, nichts kann kaputtgehen (PIN 1234)</td><td><a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo öffnen</a></td></tr>
   </table></div>
@@ -249,21 +250,22 @@ li{margin-bottom:1mm}
 <!-- ============ 5 LIGASPIELTAG ============ -->
 <section class="chapter">
 <h2>5 · Ligaspieltag (für Spielführer)</h2>
-<p>Bei einem Heimspiel in der Liga steuert der <b>Spielführer</b> alles am Laptop: <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a>, mit der PIN anmelden, links <span class="btn light">Ligaspieltag</span> antippen. Die Spieler spielen an den Tisch-Tablets ganz normal, wie im Turnier.</p>
+<p>Bei einem Heimspiel in der Liga steuert der <b>Spielführer</b> alles am Laptop, Tablet oder Handy auf einer eigenen Seite: <a href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a>. Jede Mannschaft hat ihre <b>eigene Spielführer-PIN</b>. Damit sieht der Spielführer nur die Heimspiele seiner Mannschaft und kann nur diese bearbeiten. Die Spieler spielen an den Tisch-Tablets ganz normal, wie im Turnier.</p>
+<div class="box tip"><b class="t">Spielführer-PINs</b>Die PINs vergibt der Vorstand: <a href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a> mit der <b>Admin-PIN</b> öffnen, dann stehen dort alle Mannschaften und unter „Spielführer-PINs“ die PIN jeder Mannschaft. <span class="btn light">Neue PIN</span> macht die alte sofort ungültig, z. B. wenn der Spielführer wechselt. In der Turnierleitung führt der Knopf <span class="btn light">Ligaspieltage ↗</span> ebenfalls dorthin.</div>
 <div class="box info"><b class="t">So läuft ein Ligaspieltag</b>8 Partien in 2 Durchgängen. <b>1. Durchgang:</b> 14.1 endlos, 8-Ball, 9-Ball, 10-Ball. <b>2. Durchgang:</b> 14.1 endlos, 8-Ball, 10-Ball, 9-Ball. Jede gewonnene Partie gibt <b>1 Punkt</b>. Die <b>Spiele</b> werden nur aus 8-, 9- und 10-Ball zusammengezählt. Die Ziele (z. B. „Race to 5“ oder „auf 75 Bälle“) stellt die App je Liga von selbst ein.</div>
 
 <h3>A · Begegnung auswählen und starten</h3>
 <img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/liga-plan.png" alt="" style="width:110mm">
 <ol class="steps">
-<li><div>Oben die eigene <b>Mannschaft</b> antippen, z. B. <span class="btn light">Gelnhausen 3 · LL</span>. Jetzt stehen nur noch deren Heimspiele da.</div></li>
+<li><div>Mit der <b>Spielführer-PIN</b> anmelden. Oben steht jetzt die eigene Mannschaft, darunter nur deren Heimspiele.</div></li>
 <li><div>Bei der Begegnung von heute <span class="btn light">Spieltag starten</span> tippen.</div></li>
 </ol>
-<ul><li>Fehlt ein Spiel (Verlegung, Pokal)? Ganz unten bei <b>„Begegnung nachtragen“</b>: Mannschaft, Datum und Gegner eintragen, <span class="btn light">Hinzufügen</span>.</li></ul>
+<ul><li>Fehlt ein Spiel (Verlegung, Pokal)? Ganz unten bei <b>„Begegnung nachtragen“</b>: Datum und Gegner eintragen, <span class="btn light">Hinzufügen</span>.</li></ul>
 
 <h3>B · Aufstellen: 1. Durchgang</h3>
 <img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/liga-aufstellung.png" alt="" style="width:125mm">
 <ol class="steps">
-<li><div>Für jede der 4 Partien den <b>eigenen Spieler</b> (links) und den <b>Gastspieler</b> (rechts) eintippen.</div></li>
+<li><div>Für jede der 4 Partien links den <b>Heimspieler</b> (eigene Mannschaft) und rechts den <b>Gastspieler</b> eintippen. Die Spalten sind mit „Heim“ und „Gast“ beschriftet.</div></li>
 <li><div>Rechts für jede Partie einen <b>Tisch</b> (1–6) wählen.</div></li>
 <li><div><span class="btn">Aufstellung übernehmen · Partien an die Tische</span> tippen. Fertig! Die Partien erscheinen <b>von selbst</b> auf den Tablets.</div></li>
 </ol>
@@ -276,7 +278,8 @@ li{margin-bottom:1mm}
 <h3>D · Den Spieltag im Blick behalten</h3>
 <img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/liga-tag.png" alt="" style="width:118mm">
 <ul>
-<li>Oben stehen <b>Punkte</b>, <b>Spiele</b> und wie viele Partien fertig sind.</li>
+<li>Oben stehen <b>Punkte (Heim : Gast)</b>, <b>Spiele</b> und wie viele Partien fertig sind.</li>
+<li><span class="btn light">Sicherungen</span>: die letzten 10 Minutenstände dieses Spieltags, falls etwas schiefgeht (siehe Kapitel 4).</li>
 <li>In der Liste steht jede Partie mit Spielern, Stand, Status und Tisch.</li>
 <li><span class="btn light">Ergebnis</span>: Ergebnis von Hand eintragen, z. B. wenn ein Tablet streikt.</li>
 <li><span class="btn light">Vom Tisch</span>: Die Partie geht zurück und startet neu. Bei einer wartenden Partie kann man in der Spalte „Tisch“ einen <b>anderen Tisch</b> wählen.</li>
@@ -301,7 +304,7 @@ li{margin-bottom:1mm}
 <section class="chapter">
 <h2>6 · Monitore im Vereinsheim</h2>
 <p>Jeder Monitor braucht ein kleines Gerät mit Browser (Streaming-Stick, Mini-PC oder Smart-TV). Darauf <a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a> im Vollbild öffnen.</p>
-<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/monitor-ov.png" alt="" style="width:120mm">
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/monitor-ov.png" alt="" style="width:108mm">
 <ol class="steps">
 <li><div>Beim ersten Öffnen fragt der Monitor: <b>„Was soll dieser Monitor zeigen?“</b></div></li>
 <li><div><b>Tisch 1–6:</b> großer Spielstand dieses Tisches. Ohne Spiel steht „Tisch frei“ und die nächsten Paarungen.</div></li>

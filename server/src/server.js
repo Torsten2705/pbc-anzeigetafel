@@ -13,6 +13,7 @@ const ST = require('./streams');
 const LG = require('./liga');
 const SNAP = require('./snapshots');
 const VEREIN = require('./verein');
+const CAPT = require('./captains');
 // engine.js als Browser-Skript (window.PBC_ENGINE) für die Tablets
 const ENGINE_JS = '(function(){var module={exports:{}},exports=module.exports;\n' + fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8') + '\nwindow.PBC_ENGINE=module.exports;})();\n';
 
@@ -46,6 +47,9 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 const snapshots = SNAP.create(DATA_DIR);
 // Vereinsstatistik: eigene Datei data/verein.json, getrennt vom Turnierbetrieb
 const verein = VEREIN.create(DATA_DIR);
+// Spielführer-PINs je Mannschaft: eigene Datei data/spielfuehrer.json
+const captains = CAPT.create(DATA_DIR, ADMIN_PIN);
+captains.ensure(state.liga.teams);
 if (stateBroken) {
   const got = snapshots.recover(state);
   console.error('[Stand] aus der Sicherung geholt:', got.length ? got.join(', ') : 'nichts');
@@ -80,7 +84,7 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/statistik': 'statistik.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/liga': 'liga.html', '/statistik': 'statistik.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
 
 // Impressum und Datenschutz: Vereinsdaten kommen aus der .env (nicht ins Repository)
 const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -167,17 +171,46 @@ function broadcast() {
   save();
 }
 
-function pinOk(ip, pin) {
+// PIN prüfen mit Bremse gegen Raten (5 falsche je Minute und IP); test liefert das Ergebnis oder null
+function pinCheck(ip, pin, test) {
   const f = fails.get(ip) || { n: 0, until: 0 };
   if (Date.now() < f.until) throw new Error('Zu viele falsche PINs. Bitte eine Minute warten.');
-  const a = Buffer.from(String(pin || '')), b = Buffer.from(ADMIN_PIN);
-  const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
-  if (!ok) {
+  const r = test(String(pin || ''));
+  if (!r) {
     f.n++; if (f.n >= 5) { f.until = Date.now() + 60000; f.n = 0; }
     fails.set(ip, f);
     throw new Error('Falsche PIN.');
   }
   fails.delete(ip);
+  return r;
+}
+const pinOk = (ip, pin) => pinCheck(ip, pin, p => CAPT.same(p, ADMIN_PIN));
+// Ligaseite: Admin-PIN (alle Mannschaften) oder Spielführer-PIN (nur die eigene Mannschaft)
+const ligaWho = (ip, pin) => pinCheck(ip, pin, p => CAPT.same(p, ADMIN_PIN) ? { role: 'admin' } : (t => t ? { role: 'team', team: t } : null)(captains.who(p)));
+
+// Spielführer und Vorstand auf /liga
+function ligaMsg(msg, ip) {
+  captains.ensure(state.liga.teams);
+  const who = ligaWho(ip, msg.pin), a = msg.a, admin = who.role === 'admin';
+  const mine = x => admin || LG.allowed(state, who.team, x);
+  if (a === 'ligaAuth') return { t: 'ligaAuth', role: who.role, team: who.team || null };
+  if (a === 'ligaPins' || a === 'ligaPinNew') {
+    if (!admin) throw new Error('Nur mit der Admin-PIN.');
+    if (a === 'ligaPinNew') captains.renew(String(msg.team || ''));
+    return { t: 'ligaPins', pins: captains.all() };
+  }
+  if (a === 'backups') return { t: 'backups', list: snapshots.list(state).filter(c => c.kind === 'liga' && mine({ a, id: c.id })) };
+  if (a === 'restore') {
+    if (!mine({ a, id: String(msg.id || '') })) throw new Error('Dieser Spieltag gehört nicht zu deiner Mannschaft.');
+    snapshots.restore(state, String(msg.id || ''), msg.ts);
+    syncTables(); broadcast();
+    return { t: 'backups', list: snapshots.list(state).filter(c => c.kind === 'liga' && mine({ a, id: c.id })) };
+  }
+  if (!/^liga[A-Z]/.test(String(a))) throw new Error('Unbekannte Aktion.');
+  if (!mine(msg)) throw new Error('Das gehört nicht zu deiner Mannschaft.');
+  LG.admin(state, msg);
+  syncTables(); broadcast();
+  return { t: 'ok' };
 }
 
 function handle(msg, ip) {
@@ -252,6 +285,8 @@ function handle(msg, ip) {
     broadcast();
     return { t: 'ok' };
   }
+
+  if (msg.t === 'liga') return ligaMsg(msg, ip);
 
   if (msg.t === 'table') {
     if (TABLE_KEY && msg.key !== TABLE_KEY) throw new Error('Dieses Tablet ist nicht freigeschaltet. Link mit Schlüssel neu öffnen.');

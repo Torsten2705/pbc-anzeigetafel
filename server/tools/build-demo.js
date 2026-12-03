@@ -59,6 +59,17 @@ function handle(m){
     else if(a==='end'){if(state.current){state.archive.unshift(state.current);state.current=null}}
     else{if(!state.current)throw new Error('Kein Turnier aktiv.');E.adminAction(state.current,m)}
     LG.sync(state);state.archive=state.archive.slice(0,20);emit();return{t:'ok'}}
+  if(m.t==='liga'){const pins={};(state.liga.teams||[]).forEach((t,i)=>{pins[t.id]=String(1001+i)});
+    const p=String(m.pin||''),tm=Object.keys(pins).find(k=>pins[k]===p),who=p===PIN?{role:'admin'}:tm?{role:'team',team:tm}:null;
+    if(!who)throw new Error('Falsche PIN. In der Demo: Spielführer 1001 bis 1005, Admin 1234.');
+    const a=m.a,ok=x=>who.role==='admin'||LG.allowed(state,who.team,x);
+    if(a==='ligaAuth')return{t:'ligaAuth',role:who.role,team:who.team||null};
+    if(a==='ligaPins'||a==='ligaPinNew'){if(who.role!=='admin')throw new Error('Nur mit der Admin-PIN.');if(a==='ligaPinNew')throw new Error('In der Demo sind die PINs fest.');return{t:'ligaPins',pins}}
+    if(a==='backups')return{t:'backups',list:[]};
+    if(a==='restore')throw new Error('In der Demo gibt es keine Sicherungen auf dem Server.');
+    if(!/^liga[A-Z]/.test(String(a)))throw new Error('Unbekannte Aktion.');
+    if(!ok(m))throw new Error('Das gehört nicht zu deiner Mannschaft.');
+    LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}
   if(m.t==='table'){if(!LG.table(state,m)){if(!state.current)throw new Error('Kein Turnier aktiv.');E.tableAction(state.current,m)}LG.sync(state);emit();return{t:'ok'}}
   throw new Error('Unbekannte Nachricht.');
 }
@@ -96,6 +107,6 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
 }
 // Startseite der Demo verlinkt alle Bereiche
 let idx = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
-idx = idx.replace('<main class="page" id="main">', `<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="live.html">Livestreams</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="leitung.html">Ligaspieltag (in der Turnierleitung)</a></div></div></nav>\n<main class="page" id="main">`);
+idx = idx.replace('<main class="page" id="main">', `<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="live.html">Livestreams</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="liga.html">Ligaspieltage (Spielführer-PIN 1001–1005)</a></div></div></nav>\n<main class="page" id="main">`);
 fs.writeFileSync(path.join(OUT, 'index.html'), idx);
 console.log('Demo gebaut in', OUT);

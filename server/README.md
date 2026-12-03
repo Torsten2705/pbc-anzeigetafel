@@ -7,7 +7,8 @@ Overlay für OBS.
 | Seite | Adresse | Für wen |
 |---|---|---|
 | Ergebnisse live | `https://DOMAIN/` | alle, öffentlich |
-| Turnierleitung | `https://DOMAIN/leitung` | Turnierleitung (PIN) |
+| Turnierleitung | `https://DOMAIN/leitung` | Turnierleitung (Admin-PIN) |
+| Ligaspieltage | `https://DOMAIN/liga` | Spielführer (eigene PIN je Mannschaft), Vorstand mit Admin-PIN |
 | Tisch-Tablet | `https://DOMAIN/tisch?nr=1` … `?nr=6` | Tablet am jeweiligen Tisch |
 | OBS-Overlay | `https://DOMAIN/overlay?tisch=1` | OBS-Browserquelle 1920×1080 |
 | Livestreams | `https://DOMAIN/live` | alle, öffentlich: YouTube-Streams der Tische nebeneinander mit Spielstand, Tippen = groß |
@@ -35,7 +36,12 @@ gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
 
 ## Ligaspieltage (HPBV)
 
-- Turnierleitung → **Ligaspieltag**: Heimspiele der 5 Mannschaften (Spielplan aus
+- Eigene Seite **`/liga`**, getrennt von der Turnierleitung (dort nur ein Link). Jede Mannschaft hat eine
+  **Spielführer-PIN** (6 Ziffern, `data/spielfuehrer.json`, nicht im öffentlichen Zustand, beim ersten Start
+  erzeugt). Mit ihr sieht und bearbeitet der Spielführer nur die Spieltage seiner Mannschaft (Server prüft
+  jede Aktion, `LG.allowed`). Mit der Admin-PIN: alle Mannschaften und „Spielführer-PINs“ (anzeigen, neu erzeugen).
+  WebSocket: `{t:'liga', pin, a:'ligaAuth'|'ligaPins'|'ligaPinNew'|'backups'|'restore'|'liga…'}`.
+- Heimspiele der 5 Mannschaften (Spielplan aus
   VeVeTo in `src/liga-data.json`), Begegnung starten, je Durchgang 4 Partien
   aufstellen (Heim, Gast, Tisch 1–6). Die Partien gehen an den gewählten Tisch,
   sobald er frei ist, und laufen am Tablet wie Turnierspiele.

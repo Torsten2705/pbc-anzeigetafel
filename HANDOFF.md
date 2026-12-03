@@ -36,6 +36,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Anleitung für die ganze App (12 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
 | Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
 | Spielbericht 14.1-Endlos (Original-HPBV-Bogen mit Logo) | `docs/Spielbericht-14.1-HPBV-Vorlage.pdf`, online `/bogen141`, ausgefüllt `/bogen141?id=<Partie>&t=<Turnier>` |
+| Ligaspieltage für Spielführer (eigene PIN je Mannschaft) | https://pbc.thor27.de/liga |
 | Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
 | Links und Zugangsdaten (3 Seiten, ausfüllbare Felder für PIN, Tischschlüssel, Vereins-Code, Konten) | `docs/Links-und-Zugangsdaten-PBC.pdf` (Quelle `docs/vorlagen/zugangsdaten.html`, Bau `python3 docs/vorlagen/zugangsdaten-pdf.py`). **Nur die leere Vorlage ins Repo**, ausgefüllt bleibt sie beim Nutzer (`*ausgefuellt*.pdf` ist in .gitignore). Neue Seiten/Links der App dort nachtragen. |
 
@@ -108,6 +109,24 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
+
+## Stand 03.12.2026: Ligaspieltage auf eigener Seite /liga mit Spielführer-PINs
+
+- **Entscheidung des Nutzers:** Spieltage getrennt von der Turnierleitung; jede Mannschaft hat ihren
+  Spielführer mit **eigener PIN** (nicht eine gemeinsame). In der Turnierleitung bleibt nur der Knopf
+  „Ligaspieltage ↗“ (führt auf /liga), der alte Ligabereich dort ist entfernt.
+- `server/src/captains.js`: PINs je Mannschaft in `data/spielfuehrer.json` (6 Ziffern, verschieden, nie gleich
+  der Admin-PIN), beim Start für alle Mannschaften erzeugt. `server.js` → `ligaMsg()`: Admin-PIN = alles,
+  Spielführer-PIN = nur eigene Mannschaft (`LG.allowed/teamOf` in liga.js), auch Sicherungen nur eigene
+  Spieltage. Falsche PINs gebremst wie bei der Leitung (`pinCheck`).
+- `server/public/liga.html`: Anmelden, Spielplan der eigenen Mannschaft, Spieltag, Aufstellung (Spalten
+  „Heim · …“/„Gast · …“), Ergebnis, Vom Tisch, Tisch ändern, Sicherungen, Spielbericht, 14.1-Bogen. Admin:
+  Reiter je Mannschaft und Tabelle „Spielführer-PINs“ mit „Neue PIN“.
+- Demo: Spielführer-PINs 1001–1005 (g1–g5), Admin 1234.
+- **Die echten Spielführer-PINs entstehen auf dem Server beim ersten Start nach dem Update.** Der Nutzer liest
+  sie auf /liga mit der Admin-PIN ab und trägt sie in seine Zugangsdaten-PDF ein (Abschnitt „1A“).
+- Tests: `test/server.test.js` prüft PIN-Datei, Rechte (fremde Mannschaft abgewiesen, PINs nicht öffentlich,
+  Neue PIN macht alte ungültig).
 
 ## Stand 03.12.2026: 14.1 – auch der Gast kann eröffnen
 

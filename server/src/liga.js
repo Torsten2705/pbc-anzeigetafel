@@ -178,6 +178,18 @@ function admin(state, msg) {
   } else throw new Error('Unbekannte Aktion.');
 }
 
+// Gehört die Aktion zur Mannschaft des Spielführers? (team = Mannschafts-ID, z. B. g3)
+function teamOf(L, msg) {
+  if (msg.a === 'ligaFixture') return msg.team || null;
+  if (msg.fid) { const f = fixture(L, msg.fid); return f ? f.team : null; }
+  if (msg.id) {
+    const d = findMatch(L, msg.id) || Object.values(L.days || {}).find(x => x.id === msg.id);
+    const f = d && fixture(L, d.fid); return f ? f.team : null;
+  }
+  return null;
+}
+const allowed = (state, team, msg) => !!team && teamOf(state.liga || {}, msg) === team;
+
 // Aktion eines Tisch-Tablets; true, wenn sie zu einer Ligapartie gehörte
 function table(state, msg) {
   const d = findMatch(state.liga || {}, msg.id);
@@ -186,4 +198,4 @@ function table(state, msg) {
   return true;
 }
 
-module.exports = { sync, admin, table, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };
+module.exports = { sync, admin, table, allowed, teamOf, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };
