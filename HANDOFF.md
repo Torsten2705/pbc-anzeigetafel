@@ -134,6 +134,14 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Teilnehmerzahl ist in allen Modi frei (Freilose gleichmäßig); Gruppen werden zufällig gelost und
   schlangenförmig verteilt (gleich große Gruppen, keine Setzliste).
 
+## Stand 03.12.2026: 14.1-Tasten als echte Billardkugeln
+- Wunsch des Nutzers (nach Entwurfsbild): Die Tasten 1–15 „Wie viele Kugeln liegen jetzt auf dem Tisch?“
+  sind gezeichnete Billardkugeln (SVG `kball(n)`: 1–8 voll, 9–15 halb, Farben `KCOL`, Glanz und Schatten).
+  Gilt für die Tafel (`index.html` + Kopie `server/public/tafel/`) und das Tisch-Tablet (`tisch.html`).
+  „Neuaufbau“ unter der 1, „jetzt“ unter der aktuellen Zahl, Kugeln über „jetzt“ blasser (`.over` 0.6).
+  Service Worker `pbc-tafel-11`. Bilder in Handbuch, Präsentation (neues Asset in der Folie tafel141)
+  und Kurzanleitung erneuert.
+
 ## Stand 03.12.2026: Tafel – 14.1 weiterspielen nach dem Ziel
 - Wunsch des Nutzers: Bei 14.1 nach Erreichen des Ziels weiterspielen. Siegerbildschirm zeigt bei 14.1
   (mit Gegner und Training allein) „Weiterspielen bis“ mit Ziel +25/+50/+100 (Aktion `more`). Beide Ziele

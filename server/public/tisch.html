@@ -104,6 +104,10 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 .counts button.over{opacity:.45}
 .counts button small{display:block;font:700 calc(.95*var(--u))/1 var(--f-body);margin-top:calc(.35*var(--u));color:var(--c2)}
 .counts button[aria-pressed="true"]{background:var(--c2);color:#111;border-color:var(--c2)}
+.counts button{padding:calc(.5*var(--u)) 0 calc(.6*var(--u))}
+.counts button .kb{display:block;width:78%;aspect-ratio:1;height:auto;margin:0 auto;overflow:visible}
+.counts button.over{opacity:.6}
+.counts button.now::after{bottom:0}
 .ends{display:grid;grid-template-columns:1.5fr 1fr 1fr .6fr;gap:calc(.9*var(--u))}
 .act{border-radius:calc(1.3*var(--u));border:calc(.2*var(--u)) solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);padding:calc(1.2*var(--u)) calc(.5*var(--u));font:700 calc(1.75*var(--u))/1.1 var(--f-display);text-transform:uppercase}
 .act small{display:block;font:500 calc(1.1*var(--u)) var(--f-body);text-transform:none;opacity:.8;margin-top:calc(.3*var(--u))}
@@ -121,6 +125,14 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 <script src="/assets/engine.js"></script>
 <script src="/assets/client.js"></script>
 <script>
+// 14.1-Tasten als echte Billardkugeln (1–8 voll, 9–15 halb)
+const KCOL={1:'#f5c400',2:'#1d4fb8',3:'#d8261c',4:'#5b2a86',5:'#f07c13',6:'#138a3e',7:'#7a1f1f',8:'#111'};
+function kball(n){const c=KCOL[n>8?n-8:n],st=n>8;
+  return `<svg class="kb" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="kbs${n}" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><clipPath id="kbc${n}"><circle cx="50" cy="50" r="46"/></clipPath></defs>`
+  +`<ellipse cx="53" cy="95" rx="34" ry="5" fill="rgba(0,0,0,.45)"/><circle cx="50" cy="50" r="46" fill="${st?'#f6f4ec':c}"/>`
+  +(st?`<rect x="0" y="25" width="100" height="50" fill="${c}" clip-path="url(#kbc${n})"/>`:'')
+  +`<circle cx="50" cy="50" r="21" fill="#f8f6ee"/><text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${n>9?22:26}" fill="#111">${n}</text>`
+  +`<circle cx="50" cy="50" r="46" fill="url(#kbs${n})"/><ellipse cx="34" cy="24" rx="11" ry="6.5" fill="#fff" opacity=".8" transform="rotate(-35 34 24)"/></svg>`}
 (function(){
 const scr=document.getElementById('scr');
 const q=new URLSearchParams(location.search);
@@ -188,7 +200,7 @@ function straight(t,m,race){
   let h=`<div class="m141">${side(0)}<div class="mid">${T.bp?'<span class="openbrk">Eröffnungsstoß</span>':''}<div class="k">${PBC.esc(m.label)}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div><div class="k">Stand</div><div class="v">${T.score[0]} : ${T.score[1]}</div><button class="sbtn" data-a="swap">Spieler am Tisch tauschen</button></div>${side(1)}</div>
     <div class="entry">
       <div class="q"><span>1. Wie viele Kugeln liegen <u>jetzt</u> auf dem Tisch?</span><b>${pend==null?'noch nichts eingegeben':nm+': +'+pp+(pend>T.table?' (inkl. Neuaufbau)':'')}</b></div>
-      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-n="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${n}${n===1?'<small>Neuaufbau</small>':''}</button>`}).join('')}</div>
+      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-n="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${kball(n)}${n===1?'<small>Neuaufbau</small>':''}</button>`}).join('')}</div>
       <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird sofort neu aufgebaut, ${nm} spielt weiter.</span></div>
       <div class="ends">
         <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${on} ist dran</small></button>

@@ -165,6 +165,10 @@ select.txt{appearance:auto}select.txt option{color:#000}
 .counts button small{display:block;font:700 calc(.95*var(--u))/1 var(--f-body);margin-top:calc(.35*var(--u));color:var(--c2);hyphens:manual}
 .counts button:first-child{border-color:var(--c2)}
 .counts button[aria-pressed="true"]{background:var(--c2);color:#111;border-color:var(--c2)}
+.counts button{padding:calc(.5*var(--u)) 0 calc(.6*var(--u))}
+.counts button .kb{display:block;width:78%;aspect-ratio:1;height:auto;margin:0 auto;overflow:visible}
+.counts button.over{opacity:.6}
+.counts button.now::after{bottom:0}
 .ends{display:grid;grid-template-columns:1.5fr 1fr 1fr .6fr;gap:calc(.9*var(--u))}
 .act:disabled{opacity:.3;cursor:not-allowed}
 .openbrk{font:700 calc(1.2*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.08em;background:var(--c2);color:#111;border-radius:calc(99*var(--u));padding:calc(.35*var(--u)) calc(1*var(--u))}
@@ -427,7 +431,7 @@ function straightView(){
     ${solo()?train():side(1)}</div>
     <div class="entry">
       <div class="q"><span>1. Wie viele Kugeln liegen <u>jetzt</u> auf dem Tisch?</span><b>${S.ui.pend==null?'noch nichts eingegeben':nm+': +'+pp+(S.ui.pend>T.table?' (inkl. Neuaufbau)':'')}</b></div>
-      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-v="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${S.ui.pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${n}${n===1?'<small>Neu&shy;aufbau</small>':''}</button>`}).join('')}</div>
+      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-v="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${S.ui.pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${kball(n)}${n===1?'<small>Neu&shy;aufbau</small>':''}</button>`}).join('')}</div>
       <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird automatisch neu aufgebaut, ${nm} spielt weiter.</span></div>
       <div class="ends">
         <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${solo()?'neue Aufnahme':esc(S.names[1-a])+' ist dran'}</small></button>
@@ -478,6 +482,14 @@ function numpadHTML(){const T=S.st;return `<div class="numpad"><div class="card"
   <button class="sbtn" data-a="closepad" style="margin-top:calc(1*var(--u))">Abbrechen</button></div></div>`}
 // 14.1: nach dem Ziel weiterspielen – Ziel erhöhen, Statistik wertet erst das echte Ende
 const moreHTML=w=>!is141()?'':`<div class="more"><span>Weiterspielen bis</span>${[25,50,100].map(v=>`<button data-a="more" data-v="${v}">${tgt(w)+v}</button>`).join('')}</div>`;
+// 14.1-Tasten als echte Billardkugeln (1–8 voll, 9–15 halb)
+const KCOL={1:'#f5c400',2:'#1d4fb8',3:'#d8261c',4:'#5b2a86',5:'#f07c13',6:'#138a3e',7:'#7a1f1f',8:'#111'};
+function kball(n){const c=KCOL[n>8?n-8:n],st=n>8;
+  return `<svg class="kb" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="kbs${n}" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><clipPath id="kbc${n}"><circle cx="50" cy="50" r="46"/></clipPath></defs>`
+  +`<ellipse cx="53" cy="95" rx="34" ry="5" fill="rgba(0,0,0,.45)"/><circle cx="50" cy="50" r="46" fill="${st?'#f6f4ec':c}"/>`
+  +(st?`<rect x="0" y="25" width="100" height="50" fill="${c}" clip-path="url(#kbc${n})"/>`:'')
+  +`<circle cx="50" cy="50" r="21" fill="#f8f6ee"/><text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${n>9?22:26}" fill="#111">${n}</text>`
+  +`<circle cx="50" cy="50" r="46" fill="url(#kbs${n})"/><ellipse cx="34" cy="24" rx="11" ry="6.5" fill="#fff" opacity=".8" transform="rotate(-35 34 24)"/></svg>`}
 function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk.racks:S.pool.score,rs=recState();
   if(solo()){const T=S.st;return `<div class="win"><div><h2>Ziel erreicht</h2><p>${esc(S.names[0])}: ${T.score[0]} Punkte in ${T.inn[0]} Aufnahmen · Schnitt ${(T.score[0]/Math.max(1,T.inn[0])).toFixed(2).replace('.',',')} · Höchstserie ${T.high[0]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Training</button>${moreHTML(0)}</div></div>`}
   return `<div class="win"><div><h2>${esc(S.names[w])} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Spiel</button>${moreHTML(w)}</div></div>`}
