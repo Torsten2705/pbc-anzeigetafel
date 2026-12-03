@@ -50,6 +50,7 @@ function handle(m){
     if(a==='signupDetails')return{t:'signups',list:SU.adminView(state.signups)};
     if(a==='outbox')return{t:'outbox',list:MAIL.outbox,configured:false};
     if(a==='backups')return{t:'backups',list:[]};
+    if(String(a).startsWith('verein'))throw new Error('Die Vereinsstatistik gibt es nur auf dem Vereinsserver.');
     if(a==='restore')throw new Error('In der Demo gibt es keine Sicherungen auf dem Server.');
     if(a==='streams'){state.streams=ST.set(m.links);emit();return{t:'ok'}}
     if(String(a).startsWith('liga')){LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}

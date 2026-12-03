@@ -12,6 +12,7 @@ const MAIL = require('./mailer');
 const ST = require('./streams');
 const LG = require('./liga');
 const SNAP = require('./snapshots');
+const VEREIN = require('./verein');
 // engine.js als Browser-Skript (window.PBC_ENGINE) für die Tablets
 const ENGINE_JS = '(function(){var module={exports:{}},exports=module.exports;\n' + fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8') + '\nwindow.PBC_ENGINE=module.exports;})();\n';
 
@@ -43,6 +44,8 @@ LG.init(state);
 delete state.players; // frühere Spielerkonten (gibt es nicht mehr)
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const snapshots = SNAP.create(DATA_DIR);
+// Vereinsstatistik: eigene Datei data/verein.json, getrennt vom Turnierbetrieb
+const verein = VEREIN.create(DATA_DIR);
 if (stateBroken) {
   const got = snapshots.recover(state);
   console.error('[Stand] aus der Sicherung geholt:', got.length ? got.join(', ') : 'nichts');
@@ -66,7 +69,7 @@ function save() {
   saveTimer = setTimeout(saveNow, 150);
 }
 // Beim Beenden (Update, Neustart) den letzten Stand sofort schreiben und sichern
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { saveNow(); snapshots.tick(state); } catch (e) { console.error(e.message); } process.exit(0); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { saveNow(); snapshots.tick(state); verein.saveNow(); } catch (e) { console.error(e.message); } process.exit(0); });
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
 const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: state.liga, tableKeyRequired: !!TABLE_KEY });
@@ -77,7 +80,7 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/statistik': 'statistik.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
 
 // Impressum und Datenschutz: Vereinsdaten kommen aus der .env (nicht ins Repository)
 const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -94,11 +97,40 @@ function send(res, code, body, type = 'text/plain; charset=utf-8', extra = {}) {
   res.end(body);
 }
 
+// ---------- Vereinsstatistik (Anzeigetafel und /statistik, nur mit Vereins-Code) ----------
+const codeFails = new Map();
+function vereinApi(req, res, url, p) {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const json = (code, obj) => send(res, code, JSON.stringify(obj), 'application/json', { 'Cache-Control': 'no-store' });
+  const check = code => {
+    const f = codeFails.get(ip) || { n: 0, until: 0 };
+    if (Date.now() < f.until) { json(429, { err: 'Zu viele falsche Codes. Bitte eine Minute warten.' }); return false; }
+    if (verein.codeOk(code)) { codeFails.delete(ip); return true; }
+    f.n++; if (f.n >= 8) { f.until = Date.now() + 60000; f.n = 0; } codeFails.set(ip, f);
+    json(403, { err: 'Vereins-Code stimmt nicht.' }); return false;
+  };
+  if (req.method === 'GET' && p === '/api/verein/spieler') return check(url.searchParams.get('code')) && json(200, verein.players());
+  if (req.method === 'GET' && p === '/api/verein/statistik') return check(url.searchParams.get('code')) && json(200, verein.stats());
+  if (req.method === 'POST' && p === '/api/verein/spiel') {
+    let body = '', big = false;
+    req.on('data', c => { body += c; if (body.length > 8192) { big = true; req.destroy(); } });
+    req.on('end', () => {
+      if (big) return;
+      let b; try { b = JSON.parse(body); } catch { return json(400, { err: 'Ungültige Daten.' }); }
+      if (!check(b && b.code)) return;
+      try { json(200, verein.addGame(b)); } catch (e) { json(400, { err: e.message }); }
+    });
+    return;
+  }
+  return json(404, { err: 'Nicht gefunden.' });
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   let p = decodeURIComponent(url.pathname);
   if (p === '/health') return send(res, 200, 'ok\n');
   if (p === '/api/stand') return send(res, 200, JSON.stringify(publicState()), 'application/json', { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+  if (p.startsWith('/api/verein/')) return vereinApi(req, res, url, p);
   const arch = p.match(/^\/api\/turnier\/([\w-]+)$/);
   if (arch) {
     const t = state.archive.find(x => x.id === arch[1]) || (state.current && state.current.id === arch[1] ? state.current : null);
@@ -177,6 +209,7 @@ function handle(msg, ip) {
     pinOk(ip, msg.pin);
     const a = msg.a;
     if (a === 'signupDetails') return { t: 'signups', list: SU.adminView(state.signups) };
+    if (String(a).startsWith('verein')) return verein.admin(msg);
     if (a === 'backups') return { t: 'backups', list: snapshots.list(state) };
     if (a === 'restore') {
       snapshots.restore(state, String(msg.id || ''), msg.ts);

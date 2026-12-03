@@ -108,6 +108,36 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 03.12.2026: Vereinsstatistik und 14.1-Training allein
+
+Wunsch des Nutzers: „Ich habe gegen Peter 12-mal gespielt und nur 3-mal gewonnen“ sehen und bei
+14.1 erkennen, ob die **Aufnahmen bis 100** weniger werden. Entschieden (Nutzer): nur
+vereinsintern (Vereins-Code), Spieler aus einer **Vereinsliste**, an der Tafel auswählbar;
+gezählt werden **freie Spiele an der Tafel** zwischen zwei Vereinsspielern und **14.1-Training
+allein**. Daten **getrennt** vom Turnierbetrieb, Pflege **nicht in der Turnierleitung**.
+- **Server** `server/src/verein.js`: eigene Datei `data/verein.json` (`code`, `members`, `games`).
+  HTTP: `GET /api/verein/spieler?code=`, `GET /api/verein/statistik?code=`,
+  `POST /api/verein/spiel` (Ergebnis mit `gid`; `{gid, del:true}` nimmt es zurück). Falsche Codes
+  werden gebremst (8 Versuche/Minute je IP). Verwaltung per WebSocket mit Admin-PIN
+  (`vereinGet/Add/Rename/Remove/Code/DelGame`). Entfernte Spieler: `gone`, Spiele bleiben.
+- **Seite `/verein`** (PIN): Vereins-Code anzeigen/neu erzeugen, Spieler hinzufügen (ein Name je
+  Zeile), umbenennen, entfernen, zuletzt eingetragene Spiele löschen.
+- **Seite `/statistik`** (Vereins-Code, Gerät merkt ihn): Spieler wählen → Bilanz gegen andere
+  Vereinsspieler (Filter je Disziplin), 14.1-Kurve „Aufnahmen bis Ziel“ (Training allein und
+  gewonnene 14.1-Spiele mit erreichtem Ziel; Zielauswahl, Standard 100; beste, Schnitt, Trend
+  letzte 5 gegenüber den 5 davor), Tabelle, letzte Spiele.
+- **Anzeigetafel** (`/index.html` + Kopie `server/public/tafel/`): Zahnrad → Verein →
+  **Vereins-Code**; dann Auswahlfeld „Vereinsspieler wählen“ über dem Namen. 14.1:
+  **„Gegner: Mit Gegner / Allein trainieren“** (Fehler/Foul = neue Aufnahme, gleicher Spieler;
+  Break-Foul −2 und neu eröffnen; rechts Aufnahmen, Schnitt, HS, letzte Serien). Spielende →
+  Ergebnis in `localStorage` (`pbc-tafel-stats`) und an den Server, ohne WLAN später.
+  „Letzten Punkt zurück“ nimmt es wieder heraus. Funktioniert nur, wenn die Tafel über den
+  Vereinsserver läuft (pbc.thor27.de/tafel/), nicht auf GitHub Pages. Service Worker lässt
+  `/api/` durch (Version `pbc-tafel-6`).
+- Tests: `test/verein.test.js`, Server-Test (HTTP-Schnittstellen, Code nicht in `/api/stand`).
+  Im Browser durchgespielt: Training bis 100, 9-Ball Max gegen Peter, Statistik mit Kurve.
+- Offen: Turnier- und Ligapartien fließen (noch) nicht ein (vom Nutzer so gewählt).
+
 ## Stand 03.12.2026: Minutensicherung und Tablet ohne WLAN
 
 - **Minutensicherung** (`server/src/snapshots.js`): Jede Minute (`SNAPSHOT_MS`, Standard 60000)

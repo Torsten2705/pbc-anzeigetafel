@@ -102,6 +102,13 @@ header.page p{margin:.4em 0 0;color:var(--muted);max-width:68ch}
 .presets button[aria-pressed="true"]{background:rgba(255,255,255,.18)}
 .go{margin-top:auto;border:0;border-radius:calc(1.4*var(--u));padding:calc(1.6*var(--u));background:var(--c2);color:#111 !important;font:800 calc(2.8*var(--u))/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
 .note{font-size:calc(1.25*var(--u));opacity:.7;margin:0}
+select.txt{appearance:auto}select.txt option{color:#000}
+.vs-ok{color:#7be3a3;opacity:1;font-weight:600}.vs-no{color:#ffd27a;opacity:1}
+.train{display:flex;flex-direction:column;gap:calc(.9*var(--u))}
+.train .stats{display:grid;grid-template-columns:1fr 1fr;gap:calc(.6*var(--u))}
+.train .runs{display:flex;flex-wrap:wrap;gap:calc(.5*var(--u))}
+.train .runs span{background:rgba(255,255,255,.08);border-radius:calc(.7*var(--u));padding:calc(.3*var(--u)) calc(.8*var(--u));font:700 calc(1.7*var(--u)) var(--f-body)}
+.win .saved{font-size:calc(1.5*var(--u));opacity:.85;margin:calc(.6*var(--u)) 0 0}
 
 /* Spiel */
 .match{display:grid;grid-template-columns:1fr calc(15*var(--u)) 1fr;gap:calc(1.4*var(--u));flex:1;min-height:0}
@@ -244,7 +251,8 @@ const S={
   pool:{score:[4,3],breaker:1,rack:8,fouls:[0,1],winner:null},
   st:{score:[47,62],run:[6,0],high:[23,18],inn:[12,12],fouls:[0,2],active:0,table:9,winner:null,bp:false},
   pk:{score:[0,0],racks:[0,0],breaker:0,active:0,fouls:[0,0],rack:1,winner:null,pockets:['links','rechts']},
-  ui:{numpad:false,toast:null,pend:null}
+  ui:{numpad:false,toast:null,pend:null},
+  mid:[null,null],solo:false,rec:null,members:[]
 };
 let hist=[];
 const el=document.getElementById('screen');
@@ -259,6 +267,50 @@ const goal=()=>S.game==='bank'&&S.bankSize==='9'?5:8;      // WPA 12 / 13.2: 8 K
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let toastTimer;
 function toast(t,buttons){S.ui.toast={t,buttons};clearTimeout(toastTimer);if(!buttons)toastTimer=setTimeout(()=>{S.ui.toast=null;render()},4500)}
+const solo=()=>is141()&&S.solo;   // 14.1 allein trainieren
+
+// ---- Vereinsstatistik: Spieler aus der Vereinsliste, Ergebnis geht an den Server ----
+// Nur wenn die Tafel über den Vereinsserver läuft (pbc.thor27.de/tafel/) und der Vereins-Code eingetragen ist.
+// Ohne WLAN bleibt das Ergebnis auf dem Tablet und wird später nachgeschickt.
+let SQ=[];try{SQ=JSON.parse(localStorage.getItem('pbc-tafel-stats')||'[]');if(!Array.isArray(SQ))SQ=[]}catch(e){SQ=[]}
+try{S.members=JSON.parse(localStorage.getItem('pbc-tafel-members')||'[]')}catch(e){S.members=[]}
+let vcMsg='';
+const saveSQ=()=>{try{localStorage.setItem('pbc-tafel-stats',JSON.stringify(SQ))}catch(e){}};
+const memName=id=>{const m=S.members.find(x=>x.id===id);return m?m.name:null};
+function counts(){if(!S.club.vc||!S.members.length)return false;const ok=p=>S.mid[p]&&memName(S.mid[p])===S.names[p];return solo()?ok(0):ok(0)&&ok(1)&&S.mid[0]!==S.mid[1]}
+async function loadMembers(){if(!S.club.vc){S.members=[];vcMsg='';return}
+  try{const r=await fetch('/api/verein/spieler?code='+encodeURIComponent(S.club.vc),{cache:'no-store'});const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.members){S.members=j.members;vcMsg='';try{localStorage.setItem('pbc-tafel-members',JSON.stringify(S.members))}catch(e){}}
+    else vcMsg=j.err||'Vereinsstatistik nur über den Vereinsserver (pbc.thor27.de/tafel/).'}
+  catch(e){vcMsg=S.members.length?'':'Keine Verbindung zum Vereinsserver.'}
+  render();flushStats()}
+let flushing=false;
+async function flushStats(){if(flushing||!SQ.length||!S.club.vc)return;flushing=true;
+  try{while(SQ.length){const op=SQ[0];let r;
+      try{r=await fetch('/api/verein/spiel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code:S.club.vc},op))})}catch(e){break}
+      if(r.status===403||r.status===429||r.status>=500)break;
+      if(!r.ok){const j=await r.json().catch(()=>({}));toast('<b>Statistik:</b> '+esc(j.err||'Ergebnis abgelehnt.'))}
+      SQ.shift();saveSQ()}}
+  finally{flushing=false;render()}}
+setInterval(flushStats,30000);window.addEventListener('online',()=>setTimeout(flushStats,1500));
+const curWinner=()=>is141()?S.st.winner:isPk()?S.pk.winner:S.pool.winner;
+// Nach jeder Eingabe: Spiel gerade beendet → melden; Sieg zurückgenommen → wieder löschen
+// (Nur im laufenden Spiel derselben Disziplin – Menü, Spielwechsel usw. löschen nichts.)
+function track(){
+  if(S.screen!=='match')return;
+  const w=curWinner();
+  if(w!=null&&!S.rec){
+    if(!counts()){S.rec={none:true,game:S.game,solo:solo()};return}
+    const gid=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),so=solo(),n=so?1:2;
+    const sc=is141()?S.st.score:isPk()?S.pk.racks:S.pool.score;
+    const d={gid,game:S.game,solo:so,p:S.mid.slice(0,n),score:sc.slice(0,n),target:[tgt(0),tgt(1)].slice(0,n),winner:w,at:Date.now()};
+    if(is141()){d.inn=S.st.inn.slice(0,n);d.hs=S.st.high.slice(0,n)}
+    SQ.push(d);saveSQ();S.rec={gid,game:S.game,solo:so};flushStats();
+  }else if(w==null&&S.rec&&S.rec.game===S.game&&!!S.rec.solo===solo()){
+    if(S.rec.gid){const i=SQ.findIndex(o=>o.gid===S.rec.gid&&!o.del);if(i>=0)SQ.splice(i,1);else SQ.push({gid:S.rec.gid,del:true});saveSQ();flushStats()}
+    S.rec=null}
+}
+const recState=()=>!S.rec?'':S.rec.none?'Nicht für die Vereinsstatistik gewertet.':SQ.some(o=>o.gid===S.rec.gid)?'Für die Vereinsstatistik gemerkt, wird übertragen, sobald WLAN da ist.':'✓ In der Vereinsstatistik gespeichert.';
 
 function rackSVG(kind){
   const rows=kind==='9'?[1,2,3,2,1]:kind==='10'?[1,2,3,4]:[1,2,3,4,5];
@@ -280,7 +332,7 @@ const icon={gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><pat
 
 function bar(){
   let mid='';
-  if(S.screen==='match'){mid=`<span class="chip">${gameLabel()}</span>`+(isPk()?`<span class="chip">${goal()} Kugeln je Rack</span><span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`:is141()?`<span class="chip">Ziel ${tgt(0)} : ${tgt(1)}</span>`:`<span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`)}
+  if(S.screen==='match'){mid=`<span class="chip">${gameLabel()}</span>`+(isPk()?`<span class="chip">${goal()} Kugeln je Rack</span><span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`:is141()?(solo()?`<span class="chip">Training allein · Ziel ${tgt(0)}</span>`:`<span class="chip">Ziel ${tgt(0)} : ${tgt(1)}</span>`):`<span class="chip">Race to ${tgt(0)}${tgt(0)!==tgt(1)?' : '+tgt(1):''}</span><span class="chip">${S.breakMode==='winner'?'Winnerbreak':'Wechselbreak'}</span>`)}
   else if(S.screen==='setup')mid='<span class="chip">Neues Spiel</span>';else mid='<span class="chip">Verein</span>';
   const right=S.screen==='match'?`<button class="ibtn" data-a="undo" aria-label="Rückgängig">${icon.undo}</button><button class="ibtn" data-a="goSetup" aria-label="Neues Spiel / Einstellungen">${icon.gear}</button>`
     :S.screen==='setup'?`<button class="ibtn" data-a="goSettings" aria-label="Verein und Tischnummer" title="Verein und Tischnummer">${icon.gear}</button><button class="ibtn" data-a="goMatch" aria-label="Zurück zum Spiel">${icon.back}</button>`
@@ -291,7 +343,8 @@ function bar(){
 function setupView(){
   const k=tkey();const pres=is141()?[50,75,100,125,150]:isPk()?[1,2,3,4,5,7]:[3,5,7,9,11,13];
   const games=[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos'],['op','One Pocket'],['bank','Bank Pool']].map(([g,l])=>`<button class="game" data-a="game" data-v="${g}" aria-pressed="${S.game===g}">${g==='op'?pocketSVG():g==='bank'?bankSVG():g==='14.1'?rackSVG('15'):rackSVG(g)}<b>${l}</b></button>`).join('');
-  const pl=[0,1].map(p=>`<div class="pl"><span class="tag">${p?'Gast':'Heim'}</span>
+  const memSel=p=>S.members.length?`<select class="txt" id="setup-mem-${p}" data-mem="${p}" aria-label="Vereinsspieler wählen"><option value="">— Vereinsspieler wählen —</option>${S.members.map(m=>`<option value="${esc(m.id)}" ${S.mid[p]===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:'';
+  const pl=(solo()?[0]:[0,1]).map(p=>`<div class="pl"><span class="tag">${solo()?'Spieler':p?'Gast':'Heim'}</span>${memSel(p)}
     <input class="txt" id="setup-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ${p?'Gast':'Heim'}">
     <span class="lbl" style="margin-top:calc(.4*var(--u))">${is141()?'Punkteziel':isPk()?'Race to (Racks)':'Race to'}</span>
     <div class="step"><button data-a="tdec" data-p="${p}" aria-label="weniger">−</button><output>${S.targets[k][p]}</output><button data-a="tinc" data-p="${p}" aria-label="mehr">+</button></div></div>`).join('');
@@ -303,13 +356,15 @@ function setupView(){
       ${is141()?'<p class="note">Bei 14.1 gibt es nur den Eröffnungsstoß. Danach wird ohne festen Anstoß weitergespielt.</p>':''}
       ${S.game==='op'?'<p class="note">One Pocket: Wer anstößt, wählt eine der beiden Fußtaschen. Wer zuerst 8 Kugeln in seiner Tasche hat, gewinnt das Rack.</p>':''}
       ${S.game==='bank'?`<span class="lbl">Bank Pool</span><div class="seg"><button data-a="bank" data-v="15" aria-pressed="${S.bankSize==='15'}">15 Kugeln<small>Ziel 8 Banks</small></button><button data-a="bank" data-v="9" aria-pressed="${S.bankSize==='9'}">9 Kugeln<small>Ziel 5 Banks</small></button></div>`:''}
-      <span class="lbl">Erster Anstoß</span>
-      <div class="seg three"><button data-a="first" data-v="0" aria-pressed="${S.first===0}">${esc(S.names[0])}</button><button data-a="first" data-v="1" aria-pressed="${S.first===1}">${esc(S.names[1])}</button><button data-a="first" data-v="2" aria-pressed="${S.first===2}">Ausstoßen</button></div>
+      ${is141()?`<span class="lbl">Gegner</span><div class="seg"><button data-a="solo" data-v="0" aria-pressed="${!S.solo}">Mit Gegner<small>normales Spiel</small></button><button data-a="solo" data-v="1" aria-pressed="${S.solo}">Allein trainieren<small>Fehler = neue Aufnahme</small></button></div>`:''}
+      ${solo()?'':`<span class="lbl">Erster Anstoß</span>
+      <div class="seg three"><button data-a="first" data-v="0" aria-pressed="${S.first===0}">${esc(S.names[0])}</button><button data-a="first" data-v="1" aria-pressed="${S.first===1}">${esc(S.names[1])}</button><button data-a="first" data-v="2" aria-pressed="${S.first===2}">Ausstoßen</button></div>`}
     </div>
     <div class="card"><span class="lbl">Spieler &amp; Ausspielziel</span><div class="players">${pl}</div>
-      <span class="lbl">Schnellwahl für beide</span>
+      <span class="lbl">${solo()?'Schnellwahl':'Schnellwahl für beide'}</span>
       <div class="presets">${pres.map(v=>`<button data-a="preset" data-v="${v}" aria-pressed="${same===v}">${v}</button>`).join('')}</div>
-      <button class="go" data-a="start">Spiel starten</button>
+      ${S.club.vc?`<p class="note ${counts()?'vs-ok':'vs-no'}">${counts()?'✓ Zählt für die Vereinsstatistik.':solo()?'Für die Statistik den Spieler aus der Vereinsliste wählen.':'Zählt nur für die Statistik, wenn beide Spieler aus der Vereinsliste gewählt sind.'}${vcMsg?' '+esc(vcMsg):''}</p>`:''}
+      <button class="go" data-a="start">${solo()?'Training starten':'Spiel starten'}</button>
     </div></div></div>`;
 }
 
@@ -335,7 +390,7 @@ function straightView(){
   const T=S.st,a=T.active;
   const pp=S.ui.pend==null?0:potted(T,S.ui.pend);
   const side=p=>{const avg=T.inn[p]?(T.score[p]/T.inn[p]).toFixed(2).replace('.',','):'0,00';
-    return `<div class="side ${a===p?'on':''}">${a===p?'<span class="badge">am Tisch</span>':''}<span class="tag">${p?'Gast':'Heim'}</span>
+    return `<div class="side ${a===p?'on':''}">${a===p?'<span class="badge">am Tisch</span>':''}<span class="tag">${solo()?'Spieler':p?'Gast':'Heim'}</span>
       <input class="nm" id="s-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ändern">
       <div class="big s141">${T.score[p]}</div><div class="target">Ziel: ${tgt(p)} · noch ${Math.max(0,tgt(p)-T.score[p])}</div>
       <div class="run">${a===p&&(T.run[p]||pp)?'Serie: '+(T.run[p]+pp)+(pp?' &nbsp;(+'+pp+' eingegeben)':''):'&nbsp;'}</div>
@@ -344,17 +399,21 @@ function straightView(){
   // Restkugeln als Rack (15 Plätze, belegte = noch auf dem Tisch)
   let k=0,rows='';[1,2,3,4,5].forEach(n=>{let r='';for(let i=0;i<n;i++){k++;r+=ballHTML(k,'calc(2.25*var(--u))',k>T.table?'gone':'')}rows+=`<div>${r}</div>`});
   const nm=esc(S.names[a]);
+  const train=()=>{const avg=T.inn[0]?(T.score[0]/T.inn[0]).toFixed(2).replace('.',','):'0,00',runs=(T.log||[]).slice(-12).reverse();
+    return `<div class="side train"><span class="tag">Training allein</span>
+      <div class="stats"><div><b>${T.inn[0]}</b><span>Aufnahmen</span></div><div><b>${avg}</b><span>Schnitt</span></div><div><b>${Math.max(T.high[0],T.run[0])}</b><span>Höchstserie</span></div><div><b>${Math.max(0,tgt(0)-T.score[0])}</b><span>bis Ziel ${tgt(0)}</span></div></div>
+      <span class="lbl">Letzte Serien</span><div class="runs">${runs.map(r=>`<span>${r}</span>`).join('')||'<p class="note">Noch keine Aufnahme beendet.</p>'}</div></div>`};
   return `<div class="body"><div class="match">${side(0)}
     <div class="mid">${T.bp?'<span class="openbrk">Eröffnungsstoß</span>':''}<div class="k">Auf dem Tisch</div><div class="v">${T.table}</div><div class="rack" aria-hidden="true">${rows}</div>
-      <div class="vs">${T.score[0]} : ${T.score[1]}</div><button class="sbtn" data-a="swapactive">Spieler am Tisch tauschen</button></div>
-    ${side(1)}</div>
+      ${solo()?'':`<div class="vs">${T.score[0]} : ${T.score[1]}</div><button class="sbtn" data-a="swapactive">Spieler am Tisch tauschen</button>`}</div>
+    ${solo()?train():side(1)}</div>
     <div class="entry">
       <div class="q"><span>1. Wie viele Kugeln liegen <u>jetzt</u> auf dem Tisch?</span><b>${S.ui.pend==null?'noch nichts eingegeben':nm+': +'+pp+(S.ui.pend>T.table?' (inkl. Neuaufbau)':'')}</b></div>
       <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-v="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${S.ui.pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${n}${n===1?'<small>Neu&shy;aufbau</small>':''}</button>`}).join('')}</div>
       <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird automatisch neu aufgebaut, ${nm} spielt weiter.</span></div>
       <div class="ends">
-        <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${esc(S.names[1-a])} ist dran</small></button>
-        <button class="act bad" data-a="foul">Foul −1<small>${pp?'+'+pp+' −1, ':''}Gegner dran</small></button>
+        <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${solo()?'neue Aufnahme':esc(S.names[1-a])+' ist dran'}</small></button>
+        <button class="act bad" data-a="foul">Foul −1<small>${pp?'+'+pp+' −1, ':''}${solo()?'neue Aufnahme':'Gegner dran'}</small></button>
         <button class="act bad" data-a="bfoul" ${T.bp?'':'disabled'}>Break-Foul −2<small>nur beim Eröffnungsstoß</small></button>
         <button class="act" data-a="undo" aria-label="Rückgängig">↶<small>Zurück</small></button>
       </div>
@@ -399,14 +458,18 @@ function numpadHTML(){const T=S.st;return `<div class="numpad"><div class="card"
   <p class="note">Liegen gerade ${T.table}. Eine höhere Zahl bedeutet: zwischendurch wurde neu aufgebaut.</p>
   <div class="grid">${Array.from({length:16},(_,i)=>`<button data-a="rest" data-v="${i}" ${i===1?'disabled':''}>${i}</button>`).join('')}</div>
   <button class="sbtn" data-a="closepad" style="margin-top:calc(1*var(--u))">Abbrechen</button></div></div>`}
-function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk.racks:S.pool.score;return `<div class="win"><div><h2>${esc(S.names[w])} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p><button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Spiel</button></div></div>`}
+function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk.racks:S.pool.score,rs=recState();
+  if(solo()){const T=S.st;return `<div class="win"><div><h2>Ziel erreicht</h2><p>${esc(S.names[0])}: ${T.score[0]} Punkte in ${T.inn[0]} Aufnahmen · Schnitt ${(T.score[0]/Math.max(1,T.inn[0])).toFixed(2).replace('.',',')} · Höchstserie ${T.high[0]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Training</button></div></div>`}
+  return `<div class="win"><div><h2>${esc(S.names[w])} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Spiel</button></div></div>`}
 
 function settingsView(){
   return `<div class="body"><div class="setup">
     <div class="card"><span class="lbl">Vereinsname</span><input class="txt" id="club-name" data-club="name" value="${esc(S.club.name)}">
       <span class="lbl">Tischnummer / Untertitel (z. B. „Tisch 3“)</span><input class="txt" id="club-sub" data-club="sub" value="${esc(S.club.sub)}">
       <span class="lbl">Logo</span><div class="up">${logoHTML()}<label>Logo hochladen<input type="file" id="logo-file" accept="image/*"></label>${S.club.logo?'<button class="sbtn" style="width:auto;padding:calc(.9*var(--u)) calc(1.4*var(--u))" data-a="nologo">Entfernen</button>':''}</div>
-      <p class="note">PNG oder SVG mit transparentem Hintergrund wirkt am besten.</p></div>
+      <p class="note">PNG oder SVG mit transparentem Hintergrund wirkt am besten.</p>
+      <span class="lbl">Vereins-Code für die Vereinsstatistik</span><input class="txt" id="club-vc" data-vc="1" value="${esc(S.club.vc||'')}" placeholder="z. B. K7M2QX" autocomplete="off" style="text-transform:uppercase">
+      <p class="note">${S.club.vc?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen.'):'Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p></div>
     <div class="card"><span class="lbl">Vereinsfarben</span>
       <div class="colors"><label>Hauptfarbe<input type="color" id="c1" data-color="c1" value="${S.club.c1}"></label><label>Akzent<input type="color" id="c2" data-color="c2" value="${S.club.c2}"></label><label>Hintergrund<input type="color" id="c3" data-color="c3" value="${S.club.c3}"></label></div>
       <span class="lbl">Vorschläge</span>
@@ -429,7 +492,7 @@ function render(){
 function newMatch(){
   const fb=S.first===2?0:S.first;hist=[];S.ui.toast=null;
   S.pool={score:[0,0],breaker:fb,rack:1,fouls:[0,0],winner:null};
-  S.st={score:[0,0],run:[0,0],high:[0,0],inn:[0,0],fouls:[0,0],active:fb,table:15,winner:null,bp:true};S.ui.pend=null;
+  S.rec=null;S.st={score:[0,0],run:[0,0],high:[0,0],inn:[0,0],fouls:[0,0],active:solo()?0:fb,table:15,winner:null,bp:true,log:[]};S.ui.pend=null;
   S.pk={score:[0,0],racks:[0,0],breaker:fb,active:fb,fouls:[0,0],rack:1,winner:null,pockets:['links','rechts']};S.ui.rules=false;
   if(S.first===2)toast('<b>Ausstoßen:</b> Wer gewinnt, stößt an. Tippe danach ggf. auf „Anstoß tauschen“.');
 }
@@ -439,14 +502,14 @@ function pkRack(p){const K=S.pk;K.racks[p]++;K.fouls=[0,0];
   K.score=[0,0];K.rack++;K.breaker=S.breakMode==='winner'?p:1-K.breaker;K.active=K.breaker;
   toast(`<b>Rack an ${esc(S.names[p])}.</b> Neu aufbauen, ${esc(S.names[K.breaker])} stößt an${S.game==='op'?' und wählt seine Tasche':''}.`)}
 // 14.1
-function endInning(T,p){T.high[p]=Math.max(T.high[p],T.run[p]);T.run[p]=0;T.inn[p]++}
+function endInning(T,p){T.high[p]=Math.max(T.high[p],T.run[p]);if(p===0){T.log=T.log||[];T.log.push(T.run[p]);if(T.log.length>60)T.log.shift()}T.run[p]=0;T.inn[p]++}
 function checkWin(T,p){if(T.score[p]>=tgt(p)){endInning(T,p);T.inn[p]--;T.inn[p]++;T.winner=p}}
 function commit(){const T=S.st;if(S.ui.pend==null)return false;const n=S.ui.pend,k=potted(T,n);S.ui.pend=null;T.table=n;if(k>0)T.bp=false;pocket(k);return T.winner!=null}
 function pocket(n){const T=S.st,a=T.active;T.score[a]+=n;T.run[a]+=n;if(n>0)T.fouls[a]=0;checkWin(T,a)}
 
 const A={
   goSetup(){S.screen='setup'},goMatch(){S.screen='match'},goSettings(){S.screen='settings'},
-  game(v){S.game=v},bm(v){S.breakMode=v},first(v){S.first=+v},
+  game(v){S.game=v},solo(v){S.solo=v==='1'},bm(v){S.breakMode=v},first(v){S.first=+v},
   tinc(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.min(is141()?500:99,S.targets[k][p]+(is141()?5:1))},
   tdec(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.max(1,S.targets[k][p]-(is141()?5:1))},
   preset(v){S.targets[tkey()]=[+v,+v]},
@@ -480,11 +543,12 @@ const A={
     if(n===T.table){S.ui.pend=null;return}
     if(n===1){snap();pocket(potted(T,1));T.table=15;T.bp=false;S.ui.pend=null;if(T.winner==null)toast('<b>Neu aufbauen:</b> 14 Kugeln ins Dreieck, Kopfplatz frei. '+esc(S.names[T.active])+' spielt weiter.');return}
     S.ui.pend=n},
-  miss(){snap();const T=S.st,a=T.active;if(commit())return;T.fouls[a]=0;endInning(T,a);T.active=1-a},
+  miss(){snap();const T=S.st,a=T.active;if(commit())return;T.fouls[a]=0;endInning(T,a);if(!solo())T.active=1-a},
   foul(){snap();const T=S.st,a=T.active;commit();T.winner=null;T.bp=false;T.score[a]-=1;T.fouls[a]++;endInning(T,a);
     if(T.fouls[a]>=3){T.score[a]-=15;T.fouls[a]=0;T.table=15;T.bp=true;toast(`<b>3. Foul in Folge:</b> ${esc(S.names[a])} erhält zusätzlich −15. Alle 15 Kugeln neu aufbauen, ${esc(S.names[a])} eröffnet neu.`)}
-    else{T.active=1-a;if(T.fouls[a]===2)toast(`<b>2. Foul in Folge</b> für ${esc(S.names[a])}: Spieler muss gewarnt werden.`)}},
+    else{if(!solo())T.active=1-a;if(T.fouls[a]===2)toast(`<b>2. Foul in Folge</b> für ${esc(S.names[a])}: Spieler muss gewarnt werden.`)}},
   bfoul(){snap();S.ui.pend=null;const T=S.st,a=T.active;T.score[a]-=2;endInning(T,a);
+    if(solo()){T.table=15;T.bp=true;toast('<b>Eröffnungsfehler −2.</b> Neu aufbauen und noch einmal eröffnen.');return}
     toast(`<b>Eröffnungsfehler −2</b> für ${esc(S.names[a])}. ${esc(S.names[1-a])} entscheidet:`,[['bfTake','Tisch übernehmen'],['bfRe',S.names[a]+' eröffnet neu']])},
   bfTake(){S.st.active=1-S.st.active;S.st.bp=false;S.ui.toast=null},bfRe(){S.st.table=15;S.st.bp=true;S.ui.toast=null},
   swapactive(){snap();S.st.active=1-S.st.active},
@@ -492,13 +556,16 @@ const A={
   nologo(){S.club.logo=null}
 };
 
-el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);render();save()});
+el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);track();render();save()});
 el.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value||(+t.dataset.name?'Gast':'Heim');save();if(S.screen==='setup')render();return}
+  if(t.dataset.name!=null){const i=+t.dataset.name;S.names[i]=t.value||(i?'Gast':'Heim');if(S.mid[i]&&memName(S.mid[i])!==S.names[i])S.mid[i]=null;save();if(S.screen==='setup')render();return}
+  if(t.dataset.vc){S.club.vc=t.value.trim().toUpperCase();save();return}
   if(t.dataset.club){S.club[t.dataset.club]=t.value;render();save();return}
   if(t.dataset.color){S.club[t.dataset.color]=t.value;el.style.setProperty('--'+t.dataset.color,t.value);save()}});
 el.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.name!=null)render();
+  if(t.dataset.mem!=null){const i=+t.dataset.mem;S.mid[i]=t.value||null;if(t.value)S.names[i]=memName(t.value);render();save()}
+  if(t.dataset.vc){loadMembers()}
   if(t.dataset.color)render();
   if(t.id==='logo-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{S.club.logo=r.result;render();save()};r.readAsDataURL(t.files[0])}});
 
@@ -508,12 +575,12 @@ document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click'
   else{S.screen='match';if(v==='pool'&&is141())S.game='9';if(v==='straight')S.game='14.1'}
   render()}));
 
-function save(){try{localStorage.setItem('pbc-anzeigetafel',JSON.stringify({club:S.club,names:S.names,game:S.game,breakMode:S.breakMode,first:S.first,targets:S.targets,bankSize:S.bankSize,screen:S.screen,pool:S.pool,st:S.st,pk:S.pk}))}catch(e){}}
+function save(){try{localStorage.setItem('pbc-anzeigetafel',JSON.stringify({club:S.club,names:S.names,game:S.game,breakMode:S.breakMode,first:S.first,targets:S.targets,bankSize:S.bankSize,screen:S.screen,pool:S.pool,st:S.st,pk:S.pk,mid:S.mid,solo:S.solo,rec:S.rec}))}catch(e){}}
 newMatch();S.ui.toast=null;
-try{const o=JSON.parse(localStorage.getItem('pbc-anzeigetafel')||'null');if(o){['names','game','breakMode','first','targets','bankSize','screen','pool','st','pk'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});S.targets.pkt=S.targets.pkt||[3,3];Object.assign(S.club,o.club||{})}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('pbc-anzeigetafel')||'null');if(o){['names','game','breakMode','first','targets','bankSize','screen','pool','st','pk','mid','solo','rec'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});S.targets.pkt=S.targets.pkt||[3,3];Object.assign(S.club,o.club||{})}}catch(e){}
 let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
-render();
+render();loadMembers();
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>

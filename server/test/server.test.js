@@ -101,6 +101,23 @@ const client = () => new Promise(res => {
   assert.match(await fetch('http://localhost:3911/assets/engine.js').then(r => r.text()), /window\.PBC_ENGINE=module\.exports/);
   { const bk = await lead.send({ t: 'admin', pin: '4711', a: 'backups' }); assert.strictEqual(bk.t, 'backups'); assert.ok(Array.isArray(bk.list)); }
   assert.strictEqual((await tab.send({ t: 'admin', pin: 'x', a: 'backups' })).t, 'err', 'Sicherungen nur mit PIN');
+  // Vereinsstatistik über HTTP (Anzeigetafel, /statistik)
+  { const v = await lead.send({ t: 'admin', pin: '4711', a: 'vereinAdd', names: 'Max Müller\nPeter Schmidt' });
+    assert.strictEqual(v.t, 'verein');
+    const U = 'http://localhost:3911/api/verein/';
+    assert.strictEqual((await fetch(U + 'spieler?code=NEIN12')).status, 403);
+    const pl = await fetch(U + 'spieler?code=' + v.code).then(r => r.json());
+    assert.strictEqual(pl.members.length, 2);
+    const post = b => fetch(U + 'spiel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+    const [a, b2] = pl.members.map(m => m.id);
+    assert.strictEqual((await post({ code: v.code, gid: 'srv-test-1', game: '10', p: [a, b2], score: [4, 2], target: [4, 4], winner: 0 })).status, 200);
+    assert.strictEqual((await post({ code: 'NEIN12', gid: 'srv-test-2', game: '10', p: [a, b2], score: [4, 2], target: [4, 4], winner: 0 })).status, 403);
+    assert.strictEqual((await post({ code: v.code, gid: 'srv-test-3', game: 'xx', p: [a, b2] })).status, 400);
+    const st = await fetch(U + 'statistik?code=' + v.code.toLowerCase()).then(r => r.json());
+    assert.strictEqual(st.games.length, 1);
+    assert.ok(!JSON.stringify(await fetch('http://localhost:3911/api/stand').then(r => r.json())).includes(v.code), 'Code nicht öffentlich');
+    assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'verein.json')), 'eigene Datei');
+    for (const u of ['/verein', '/statistik']) assert.strictEqual((await fetch('http://localhost:3911' + u)).status, 200, u); }
   await new Promise(r => setTimeout(r, 300));
   assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'stand.json')), 'Stand gespeichert');
   console.log('OK, Server-Test bestanden. Sieger:', tab.st.current.champion);

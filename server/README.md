@@ -47,6 +47,15 @@ gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
 - HPBV-Spielbericht: `/spielbericht?fid=…` (ausgefüllt) bzw. `/spielbericht` (leere Vorlage), druckfertig A4.
 - Logik in `src/liga.js`, Test `test/liga.test.js`.
 
+## Vereinsstatistik
+
+- `https://DOMAIN/verein` (Admin-PIN): Liste der Vereinsspieler und Vereins-Code.
+- Anzeigetafel: Vereins-Code unter Zahnrad → Verein eintragen, Spieler aus der Liste wählen.
+  Freie Spiele zwischen zwei Vereinsspielern und 14.1-Training allein gehen nach Spielende an
+  den Server (ohne WLAN später).
+- `https://DOMAIN/statistik` (Vereins-Code): Bilanz gegen andere Spieler, 14.1-Verlauf
+  „Aufnahmen bis 100“. Daten in `data/verein.json`, getrennt vom Turnierbetrieb.
+
 ## Sicherungen und WLAN-Ausfall
 
 - Laufendes Turnier und laufende Ligaspieltage werden jede Minute gesichert (nur bei Änderungen),

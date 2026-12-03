@@ -1,6 +1,6 @@
 // Offline-Cache: Die Tafel laeuft nach dem ersten Aufruf auch ohne Netz.
 // Bei jeder Aenderung an den Dateien VERSION hochzaehlen.
-const VERSION = 'pbc-tafel-5';
+const VERSION = 'pbc-tafel-6';
 const FILES = [
   './', 'index.html', 'logo.png', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
@@ -20,6 +20,7 @@ self.addEventListener('activate', e => {
 // Erst Netz versuchen (damit Updates ankommen), sonst Cache.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).pathname.startsWith('/api/')) return; // Vereinsstatistik immer frisch vom Server
   e.respondWith(
     fetch(e.request)
       .then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })

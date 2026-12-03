@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#156eba">
+<title>PBC Vereinsstatistik</title>
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.page{max-width:1000px}
+.box{display:grid;gap:12px;align-content:start}
+.in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600;color:inherit;font-family:inherit;font-size:16px}
+select.in option{color:#000}
+.login{max-width:420px;margin:50px auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font:800 34px/1.05 var(--f-display)}
+.tile span{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:6px 12px;font-weight:600;color:inherit}
+.chips button[aria-pressed=true]{background:#156eba;border-color:#156eba;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.rate{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.rate i{display:block;height:8px;border-radius:4px;background:#5aa9ff;min-width:2px}
+.rate em{font-style:normal;min-width:44px;text-align:right}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid line{stroke:rgba(255,255,255,.10)}
+.chart text{fill:var(--muted);font:12px var(--f-body)}
+.chart .ln{fill:none;stroke:#5aa9ff;stroke-width:2;stroke-linejoin:round}
+.chart .pt{fill:#5aa9ff;stroke:var(--bg,#071629);stroke-width:2}
+.chart .pt.tr{fill:var(--bg,#071629);stroke:#5aa9ff}
+.chart .hair{stroke:rgba(255,255,255,.35);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:#0e2442;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-110%);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:13px;align-items:center}
+.legend svg{vertical-align:middle;margin-right:4px}
+.up{color:var(--live)}.down{color:#ff8a80}
+details summary{cursor:pointer;color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="logo"><img src="/assets/logo.png" alt="PBC Gelnhausen"></span>
+  <h1>PBC Gelnhausen e.V.<small>Vereinsstatistik</small></h1>
+  <span class="sp"></span>
+  <a class="conn" href="/tafel/" style="color:inherit">Anzeigetafel →</a>
+</header>
+<main class="page" id="main"></main>
+<script src="/assets/client.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),main=$('#main'),esc=PBC.esc;
+const GN={'8':'8-Ball','9':'9-Ball','10':'10-Ball','14.1':'14.1','op':'One Pocket','bank':'Bank Pool'};
+const st=PBC.store;
+let code=(st.get('vcode')||'').toUpperCase(),me=st.get('vme')||'',D=null,err='',disc='alle',tgt=null,loading=false;
+const pct=(a,b)=>b?Math.round(a*100/b)+' %':'–';
+const num=(x,d=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const day=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
+
+async function load(){
+  if(!code){render();return}
+  loading=true;render();
+  try{const r=await fetch('/api/verein/statistik?code='+encodeURIComponent(code),{cache:'no-store'});const j=await r.json().catch(()=>({}));
+    if(!r.ok){err=j.err||'Statistik nicht erreichbar.';D=null;if(r.status===403){code='';st.set('vcode','')}}
+    else{D=j;err='';st.set('vcode',code)}}
+  catch(e){err='Keine Verbindung zum Server.'}
+  loading=false;render();
+}
+const name=id=>{const m=D.members.find(x=>x.id===id);return m?m.name:'?'};
+
+function view(){
+  const members=D.members.filter(m=>!m.gone).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  if(!members.some(m=>m.id===me))me='';
+  const pick=`<section class="box"><label class="meta" for="me">Wessen Statistik?</label><select class="in" id="me"><option value="">— Spieler wählen —</option>${members.map(m=>`<option value="${esc(m.id)}" ${m.id===me?'selected':''}>${esc(m.name)}</option>`).join('')}</select></section>`;
+  if(!me)return pick+`<p class="meta">${D.games.length} Spiele in der Vereinsstatistik.</p>`;
+  // Spiele gegen andere Vereinsspieler
+  const vs=D.games.filter(g=>!g.solo&&g.p.includes(me));
+  const vsF=vs.filter(g=>disc==='alle'||g.game===disc);
+  const opp={};vsF.forEach(g=>{const k=g.p[0]===me?0:1,o=g.p[1-k];const r=opp[o]=opp[o]||{n:0,w:0};r.n++;if(g.winner===k)r.w++});
+  const rows=Object.entries(opp).sort((a,b)=>b[1].n-a[1].n||name(a[0]).localeCompare(name(b[0]),'de'));
+  const wins=vsF.filter(g=>g.winner===(g.p[0]===me?0:1)).length;
+  const discs=['alle',...Object.keys(GN).filter(d=>vs.some(g=>g.game===d))];
+  const vsHTML=`<section class="box"><div class="h2" style="font-size:22px">Gegen andere Vereinsspieler</div>
+    <div class="chips">${discs.map(d=>`<button data-disc="${d}" aria-pressed="${disc===d}">${d==='alle'?'Alle Spiele':GN[d]}</button>`).join('')}</div>
+    <div class="tiles"><div class="tile"><b>${vsF.length}</b><span>Spiele</span></div><div class="tile"><b>${wins}</b><span>gewonnen</span></div><div class="tile"><b>${vsF.length-wins}</b><span>verloren</span></div><div class="tile"><b>${pct(wins,vsF.length)}</b><span>Siegquote</span></div></div>
+    ${rows.length?`<table><thead><tr><th>Gegner</th><th class="r">Spiele</th><th class="r">Siege</th><th class="r">Niederl.</th><th class="r">Siegquote</th></tr></thead><tbody>
+    ${rows.map(([o,r])=>`<tr><td><b>${esc(name(o))}</b><div class="meta">${r.n} ${r.n===1?'Spiel':'Spiele'}, ${r.w} gewonnen</div></td><td class="r">${r.n}</td><td class="r">${r.w}</td><td class="r">${r.n-r.w}</td><td class="r"><div class="rate"><i style="width:${Math.round(r.w*60/r.n)}px"></i><em>${pct(r.w,r.n)}</em></div></td></tr>`).join('')}</tbody></table>`:'<p class="empty" style="padding:0">Noch keine Spiele gegen andere Vereinsspieler.</p>'}</section>`;
+  // 14.1: Aufnahmen bis zum Ziel (Training allein und gewonnene 14.1-Spiele)
+  const runs=D.games.filter(g=>g.game==='14.1'&&g.p.includes(me)).map(g=>{const k=g.p[0]===me?0:1;return {at:g.at,solo:g.solo,target:g.target[k],score:g.score[k],inn:g.inn[k],hs:g.hs[k],reached:g.score[k]>=g.target[k],opp:g.solo?null:g.p[1-k]}}).sort((a,b)=>a.at-b.at);
+  const reached=runs.filter(r=>r.reached&&r.inn>0);
+  const targets=[...new Set(reached.map(r=>r.target))].sort((a,b)=>a-b);
+  if(!targets.includes(tgt))tgt=targets.includes(100)?100:targets[targets.length-1]??null;
+  const pts=reached.filter(r=>r.target===tgt);
+  let s141='';
+  if(runs.length){
+    const best=pts.length?Math.min(...pts.map(r=>r.inn)):null;
+    const avgOf=a=>a.reduce((x,r)=>x+r.inn,0)/a.length;
+    const last5=pts.slice(-5),prev=pts.slice(-10,-5);
+    const trend=last5.length&&prev.length?avgOf(last5)-avgOf(prev):null;
+    const hs=Math.max(...runs.map(r=>r.hs)),sch=runs.reduce((x,r)=>x+r.score,0)/Math.max(1,runs.reduce((x,r)=>x+r.inn,0));
+    s141=`<section class="box"><div class="h2" style="font-size:22px">14.1: Aufnahmen bis zum Ziel</div>
+      <p class="meta" style="margin:0">Jeder Punkt ist ein Training allein oder ein gewonnenes 14.1-Spiel, bei dem das Ziel erreicht wurde. Weniger Aufnahmen = besser.</p>
+      ${targets.length>1?`<div class="chips">${targets.map(t=>`<button data-tgt="${t}" aria-pressed="${tgt===t}">Ziel ${t}</button>`).join('')}</div>`:''}
+      <div class="tiles"><div class="tile"><b>${best??'–'}</b><span>beste: Aufnahmen bis ${tgt??'Ziel'}</span></div>
+        <div class="tile"><b>${pts.length?num(avgOf(pts)):'–'}</b><span>im Schnitt (${pts.length}×)</span></div>
+        <div class="tile"><b class="${trend==null?'':trend<0?'up':trend>0?'down':''}">${trend==null?'–':(trend>0?'+':'')+num(trend)}</b><span>letzte 5 gegenüber den 5 davor</span></div>
+        <div class="tile"><b>${hs}</b><span>Höchstserie</span></div><div class="tile"><b>${num(sch,2)}</b><span>Schnitt Kugeln je Aufnahme</span></div></div>
+      ${pts.length>=2?chart(pts):pts.length?'<p class="meta">Ab zwei Ergebnissen mit diesem Ziel erscheint hier die Verlaufskurve.</p>':''}
+      <details><summary>Alle 14.1-Ergebnisse als Tabelle (${runs.length})</summary><table><thead><tr><th>Datum</th><th>Art</th><th class="r">Ziel</th><th class="r">Punkte</th><th class="r">Aufn.</th><th class="r">Schnitt</th><th class="r">HS</th></tr></thead><tbody>
+      ${runs.slice().reverse().map(r=>`<tr><td>${day(r.at)}</td><td>${r.solo?'Training':'gegen '+esc(name(r.opp))}</td><td class="r">${r.target}</td><td class="r">${r.score}</td><td class="r">${r.inn}</td><td class="r">${num(r.score/Math.max(1,r.inn),2)}</td><td class="r">${r.hs}</td></tr>`).join('')}</tbody></table></details></section>`;
+  }
+  // Letzte Spiele
+  const mine=D.games.filter(g=>g.p.includes(me)).sort((a,b)=>b.at-a.at).slice(0,15);
+  const last=`<section class="box"><div class="h2" style="font-size:22px">Letzte Spiele</div>${mine.length?`<table><tbody>${mine.map(g=>{const k=g.p[0]===me?0:1;
+    return `<tr><td>${day(g.at)}</td><td>${GN[g.game]}${g.solo?' · Training':''}</td><td>${g.solo?`${g.score[0]} Pkt. in ${g.inn[0]} Aufn.`:`<b class="${g.winner===k?'up':'down'}">${g.winner===k?'gewonnen':'verloren'}</b> ${g.score[k]} : ${g.score[1-k]} gegen ${esc(name(g.p[1-k]))}`}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty" style="padding:0">Noch keine Spiele.</p>'}</section>`;
+  return pick+vsHTML+s141+last;
+}
+
+// Verlaufskurve: eine Linie, eine Achse; voller Punkt = Spiel, offener Punkt = Training
+let CP=[];
+function chart(pts){
+  CP=pts;const W=900,H=300,L=44,R=16,T=16,B=34;
+  const ys=pts.map(p=>p.inn),lo=0,hi=Math.max(...ys)*1.12;
+  const step=hi>60?20:hi>30?10:5,ticks=[];for(let v=0;v<=hi;v+=step)ticks.push(v);
+  const x=i=>pts.length===1?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const path=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.inn).toFixed(1)).join(' ');
+  const lab=[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,a)=>a.indexOf(v)===i);
+  return `<div class="legend"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#5aa9ff"/></svg>Spiel gewonnen</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#5aa9ff" stroke-width="2"/></svg>Training allein</span></div>
+  <div class="chart" id="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Aufnahmen bis ${tgt} Punkte im Verlauf">
+    <g class="grid">${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}</g>
+    ${lab.map(i=>`<text x="${x(i)}" y="${H-10}" text-anchor="${i===0&&pts.length>1?'start':i===pts.length-1&&pts.length>1?'end':'middle'}">${day(pts[i].at)}</text>`).join('')}
+    <path class="ln" d="${path}"/>
+    <line class="hair" id="hair" x1="0" x2="0" y1="${T}" y2="${H-B}" style="display:none"/>
+    ${pts.map((p,i)=>`<circle class="pt ${p.solo?'tr':''}" cx="${x(i)}" cy="${y(p.inn)}" r="5"/>`).join('')}
+    <rect id="hit" x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/>
+  </svg><div class="tip" id="tip" style="display:none"></div></div>`;
+}
+function hover(e){
+  const c=$('#chart');if(!c||!CP.length)return;const svg=c.querySelector('svg'),r=svg.getBoundingClientRect(),W=900,L=44,R=16,T=16,B=34,H=300;
+  const px=(e.clientX-r.left)*W/r.width;const i=CP.length===1?0:Math.max(0,Math.min(CP.length-1,Math.round((px-L)/((W-L-R)/(CP.length-1)))));
+  const p=CP[i],xi=CP.length===1?(L+W-R)/2:L+i*(W-L-R)/(CP.length-1);
+  const ys=CP.map(q=>q.inn),hi=Math.max(...ys)*1.12,yi=T+(H-T-B)*(1-p.inn/hi);
+  const h=$('#hair');h.style.display='';h.setAttribute('x1',xi);h.setAttribute('x2',xi);
+  const t=$('#tip');t.style.display='';t.style.left=(xi*r.width/W)+'px';t.style.top=(yi*r.height/H)+'px';
+  t.innerHTML=`<b>${day(p.at)}</b> · ${p.solo?'Training':'Spiel gegen '+esc(name(p.opp))}<br>${p.inn} Aufnahmen bis ${p.target} · Schnitt ${num(p.score/p.inn,2)} · HS ${p.hs}`;
+}
+function unhover(){const t=$('#tip'),h=$('#hair');if(t)t.style.display='none';if(h)h.style.display='none'}
+
+function render(){
+  if(!code||(!D&&err)){main.innerHTML=`<div class="box login"><div class="h2">Vereinsstatistik</div><p class="meta" style="margin:0">Nur für Vereinsmitglieder. Bitte den Vereins-Code eingeben (gibt es im Verein, steht auch an der Anzeigetafel unter Zahnrad → Verein).</p>
+    <input class="in" id="code" placeholder="Vereins-Code" autocomplete="off" style="text-transform:uppercase" value="${esc(code)}">${err?`<div class="err">${esc(err)}</div>`:''}<button class="btn light" data-act="code">Öffnen</button></div>`;return}
+  if(!D){main.innerHTML=`<p class="meta">${loading?'Lädt …':''}</p>`;return}
+  main.innerHTML=view();
+}
+main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act==='code'){code=$('#code').value.trim().toUpperCase();err='';load();return}
+  if(b.dataset.disc){disc=b.dataset.disc;render();return}
+  if(b.dataset.tgt){tgt=+b.dataset.tgt;render();return}});
+main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code'){code=e.target.value.trim().toUpperCase();err='';load()}});
+main.addEventListener('change',e=>{if(e.target.id==='me'){me=e.target.value;st.set('vme',me);disc='alle';tgt=null;render()}});
+main.addEventListener('pointermove',e=>{if(e.target.id==='hit')hover(e);else unhover()});
+main.addEventListener('pointerleave',unhover);
+load();
+})();
+</script>
+</body>
+</html>
