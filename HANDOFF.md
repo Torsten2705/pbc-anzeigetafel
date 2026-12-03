@@ -310,10 +310,15 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
        `docs/Spielbericht-HPBV-Vorlage.pdf`. Pass-Nummern und Unterschriften von Hand.
        Vorlage war ein Foto eines echten Bogens vom Nutzer (Namen darauf nicht übernommen).
        Zwischenstand: schwarz-weißer Nachbau in Arial (ohne HPBV-Logo). **Nutzer will den
-       echten Bogen mit Logo** → wartet auf das Original-PDF vom Nutzer (hpbv.de/VeVeTo von
-       hier gesperrt). Plan: Original als Hintergrundbild, Werte per absoluter Position in mm.
+       echten Bogen mit Logo** → wartet auf das Original-PDF vom Nutzer. Am 03.12. gesucht
+       (hpbv.de, Mediathek, Downloads, öffentliches VeVeTo hpbv-veveto.de, Sportwartetagungen):
+       öffentlich liegt nur der Einzelbogen „14.1 Spielbericht“ mit Logo, der Mannschaftsbogen
+       nicht – vermutlich nur mit VeVeTo-Login bzw. vom Spielleiter. Plan: Original als Hintergrundbild, Werte per absoluter Position in mm.
        Fußnote „… die letzten Partien zu streichen (Ausgenommen Oberliga)“ ist vom unscharfen
-       Foto gelesen, Wortlaut am Original prüfen. Regel für 3-Spieler-Mannschaften fehlt in der App.
+       Foto gelesen, Wortlaut am Original prüfen. Regel für 3-Spieler-Mannschaften fehlt in der App
+       (Sport- u. Turnierordnung 2.2.3 (3)/2.2.8 (2), Sportprogramm 1 f: ab Bezirks- bis
+       Verbandsliga mit 3 Spielern statthaft, letzte Partie Hin- und Rückrunde geht an den Gegner;
+       Oberliga mind. 4).
      - **Fehler nach dem ersten Update (behoben):** `client.js` wurde 1 Stunde im Browser
        zwischengespeichert, die neue `leitung.html` lief mit dem alten `client.js`, die
        Liga-Ansicht brach ab („ltot is not a function“). Jetzt: `.js/.css/.json` mit
