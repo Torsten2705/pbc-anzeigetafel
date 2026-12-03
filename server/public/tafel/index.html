@@ -277,19 +277,23 @@ const solo=()=>is141()&&S.solo;   // 14.1 allein trainieren
 let SQ=[];try{SQ=JSON.parse(localStorage.getItem('pbc-tafel-stats')||'[]');if(!Array.isArray(SQ))SQ=[]}catch(e){SQ=[]}
 try{S.members=JSON.parse(localStorage.getItem('pbc-tafel-members')||'[]')}catch(e){S.members=[]}
 let vcMsg='';
+try{const k=new URLSearchParams(location.search).get('key');if(k)localStorage.setItem('pbc-key',k)}catch(e){}
+const tabKey=()=>{try{return localStorage.getItem('pbc-key')||''}catch(e){return ''}};
+// Zugang zur Vereinsliste: Tischschlüssel (Tisch-Tablets haben ihn schon), sonst der Vereins-Code
+const vAuth=()=>tabKey()?{key:tabKey()}:S.club.vc?{code:S.club.vc}:null;
 const saveSQ=()=>{try{localStorage.setItem('pbc-tafel-stats',JSON.stringify(SQ))}catch(e){}};
 const memName=id=>{const m=S.members.find(x=>x.id===id);return m?m.name:null};
-function counts(){if(!S.club.vc||!S.members.length)return false;const ok=p=>S.mid[p]&&memName(S.mid[p])===S.names[p];return solo()?ok(0):ok(0)&&ok(1)&&S.mid[0]!==S.mid[1]}
-async function loadMembers(){if(!S.club.vc){S.members=[];vcMsg='';return}
-  try{const r=await fetch('/api/verein/spieler?code='+encodeURIComponent(S.club.vc),{cache:'no-store'});const j=await r.json().catch(()=>({}));
+function counts(){if(!vAuth()||!S.members.length)return false;const ok=p=>S.mid[p]&&memName(S.mid[p])===S.names[p];return solo()?ok(0):ok(0)&&ok(1)&&S.mid[0]!==S.mid[1]}
+async function loadMembers(){const au=vAuth();if(!au){S.members=[];vcMsg='';return}
+  try{const r=await fetch('/api/verein/spieler?'+new URLSearchParams(au),{cache:'no-store'});const j=await r.json().catch(()=>({}));
     if(r.ok&&j.members){S.members=j.members;vcMsg='';try{localStorage.setItem('pbc-tafel-members',JSON.stringify(S.members))}catch(e){}}
     else vcMsg=j.err||'Vereinsstatistik nur über den Vereinsserver (pbc.thor27.de/tafel/).'}
   catch(e){vcMsg=S.members.length?'':'Keine Verbindung zum Vereinsserver.'}
   render();flushStats()}
 let flushing=false;
-async function flushStats(){if(flushing||!SQ.length||!S.club.vc)return;flushing=true;
+async function flushStats(){if(flushing||!SQ.length||!vAuth())return;flushing=true;
   try{while(SQ.length){const op=SQ[0];let r;
-      try{r=await fetch('/api/verein/spiel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code:S.club.vc},op))})}catch(e){break}
+      try{r=await fetch('/api/verein/spiel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},vAuth(),op))})}catch(e){break}
       if(r.status===403||r.status===429||r.status>=500)break;
       if(!r.ok){const j=await r.json().catch(()=>({}));toast('<b>Statistik:</b> '+esc(j.err||'Ergebnis abgelehnt.'))}
       SQ.shift();saveSQ()}}
@@ -346,16 +350,17 @@ function bar(){
 function memHint(){
   if(S.members.length&&!vcMsg)return '';
   if(location.protocol==='file:'||/github\.io$/.test(location.hostname))return '';
-  if(!S.club.vc)return `<button class="memhint" data-a="goSettings">Vereinsspieler aus der Liste wählen? Einmal den <b>Vereins-Code</b> eintragen ›</button>`;
-  if(vcMsg)return `<button class="memhint bad" data-a="goSettings">${esc(vcMsg)} Vereins-Code prüfen ›</button>`;
+  if(!vAuth())return `<button class="memhint" data-a="goSettings">Vereinsspieler aus der Liste wählen? Auf den Tisch-Tablets geht das von selbst, an anderen Geräten einmal den <b>Vereins-Code</b> eintragen ›</button>`;
+  if(vcMsg)return `<button class="memhint bad" data-a="goSettings">${esc(vcMsg)} ›</button>`;
   return '<p class="note">Noch keine Vereinsspieler angelegt (pbc.thor27.de/verein).</p>';
 }
 function setupView(){
   const k=tkey();const pres=is141()?[50,75,100,125,150]:isPk()?[1,2,3,4,5,7]:[3,5,7,9,11,13];
   const games=[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos'],['op','One Pocket'],['bank','Bank Pool']].map(([g,l])=>`<button class="game" data-a="game" data-v="${g}" aria-pressed="${S.game===g}">${g==='op'?pocketSVG():g==='bank'?bankSVG():g==='14.1'?rackSVG('15'):rackSVG(g)}<b>${l}</b></button>`).join('');
-  const memSel=p=>S.members.length?`<select class="txt" id="setup-mem-${p}" data-mem="${p}" aria-label="Vereinsspieler wählen"><option value="">— Vereinsspieler wählen —</option>${S.members.map(m=>`<option value="${esc(m.id)}" ${S.mid[p]===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:'';
+  const memSel=p=>S.members.length?`<select class="txt" id="setup-mem-${p}" data-mem="${p}" aria-label="Vereinsspieler wählen"><option value="">— Vereinsspieler wählen (oder unten anderen Namen) —</option>${S.members.map(m=>`<option value="${esc(m.id)}" ${S.mid[p]===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:'';
+  const picked=p=>S.members.length&&S.mid[p]&&memName(S.mid[p])===S.names[p];
   const pl=(solo()?[0]:[0,1]).map(p=>`<div class="pl"><span class="tag">${solo()?'Spieler':p?'Gast':'Heim'}</span>${memSel(p)}
-    <input class="txt" id="setup-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ${p?'Gast':'Heim'}">
+    ${picked(p)?'':`<input class="txt" id="setup-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ${p?'Gast':'Heim'}">`}
     <span class="lbl" style="margin-top:calc(.4*var(--u))">${is141()?'Punkteziel':isPk()?'Race to (Racks)':'Race to'}</span>
     <div class="step"><button data-a="tdec" data-p="${p}" aria-label="weniger">−</button><output>${S.targets[k][p]}</output><button data-a="tinc" data-p="${p}" aria-label="mehr">+</button></div></div>`).join('');
   const same=S.targets[k][0]===S.targets[k][1]?S.targets[k][0]:null;
@@ -373,7 +378,7 @@ function setupView(){
     <div class="card"><span class="lbl">Spieler &amp; Ausspielziel</span><div class="players">${pl}</div>${memHint()}
       <span class="lbl">${solo()?'Schnellwahl':'Schnellwahl für beide'}</span>
       <div class="presets">${pres.map(v=>`<button data-a="preset" data-v="${v}" aria-pressed="${same===v}">${v}</button>`).join('')}</div>
-      ${S.club.vc?`<p class="note ${counts()?'vs-ok':'vs-no'}">${counts()?'✓ Zählt für die Vereinsstatistik.':solo()?'Für die Statistik den Spieler aus der Vereinsliste wählen.':'Zählt nur für die Statistik, wenn beide Spieler aus der Vereinsliste gewählt sind.'}${vcMsg?' '+esc(vcMsg):''}</p>`:''}
+      ${vAuth()&&S.members.length?`<p class="note ${counts()?'vs-ok':'vs-no'}">${counts()?'✓ Zählt für die Vereinsstatistik.':solo()?'Für die Statistik den Spieler aus der Vereinsliste wählen.':'Zählt nur für die Statistik, wenn beide Spieler aus der Vereinsliste gewählt sind.'}${vcMsg?' '+esc(vcMsg):''}</p>`:''}
       <button class="go" data-a="start">${solo()?'Training starten':'Spiel starten'}</button>
     </div></div></div>`;
 }
@@ -479,7 +484,7 @@ function settingsView(){
       <span class="lbl">Logo</span><div class="up">${logoHTML()}<label>Logo hochladen<input type="file" id="logo-file" accept="image/*"></label>${S.club.logo?'<button class="sbtn" style="width:auto;padding:calc(.9*var(--u)) calc(1.4*var(--u))" data-a="nologo">Entfernen</button>':''}</div>
       <p class="note">PNG oder SVG mit transparentem Hintergrund wirkt am besten.</p>
       <span class="lbl">Vereins-Code für die Vereinsstatistik</span><input class="txt" id="club-vc" data-vc="1" value="${esc(S.club.vc||'')}" placeholder="z. B. K7M2QX" autocomplete="off" style="text-transform:uppercase">
-      <p class="note">${S.club.vc?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen.'):'Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p></div>
+      <p class="note">${vAuth()?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen'+(tabKey()?' (über den Tischschlüssel dieses Tablets, kein Code nötig).':'.')):'Nur an Geräten ohne Tisch-Link nötig: Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p></div>
     <div class="card"><span class="lbl">Vereinsfarben</span>
       <div class="colors"><label>Hauptfarbe<input type="color" id="c1" data-color="c1" value="${S.club.c1}"></label><label>Akzent<input type="color" id="c2" data-color="c2" value="${S.club.c2}"></label><label>Hintergrund<input type="color" id="c3" data-color="c3" value="${S.club.c3}"></label></div>
       <span class="lbl">Vorschläge</span>
@@ -574,7 +579,7 @@ el.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.color){S.club[t.dataset.color]=t.value;el.style.setProperty('--'+t.dataset.color,t.value);save()}});
 el.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.name!=null)render();
-  if(t.dataset.mem!=null){const i=+t.dataset.mem;S.mid[i]=t.value||null;if(t.value)S.names[i]=memName(t.value);render();save()}
+  if(t.dataset.mem!=null){const i=+t.dataset.mem;const was=S.mid[i];S.mid[i]=t.value||null;if(t.value)S.names[i]=memName(t.value);else if(was)S.names[i]=i?'Gast':'Heim';render();save()}
   if(t.dataset.vc){loadMembers()}
   if(t.dataset.color)render();
   if(t.id==='logo-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{S.club.logo=r.result;render();save()};r.readAsDataURL(t.files[0])}});

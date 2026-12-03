@@ -106,6 +106,7 @@ const client = () => new Promise(res => {
     assert.strictEqual(v.t, 'verein');
     const U = 'http://localhost:3911/api/verein/';
     assert.strictEqual((await fetch(U + 'spieler?code=NEIN12')).status, 403);
+    assert.strictEqual((await fetch(U + 'spieler?key=')).status, 403, 'ohne TABLE_KEY kein Zugang über Schlüssel');
     const pl = await fetch(U + 'spieler?code=' + v.code).then(r => r.json());
     assert.strictEqual(pl.members.length, 2);
     const post = b => fetch(U + 'spiel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });

@@ -110,6 +110,14 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 03.12.2026: Tafel – Vereinsspieler ohne Code auf den Tisch-Tablets
+- Wunsch des Nutzers: Spieler sollen sich keinen Vereins-Code merken müssen. Die Tafel nutzt den Tischschlüssel,
+  den die Tisch-Tablets schon im localStorage haben (`pbc-key`, gleiche Adresse pbc.thor27.de); `/tafel/?key=`
+  speichert ihn auch. Server: `/api/verein/spieler` und `POST /api/verein/spiel` akzeptieren `key` (= TABLE_KEY,
+  nur wenn gesetzt, timingSafeEqual, gleiche Bremse). `/statistik` bleibt beim Vereins-Code.
+- Namen nicht mehr doppelt: Ist ein Vereinsspieler gewählt, verschwindet das Textfeld; „— Vereinsspieler wählen
+  (oder unten anderen Namen) —“ zeigt es wieder (für Gäste). Service Worker `pbc-tafel-8`.
+
 ## Stand 03.12.2026: Tischbelegung auf /liga
 - Mannschaften sperren sich gegenseitig nicht aus: Ein belegter Tisch wird nie doppelt vergeben, eine Partie
   mit belegtem Wunschtisch wartet (`LG.sync`). Neu: Die Aufstellung zeigt „Gerade nicht frei: …“ und jede
@@ -174,7 +182,7 @@ allein**. Daten **getrennt** vom Turnierbetrieb, Pflege **nicht in der Turnierle
   Ergebnis in `localStorage` (`pbc-tafel-stats`) und an den Server, ohne WLAN später.
   „Letzten Punkt zurück“ nimmt es wieder heraus. Funktioniert nur, wenn die Tafel über den
   Vereinsserver läuft (pbc.thor27.de/tafel/), nicht auf GitHub Pages. Service Worker lässt
-  `/api/` durch (Version `pbc-tafel-7`).
+  `/api/` durch (Version `pbc-tafel-8`).
 - Tests: `test/verein.test.js`, Server-Test (HTTP-Schnittstellen, Code nicht in `/api/stand`).
   Im Browser durchgespielt: Training bis 100, 9-Ball Max gegen Peter, Statistik mit Kurve.
 - Offen: Turnier- und Ligapartien fließen (noch) nicht ein (vom Nutzer so gewählt).

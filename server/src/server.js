@@ -101,19 +101,21 @@ function send(res, code, body, type = 'text/plain; charset=utf-8', extra = {}) {
   res.end(body);
 }
 
+const keyOk = k => { if (!TABLE_KEY || typeof k !== 'string') return false; const a = Buffer.from(k), b = Buffer.from(TABLE_KEY); return a.length === b.length && require('crypto').timingSafeEqual(a, b); };
 // ---------- Vereinsstatistik (Anzeigetafel und /statistik, nur mit Vereins-Code) ----------
 const codeFails = new Map();
 function vereinApi(req, res, url, p) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const json = (code, obj) => send(res, code, JSON.stringify(obj), 'application/json', { 'Cache-Control': 'no-store' });
-  const check = code => {
+  // Zugang: Vereins-Code oder – für Spielerliste und Ergebnisse – der Tischschlüssel der Tisch-Tablets
+  const check = (code, key) => {
     const f = codeFails.get(ip) || { n: 0, until: 0 };
     if (Date.now() < f.until) { json(429, { err: 'Zu viele falsche Codes. Bitte eine Minute warten.' }); return false; }
-    if (verein.codeOk(code)) { codeFails.delete(ip); return true; }
+    if (verein.codeOk(code) || (key != null && keyOk(key))) { codeFails.delete(ip); return true; }
     f.n++; if (f.n >= 8) { f.until = Date.now() + 60000; f.n = 0; } codeFails.set(ip, f);
-    json(403, { err: 'Vereins-Code stimmt nicht.' }); return false;
+    json(403, { err: code ? 'Vereins-Code stimmt nicht.' : 'Tischschlüssel stimmt nicht. Tisch-Link neu öffnen oder Vereins-Code eintragen.' }); return false;
   };
-  if (req.method === 'GET' && p === '/api/verein/spieler') return check(url.searchParams.get('code')) && json(200, verein.players());
+  if (req.method === 'GET' && p === '/api/verein/spieler') return check(url.searchParams.get('code'), url.searchParams.get('key')) && json(200, verein.players());
   if (req.method === 'GET' && p === '/api/verein/statistik') return check(url.searchParams.get('code')) && json(200, verein.stats());
   if (req.method === 'POST' && p === '/api/verein/spiel') {
     let body = '', big = false;
@@ -121,7 +123,7 @@ function vereinApi(req, res, url, p) {
     req.on('end', () => {
       if (big) return;
       let b; try { b = JSON.parse(body); } catch { return json(400, { err: 'Ungültige Daten.' }); }
-      if (!check(b && b.code)) return;
+      if (!check(b && b.code, b && b.key)) return;
       try { json(200, verein.addGame(b)); } catch (e) { json(400, { err: e.message }); }
     });
     return;

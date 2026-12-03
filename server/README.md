@@ -56,7 +56,8 @@ gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
 ## Vereinsstatistik
 
 - `https://DOMAIN/verein` (Admin-PIN): Liste der Vereinsspieler und Vereins-Code.
-- Anzeigetafel: Vereins-Code unter Zahnrad → Verein eintragen, Spieler aus der Liste wählen.
+- Anzeigetafel: Spieler aus der Liste wählen. Zugang über den Tischschlüssel (`pbc-key`, gesetzt vom
+  Tisch-Link, `?key=` an `/api/verein/spieler` bzw. `key` im POST) oder den Vereins-Code (Zahnrad → Verein).
   Freie Spiele zwischen zwei Vereinsspielern und 14.1-Training allein gehen nach Spielende an
   den Server (ohne WLAN später).
 - `https://DOMAIN/statistik` (Vereins-Code): Bilanz gegen andere Spieler, 14.1-Verlauf
