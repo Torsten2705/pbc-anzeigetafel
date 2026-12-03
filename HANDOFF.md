@@ -110,6 +110,19 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 03.12.2026: Multiball, Multiball Light, Doppel-K.-o. bis zum Finale
+- **Multiball** (`disc: 'multi'`, 8/9/10) und **Multiball Light** (`'multiL'`, 9/10): `t.choices` (engine `MULTI`).
+  Am Tisch-Tablet erst „wer hat das Ausstoßen gewonnen“, dann wählt diese Person die Disziplin und stößt an
+  (`lag` mit `disc`, setzt `m.disc`; „Vom Tisch nehmen“ löscht die Wahl). Race gilt für alle Disziplinen gleich.
+  Anzeigen (Leitstand, Baum, Monitore, Live, Overlay) zeigen die gewählte Disziplin der Partie; `findAt` setzt
+  `t.disc = m.disc`. Auch in der Ausschreibung (signups) wählbar.
+- **Doppel-K.-o. bis zum Finale** (`mode: 'double2'`, ab 3 Spielern): `buildDouble(t, players, true)` – volle
+  Gewinner- und Verliererseite, Finale Gewinnerseite gegen Verliererseite, Entscheidungsspiel (`resetOf`) nur,
+  wenn der Spieler von der Gewinnerseite verliert, sonst `skip` (im Baum ausgeblendet). Test: jeder außer dem
+  Sieger genau 2 Niederlagen, 2n−2 (+1) Spiele, n = 3–40.
+- Teilnehmerzahl ist in allen Modi frei (Freilose gleichmäßig); Gruppen werden zufällig gelost und
+  schlangenförmig verteilt (gleich große Gruppen, keine Setzliste).
+
 ## Stand 03.12.2026: Tafel – Vereinsspieler ohne Code auf den Tisch-Tablets
 - Wunsch des Nutzers: Spieler sollen sich keinen Vereins-Code merken müssen. Die Tafel nutzt den Tischschlüssel,
   den die Tisch-Tablets schon im localStorage haben (`pbc-key`, gleiche Adresse pbc.thor27.de); `/tafel/?key=`

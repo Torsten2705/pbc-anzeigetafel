@@ -29,6 +29,11 @@ Overlay für OBS.
   Spieler übrig sind (4 ohne Niederlage, 4 aus der Verliererseite). Danach
   Viertelfinale (Gewinnerseite gegen Verliererseite), Halbfinale, Finale.
   Ab 9 Spielern.
+- **Doppel-K.-o. bis zum Finale** (`double2`): volle Gewinner- und Verliererseite, Finale
+  Gewinnerseite gegen Verliererseite, Entscheidungsspiel, wenn der Spieler von der
+  Gewinnerseite verliert. Ab 3 Spielern.
+- **Multiball** (`disc: multi`, 8/9/10) und **Multiball Light** (`multiL`, 9/10): Wer das
+  Ausstoßen gewinnt, wählt am Tisch-Tablet die Disziplin der Partie.
 - **K.-o.:** eine Niederlage, raus.
 
 Freilose werden gleichmäßig verteilt. Ein Spieler bekommt nie zwei Tische

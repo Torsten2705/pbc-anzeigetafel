@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=a73860e7">
+<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -79,8 +79,8 @@ table.all tr.hit td{background:color-mix(in srgb,var(--c1) 22%,transparent)}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=a73860e7"></script>
-<script src="assets/client.js?v=a73860e7"></script>
+<script src="assets/demo.js?v=29a8dfe0"></script>
+<script src="assets/client.js?v=29a8dfe0"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
@@ -110,12 +110,14 @@ function newView(){
   const n=playersCount();
   let hint='';
   if(form.mode==='double'&&n<9)hint='Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler.';
+  if(form.mode==='double2')hint='Jeder scheidet erst nach 2 Niederlagen aus. Im Finale: Sieger der Gewinnerseite gegen Sieger der Verliererseite. Verliert der Spieler von der Gewinnerseite, gibt es ein Entscheidungsspiel.'+(n&&n<3?' Mindestens 3 Spieler.':'');
   if(form.mode==='groups'){const per=n/form.groups;hint=n?`${form.groups} Gruppen mit je ${Math.floor(per)}${per%1?'–'+Math.ceil(per):''} Spielern, ${form.groups*form.advance} kommen in die K.-o.-Runde.`:''}
   return `<div class="form">
     <div class="box">
       <div class="field"><span class="lbl">Turniername</span><input class="in" id="f-name" data-f="name" value="${PBC.esc(form.name)}"></div>
-      <div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos']])}</div>
-      <div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen','danach K.-o.'],['double','Doppel-K.-o.','letzte 8 einfach K.-o.'],['ko','K.-o.','eine Niederlage = raus']])}</div>
+      <div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos']])}${seg('disc',[['multi','Multiball','8, 9 oder 10'],['multiL','Multiball Light','9 oder 10']])}</div>
+      ${form.disc.startsWith('multi')?'<p class="meta" style="margin:0">Multiball: Wer das Ausstoßen gewinnt, wählt am Tisch-Tablet die Disziplin der Partie und stößt an.</p>':''}
+      <div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen','danach K.-o.'],['double','Doppel-K.-o.','letzte 8 einfach K.-o.'],['double2','Doppel-K.-o.','bis zum Finale'],['ko','K.-o.','eine Niederlage = raus']])}</div>
       ${form.mode==='groups'?`<div class="row"><div class="field"><span class="lbl">Gruppen</span>${step('groups',1,8)}</div><div class="field"><span class="lbl">Weiter je Gruppe</span>${step('advance',1,4)}</div></div>`:''}
       <div class="row"><div class="field"><span class="lbl">${form.mode==='groups'?rl+' (Gruppe)':rl}</span>${rs('race')}</div>
         <div class="field"><span class="lbl">${rl} (K.-o.)</span>${rs('raceKo')}</div>
@@ -215,7 +217,7 @@ function suView(){
   const create=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Neue Ausschreibung</div>
     ${inp('name','Turniername')}
     <div class="row">${inp('date','Datum','date')}${inp('time','Beginn','time')}${inp('deadline','Meldeschluss','date')}${inp('max','Max. Teilnehmer (0 = offen)','number','min="0"')}${inp('fee','Startgeld','text','placeholder="z. B. 10 €"')}</div>
-    <div class="row"><div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1']])}</div><div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen'],['double','Doppel-K.-o.'],['ko','K.-o.']])}</div></div>
+    <div class="row"><div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1'],['multi','Multiball'],['multiL','Multiball Light']])}</div><div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen'],['double','Doppel-K.-o. (letzte 8 K.-o.)'],['double2','Doppel-K.-o. bis zum Finale'],['ko','K.-o.']])}</div></div>
     <div class="field"><span class="lbl">Infos für die Spieler (optional)</span><textarea class="in" id="su-info" data-suf="info" style="min-height:80px">${PBC.esc(suf.info)}</textarea></div>
     <div><button class="btn light" data-act="suCreate">Ausschreibung veröffentlichen</button></div></div>`;
   const list=su.map(x=>`<div class="box" style="display:grid;gap:10px">

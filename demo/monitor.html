@@ -7,7 +7,7 @@
 <title>PBC Monitor</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=a73860e7">
+<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
 <style>
 /* Anzeige für Monitore im Vereinsheim: nur zum Ansehen, füllt jeden Bildschirm.
    --u = 1 % der Breite, höchstens so viel, wie die Höhe bei 16:9 erlaubt */
@@ -94,8 +94,8 @@ body.pick{cursor:auto}
 </head>
 <body>
 <div class="screen" id="scr"></div>
-<script src="assets/demo.js?v=a73860e7"></script>
-<script src="assets/client.js?v=a73860e7"></script>
+<script src="assets/demo.js?v=29a8dfe0"></script>
+<script src="assets/client.js?v=29a8dfe0"></script>
 <script>
 (function(){
 const scr=document.getElementById('scr'),esc=PBC.esc;
@@ -144,7 +144,7 @@ function tableView(nr){
     <div class="nm">${esc(m.p[k])}</div><div class="sc">${showScore?m.score[k]:'–'}</div>
     ${race<=15?`<div class="pips">${Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join('')}</div>`:''}</div>`;
   const state=m.status==='called'?'Spiel aufgerufen · Ausstoßen':m.status==='confirm'?esc(m.p[w])+' gewinnt · Ergebnis wird bestätigt':'';
-  return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="label">${esc(m.label)}</div>
+  return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="label">${esc(m.label)}${m.disc&&m.race==null?' · '+esc(PBC.discName(m.disc)):''}</div>
     <div class="duel">${side(0)}<div class="mid">${T?`<div class="k">Ziel</div><div class="v">${race}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div>`:`<div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div>`}</div>${side(1)}</div>
     ${T?`<div class="state">${esc(PBC.stat141(m))}${T.run[T.active]?' · Serie '+T.run[T.active]:''}</div>`:''}${state?`<div class="state">${state}</div>`:''}</div>`;
 }
@@ -153,7 +153,7 @@ function ligaOverview(d){
   const tt=PBC.ligaTotals(d),ms=Object.values(d.matches).sort((a,b)=>a.idx-b.idx);
   let cards='';
   for(let nr=1;nr<=d.tables;nr++){const f=PBC.findAt(PBC.state,nr),m=f&&f.m;
-    cards+=`<div class="tc ${m?m.status:''}"><div class="h">Tisch ${nr}<span class="dot"></span></div>${m?`<div class="s">${esc(m.label)} · ${({called:'aufgerufen',live:'läuft',confirm:'Bestätigung'})[m.status]}</div>
+    cards+=`<div class="tc ${m?m.status:''}"><div class="h">Tisch ${nr}<span class="dot"></span></div>${m?`<div class="s">${esc(m.label)}${m.disc&&m.race==null?' · '+esc(PBC.discName(m.disc)):''} · ${({called:'aufgerufen',live:'läuft',confirm:'Bestätigung'})[m.status]}</div>
       <div class="vs"><span>${esc(m.p[0])}</span><b>${m.status==='called'?'':m.score[0]}</b><span>${esc(m.p[1])}</span><b>${m.status==='called'?'':m.score[1]}</b></div>`:`<div class="empty2">frei</div>`}</div>`}
   return bar(d,`<span class="tag">Ligaspieltag</span>`)+`<div class="body"><div class="champ2">${esc(d.home)} <b>${tt.pkt[0]} : ${tt.pkt[1]}</b> ${esc(d.away)} <span style="font-size:.6em;opacity:.75">· Spiele ${tt.sp[0]} : ${tt.sp[1]}</span></div>
     <div class="ov"><div class="tgrid" style="grid-template-columns:repeat(3,1fr)">${cards}</div>
@@ -174,7 +174,7 @@ function overview(){
   }
   let cards='';
   for(let nr=1;nr<=t.tables;nr++){const f0=PBC.findAt(PBC.state,nr),m=f0&&f0.m;const bl=(t.blocked||[]).includes(nr);
-    cards+=`<div class="tc ${m?m.status:''}"><div class="h">Tisch ${nr}<span class="dot"></span></div>${m?`<div class="s">${esc(m.label)} · ${({called:'aufgerufen',live:'läuft',confirm:'Bestätigung'})[m.status]}</div>
+    cards+=`<div class="tc ${m?m.status:''}"><div class="h">Tisch ${nr}<span class="dot"></span></div>${m?`<div class="s">${esc(m.label)}${m.disc&&m.race==null?' · '+esc(PBC.discName(m.disc)):''} · ${({called:'aufgerufen',live:'läuft',confirm:'Bestätigung'})[m.status]}</div>
       <div class="vs"><span>${esc(m.p[0])}</span><b>${m.status==='called'?'':m.score[0]}</b><span>${esc(m.p[1])}</span><b>${m.status==='called'?'':m.score[1]}</b></div>`:`<div class="empty2">${bl?'gesperrt':'frei'}</div>`}</div>`}
   const nx=upcoming(t,6),rc=recent(t,8);
   return bar(t,`<span class="tag">Übersicht</span>`)+`<div class="body">${t.champion?`<div class="champ2">Turniersieger <b>${esc(t.champion)}</b></div>`:''}

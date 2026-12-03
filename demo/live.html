@@ -7,7 +7,7 @@
 <title>PBC Gelnhausen · Livestreams</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=a73860e7">
+<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
 <style>
 /* Alle Tisch-Streams nebeneinander. Die iframes werden nur einmal angelegt und beim
    Umschalten nur per CSS umgestellt, damit die Videos nicht neu laden. */
@@ -57,8 +57,8 @@
 <main class="page" id="main"><p class="empty">Lade…</p></main>
 <footer style="text-align:center;padding:0 16px 30px;font-size:14px"><a href="index.html" style="color:inherit;opacity:.7">Ergebnisse</a> · <a href="impressum.html" style="color:inherit;opacity:.7">Impressum</a> · <a href="impressum.html#datenschutz" style="color:inherit;opacity:.7">Datenschutz</a></footer>
 
-<script src="assets/demo.js?v=a73860e7"></script>
-<script src="assets/client.js?v=a73860e7"></script>
+<script src="assets/demo.js?v=29a8dfe0"></script>
+<script src="assets/client.js?v=29a8dfe0"></script>
 <script>
 (function(){
 const main=document.getElementById('main'),conn=document.getElementById('conn');
@@ -81,7 +81,7 @@ function info(nr){
   if(m){
     const showScore=m.status!=='called';
     score=`<span>${PBC.esc(m.p[0])}</span><b>${showScore?m.score[0]:''}</b><i>${showScore?':':'–'}</i><b>${showScore?m.score[1]:''}</b><span>${PBC.esc(m.p[1])}</span>`;
-    sub=`${PBC.esc(t.name)} · ${PBC.esc(m.label)} · ${t.disc==='14.1'?'auf '+PBC.raceFor(t,m)+' Punkte':'Race to '+PBC.raceFor(t,m)}${m.status==='called'?' · gleich geht’s los':m.status==='confirm'?' · Ergebnis wird bestätigt':''}${t.disc==='14.1'&&PBC.stat141(m)?' · '+PBC.stat141(m):''}`;
+    sub=`${PBC.esc(t.name)} · ${PBC.esc(m.label)} · ${t.choices&&m.disc?PBC.esc(PBC.discName(m.disc))+' · ':''}${t.disc==='14.1'?'auf '+PBC.raceFor(t,m)+' Punkte':'Race to '+PBC.raceFor(t,m)}${m.status==='called'?' · gleich geht’s los':m.status==='confirm'?' · Ergebnis wird bestätigt':''}${t.disc==='14.1'&&PBC.stat141(m)?' · '+PBC.stat141(m):''}`;
   } else score=`<span class="free">${t?'Gerade kein Turnierspiel':'Freies Spiel'}</span>`;
   return {live:!!m&&m.status==='live',html:`<span class="tnr"><span class="dot ${m&&m.status==='live'?'live':''}"></span>Tisch ${nr}</span><span class="score">${score}</span><span class="go">${focus===nr?'Alle Tische':'Groß ansehen'}</span>${sub?`<span class="sub">${sub}</span>`:''}`};
 }

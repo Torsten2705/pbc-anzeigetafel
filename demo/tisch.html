@@ -11,7 +11,7 @@
 <title>PBC Tisch</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=a73860e7">
+<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
 <style>
 /* Bühne füllt den ganzen Bildschirm; --u = 1 % der Breite, höchstens so viel, wie die Höhe bei 4:3 erlaubt */
 :root{--u:min(1cqw,1.3333cqh)}
@@ -50,6 +50,8 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 .call .meta2{text-align:center;font:600 calc(2.1*var(--u)) var(--f-body);color:var(--muted)}
 .call .q{text-align:center;font:600 calc(2.2*var(--u)) var(--f-body)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:calc(1.6*var(--u))}
+.two.three{grid-template-columns:1fr 1fr 1fr}
+.call .fix{align-self:center;background:transparent;color:inherit;border:calc(.2*var(--u)) solid var(--line);border-radius:calc(1.2*var(--u));padding:calc(1.2*var(--u)) calc(2.4*var(--u));font:600 calc(1.9*var(--u)) var(--f-body);cursor:pointer}
 .big-btn{border:calc(.25*var(--u)) solid color-mix(in srgb,var(--c1) 60%,#fff);background:var(--c1);border-radius:calc(1.6*var(--u));padding:calc(2.4*var(--u)) calc(1*var(--u));font:800 calc(3.2*var(--u))/1.05 var(--f-display)}
 .big-btn small{display:block;font:500 calc(1.6*var(--u)) var(--f-body);opacity:.85;margin-top:calc(.6*var(--u))}
 .big-btn.done{background:var(--live);border-color:var(--live);color:#062}
@@ -116,9 +118,9 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 <body>
 <div class="stage"><div class="screen" id="scr"></div></div>
 <div class="rotate">Bitte das Tablet quer halten.</div>
-<script src="assets/engine.js?v=a73860e7"></script>
-<script src="assets/demo.js?v=a73860e7"></script>
-<script src="assets/client.js?v=a73860e7"></script>
+<script src="assets/engine.js?v=29a8dfe0"></script>
+<script src="assets/demo.js?v=29a8dfe0"></script>
+<script src="assets/client.js?v=29a8dfe0"></script>
 <script>
 (function(){
 const scr=document.getElementById('scr');
@@ -173,7 +175,7 @@ function cur(){const f=found();return f?f.m:null}
 // Ligaspieltag: Heim steht immer links bzw. zuerst, Gast rechts
 const club=(t,k)=>t&&t.kind==='liga'?`<div class="club">${k?'Gast':'Heim'} · ${PBC.esc(k?t.away:t.home)}</div>`:'';
 // 14.1: pend = angetippte Zahl „Kugeln jetzt auf dem Tisch“, wird mit dem Ende der Aufnahme gesendet
-let pend=null,pendFor=null;
+let pend=null,pendFor=null,lagK=null; // lagK: Multiball – wer hat das Ausstoßen gewonnen (wählt dann die Disziplin)
 const potted=(T,n)=>n<=T.table?T.table-n:(T.table-1)+(15-n);
 function straight(t,m,race){
   const T=m.st;
@@ -218,8 +220,19 @@ function render(){
     body=`<div class="wait"><div><div class="big">${nr}</div><h3>${t&&!t.champion?'<span class="pulse"></span>':''}${PBC.esc(msg[0])}</h3><p>${PBC.esc(msg[1])}</p>${!t||t.champion?'<a class="btn light" href="../">Anzeigetafel öffnen</a>':''}</div></div>`;
   }else{
     const race=PBC.raceFor(t,m);
-    if(m.id!==pendFor){pend=null;pendFor=m.id}
-    if(m.status==='called'){
+    if(m.id!==pendFor){pend=null;lagK=null;pendFor=m.id}
+    if(m.status==='called'&&t.choices&&!m.disc){
+      // Multiball: 1. Ausstoßen – wer gewinnt? 2. Der Sieger wählt die Disziplin und stößt an
+      const pick=lagK!=null;
+      body=`<div class="call"><div class="k">Neues Spiel · ${PBC.esc(m.label)}</div>
+        <div class="names"><div>${PBC.esc(m.p[0])}</div><span>vs</span><div>${PBC.esc(m.p[1])}</div></div>
+        <div class="meta2">${PBC.esc(PBC.discName(t.disc))} · Race to ${race} · ${t.brk==='winner'?'Winnerbreak':'Wechselbreak'}</div>
+        ${pick?`<div class="q">${PBC.esc(m.p[lagK])} wählt die Disziplin:</div>
+        <div class="two ${t.choices.length>2?'three':''}">${t.choices.map(d=>`<button class="big-btn" data-a="lag" data-k="${lagK}" data-disc="${d}">${PBC.esc(PBC.discName(d))}<small>${PBC.esc(m.p[lagK])} stößt an</small></button>`).join('')}</div>
+        <button class="fix" data-a="lagBack">Falsch getippt? Zurück zum Ausstoßen</button>`
+        :`<div class="q">Ausstoßen: Wer hat gewonnen? Der Sieger wählt die Disziplin.</div>
+        <div class="two">${[0,1].map(k=>`<button class="big-btn" data-a="lagWin" data-k="${k}">${PBC.esc(m.p[k])}<small>hat das Ausstoßen gewonnen</small></button>`).join('')}</div>`}</div>`;
+    }else if(m.status==='called'){
       const dc=m.disc||t.disc;
       body=`<div class="call"><div class="k">Neues Spiel · ${PBC.esc(m.label)}</div>
         <div class="names"><div>${PBC.esc(m.p[0])}${club(t,0)}</div><span>vs</span><div>${PBC.esc(m.p[1])}${club(t,1)}</div></div>
@@ -232,7 +245,7 @@ function render(){
       const side=k=>`<div class="side ${m.breaker===k?'on':''}">${m.breaker===k?'<span class="badge">Anstoß</span>':''}<div class="nm">${PBC.esc(m.p[k])}</div>${club(t,k)}<div class="sc">${m.score[k]}</div>
         <div class="pips">${race<=15?Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join(''):''}</div>
         <div class="btns"><button class="minus" data-a="rack" data-k="${k}" data-d="-1" aria-label="Rack abziehen">−</button><button class="plus" data-a="rack" data-k="${k}" data-d="1">+ Rack</button></div></div>`;
-      body=`<div class="match">${side(0)}<div class="mid"><div class="k">${PBC.esc(m.label)}</div><div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div></div>${side(1)}</div>`;
+      body=`<div class="match">${side(0)}<div class="mid"><div class="k">${PBC.esc(m.label)}</div>${t.choices&&m.disc?`<div class="k" style="font-weight:800;opacity:1">${PBC.esc(PBC.discName(m.disc))}</div>`:''}<div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div></div>${side(1)}</div>`;
       if(m.status==='confirm'){const w=m.score[0]>m.score[1]?0:1;
         body+=`<div class="ov"><h3>${PBC.esc(m.p[w])} gewinnt</h3><p>${PBC.esc(m.p[0])} ${m.score[0]} : ${m.score[1]} ${PBC.esc(m.p[1])}</p><div class="hint">Beide Spieler bestätigen das Ergebnis mit ihrem Namen.</div>
           <div class="two">${[0,1].map(k=>`<button class="big-btn ${m.confirm[k]?'done':''}" data-a="confirm" data-k="${k}" ${m.confirm[k]?'disabled':''}>${m.confirm[k]?'✓ ':''}${PBC.esc(m.p[k])}<small>${m.confirm[k]?'hat bestätigt':'bestätigt das Ergebnis'}</small></button>`).join('')}</div>
@@ -253,6 +266,9 @@ scr.addEventListener('click',e=>{
     pend=(n===m.st.table||pend===n)?null:n;render();return}
   if(['miss','foul'].includes(a)){const n=pend;pend=null;act(a,n==null?{}:{n});return}
   if(a==='undo'&&pend!=null){pend=null;render();return}
+  if(a==='lagWin'){lagK=+b.dataset.k;render();return}
+  if(a==='lagBack'){lagK=null;render();return}
+  if(a==='lag'&&b.dataset.disc){lagK=null;act('lag',{k:+b.dataset.k,disc:b.dataset.disc});return}
   act(a,{k:+b.dataset.k,d:+b.dataset.d});
 });
 PBC.onState(()=>{

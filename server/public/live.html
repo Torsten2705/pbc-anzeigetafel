@@ -80,7 +80,7 @@ function info(nr){
   if(m){
     const showScore=m.status!=='called';
     score=`<span>${PBC.esc(m.p[0])}</span><b>${showScore?m.score[0]:''}</b><i>${showScore?':':'–'}</i><b>${showScore?m.score[1]:''}</b><span>${PBC.esc(m.p[1])}</span>`;
-    sub=`${PBC.esc(t.name)} · ${PBC.esc(m.label)} · ${t.disc==='14.1'?'auf '+PBC.raceFor(t,m)+' Punkte':'Race to '+PBC.raceFor(t,m)}${m.status==='called'?' · gleich geht’s los':m.status==='confirm'?' · Ergebnis wird bestätigt':''}${t.disc==='14.1'&&PBC.stat141(m)?' · '+PBC.stat141(m):''}`;
+    sub=`${PBC.esc(t.name)} · ${PBC.esc(m.label)} · ${t.choices&&m.disc?PBC.esc(PBC.discName(m.disc))+' · ':''}${t.disc==='14.1'?'auf '+PBC.raceFor(t,m)+' Punkte':'Race to '+PBC.raceFor(t,m)}${m.status==='called'?' · gleich geht’s los':m.status==='confirm'?' · Ergebnis wird bestätigt':''}${t.disc==='14.1'&&PBC.stat141(m)?' · '+PBC.stat141(m):''}`;
   } else score=`<span class="free">${t?'Gerade kein Turnierspiel':'Freies Spiel'}</span>`;
   return {live:!!m&&m.status==='live',html:`<span class="tnr"><span class="dot ${m&&m.status==='live'?'live':''}"></span>Tisch ${nr}</span><span class="score">${score}</span><span class="go">${focus===nr?'Alle Tische':'Groß ansehen'}</span>${sub?`<span class="sub">${sub}</span>`:''}`};
 }

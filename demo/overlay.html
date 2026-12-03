@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PBC Overlay</title>
-<link rel="stylesheet" href="assets/app.css?v=a73860e7">
+<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
 <style>
 /* OBS-Browserquelle 1920×1080, durchsichtiger Hintergrund */
 html,body{background:transparent!important;height:100%;overflow:hidden}
@@ -27,8 +27,8 @@ html,body{background:transparent!important;height:100%;overflow:hidden}
 </head>
 <body>
 <div class="wrap" id="wrap"><div class="ov off" id="ov"></div></div>
-<script src="assets/demo.js?v=a73860e7"></script>
-<script src="assets/client.js?v=a73860e7"></script>
+<script src="assets/demo.js?v=29a8dfe0"></script>
+<script src="assets/client.js?v=29a8dfe0"></script>
 <script>
 (function(){
 const q=new URLSearchParams(location.search),nr=+(q.get('tisch')||1),ov=document.getElementById('ov');
@@ -37,7 +37,7 @@ PBC.onState(s=>{
   const f=PBC.findAt(s,nr),t=f&&f.t,m=f&&f.m;
   if(!m){ov.classList.add('off');return}
   const race=PBC.raceFor(t,m),showBrk=m.status==='live'&&!m.st;
-  ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}</div>
+  ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}${t.choices&&m.disc?' · '+PBC.esc(PBC.discName(m.disc)):''}</div>
   <div class="row"><div class="logo"><img src="assets/logo.png" alt=""></div>
     <div class="nm r"><span class="brk ${showBrk&&m.breaker===0?'on':''}"></span>${PBC.esc(m.p[0])}</div><div class="sc">${m.score[0]}</div>
     <div class="race">${t.disc==='14.1'?'Ziel':'Race to'}<b>${race}</b></div>

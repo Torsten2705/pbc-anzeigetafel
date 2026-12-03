@@ -36,7 +36,7 @@ PBC.onState(s=>{
   const f=PBC.findAt(s,nr),t=f&&f.t,m=f&&f.m;
   if(!m){ov.classList.add('off');return}
   const race=PBC.raceFor(t,m),showBrk=m.status==='live'&&!m.st;
-  ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}</div>
+  ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}${t.choices&&m.disc?' · '+PBC.esc(PBC.discName(m.disc)):''}</div>
   <div class="row"><div class="logo"><img src="/assets/logo.png" alt=""></div>
     <div class="nm r"><span class="brk ${showBrk&&m.breaker===0?'on':''}"></span>${PBC.esc(m.p[0])}</div><div class="sc">${m.score[0]}</div>
     <div class="race">${t.disc==='14.1'?'Ziel':'Race to'}<b>${race}</b></div>

@@ -31,8 +31,8 @@ function create(list, cfg) {
   const s = {
     id: 's' + crypto.randomBytes(5).toString('hex'), name,
     date: clean(cfg.date, 10), time: clean(cfg.time, 5), deadline: clean(cfg.deadline, 10),
-    disc: ['8', '9', '10', '14.1'].includes(cfg.disc) ? cfg.disc : '9',
-    mode: ['groups', 'double', 'ko'].includes(cfg.mode) ? cfg.mode : 'double',
+    disc: ['8', '9', '10', '14.1', 'multi', 'multiL'].includes(cfg.disc) ? cfg.disc : '9',
+    mode: ['groups', 'double', 'double2', 'ko'].includes(cfg.mode) ? cfg.mode : 'double',
     max: Math.max(0, Math.min(256, +cfg.max || 0)), fee: clean(cfg.fee, 40), info: clean(cfg.info, 500),
     open: true, entries: [], createdAt: Date.now(),
   };

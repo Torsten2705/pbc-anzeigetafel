@@ -15,7 +15,9 @@ function play(t, rnd) {
     assert.ok(active.length > 0, 'Turnier steckt fest');
     const m = active[Math.floor(rnd() * active.length)];
     const race = E.raceFor(t, m);
-    E.tableAction(t, { a: 'lag', id: m.id, table: m.table, k: 0 });
+    if (t.choices) assert.throws(() => E.tableAction(t, { a: 'lag', id: m.id, table: m.table, k: 0 }), /Disziplin/);
+    E.tableAction(t, { a: 'lag', id: m.id, table: m.table, k: 0, disc: t.choices ? t.choices[Math.floor(rnd() * t.choices.length)] : undefined });
+    if (t.choices) assert.ok(t.choices.includes(m.disc), 'Multiball: Disziplin der Partie gewählt');
     const w = rnd() < 0.5 ? 0 : 1;
     const other = Math.floor(rnd() * race);
     for (let i = 0; i < other; i++) E.tableAction(t, { a: 'rack', id: m.id, table: m.table, k: 1 - w, d: 1 });
@@ -55,6 +57,40 @@ for (let n = 9; n <= 64; n++) for (let rep = 0; rep < 3; rep++) {
   }
   const qf = ms.filter(m => m.stage === 'K' && m.label === 'Viertelfinale');
   assert.strictEqual(qf.length, 4); count++;
+}
+
+// Doppel-K.-o. bis zum Schluss: jeder außer dem Sieger scheidet mit genau 2 Niederlagen aus,
+// der Sieger hat höchstens 1; Entscheidungsspiel nur, wenn der Spieler aus der Gewinnerrunde das Finale verliert
+let resets = 0, noReset = 0;
+for (let n = 3; n <= 40; n++) for (let rep = 0; rep < 3; rep++) {
+  const t = play(E.create({ mode: 'double2', players: players(n), tables: 6, race: 3 }, rnd), rnd);
+  const ms = Object.values(t.matches).filter(m => !m.bye && !m.skip);
+  const losses = {}; ms.forEach(m => { const l = m.p[1 - m.winner]; losses[l] = (losses[l] || 0) + 1; });
+  for (const p of t.players) {
+    if (p === t.champion) assert.ok((losses[p] || 0) <= 1, 'Sieger höchstens 1 Niederlage');
+    else assert.strictEqual(losses[p], 2, p + ' muss genau 2 Niederlagen haben (n=' + n + ')');
+  }
+  const fin = Object.values(t.matches).find(m => m.label === 'Finale'), re = t.matches[t.finalId];
+  assert.ok(re.resetOf === fin.id);
+  if (fin.winner === 0) { assert.ok(re.skip); assert.strictEqual(t.champion, fin.p[0]); noReset++; }
+  else { assert.ok(!re.skip && re.status === 'done'); assert.strictEqual(t.champion, re.p[re.winner]); resets++; }
+  assert.strictEqual(ms.length, 2 * n - 2 + (fin.winner === 1 ? 1 : 0), 'Anzahl Spiele im Doppel-K.-o.');
+  count++;
+}
+assert.ok(resets > 0 && noReset > 0, 'beide Final-Fälle kommen vor');
+assert.throws(() => E.create({ mode: 'double2', players: players(2) }), /mindestens 3/);
+
+// Multiball: Wer das Ausstoßen gewinnt, wählt 8-, 9- oder 10-Ball (Light: nur 9 oder 10)
+for (const [disc, ch] of [['multi', ['8', '9', '10']], ['multiL', ['9', '10']]]) for (const mode of ['ko', 'double2', 'double']) {
+  const t = E.create({ mode, disc, players: players(mode === 'double' ? 12 : 7), tables: 4, race: 3 }, rnd);
+  assert.deepStrictEqual(t.choices, ch);
+  const m = Object.values(t.matches).find(x => x.status === 'called');
+  if (disc === 'multiL') assert.throws(() => E.tableAction(t, { a: 'lag', id: m.id, table: m.table, k: 1, disc: '8' }), /Disziplin/);
+  E.tableAction(t, { a: 'lag', id: m.id, table: m.table, k: 1, disc: '10' });
+  assert.strictEqual(m.disc, '10'); assert.strictEqual(m.breaker, 1);
+  E.adminAction(t, { a: 'recall', id: m.id });
+  assert.strictEqual(m.disc, null, 'vom Tisch genommen: neu wählen');
+  play(t, rnd); count++;
 }
 
 for (let n = 4; n <= 30; n++) for (const G of [2, 3, 4]) {

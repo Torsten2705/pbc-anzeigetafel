@@ -35,8 +35,8 @@ const PBC = (() => {
   }
 
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const discName = d => (d === '14.1' ? '14.1 endlos' : d + '-Ball');
-  const modeName = m => ({ ko: 'K.-o.', double: 'Doppel-K.-o., letzte 8 K.-o.', groups: 'Gruppen + K.-o.' }[m] || m);
+  const discName = d => (d === '14.1' ? '14.1 endlos' : d === 'multi' ? 'Multiball (8/9/10)' : d === 'multiL' ? 'Multiball Light (9/10)' : d + '-Ball');
+  const modeName = m => ({ ko: 'K.-o.', double: 'Doppel-K.-o., letzte 8 K.-o.', double2: 'Doppel-K.-o. bis zum Finale', groups: 'Gruppen + K.-o.' }[m] || m);
   const raceFor = (t, m) => (m.race != null ? m.race : m.stage === 'G' ? t.race : t.raceKo);
   // Ligaspieltage, die gerade laufen (Partien an den Tischen)
   const ligaDays = s => Object.values((s && s.liga && s.liga.days) || {}).filter(d => d.stage !== 'done');
@@ -45,7 +45,8 @@ const PBC = (() => {
     if (!s || !nr) return null;
     const cur = s.current;
     const m0 = cur && atTable(cur, nr);
-    if (m0) return { t: cur, m: m0 };
+    // Multiball: t.disc ist die gewählte Disziplin der Partie (vor der Wahl bleibt „multi“)
+    if (m0) return { t: cur.choices && m0.disc ? Object.assign({}, cur, { disc: m0.disc }) : cur, m: m0 };
     for (const d of ligaDays(s)) { const m = atTable(d, nr); if (m) return { t: Object.assign({}, d, { disc: m.disc }), m, liga: d }; }
     return null;
   };
@@ -94,7 +95,7 @@ const PBC = (() => {
     for (let nr = 1; nr <= t.tables; nr++) {
       const m = atTable(t, nr), blocked = (t.blocked || []).includes(nr);
       const cls = m ? m.status : blocked ? 'blocked' : '';
-      const s = m ? `${esc(m.label)} · ${({ called: 'aufgerufen', live: 'läuft', confirm: 'Ergebnis wird bestätigt' })[m.status]}` : blocked ? 'gesperrt' : 'frei';
+      const s = m ? `${esc(m.label)}${m.disc && m.race == null ? ' · ' + discName(m.disc) : ''} · ${({ called: 'aufgerufen', live: 'läuft', confirm: 'Ergebnis wird bestätigt' })[m.status]}` : blocked ? 'gesperrt' : 'frei';
       h += `<div class="tcard ${cls}"><div class="h">Tisch ${nr}<span class="dot"></span></div><div class="s">${s}</div>`;
       if (m) h += `<div class="vs"><span>${esc(m.p[0])}</span><b>${m.score[0]}</b><span>${esc(m.p[1])}</span><b>${m.score[1]}</b></div>`;
       if (admin) {
@@ -128,7 +129,7 @@ const PBC = (() => {
     const pl = k => `<div class="pl ${m.status === 'done' ? (m.winner === k ? 'w' : 'l') : ''}"><span>${esc(name(m.p[k]))}</span><b>${showScore ? m.score[k] : ''}</b></div>`;
     const canEdit = admin && ['ready', 'called', 'live', 'confirm'].includes(m.status);
     const s141 = showScore ? stat141(m) : '';
-    return `<div class="mc ${cls}" ${canEdit ? `data-act="resultForm" data-id="${m.id}" style="cursor:pointer" title="Ergebnis eintragen"` : ''}>${pl(0)}${pl(1)}<div class="st">${statusText(m)}${s141 ? ' · ' + s141 : ''}</div></div>`;
+    return `<div class="mc ${cls}" ${canEdit ? `data-act="resultForm" data-id="${m.id}" style="cursor:pointer" title="Ergebnis eintragen"` : ''}>${pl(0)}${pl(1)}<div class="st">${statusText(m)}${m.disc && m.race == null ? ' · ' + discName(m.disc) : ''}${s141 ? ' · ' + s141 : ''}</div></div>`;
   }
 
   function renderBracket(t, { admin = false } = {}) {
@@ -140,12 +141,13 @@ const PBC = (() => {
       const labels = [...new Set(list.sort((a, b) => a.prio - b.prio || a.idx - b.idx).map(m => m.label))];
       const cols = labels.map(l => {
         const col = list.filter(m => m.label === l).sort((a, b) => a.idx - b.idx);
-        const visible = col.filter(m => !(m.bye && m.p.every(p => p === BYE || p == null)));
+        const visible = col.filter(m => !m.skip && !(m.bye && m.p.every(p => p === BYE || p == null)));
         return `<div class="round"><h4>${esc(l)}</h4><div class="rcol">${visible.map(m => matchCard(m, admin)).join('')}</div></div>`;
       }).join('');
       return `<div class="bsec">${title ? `<h3>${title}</h3>` : ''}<div class="bracket">${cols}</div></div>`;
     };
     if (t.mode === 'double') return sec('W', 'Gewinnerseite') + sec('L', 'Verliererseite') + sec('K', 'Letzte 8 · K.-o.');
+    if (t.mode === 'double2') return sec('W', 'Gewinnerseite') + sec('L', 'Verliererseite') + sec('K', 'Finale');
     return sec('K', t.mode === 'groups' ? 'K.-o.-Runde' : '');
   }
 

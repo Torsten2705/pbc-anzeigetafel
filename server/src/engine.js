@@ -1,5 +1,5 @@
 'use strict';
-// Turnierlogik: Auslosung, Turnierbaum (K.-o., Doppel-K.-o. bis zu den letzten 8,
+// Turnierlogik: Auslosung, Turnierbaum (K.-o., Doppel-K.-o. bis zu den letzten 8 oder bis zum Finale,
 // Gruppen mit anschließender K.-o.-Runde), Tabellen und Tischzuteilung.
 // Reine Funktionen auf einem JSON-Objekt, damit der Zustand einfach gespeichert werden kann.
 
@@ -64,9 +64,12 @@ function seededEntries(seeds, size) {
   return seedOrder(size).map(s => (s <= seeds.length ? seeds[s - 1] : BYE));
 }
 
-// Doppel-K.-o., bis 8 Spieler übrig sind (4 ohne Niederlage, 4 aus der Verliererrunde), danach K.-o.
-function buildDoubleTo8(t, players) {
-  const size = Math.max(16, pow2(players.length));
+// Doppel-K.-o.: full = false → bis 8 Spieler übrig sind (4 ohne Niederlage, 4 aus der Verliererrunde), danach K.-o.
+// full = true → bis zum Schluss: Sieger der Gewinnerrunde gegen Sieger der Verliererrunde im Finale.
+// Verliert der Spieler aus der Gewinnerrunde das Finale (erste Niederlage), gibt es ein Entscheidungsspiel.
+function buildDoubleTo8(t, players) { return buildDouble(t, players, false); }
+function buildDouble(t, players, full) {
+  const size = full ? Math.max(4, pow2(players.length)) : Math.max(16, pow2(players.length));
   const k = Math.log2(size);
   const entries = seededEntries(players, size);
   let prio = 1;
@@ -86,11 +89,12 @@ function buildDoubleTo8(t, players) {
     lb.push(id);
   }
   let lbRound = 1;
-  for (let w = 2; w <= k - 2; w++) {
+  const last = full ? k : k - 2;
+  for (let w = 2; w <= last; w++) {
     prio++;
     const nwb = [];
     for (let i = 0; i < wb.length; i += 2) {
-      const id = newMatch(t, { stage: 'W', label: 'Gewinnerrunde ' + w, prio, idx: i / 2 });
+      const id = newMatch(t, { stage: 'W', label: full && w === k ? 'Finale Gewinnerrunde' : 'Gewinnerrunde ' + w, prio, idx: i / 2 });
       t.matches[id].src = [{ m: wb[i], r: 'W' }, { m: wb[i + 1], r: 'W' }];
       nwb.push(id);
     }
@@ -100,12 +104,12 @@ function buildDoubleTo8(t, players) {
     const drop = [];
     const losers = (w % 2 === 0) ? wb.slice().reverse() : wb.slice();
     for (let i = 0; i < lb.length; i++) {
-      const id = newMatch(t, { stage: 'L', label: 'Verliererrunde ' + lbRound, prio, idx: i });
+      const id = newMatch(t, { stage: 'L', label: full && w === k ? 'Finale Verliererrunde' : 'Verliererrunde ' + lbRound, prio, idx: i });
       t.matches[id].src = [{ m: lb[i], r: 'W' }, { m: losers[i], r: 'L' }];
       drop.push(id);
     }
     lb = drop;
-    if (w < k - 2) {
+    if (w < last) {
       prio++; lbRound++;
       const cons = [];
       for (let i = 0; i < lb.length; i += 2) {
@@ -115,6 +119,13 @@ function buildDoubleTo8(t, players) {
       }
       lb = cons;
     }
+  }
+  if (full) {
+    const fin = newMatch(t, { stage: 'K', label: 'Finale', prio: prio + 1, idx: 0 });
+    t.matches[fin].src = [{ m: wb[0], r: 'W' }, { m: lb[0], r: 'W' }];
+    const re = newMatch(t, { stage: 'K', label: 'Finale · Entscheidungsspiel', prio: prio + 2, idx: 0, resetOf: fin });
+    t.finalId = re;
+    return;
   }
   // Letzte 8: je ein Spieler aus der Gewinnerrunde gegen einen aus der Verliererrunde
   const ko = [];
@@ -210,6 +221,13 @@ function resolve(t) {
     changed = false;
     for (const m of Object.values(t.matches)) {
       if (m.status !== 'pending') continue;
+      if (m.resetOf) { // Doppel-K.-o. bis zum Schluss: nur nötig, wenn der Spieler aus der Gewinnerrunde das Finale verliert
+        const f = t.matches[m.resetOf];
+        if (f.status !== 'done') continue;
+        m.p = f.p.slice();
+        if (f.winner === 0) { m.winner = 0; m.status = 'done'; m.skip = true; } else m.status = 'ready';
+        changed = true; continue;
+      }
       for (const k of [0, 1]) {
         const s = m.src[k];
         if (m.p[k] == null && s) {
@@ -235,6 +253,8 @@ function resolve(t) {
 }
 
 const ACTIVE = ['called', 'live', 'confirm'];
+// Multiball: Wer das Ausstoßen gewinnt, wählt die Disziplin der Partie (m.disc)
+const MULTI = { multi: ['8', '9', '10'], multiL: ['9', '10'] };
 
 function assignTables(t) {
   if (t.stage === 'done' || t.kind === 'liga') return [];
@@ -258,7 +278,8 @@ function create(cfg, rnd = Math.random) {
   const players = [...new Set((cfg.players || []).map(s => String(s).trim()).filter(Boolean))];
   const mode = cfg.mode || 'ko';
   if (players.length < 2) throw new Error('Mindestens 2 Spieler eintragen.');
-  if (mode === 'double' && players.length < 9) throw new Error('Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler. Bitte K.-o. oder Gruppen wählen.');
+  if (mode === 'double' && players.length < 9) throw new Error('Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler. Bitte K.-o., Doppel-K.-o. bis zum Finale oder Gruppen wählen.');
+  if (mode === 'double2' && players.length < 3) throw new Error('Doppel-K.-o. braucht mindestens 3 Spieler.');
   if (mode === 'groups') {
     const G = cfg.groupCfg?.groups || 2;
     if (players.length < G * 2) throw new Error(`Für ${G} Gruppen braucht es mindestens ${G * 2} Spieler.`);
@@ -267,7 +288,7 @@ function create(cfg, rnd = Math.random) {
   const t = {
     id: 't' + Date.now().toString(36),
     // Bei 14.1 ist „race“ das Punkteziel (z. B. 75)
-    name: cfg.name || 'Turnier', disc: cfg.disc || '9', race: +cfg.race || (cfg.disc === '14.1' ? 75 : 5), raceKo: +cfg.raceKo || +cfg.race || (cfg.disc === '14.1' ? 75 : 5),
+    name: cfg.name || 'Turnier', disc: cfg.disc || '9', choices: MULTI[cfg.disc] || null, race: +cfg.race || (cfg.disc === '14.1' ? 75 : 5), raceKo: +cfg.raceKo || +cfg.race || (cfg.disc === '14.1' ? 75 : 5),
     brk: cfg.brk || 'alternate', mode, tables: +cfg.tables || 6,
     groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2 },
     players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,
@@ -276,6 +297,7 @@ function create(cfg, rnd = Math.random) {
   const drawn = shuffle(players, rnd);
   if (mode === 'ko') buildKo(t, seededEntries(drawn, pow2(drawn.length)), { prioBase: 1 });
   else if (mode === 'double') buildDoubleTo8(t, drawn);
+  else if (mode === 'double2') buildDouble(t, drawn, true);
   else buildGroups(t, drawn);
   resolve(t);
   assignTables(t);
@@ -354,6 +376,10 @@ function tableAction(t, a) {
   switch (a.a) {
     case 'lag':
       if (m.status !== 'called') return;
+      if (t.choices) {
+        if (!t.choices.includes(String(a.disc))) throw new Error('Bitte die Disziplin wählen: ' + t.choices.map(d => d + '-Ball').join(', ') + '.');
+        m.disc = String(a.disc);
+      }
       m.breaker = a.k ? 1 : 0; m.status = 'live'; m.startedAt = Date.now();
       if (is141(t, m)) { m.st = new141(m.breaker); m.hist = []; m.score = [0, 0]; }
       break;
@@ -402,6 +428,7 @@ function adminAction(t, a) {
     case 'recall': // Spiel vom Tisch nehmen, kommt wieder in die Warteschlange
       if (!m || !ACTIVE.includes(m.status)) throw new Error('Spiel läuft nicht.');
       Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false], st: null, hist: [] });
+      if (t.choices) m.disc = null;
       assignTables(t); break;
     case 'block': {
       const tb = +a.table;
@@ -415,4 +442,4 @@ function adminAction(t, a) {
   }
 }
 
-module.exports = { BYE, create, tableAction, adminAction, standings, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
+module.exports = { BYE, MULTI, create, tableAction, adminAction, standings, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
