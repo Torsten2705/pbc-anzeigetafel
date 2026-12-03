@@ -134,6 +134,14 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Teilnehmerzahl ist in allen Modi frei (Freilose gleichmäßig); Gruppen werden zufällig gelost und
   schlangenförmig verteilt (gleich große Gruppen, keine Setzliste).
 
+## Stand 03.12.2026: Tafel – 14.1 weiterspielen nach dem Ziel
+- Wunsch des Nutzers: Bei 14.1 nach Erreichen des Ziels weiterspielen. Siegerbildschirm zeigt bei 14.1
+  (mit Gegner und Training allein) „Weiterspielen bis“ mit Ziel +25/+50/+100 (Aktion `more`). Beide Ziele
+  steigen, die Aufnahme des Siegers läuft weiter (`T.wrun` merkt die Serie, Aufnahme wird zurückgenommen).
+  Statistik: Der beim ersten Sieg gemeldete Eintrag wird über `track()` wieder gelöscht, gewertet wird
+  erst das echte Ende (mit dem erhöhten Ziel). `snap/undo` sichern jetzt auch `S.targets`.
+  Service Worker `pbc-tafel-10`.
+
 ## Stand 03.12.2026: Tafel – Vereinsspieler ohne Code auf den Tisch-Tablets
 - Wunsch des Nutzers: Spieler sollen sich keinen Vereins-Code merken müssen. Die Tafel nutzt den Tischschlüssel,
   den die Tisch-Tablets schon im localStorage haben (`pbc-key`, gleiche Adresse pbc.thor27.de); `/tafel/?key=`
