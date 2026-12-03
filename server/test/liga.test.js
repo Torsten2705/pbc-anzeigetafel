@@ -30,9 +30,12 @@ const busyElsewhere = [2]; // Tisch 2 ist z. B. durch ein Turnier belegt
 LG.assign(d, busyElsewhere);
 assert.deepStrictEqual(ms().slice(0, 4).map(m => m.status), ['called', 'ready', 'called', 'ready']);
 
-function play(m, winner) {
-  const tb = m.table;
-  E.tableAction(d, { a: 'lag', id: m.id, table: tb, k: 0 });
+// opener: wer das Ausstoßen gewinnt (0 = Heim, 1 = Gast) – darf an der Seite nichts ändern
+let nPlay = 0;
+function play(m, winner, opener = nPlay++ % 2) {
+  const tb = m.table, names = m.p.slice();
+  E.tableAction(d, { a: 'lag', id: m.id, table: tb, k: opener });
+  assert.strictEqual(m.breaker, opener);
   if (m.disc === '14.1') {
     if (m.st.active !== winner) E.tableAction(d, { a: 'swap', id: m.id, table: tb });
     let guard = 0;
@@ -44,11 +47,16 @@ function play(m, winner) {
   E.tableAction(d, { a: 'confirm', id: m.id, table: tb, k: 0 });
   E.tableAction(d, { a: 'confirm', id: m.id, table: tb, k: 1 });
   assert.strictEqual(m.status, 'done');
+  // Heim bleibt Heim: Namen nicht vertauscht, Sieger auf der richtigen Seite, Punkte auf der Siegerseite
+  assert.deepStrictEqual(m.p, names, 'Seiten bleiben, egal wer eröffnet');
+  assert.strictEqual(m.winner, winner, `Sieger auf der ${winner ? 'Gast' : 'Heim'}seite (Eröffnung ${opener ? 'Gast' : 'Heim'})`);
+  assert.ok(m.score[winner] > m.score[1 - winner]);
+  if (m.disc === '14.1') assert.strictEqual(m.log[winner][m.log[winner].length - 1][2], m.score[winner], 'Bogen: Siegerspalte = Siegerseite');
   LG.update(d);
   LG.assign(d, []);
 }
 
-play(ms()[0], 0); // 14.1 Heim
+play(ms()[0], 0, 1); // 14.1: Gast eröffnet, Heim gewinnt
 assert.ok(ms()[0].inn && ms()[0].hs, '14.1-Statistik bleibt');
 play(ms()[2], 1); // 9-Ball Gast, danach kommt Partie 4 auf Tisch 3
 assert.strictEqual(ms()[3].status, 'called');
@@ -66,10 +74,13 @@ LG.lineup(L, f.id, 2, [
   { home: 'Bernd B', away: 'Gast 2', table: 1 }, { home: 'Clara C', away: 'Gast 1', table: 2 },
   { home: 'Anna A', away: 'Gast 3', table: 4 }, { home: 'Dirk D', away: 'Gast 4', table: 5 }]);
 LG.assign(d, []);
-ms().slice(4).forEach((m, i) => play(m, i === 0 ? 1 : 0));
+ms().slice(4).forEach((m, i) => play(m, i === 0 ? 1 : 0, i === 0 ? 0 : 1)); // u. a. 14.1: Heim eröffnet, Gast gewinnt
 assert.strictEqual(d.stage, 'done');
 const t = LG.totals(d);
 assert.deepStrictEqual(t.pkt, [6, 2]);
+// Punkte je Seite nachgezählt: Heim = Partien, die der Heimspieler gewonnen hat
+assert.deepStrictEqual(t.pkt, [ms().filter(m => m.winner === 0).length, ms().filter(m => m.winner === 1).length]);
+assert.ok(ms().some(m => m.breaker === 1 && m.winner === 0) && ms().some(m => m.breaker === 0 && m.winner === 1), 'beide Fälle geprüft');
 // Spiele nur aus 8/9/10-Ball: Heim 4+4+5+4+4 = 21? (siehe Rennen) – hier nachrechnen
 const exp = ms().filter(m => m.disc !== '14.1').reduce((a, m) => [a[0] + m.score[0], a[1] + m.score[1]], [0, 0]);
 assert.deepStrictEqual(t.sp, exp);

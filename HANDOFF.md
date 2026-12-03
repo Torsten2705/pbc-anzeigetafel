@@ -118,6 +118,9 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Spielbericht, Wertung in `liga.js`). Das Tisch-Tablet zeigt bei Liga-Partien unter jedem Namen
   „Heim · Mannschaft“ bzw. „Gast · Mannschaft“ (auch auf den Ausstoß-Knöpfen). Der Ruf-Bildschirm nimmt
   die Disziplin jetzt von der Partie (`m.disc`), vorher stand bei Liga-14.1 fälschlich „stößt an“/Race.
+- `test/liga.test.js` prüft je Partie: Seiten bleiben, Sieger auf der richtigen Seite, Punkte Heim/Gast
+  nachgezählt, auch wenn der Gast eröffnet (beide Fälle, auch 14.1). Ergebnis-von-Hand-Fenster in der
+  Turnierleitung beschriftet die Felder mit „Heim · Name“ / „Gast · Name“.
 
 ## Stand 03.12.2026: Vereinsstatistik und 14.1-Training allein
 

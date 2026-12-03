@@ -302,7 +302,7 @@ function ligaDayView(d){
 function ligaResultForm(id){
   const d=Object.values(L().days||{}).find(x=>x.matches[id]),m=d&&d.matches[id];if(!m)return;
   modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Ergebnis eintragen</div><div class="meta">${PBC.esc(m.label)}${m.table?' · Tisch '+m.table:''} · ${zielTxt(m)}</div>
-    <div class="scorein"><span>${PBC.esc(m.p[0])}</span><input class="in" id="s0" type="number" min="0" value="${m.score[0]}"><span>${PBC.esc(m.p[1])}</span><input class="in" id="s1" type="number" min="0" value="${m.score[1]}"></div>
+    <div class="scorein"><span>Heim · ${PBC.esc(m.p[0])}</span><input class="in" id="s0" type="number" min="0" value="${m.score[0]}"><span>Gast · ${PBC.esc(m.p[1])}</span><input class="in" id="s1" type="number" min="0" value="${m.score[1]}"></div>
     <div id="merr"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn light" data-act="ligaSaveResult" data-id="${id}">Speichern</button></div></div></div>`;
 }
 // Minutensicherungen des laufenden Turniers bzw. Spieltags (die letzten 10) ansehen und zurückholen
