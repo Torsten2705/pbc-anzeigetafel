@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=33f5c925">
+<link rel="stylesheet" href="assets/app.css?v=96ee27a3">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -79,8 +79,8 @@ table.all tr.hit td{background:color-mix(in srgb,var(--c1) 22%,transparent)}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=33f5c925"></script>
-<script src="assets/client.js?v=33f5c925"></script>
+<script src="assets/demo.js?v=96ee27a3"></script>
+<script src="assets/client.js?v=96ee27a3"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
@@ -288,7 +288,7 @@ function ligaDayView(d){
       <td class="r" style="white-space:nowrap">${m.status!=='open'&&m.status!=='done'?`<button class="btn ghost small" data-act="ligaResultForm" data-id="${m.id}">Ergebnis</button>`:''}${act?` <button class="btn ghost small" data-act="ligaRecall" data-id="${m.id}">Vom Tisch</button>`:''}</td></tr>`}).join('');
   const done=d.stage==='done';
   return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${PBC.esc(d.home)} – ${PBC.esc(d.away)}</div><div class="meta">${PBC.esc(d.liga)} · ${fdate(d.date)}</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="ligaBack">← Spielplan</button>${done?`<button class="btn ghost small" data-act="ligaPrint">Spielbericht drucken</button>`:''}<button class="btn bad small" data-act="ligaReset" data-fid="${d.fid}">${done?'Bericht löschen':'Spieltag verwerfen'}</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="ligaBack">← Spielplan</button><button class="btn ghost small" data-act="ligaPrint">Spielbericht${done?' drucken':' ansehen'}</button><button class="btn bad small" data-act="ligaReset" data-fid="${d.fid}">${done?'Bericht löschen':'Spieltag verwerfen'}</button></div></div>
     ${msg?`<div class="err">${PBC.esc(msg)}</div>`:''}
     ${done?`<div class="champ">Endstand <b>${t.pkt[0]} : ${t.pkt[1]}</b> · Spiele ${t.sp[0]} : ${t.sp[1]}</div>`:''}
     <div class="kpis"><div class="kpi"><span>Punkte</span><b>${t.pkt[0]} : ${t.pkt[1]}</b></div><div class="kpi"><span>Spiele (8/9/10-Ball)</span><b>${t.sp[0]} : ${t.sp[1]}</b></div>
@@ -303,14 +303,7 @@ function ligaResultForm(id){
     <div class="scorein"><span>${PBC.esc(m.p[0])}</span><input class="in" id="s0" type="number" min="0" value="${m.score[0]}"><span>${PBC.esc(m.p[1])}</span><input class="in" id="s1" type="number" min="0" value="${m.score[1]}"></div>
     <div id="merr"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn light" data-act="ligaSaveResult" data-id="${id}">Speichern</button></div></div></div>`;
 }
-function ligaPrint(){
-  const d=lSel&&L().days[lSel];if(!d)return;const t=ltot(d),w=window.open('','_blank');if(!w)return;
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>Spielbericht ${PBC.esc(d.home)} – ${PBC.esc(d.away)}</title><style>body{font:14px system-ui,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#eee}.r{text-align:right}h1{font-size:20px;margin:0 0 4px}</style>
-    <h1>${PBC.esc(d.home)} – ${PBC.esc(d.away)}</h1><p>${PBC.esc(d.liga)} · ${fdate(d.date)} · Endstand <b>${t.pkt[0]} : ${t.pkt[1]}</b> Punkte · ${t.sp[0]} : ${t.sp[1]} Spiele</p>
-    <table><tr><th>Partie</th><th>Ziel</th><th>Heim</th><th>Gast</th><th class="r">Ergebnis</th><th>Aufn. / HS</th></tr>${lms(d).map(m=>`<tr><td>${PBC.esc(m.label)}</td><td>${zielTxt(m)}</td><td>${PBC.esc(m.p[0]||'')}</td><td>${PBC.esc(m.p[1]||'')}</td><td class="r">${m.status==='done'?m.score[0]+' : '+m.score[1]:''}</td><td>${m.disc==='14.1'?PBC.esc(PBC.stat141(m)):''}</td></tr>`).join('')}</table>
-    <p style="margin-top:40px">Unterschrift Heim: ____________________ &nbsp; Unterschrift Gast: ____________________</p><script>print()<\/script>`);
-  w.document.close();
-}
+function ligaPrint(){if(lSel)window.open(PBC.link('/spielbericht?fid='+encodeURIComponent(lSel)),'_blank')}
 function render(){
   if(!PBC.state){main.innerHTML='<p class="empty">Verbinde mit dem Server…</p>';return}
   if(!authed){main.innerHTML=loginView();return}

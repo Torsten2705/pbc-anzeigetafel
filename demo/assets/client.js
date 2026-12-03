@@ -146,7 +146,7 @@ const PBC = (() => {
   function link(path) {
     if (!window.PBC_DEMO) return location.origin + path;
     const [p, q] = path.split('?');
-    const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/tafel/': '../' };
+    const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/tafel/': '../' };
     return new URL((map[p] || p.replace(/^\//, '')) + (q ? '?' + q : ''), location.href).href;
   }
 

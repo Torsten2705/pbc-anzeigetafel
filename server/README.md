@@ -13,6 +13,7 @@ Overlay für OBS.
 | Livestreams | `https://DOMAIN/live` | alle, öffentlich: YouTube-Streams der Tische nebeneinander mit Spielstand, Tippen = groß |
 | Anzeigetafel | `https://DOMAIN/tafel/` | freies Spiel ohne Turnier |
 | Anmeldung | `https://DOMAIN/anmeldung` | Spieler melden sich zu Turnieren an (ohne Konto) |
+| Spielbericht | `https://DOMAIN/spielbericht` | leerer HPBV-Spielbericht; aus der Turnierleitung ausgefüllt |
 | Impressum/Datenschutz | `https://DOMAIN/impressum` | öffentlich, Angaben aus `.env` |
 | Monitore | `https://DOMAIN/monitor` | Monitore im Vereinsheim: Auswahl Tisch 1–6 oder Turnierübersicht (`?tisch=3`, `?ansicht=uebersicht`, `&wechsel=20`) |
 
@@ -42,6 +43,7 @@ gleichzeitig. Getrenntes Race to für Gruppen und K.-o.-Runde.
   LL 75/5/6/5, BL 50/4/5/4. 1 Punkt je Partie, Spiele nur aus 8/9/10-Ball.
 - Niemand darf an einem Spieltag dieselbe Disziplin zweimal spielen (wird geprüft).
 - Turnier und Ligaspieltag können gleichzeitig laufen; die Tische werden abgestimmt.
+- HPBV-Spielbericht: `/spielbericht?fid=…` (ausgefüllt) bzw. `/spielbericht` (leere Vorlage), druckfertig A4.
 - Logik in `src/liga.js`, Test `test/liga.test.js`.
 
 ## Anmeldung

@@ -34,6 +34,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
 | Anleitung für die ganze App (12 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
+| Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
 | Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
@@ -301,6 +302,15 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
      - Handbuch-PDF hat Kapitel 5 „Ligaspieltag“. Der alte Entwurf
        (`entwuerfe/ligaspieltag.html`) bleibt nur noch als Referenz liegen.
      - Ergebnisse gehen **nicht** automatisch nach VeVeTo (Spielführer trägt sie dort ein).
+     - **HPBV-Spielbericht (03.12.2026):** Seite `/spielbericht` (`server/public/spielbericht.html`)
+       im Aufbau des Papierbogens (Liga-Kreuz + Nummer, Datum, Bestätigungstext, Heim : Gast,
+       2 Runden mit Name/Pass-Nr./Spiel/Satz, bei 14.1 Pkt/Aufn/HS, Ergebnis, Bemerkung,
+       Unterschriften). Ohne `?fid=` leere Vorlage, mit `?fid=` aus dem Spieltag ausgefüllt.
+       Button in der Turnierleitung: „Spielbericht ansehen/drucken“. Leere Vorlage als PDF:
+       `docs/Spielbericht-HPBV-Vorlage.pdf`. Pass-Nummern und Unterschriften von Hand.
+       Vorlage war ein Foto eines echten Bogens vom Nutzer (Namen darauf nicht übernommen).
+       Offen: Fußnote des Bogens („Tritt eine oder beide Mannschaften mit 3 Spielern an …“)
+       war auf dem Foto abgeschnitten, Regel für 3-Spieler-Mannschaften fehlt noch in der App.
      - **Fehler nach dem ersten Update (behoben):** `client.js` wurde 1 Stunde im Browser
        zwischengespeichert, die neue `leitung.html` lief mit dem alten `client.js`, die
        Liga-Ansicht brach ab („ltot is not a function“). Jetzt: `.js/.css/.json` mit

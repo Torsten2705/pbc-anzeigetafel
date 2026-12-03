@@ -85,7 +85,7 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
     .replace('<script src="assets/client.js"></script>', '<script src="assets/demo.js"></script>\n<script src="assets/client.js"></script>')
     // Versionsnummer an Skripte/CSS hängen, damit Browser nach einem Update nicht die alten Dateien nehmen
     .replace(/(assets\/(?:client|demo)\.js|assets\/app\.css)"/g, `$1?v=${VER}"`);
-  if (f !== 'overlay.html') h = h.replace('</body>', banner + '\n</body>');
+  if (f !== 'overlay.html' && f !== 'spielbericht.html') h = h.replace('</body>', banner + '\n</body>');
   fs.writeFileSync(path.join(OUT, f), h);
 }
 // Startseite der Demo verlinkt alle Bereiche
