@@ -6,59 +6,20 @@
 <title>Spielbericht Pool-Billard</title>
 <link rel="icon" href="/assets/icon-192.png">
 <style>
-/* Nachbau des HPBV-Papierbogens „Spielbericht Pool-Billard“: schwarz-weiß, Arial */
-@page{size:A4;margin:10mm 12mm}
+/* Original-Bogen des HPBV (Scan) als Hintergrund, Werte in mm darübergelegt */
+@page{size:A4;margin:0}
 *{box-sizing:border-box}
 html{background:#e9edf2}
-body{margin:0;font:10pt/1.25 Arial,Helvetica,sans-serif;color:#000}
-.bar{position:sticky;top:0;background:#071629;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:system-ui,Arial,sans-serif}
+body{margin:0;font:10pt/1 Arial,Helvetica,sans-serif;color:#000}
+.bar{position:sticky;top:0;z-index:5;background:#071629;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:system-ui,Arial,sans-serif}
 .bar b{flex:1;font-weight:600}
 .bar button{font:700 15px system-ui,Arial,sans-serif;border:0;border-radius:9px;padding:9px 16px;background:#fff;color:#071629;cursor:pointer}
-.sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:10mm 12mm;box-shadow:0 4px 24px rgba(0,0,0,.15)}
-@media print{html{background:#fff}.bar{display:none}.sheet{margin:0;padding:0;width:auto;min-height:0;box-shadow:none}}
-
-.kopf{border-bottom:.4mm solid #000;padding-bottom:1.5mm}
-.kopf b{font-size:13pt}
-.kopf small{display:block;font-size:7.5pt;line-height:1.2}
-h1{font:700 14pt Arial,Helvetica,sans-serif;text-align:center;margin:4mm 0 3mm}
-/* Eingetragene Werte wie mit Kugelschreiber */
-.f{color:#0b3a9a;font-weight:700}
-
-.klasse{display:grid;grid-template-columns:30mm 52mm 42mm 1fr;row-gap:2.5mm;align-items:end;font-size:10pt}
-.cb{white-space:nowrap;display:flex;align-items:end;gap:1.2mm}
-.cb i{width:3.6mm;height:3.6mm;border:.3mm solid #000;display:inline-grid;place-items:center;font:700 10pt/1 Arial;font-style:normal;color:#0b3a9a;margin-bottom:.3mm}
-.lin{display:inline-block;border-bottom:.25mm solid #000;min-width:18mm;text-align:center;line-height:1.1}
-.datum{text-align:center;grid-row:1;grid-column:4}
-.datum .lin{min-width:40mm;width:100%}
-.datum small{display:block;font-size:7pt}
-.conf{font-weight:700;font-size:8.5pt;margin:3mm 0 0;line-height:1.3}
-.sig{display:grid;grid-template-columns:1fr 1fr;gap:16mm;margin-top:9mm}
-.sig div{border-top:.25mm solid #000;font-size:6.5pt;text-align:center;padding-top:.6mm}
-
-.paar{display:grid;grid-template-columns:1fr 1fr 28mm;gap:4mm;align-items:end;margin:6mm 0 2mm}
-.paar .lin{display:block;text-align:center;min-height:6mm;font-size:11pt}
-.paar small{display:block;text-align:center;font-size:6.5pt}
-.paar .nr{font-size:8pt;white-space:nowrap}
-.paar .nr .lin{display:inline-block;min-width:14mm;min-height:0}
-
-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:1mm}
-th,td{border:.3mm solid #000;padding:0 1.5mm;height:7.4mm;vertical-align:middle;font-size:10pt}
-th{font-weight:700;font-size:9pt;text-align:left;white-space:nowrap}
-td.d{font-weight:700;font-size:9pt}
-.c{text-align:center}
-/* doppelte Linie zwischen Gast-Pass-Nr. und Spiel, wie auf dem Bogen */
-.gap{border-left:1.4mm double #000}
-tr.t141 td{height:11.5mm;vertical-align:top;padding-top:1.2mm}
-tr.t141 td.c,tr.t141 td.d{vertical-align:middle;padding-top:0}
-.p3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:.6mm;text-align:center}
-.p3 span{display:block;line-height:1.1;min-height:3.4mm}
-.p3 small{display:block;font-size:6pt;border-top:.2mm solid #000;margin:0 1.5mm}
-
-.erg{display:flex;justify-content:flex-end;align-items:center;gap:3mm;margin-top:2.5mm;font-weight:700;font-size:11pt}
-.erg .box{border:.4mm solid #000;min-width:24mm;height:8mm;display:grid;place-items:center;font-size:12pt}
-.fuss{font-weight:700;font-size:8.5pt;margin:4mm 0 0}
-.bem{margin-top:4mm;font-size:9.5pt}
-.bem .l{border-bottom:.25mm solid #000;height:7mm}
+.sheet{position:relative;width:210mm;height:297mm;margin:16px auto;background:#fff url(/assets/spielbericht-hpbv.png) 0 0/210mm 297mm no-repeat;box-shadow:0 4px 24px rgba(0,0,0,.15);overflow:hidden}
+.v{position:absolute;display:flex;align-items:flex-end;padding-bottom:.6mm;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b3a9a;font-weight:700}
+.v.l{justify-content:flex-start;padding-left:1mm}
+.v.x{align-items:center;padding:0;font-size:11pt}
+@media print{html{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media screen and (max-width:820px){.sheet{zoom:.45}}
 </style>
 </head>
 <body>
@@ -68,44 +29,47 @@ tr.t141 td.c,tr.t141 td.d{vertical-align:middle;padding-top:0}
 <script>
 (function(){
 const esc=PBC.esc,q=new URLSearchParams(location.search),fid=q.get('fid');
-const DISC={'14.1':'14.1e','8':'8-Ball','9':'9-Ball','10':'10-Ball'};
 const ROUNDS=[['14.1','8','9','10'],['14.1','8','10','9']];
 const fdate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
-const v=x=>x==null||x===''?'':`<span class="f">${esc(x)}</span>`;
+const box=(x,y,w,h,txt,cls='',fs)=>txt==null||txt===''?'':`<div class="v ${cls}" style="left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm${fs?';font-size:'+fs:''}">${esc(txt)}</div>`;
+// Lage der Felder auf dem Scan (mm, Unterkante = Schreiblinie)
+const KL={OL:[13.3,43.5],LL:[63.3,43.7],KL:[109,44],VL:[13.3,52.2],BL:[63.3,52.4]};
+const NR={LL:[93.5,49],KL:[136.5,49],VL:[47.8,57.5],BL:[93.5,57.5]};
+const LINES=[[122.2,128.4,137.9,145.9,153.7],[172.0,178.2,187.7,195.5,203.4]];
+// Spalten „__ : __“ für Spiel und Satz
+const pair=(x1,x2,y,a,b)=>box(x1-.5,y-5,6,5,a)+box(x2-.5,y-5,6,5,b);
+const SP=[164.5,172.5],ST=[181.5,189.5];
 
 function sheet(d){
-  const ms=d?Object.values(d.matches).sort((a,b)=>a.idx-b.idx):[];
-  const nr=d&&d.liga?(String(d.liga).match(/\d+/)||[''])[0]:'';
-  const tot=d?PBC.ligaTotals(d):null,fertig=d&&d.stage==='done';
-  const cb=(k,l,line)=>`<span class="cb"><i>${d&&d.klasse===k?'✕':''}</i>${l}${line?` <span class="lin">${d&&d.klasse===k?v(nr):''}</span>`:''}</span>`;
-  const row=(disc,i)=>{
-    const m=ms[i],done=m&&m.status==='done',p=(m&&m.p)||[];
-    const spiel=done&&disc!=='14.1'?`${m.score[0]} : ${m.score[1]}`:'';
-    const satz=done?`${m.winner===0?1:0} : ${m.winner===1?1:0}`:'';
-    if(disc!=='14.1')return `<tr><td class="d">${DISC[disc]}</td><td>${v(p[0])}</td><td></td><td>${v(p[1])}</td><td></td><td class="c gap">${v(spiel)}</td><td class="c">${v(satz)}</td></tr>`;
-    const st=k=>done?[m.score[k],m.inn?m.inn[k]:'',m.hs?m.hs[k]:'']:['','',''];
-    const p3=k=>`<div class="p3">${['Pkt.','Aufn.','HS'].map((l,j)=>`<div><span>${v(st(k)[j])}</span><small>${l}</small></div>`).join('')}</div>`;
-    return `<tr class="t141"><td class="d">${DISC[disc]}</td><td>${v(p[0])}${p3(0)}</td><td></td><td>${v(p[1])}${p3(1)}</td><td></td><td class="c gap"></td><td class="c">${v(satz)}</td></tr>`;
-  };
-  const block=r=>`<table>
-    <colgroup><col style="width:16mm"><col><col style="width:19mm"><col><col style="width:19mm"><col style="width:17mm"><col style="width:15mm"></colgroup>
-    <tr><th>${r+1}.Runde</th><th class="c">Name, Vorname</th><th class="c">Pass-Nr.</th><th class="c">Name, Vorname</th><th class="c">Pass-Nr.</th><th class="c gap">Spiel</th><th class="c">Satz</th></tr>
-    ${ROUNDS[r].map((disc,k)=>row(disc,r*4+k)).join('')}</table>`;
-  return `<div class="kopf"><b>Hessischer Pool-Billard-Verband</b><small>Geschäftsstelle</small></div>
-    <h1>Spielbericht Pool-Billard</h1>
-    <div class="klasse">
-      ${cb('OL','Oberliga',false)}${cb('LL','Landesliga',true)}${cb('KL','Kreisliga',true)}
-      <span class="datum"><span class="lin">${v(d&&fdate(d.date))}</span><small>Datum</small></span>
-      ${cb('VL','Verbandsliga',false)}${cb('BL','Bezirksliga',true)}</div>
-    <p class="conf">Hiermit bestätigen wir die Anwesenheit und die korrekte Kleidung der gegnerischen Mannschaft.<br>Hiermit bestätigen wir, dass die hier aufzustellenden Sportler/innen der eigenen Mannschaft aktiv beim Verband angemeldet und im Mannschaftspass eingetragen sind.</p>
-    <div class="sig"><div>Unterschrift Mannschaftsführer Heim-Mannschaft</div><div>Unterschrift Mannschaftsführer Gast-Mannschaft</div></div>
-    <div class="paar"><div><span class="lin">${v(d&&d.home)}</span><small>Heim-Mannschaft</small></div><div><span class="lin">${v(d&&d.away)}</span><small>Gast-Mannschaft</small></div>
-      <div class="nr">Spiel-Nr.: <span class="lin"></span></div></div>
-    ${block(0)}<div style="height:3mm"></div>${block(1)}
-    <div class="erg">Ergebnis : <span class="box">${fertig?v(tot.pkt[0]+' : '+tot.pkt[1]):''}</span></div>
-    <p class="fuss">Tritt eine oder beide Mannschaften mit 3 Spielern an, sind in der Hin- und Rückrunde die letzten Partien zu streichen. (Ausgenommen Oberliga)</p>
-    <div class="bem">Bemerkung:<div class="l">${fertig?`<span class="f" style="font-size:9pt">Spiele (8-/9-/10-Ball) ${tot.sp[0]} : ${tot.sp[1]}</span>`:''}</div><div class="l"></div></div>
-    <div class="sig" style="margin-top:12mm"><div>Unterschrift Mannschaftsführer Heim-Mannschaft</div><div>Unterschrift Mannschaftsführer Gast-Mannschaft</div></div>`;
+  if(!d)return '';
+  const ms=Object.values(d.matches).sort((a,b)=>a.idx-b.idx);
+  const nr=d.liga?(String(d.liga).match(/\d+/)||[''])[0]:'';
+  const tot=PBC.ligaTotals(d),fertig=d.stage==='done';
+  let h='';
+  if(KL[d.klasse])h+=box(KL[d.klasse][0],KL[d.klasse][1],3.5,3.5,'✕','x');
+  if(NR[d.klasse])h+=box(NR[d.klasse][0],NR[d.klasse][1]-5,9.9,5,nr);
+  h+=box(156.5,44.3,34.8,5,fdate(d.date),'','11pt');
+  h+=box(34,98.3,57.6,5,d.home,'','11pt')+box(98.8,98.3,57.8,5,d.away,'','11pt');
+  ROUNDS.forEach((discs,r)=>{const L=LINES[r];
+    discs.forEach((disc,k)=>{
+      const m=ms[r*4+k];if(!m)return;
+      const p=m.p||[],done=m.status==='done';
+      const y=disc==='14.1'?L[0]:L[k+1];
+      h+=box(34.1,y-5,37.8,5,p[0],'l')+box(98.8,y-5,37.9,5,p[1],'l');
+      if(!done)return;
+      h+=pair(ST[0],ST[1],y+.3,m.winner===0?'1':'0',m.winner===1?'1':'0');
+      if(disc!=='14.1'){h+=pair(SP[0],SP[1],y+.3,String(m.score[0]),String(m.score[1]));return}
+      [[34.1,49,62],[98.8,113.8,126.8]].forEach((xs,s)=>{
+        const w=[11.9,9.9,9.8];
+        [m.score[s],m.inn?m.inn[s]:'',m.hs?m.hs[s]:''].forEach((val,j)=>h+=box(xs[j],L[1]-5,w[j],5,val==null?'':String(val)));
+      });
+    });
+  });
+  if(fertig){
+    h+=pair(181.2,189.5,213.6,String(tot.pkt[0]),String(tot.pkt[1]));
+    h+=box(37,231.4,140,5,`Spiele (8-/9-/10-Ball) ${tot.sp[0]} : ${tot.sp[1]}`,'l','9.5pt');
+  }
+  return h;
 }
 
 const S=document.getElementById('sheet'),info=document.getElementById('info');

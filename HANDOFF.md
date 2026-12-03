@@ -432,19 +432,15 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
        (`entwuerfe/ligaspieltag.html`) bleibt nur noch als Referenz liegen.
      - Ergebnisse gehen **nicht** automatisch nach VeVeTo (Spielführer trägt sie dort ein).
      - **HPBV-Spielbericht (03.12.2026):** Seite `/spielbericht` (`server/public/spielbericht.html`)
-       im Aufbau des Papierbogens (Liga-Kreuz + Nummer, Datum, Bestätigungstext, Heim : Gast,
-       2 Runden mit Name/Pass-Nr./Spiel/Satz, bei 14.1 Pkt/Aufn/HS, Ergebnis, Bemerkung,
-       Unterschriften). Ohne `?fid=` leere Vorlage, mit `?fid=` aus dem Spieltag ausgefüllt.
+       auf dem **gescannten Original-Bogen des HPBV** (`server/public/assets/spielbericht-hpbv.png`,
+       Scan 300 dpi vom Nutzer, auf A4 2480x3508 gebracht, Durchscheinen entfernt). Die Werte liegen
+       wie beim 14.1-Bogen absolut in mm darüber (Liga-Kreuz + Nummer, Datum, Heim/Gast, Namen je
+       Partie, Spiel/Satz „x : y“, bei 14.1 Bälle/Aufn./HS, Ergebnis, Bemerkung „Spiele …“).
+       Ohne `?fid=` leere Vorlage, mit `?fid=` aus dem Spieltag ausgefüllt.
        Button in der Turnierleitung: „Spielbericht ansehen/drucken“. Leere Vorlage als PDF:
-       `docs/Spielbericht-HPBV-Vorlage.pdf`. Pass-Nummern und Unterschriften von Hand.
-       Vorlage war ein Foto eines echten Bogens vom Nutzer (Namen darauf nicht übernommen).
-       Zwischenstand: schwarz-weißer Nachbau in Arial (ohne HPBV-Logo). **Nutzer will den
-       echten Bogen mit Logo** → wartet auf das Original-PDF vom Nutzer. Am 03.12. gesucht
-       (hpbv.de, Mediathek, Downloads, öffentliches VeVeTo hpbv-veveto.de, Sportwartetagungen):
-       öffentlich liegt nur der Einzelbogen „14.1 Spielbericht“ mit Logo, der Mannschaftsbogen
-       nicht – vermutlich nur mit VeVeTo-Login bzw. vom Spielleiter. Plan: Original als Hintergrundbild, Werte per absoluter Position in mm.
-       Fußnote „… die letzten Partien zu streichen (Ausgenommen Oberliga)“ ist vom unscharfen
-       Foto gelesen, Wortlaut am Original prüfen. Regel für 3-Spieler-Mannschaften fehlt in der App
+       `docs/Spielbericht-HPBV-Vorlage.pdf`. Pass-Nummern, Spiel-Nr. und Unterschriften von Hand.
+       Feldlagen (mm) stehen oben im Skript der Seite (`KL`, `NR`, `LINES`, `SP`, `ST`).
+       Fußnote „… die letzten Partien zu streichen (Ausgenommen Oberliga)“ steht so auf dem Original. Regel für 3-Spieler-Mannschaften fehlt in der App
        (Sport- u. Turnierordnung 2.2.3 (3)/2.2.8 (2), Sportprogramm 1 f: ab Bezirks- bis
        Verbandsliga mit 3 Spielern statthaft, letzte Partie Hin- und Rückrunde geht an den Gegner;
        Oberliga mind. 4).
