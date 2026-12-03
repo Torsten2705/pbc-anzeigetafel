@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Die Tafel – ganz einfach</title>
+<style>
+@font-face{font-family:'Barlow';font-weight:400;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Saira Condensed';font-weight:800;src:url(file:///home/user/pbc-anzeigetafel/server/public/assets/fonts/saira-condensed-latin-800-normal.woff2)}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--blue:#156eba;--night:#071629;--ink:#14213d;--soft:#eef3f9;--gold:#ffb020;--green:#1f9d57;--red:#e0261b}
+body{margin:0;font-family:'Barlow',Arial,sans-serif;color:var(--ink);background:#fff}
+.page{width:210mm;height:297mm;padding:0 13mm 12mm;display:flex;flex-direction:column;gap:3.2mm;break-after:page;position:relative;overflow:hidden}
+.page:last-child{break-after:auto}
+.top{display:flex;align-items:center;gap:5mm;background:var(--blue);color:#fff;margin:0 -13mm;padding:5mm 13mm 4mm;border-bottom:2.5mm solid var(--gold)}
+.top img{width:19mm;height:19mm;object-fit:contain;filter:drop-shadow(0 0 1px #fff)}
+.top h1{margin:0;font:800 31pt/1 'Saira Condensed',Arial,sans-serif;text-transform:uppercase}
+.top p{margin:1mm 0 0;font-size:14pt}
+.step{display:grid;grid-template-columns:15mm 1fr auto;gap:4mm;align-items:center;border:.7mm solid #d3dbe6;border-radius:4mm;padding:2.4mm 3.5mm}
+.num{width:14mm;height:14mm;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 25pt/1 'Saira Condensed',Arial}
+.step h2{margin:0;font:800 21pt/1.02 'Saira Condensed',Arial;text-transform:uppercase}
+.step p{margin:1mm 0 0;font-size:13pt;line-height:1.25}
+.crop{position:relative;border-radius:2.5mm;overflow:hidden;background-repeat:no-repeat;box-shadow:0 .6mm 2mm rgba(0,0,0,.25)}
+.ring{position:absolute;border:1.1mm solid var(--red);border-radius:2.5mm;box-shadow:0 0 0 .6mm #fff}
+.finger{position:absolute;font-size:17pt;line-height:1;transform:translate(-30%,-10%)}
+.box{border-radius:4mm;padding:3mm 4mm;font-size:13.5pt;line-height:1.3;display:grid;grid-template-columns:1fr auto;gap:4mm;align-items:center}
+.box h2{margin:0 0 1mm;font:800 21pt/1.02 'Saira Condensed',Arial;text-transform:uppercase}
+.box p{margin:0}
+.g{background:#e8f6ee;border:.7mm solid var(--green)}
+.y{background:#fff6e0;border:.7mm solid var(--gold)}
+.b{background:var(--soft);border:.7mm solid #b9cbe3}
+.big{font-size:30pt;line-height:1}
+.addr{font:800 17pt 'Saira Condensed',Arial;color:var(--blue)}
+.foot{position:absolute;left:13mm;right:13mm;bottom:5mm;font-size:9pt;color:#6b778c;display:flex;justify-content:space-between}
+.app{display:flex;flex-direction:column;align-items:center;gap:1mm;font-weight:700;font-size:11pt}
+.app img{width:17mm;height:17mm;background:#fff;border-radius:4mm;padding:1mm;border:.4mm solid #c8d0da;object-fit:contain}
+.sec{font:800 15pt 'Saira Condensed',Arial;color:var(--blue);text-transform:uppercase;margin:1mm 0 -1mm;letter-spacing:.03em}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="top"><img src="file:///home/user/pbc-anzeigetafel/logo.png" alt=""><div><h1>Die Tafel – ganz einfach</h1><p>Zählen beim Training und beim Spiel mit Freunden</p></div></div>
+
+  <div class="step"><div class="num">1</div><div><h2>Tafel aufmachen</h2><p>Tippe auf das Wappen <b>„PBC Tafel“</b>.</p></div>
+    <div class="app" style="width:40mm"><img src="file:///home/user/pbc-anzeigetafel/logo.png" alt="">PBC Tafel</div></div>
+
+  <div class="step"><div class="num">2</div><div><h2>Spiel aussuchen</h2><p>Tippe auf euer Spiel, zum Beispiel <b>9-Ball</b>.</p></div>
+    <div class="crop" data-img="setup" data-c="30,150,545,235" data-w="62" data-r="218,163,167,98"></div></div>
+
+  <div class="step"><div class="num">3</div><div><h2>Namen aussuchen</h2><p>Tippe auf das Feld. Such <b>deinen Namen</b>. Dein Gegner auch.</p></div>
+    <div class="crop" data-img="setup" data-c="605,160,550,92" data-w="72" data-r="617,188,523,51"></div></div>
+
+  <div class="step"><div class="num">4</div><div><h2>Bis wie viel?</h2><p>Tippe die Zahl. <b>3</b> heißt: Wer zuerst 3 Spiele gewinnt, hat gewonnen.</p></div>
+    <div class="crop" data-img="setup" data-c="605,340,250,100" data-w="52" data-r="617,370,32,26"></div></div>
+
+  <div class="step"><div class="num">5</div><div><h2>Los geht’s</h2><p>Tippe auf den großen Knopf <b>SPIEL STARTEN</b>.</p></div>
+    <div class="crop" data-img="setup" data-c="605,700,550,95" data-w="62" data-r="617,714,523,66"></div></div>
+
+  <div class="step"><div class="num">6</div><div><h2>Gewonnen?</h2><p>Ein Spiel gewonnen? Tippe <b>+ Rack gewonnen</b> unter <b>deinem</b> Namen.</p></div>
+    <div class="crop" data-img="spiel" data-c="20,400,1140,400" data-w="66" data-r="117,712,354,66"></div></div>
+
+  <div class="step"><div class="num">7</div><div><h2>Fertig!</h2><p>Die Tafel zeigt, wer gewonnen hat. Neues Spiel? Tippe <b>NEUES SPIEL</b>.</p></div>
+    <div class="crop" data-img="ende" data-c="330,280,520,265" data-w="62" data-r="652,458,183,72"></div></div>
+
+  <div class="box y"><div><h2>Vertippt?</h2><p>Kein Problem! Tippe oben rechts auf den <b>runden Pfeil</b>. Dann ist der letzte Tipper weg.</p></div>
+    <div class="crop" data-img="spiel" data-c="1010,5,165,85" data-w="34" data-r="1031,17,55,55"></div></div>
+
+  <div class="foot"><span>PBC Gelnhausen e.V. · Die Tafel – ganz einfach</span><span>Seite 1 von 2</span></div>
+</div>
+
+<div class="page">
+  <div class="top"><img src="file:///home/user/pbc-anzeigetafel/logo.png" alt=""><div><h1>Statistik und Internet</h1><p>Zählt mein Spiel? Und was ist ohne Internet?</p></div></div>
+
+  <div class="sec">Mit Statistik</div>
+  <div class="box g"><div><h2>✓ Beide Namen aus der Liste</h2><p>Du und dein Gegner seid im Verein? Dann sucht <b>beide</b> euren Namen in der Liste aus. Unten steht dann grün: <b>„Zählt für die Vereinsstatistik“</b>. Am Ende speichert die Tafel das Spiel von allein.</p></div>
+    <div class="crop" data-img="setup" data-c="605,160,550,280" data-w="70" data-r="612,403,205,30"></div></div>
+
+  <div class="sec">Ohne Statistik</div>
+  <div class="box y"><div><h2>Gast spielt mit</h2><p>Dein Gegner ist nicht im Verein? Dann schreib seinen Namen <b>in das Feld darunter</b>. Spielen geht ganz normal. Nur die Statistik zählt dieses Spiel nicht.</p></div>
+    <div class="crop" data-img="gast" data-c="600,150,580,270" data-w="66" data-r="885,248,254,48"></div></div>
+
+  <div class="sec">Ohne Internet</div>
+  <div class="box b"><div><h2>Kein Internet? Macht nichts!</h2><p>Die Tafel zählt <b>trotzdem</b>. Das Ergebnis wartet im Tablet und geht <b>von allein</b> in die Statistik, wenn das Internet wieder da ist. Du musst nichts tun.</p></div>
+    <div class="crop" data-img="offline" data-c="250,280,680,270" data-w="74" data-r="262,436,656,24"></div></div>
+
+  <div class="sec">14.1 endlos</div>
+  <div class="box b"><div><h2>Kugeln zählen</h2><p>Wie viele Kugeln liegen <b>jetzt noch</b> auf dem Tisch? Tippe die Zahl. Daneben gespielt: <b>FEHLER / SAFE</b>. Foul: <b>FOUL −1</b>.</p></div>
+    <div class="crop" data-img="141" data-c="25,555,1130,240" data-w="88" data-r="35,600,1110,70"></div></div>
+
+  <div class="box g"><div><h2>Meine Statistik ansehen</h2><p>Auf dem Handy oder am Computer: <span class="addr">pbc.thor27.de/statistik</span><br>Dazu brauchst du den <b>Vereins-Code</b>. Den bekommst du vom Vorstand.</p></div><div class="big">📊</div></div>
+
+  <div class="foot"><span>PBC Gelnhausen e.V. · Die Tafel – ganz einfach</span><span>Seite 2 von 2</span></div>
+</div>
+
+<script>
+// Bildausschnitt aus einem Tafel-Foto (1180 x 820) mit rotem Rahmen
+const W=1180,H=820,BASE='file:///home/user/pbc-anzeigetafel/docs/vorlagen/tafel-bilder/';
+document.querySelectorAll('.crop').forEach(el=>{
+  const [x,y,w,h]=el.dataset.c.split(',').map(Number),mm=+el.dataset.w;
+  el.style.width=mm+'mm';el.style.height=(mm*h/w)+'mm';
+  el.style.backgroundImage=`url(${BASE}${el.dataset.img}.jpg)`;
+  el.style.backgroundSize=`${W/w*100}% auto`;
+  el.style.backgroundPosition=`${w<W?x/(W-w)*100:0}% ${h<H?y/(H-h)*100:0}%`;
+  if(el.dataset.r){const [rx,ry,rw,rh]=el.dataset.r.split(',').map(Number),pad=6;
+    const r=document.createElement('div');r.className='ring';
+    Object.assign(r.style,{left:((rx-pad-x)/w*100)+'%',top:((ry-pad-y)/h*100)+'%',width:((rw+2*pad)/w*100)+'%',height:((rh+2*pad)/h*100)+'%'});
+    el.appendChild(r);
+    const f=document.createElement('div');f.className='finger';f.textContent='👆';
+    Object.assign(f.style,{left:((rx+rw*.75-x)/w*100)+'%',top:((ry+rh*.55-y)/h*100)+'%'});el.appendChild(f)}
+});
+</script>
+</body>
+</html>

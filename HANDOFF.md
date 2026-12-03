@@ -34,6 +34,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
 | Anleitung für die ganze App (12 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
+| Tafel-Kurzanleitung für Mitglieder (2 Seiten, „für 4-Jährige“: Bilder mit rotem Rahmen, mit/ohne Statistik, ohne Internet, 14.1) | `docs/Anleitung-Tafel-kurz.pdf`, Quelle `docs/vorlagen/anleitung-tafel-kurz.html` + Bilder `docs/vorlagen/tafel-bilder/` (Testnamen Anna/Ben/Mia/Tom). PDF mit Chromium `preferCSSPageSize`. Bei sichtbaren Änderungen an der Tafel mit nachziehen. |
 | Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
 | Spielbericht 14.1-Endlos (Original-HPBV-Bogen mit Logo) | `docs/Spielbericht-14.1-HPBV-Vorlage.pdf`, online `/bogen141`, ausgefüllt `/bogen141?id=<Partie>&t=<Turnier>` |
 | Ligaspieltage für Spielführer (eigene PIN je Mannschaft) | https://pbc.thor27.de/liga |
