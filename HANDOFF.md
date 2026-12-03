@@ -115,6 +115,8 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   mit belegtem Wunschtisch wartet (`LG.sync`). Neu: Die Aufstellung zeigt „Gerade nicht frei: …“ und jede
   Tischauswahl „Tisch k · frei / belegt (Mannschaft bzw. Turnier) / vorgemerkt (…)“; vorgeschlagen werden
   freie Tische (reihum). Code: `occupancy/tLabel/tOptions/occText` in `server/public/liga.html`.
+- Spielführer landen direkt im Spieltag: Läuft einer ihrer Mannschaft, öffnet /liga ihn nach der Anmeldung
+  (`autoOpen` in liga.html). Heutige, nicht gestartete Heimspiele stehen oben im Kasten „Heutigen Spieltag starten“.
 
 ## Stand 03.12.2026: Ligaspieltage auf eigener Seite /liga mit Spielführer-PINs
 

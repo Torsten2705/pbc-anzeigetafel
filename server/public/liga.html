@@ -38,6 +38,8 @@ table.all td.r,table.all th.r{text-align:right}
 .scroll table.all{min-width:760px}
 .pin{font:800 26px/1 var(--f-display);letter-spacing:.12em;color:var(--c2)}
 .who-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.today{display:grid;gap:12px;border:2px solid var(--live)}
+.today-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -56,7 +58,7 @@ table.all td.r,table.all th.r{text-align:right}
 // Ligaspieltage für die Spielführer: jede Mannschaft hat eine eigene PIN und sieht nur ihre Spieltage.
 // Mit der Admin-PIN (Turnierleitung) sieht man alle Mannschaften und verwaltet die Spielführer-PINs.
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),esc=PBC.esc;
-let pin=PBC.store.get('ligaPin')||'',who=null,msg='',lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null,pins=null;
+let pin=PBC.store.get('ligaPin')||'',who=null,msg='',lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null,pins=null,autoOpen=false;
 const lu={},lfx={team:'',date:'',away:''};
 const L=()=>PBC.state.liga||{teams:[],fixtures:[],days:{}};
 const admin=()=>who&&who.role==='admin';
@@ -70,7 +72,7 @@ const teamOfDay=d=>((L().fixtures||[]).find(f=>f.id===d.fid)||{}).team;
 const visible=team=>admin()?(lTeam==='alle'||team===lTeam):team===myTeam();
 PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!who)login(pin,true)});
 
-async function login(p,silent){try{const r=await PBC.send({t:'liga',pin:p,a:'ligaAuth'});who=r;pin=p;PBC.store.set('ligaPin',p);msg='';if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
+async function login(p,silent){try{const r=await PBC.send({t:'liga',pin:p,a:'ligaAuth'});who=r;pin=p;PBC.store.set('ligaPin',p);msg='';autoOpen=true;if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
 function logout(){who=null;pin='';pins=null;lSel=null;PBC.store.set('ligaPin','');render()}
 async function act(a,extra={}){try{const r=await PBC.send(Object.assign({t:'liga',pin,a},extra));msg='';return r||true}catch(e){msg=e.message;render();return false}}
 async function loadPins(){const r=await act('ligaPins');if(r){pins=r.pins;render()}}
@@ -85,15 +87,25 @@ function whoBar(){
   return `<div class="who-bar"><div><div class="h2">${admin()?'Alle Mannschaften':esc(t.name||'Mannschaft')}</div><div class="meta">${admin()?'Angemeldet mit der Admin-PIN':`${esc(t.liga||'')} · angemeldet als Spielführer`}</div></div>
     <button class="btn ghost small" data-act="logout">Abmelden</button></div>`}
 
+const localDate=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+// Heutige Heimspiele, die noch nicht gestartet sind: groß oben anbieten
+function todayView(fx){
+  const Lg=L(),t=localDate(),list=fx.filter(f=>f.date===t&&!Lg.days[f.id]&&!f.result);
+  if(!list.length)return '';
+  return `<div class="box today">${list.map(f=>`<div class="today-row"><div><div class="lbl">Heute · ${esc(tn(f.team).liga||'')}</div>
+    <div class="h2" style="font-size:24px">${esc(f.home)} – ${esc(f.away)}</div></div>
+    <button class="btn light" data-act="ligaStart" data-fid="${f.id}">Heutigen Spieltag starten</button></div>`).join('')}</div>`;
+}
 function planView(){
   const Lg=L(),teams=Lg.teams||[],fx=(Lg.fixtures||[]).filter(f=>visible(f.team)).sort((a,b)=>a.date.localeCompare(b.date));
-  const today=new Date().toISOString().slice(0,10),run=Object.values(Lg.days||{}).filter(x=>x.stage!=='done'&&visible(teamOfDay(x)));
+  const today=localDate(),run=Object.values(Lg.days||{}).filter(x=>x.stage!=='done'&&visible(teamOfDay(x)));
   const rows=fx.map(f=>{const dy=Lg.days[f.id],past=f.date<today;
     const b=dy?`<button class="btn ${dy.stage==='done'?'ghost':'light'} small" data-act="ligaOpen" data-fid="${f.id}">${dy.stage==='done'?'Bericht':'Öffnen'}</button>`:f.result?'':`<button class="btn ghost small" data-act="ligaStart" data-fid="${f.id}">Spieltag starten</button>`;
     return `<tr style="${past&&!dy?'opacity:.6':''}"><td>${fdate(f.date)}</td><td>${f.spieltag?f.spieltag+'.':''}</td><td>${esc(tn(f.team).liga||'')}</td><td><b>${esc(f.home)}</b> – ${esc(f.away)}</td><td class="r"><b>${esc(f.result||'')}</b></td><td class="r">${b}</td></tr>`}).join('');
   return `${whoBar()}
     <div class="meta">Heimspiele der Saison ${esc(Lg.saison||'')} · 8 Partien in 2 Durchgängen (14.1 · 8 · 9 · 10, dann 14.1 · 8 · 10 · 9). <b>Heim steht immer links</b>, Gast rechts.</div>
     ${msg?`<div class="err">${esc(msg)}</div>`:''}
+    ${todayView(fx)}
     ${admin()?pinsView():''}
     ${run.length?`<div class="box" style="display:grid;gap:8px"><div class="lbl">Läuft gerade</div>${run.map(x=>{const t=ltot(x);return `<div class="li"><span class="who">${esc(x.home)}<b>${t.pkt[0]}:${t.pkt[1]}</b>${esc(x.away)}</span><button class="btn light small" data-act="ligaOpen" data-fid="${x.fid}">Öffnen</button><span class="sub">${esc(x.liga)} · ${x.stage==='lineup'?`Aufstellung ${x.round===1&&lms(x)[0].status==='open'?'1.':'2.'} Durchgang fehlt`:`${t.done} von 8 Partien beendet`}</span></div>`}).join('')}</div>`:''}
     <div class="box" style="display:grid;gap:12px">${admin()?`<div class="tabs">${[['alle','Alle'],...teams.map(t=>[t.id,t.name.replace('PBC Gelnhausen ','Gelnhausen ')+' · '+t.klasse])].map(([k,l])=>`<button data-lteam="${k}" aria-pressed="${lTeam===k}">${esc(l)}</button>`).join('')}</div>`:'<div class="lbl">Spielplan (Heimspiele)</div>'}
@@ -192,6 +204,9 @@ function render(){
   if(!PBC.state){main.innerHTML='<p class="empty">Verbinde mit dem Server…</p>';return}
   if(!who){main.innerHTML=loginView();return}
   const act=document.activeElement,fid=act&&act.id,sel=act&&act.selectionStart,scroll=window.scrollY;
+  if(autoOpen){autoOpen=false;
+    // Spielführer: läuft gerade ein Spieltag seiner Mannschaft, gleich dorthin
+    if(!admin()&&!lSel){const r=Object.values(L().days||{}).filter(x=>x.stage!=='done'&&teamOfDay(x)===myTeam()).sort((a,b)=>(b.startedAt||0)-(a.startedAt||0))[0];if(r)lSel=r.fid}}
   const d=lSel&&L().days[lSel];
   try{main.innerHTML=d&&(admin()||teamOfDay(d)===myTeam())?dayView(d):planView()}
   catch(err){console.error(err);main.innerHTML=`<div class="box" style="display:grid;gap:10px"><div class="h2">Seite neu laden</div><p class="meta" style="margin:0">Die Anzeige passt nicht zur Version auf dem Server (meist direkt nach einem Update). Bitte die Seite neu laden.</p><button class="btn light" onclick="location.reload()">Neu laden</button></div>`}
