@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
+<link rel="stylesheet" href="assets/app.css?v=190bf3f2">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -79,13 +79,13 @@ table.all tr.hit td{background:color-mix(in srgb,var(--c1) 22%,transparent)}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=29a8dfe0"></script>
-<script src="assets/client.js?v=29a8dfe0"></script>
+<script src="assets/demo.js?v=190bf3f2"></script>
+<script src="assets/client.js?v=190bf3f2"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
 let tableKey='',pin=PBC.store.get('pin')||'',authed=false,view='turnier',sub='tische',msg='';
-const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',mode:'double',tables:6,groups:4,advance:2,players:''};
+const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',mode:'double',tables:6,groups:4,advance:2,lives:3,players:''};
 try{Object.assign(form,JSON.parse(PBC.store.get('form')||'{}'))}catch(e){}
 PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!authed)login(pin,true)});
 
@@ -110,6 +110,7 @@ function newView(){
   const n=playersCount();
   let hint='';
   if(form.mode==='double'&&n<9)hint='Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler.';
+  if(form.mode==='sudden')hint=`Jeder hat ${form.lives} Leben, jede verlorene Partie kostet eins. Wird ein Tisch frei, lost die App zwei freie Spieler zusammen (wer weniger gespielt hat zuerst, möglichst neue Gegner), bis nur noch einer übrig ist.`+(n&&n<3?' Mindestens 3 Spieler.':'');
   if(form.mode==='double2')hint='Jeder scheidet erst nach 2 Niederlagen aus. Im Finale: Sieger der Gewinnerseite gegen Sieger der Verliererseite. Verliert der Spieler von der Gewinnerseite, gibt es ein Entscheidungsspiel.'+(n&&n<3?' Mindestens 3 Spieler.':'');
   if(form.mode==='groups'){const per=n/form.groups;hint=n?`${form.groups} Gruppen mit je ${Math.floor(per)}${per%1?'–'+Math.ceil(per):''} Spielern, ${form.groups*form.advance} kommen in die K.-o.-Runde.`:''}
   return `<div class="form">
@@ -117,10 +118,10 @@ function newView(){
       <div class="field"><span class="lbl">Turniername</span><input class="in" id="f-name" data-f="name" value="${PBC.esc(form.name)}"></div>
       <div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos']])}${seg('disc',[['multi','Multiball','8, 9 oder 10'],['multiL','Multiball Light','9 oder 10']])}</div>
       ${form.disc.startsWith('multi')?'<p class="meta" style="margin:0">Multiball: Wer das Ausstoßen gewinnt, wählt am Tisch-Tablet die Disziplin der Partie und stößt an.</p>':''}
-      <div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen','danach K.-o.'],['double','Doppel-K.-o.','letzte 8 einfach K.-o.'],['double2','Doppel-K.-o.','bis zum Finale'],['ko','K.-o.','eine Niederlage = raus']])}</div>
+      <div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen','danach K.-o.'],['double','Doppel-K.-o.','letzte 8 einfach K.-o.'],['double2','Doppel-K.-o.','bis zum Finale'],['ko','K.-o.','eine Niederlage = raus'],['sudden','Sudden Death','Leben, bis einer übrig ist']])}</div>
       ${form.mode==='groups'?`<div class="row"><div class="field"><span class="lbl">Gruppen</span>${step('groups',1,8)}</div><div class="field"><span class="lbl">Weiter je Gruppe</span>${step('advance',1,4)}</div></div>`:''}
-      <div class="row"><div class="field"><span class="lbl">${form.mode==='groups'?rl+' (Gruppe)':rl}</span>${rs('race')}</div>
-        <div class="field"><span class="lbl">${rl} (K.-o.)</span>${rs('raceKo')}</div>
+      <div class="row"><div class="field"><span class="lbl">${form.mode==='groups'?rl+' (Gruppe)':form.mode==='sudden'?rl+' (je Partie)':rl}</span>${rs('race')}</div>
+        ${form.mode==='sudden'?`<div class="field"><span class="lbl">Leben je Spieler</span>${step('lives',1,9)}</div>`:`<div class="field"><span class="lbl">${rl} (K.-o.)</span>${rs('raceKo')}</div>`}
         <div class="field"><span class="lbl">Tische</span>${step('tables',1,24)}</div></div>
       ${s141?'<p class="meta" style="margin:0">14.1: Das Tisch-Tablet zählt Punkte, Aufnahmen und Höchstserie. Wer das Ausstoßen gewinnt, eröffnet.</p>':`<div class="field"><span class="lbl">Anstoß</span>${seg('brk',[['alternate','Wechselbreak'],['winner','Winnerbreak']])}</div>`}
     </div>
@@ -136,11 +137,13 @@ function newView(){
 let q='';
 const hhmm=ts=>ts?new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
 function kpis(t){
-  const ms=PBC.matches(t).filter(m=>!m.bye),done=ms.filter(m=>m.status==='done').length,total=ms.length;
+  const ms=PBC.matches(t).filter(m=>!m.bye),done=ms.filter(m=>m.status==='done').length;
+  // Sudden Death: höchstens noch (Summe der Leben − 1) Partien
+  const total=t.mode==='sudden'?(t.champion?done:done+Object.values(t.life||{}).reduce((a,b)=>a+b,0)-1):ms.length;
   const live=ms.filter(m=>m.status==='live'||m.status==='confirm').length,called=ms.filter(m=>m.status==='called').length,ready=ms.filter(m=>m.status==='ready').length;
   const busy=new Set(ms.filter(m=>PBC.ACTIVE.includes(m.status)).map(m=>m.table)),free=t.tables-busy.size-(t.blocked||[]).filter(x=>!busy.has(x)).length;
   const pct=total?Math.round(done/total*100):0;
-  return `<div class="kpis"><div class="kpi"><span>Fortschritt</span><b>${done} / ${total}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
+  return `<div class="kpis"><div class="kpi"><span>Fortschritt${t.mode==='sudden'&&!t.champion?' (höchstens)':''}</span><b>${done} / ${total}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
     <div class="kpi"><span>Laufen gerade</span><b>${live}</b></div><div class="kpi ${called?'warn':''}"><span>Aufgerufen</span><b>${called}</b></div>
     <div class="kpi"><span>Warten auf Tisch</span><b>${ready}</b></div><div class="kpi ${free>0&&ready>0?'warn':''}"><span>Freie Tische</span><b>${Math.max(0,free)}</b></div></div>`;
 }
@@ -164,7 +167,7 @@ function allMatches(t){
 function runView(){
   const t=PBC.state.current;
   if(!t)return `<div class="box"><div class="h2">Kein Turnier aktiv</div><p class="meta">Unter „Neues Turnier“ Spieler eintragen und auslosen, oder unter „Anmeldungen“ eine Ausschreibung ins Turnier übernehmen.</p><button class="btn light" data-view="neu">Neues Turnier anlegen</button></div>`;
-  const subs=[];subs.push(['baum',t.mode==='groups'?'K.-o.-Runde':'Turnierbaum']);if(t.groups&&t.groups.length)subs.unshift(['gruppen','Gruppen']);subs.push(['alle','Alle Spiele']);
+  const subs=[];subs.push(['baum',t.mode==='groups'?'K.-o.-Runde':t.mode==='sudden'?'Leben':'Turnierbaum']);if(t.groups&&t.groups.length)subs.unshift(['gruppen','Gruppen']);subs.push(['alle','Alle Spiele']);
   if(!subs.some(x=>x[0]===sub))sub=subs[0][0];
   const lower=sub==='gruppen'?PBC.renderGroups(t):sub==='alle'?allMatches(t):PBC.renderBracket(t,{admin:true});
   return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><div class="h2">${PBC.esc(t.name)}</div><div class="meta">${PBC.esc(PBC.metaLine(t))} · ${t.players.length} Spieler</div></div>
@@ -217,7 +220,7 @@ function suView(){
   const create=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Neue Ausschreibung</div>
     ${inp('name','Turniername')}
     <div class="row">${inp('date','Datum','date')}${inp('time','Beginn','time')}${inp('deadline','Meldeschluss','date')}${inp('max','Max. Teilnehmer (0 = offen)','number','min="0"')}${inp('fee','Startgeld','text','placeholder="z. B. 10 €"')}</div>
-    <div class="row"><div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1'],['multi','Multiball'],['multiL','Multiball Light']])}</div><div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen'],['double','Doppel-K.-o. (letzte 8 K.-o.)'],['double2','Doppel-K.-o. bis zum Finale'],['ko','K.-o.']])}</div></div>
+    <div class="row"><div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1'],['multi','Multiball'],['multiL','Multiball Light']])}</div><div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen'],['double','Doppel-K.-o. (letzte 8 K.-o.)'],['double2','Doppel-K.-o. bis zum Finale'],['ko','K.-o.'],['sudden','Sudden Death']])}</div></div>
     <div class="field"><span class="lbl">Infos für die Spieler (optional)</span><textarea class="in" id="su-info" data-suf="info" style="min-height:80px">${PBC.esc(suf.info)}</textarea></div>
     <div><button class="btn light" data-act="suCreate">Ausschreibung veröffentlichen</button></div></div>`;
   const list=su.map(x=>`<div class="box" style="display:grid;gap:10px">
@@ -298,7 +301,7 @@ document.addEventListener('click',async e=>{
     try{await PBC.send({t:'admin',pin,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${PBC.esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
   if(a==='login')return login($('#pin').value.trim());
-  if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,mode:form.mode,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
+  if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
   if(a==='end'){modal.innerHTML='';await admin('end');render();return}
   if(a==='close'){modal.innerHTML='';render();return}

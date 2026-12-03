@@ -80,6 +80,28 @@ for (let n = 3; n <= 40; n++) for (let rep = 0; rep < 3; rep++) {
 assert.ok(resets > 0 && noReset > 0, 'beide Final-Fälle kommen vor');
 assert.throws(() => E.create({ mode: 'double2', players: players(2) }), /mindestens 3/);
 
+// Sudden Death: jeder hat 3 (bzw. L) Leben, jede Niederlage kostet eins, bis nur noch einer übrig ist
+for (let n = 3; n <= 24; n++) for (const L of [1, 2, 3]) for (const tables of [1, 3, 6]) {
+  const t = play(E.create({ mode: 'sudden', lives: L, players: players(n), tables, race: 2 }, rnd), rnd);
+  const ms = Object.values(t.matches);
+  assert.ok(ms.every(m => m.status === 'done'), 'keine offenen Spiele');
+  assert.strictEqual(E.alive(t).length, 1); assert.strictEqual(E.alive(t)[0], t.champion);
+  assert.strictEqual(t.out.length, n - 1, 'alle anderen ausgeschieden');
+  const losses = {}; ms.forEach(m => { const l = m.p[1 - m.winner]; losses[l] = (losses[l] || 0) + 1; });
+  t.players.forEach(p => assert.strictEqual(losses[p] || 0, L - t.life[p], 'Leben = Start − Niederlagen'));
+  t.out.forEach(p => assert.strictEqual(losses[p], L, p + ' raus nach ' + L + ' Niederlagen'));
+  assert.strictEqual(ms.length, n * L - t.life[t.champion], 'Anzahl Spiele');
+  ms.forEach(m => assert.notStrictEqual(m.p[0], m.p[1]));
+  count++;
+}
+{ // Gegner: In den ersten Spielen niemand zweimal gegen denselben, solange es noch neue Gegner gibt
+  const t = E.create({ mode: 'sudden', players: players(8), tables: 4, race: 1 }, rnd);
+  const ms = Object.values(t.matches);
+  assert.strictEqual(ms.length, 4, '8 Spieler, 4 Tische: 4 Spiele sofort');
+  assert.strictEqual(new Set(ms.flatMap(m => m.p)).size, 8);
+  assert.throws(() => E.create({ mode: 'sudden', players: players(2) }), /mindestens 3/);
+}
+
 // Multiball: Wer das Ausstoßen gewinnt, wählt 8-, 9- oder 10-Ball (Light: nur 9 oder 10)
 for (const [disc, ch] of [['multi', ['8', '9', '10']], ['multiL', ['9', '10']]]) for (const mode of ['ko', 'double2', 'double']) {
   const t = E.create({ mode, disc, players: players(mode === 'double' ? 12 : 7), tables: 4, race: 3 }, rnd);

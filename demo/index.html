@@ -7,7 +7,7 @@
 <title>PBC Gelnhausen · Turniere live</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
+<link rel="stylesheet" href="assets/app.css?v=190bf3f2">
 </head>
 <body>
 <header class="topbar">
@@ -20,14 +20,14 @@
 <main class="page" id="main"><p class="empty">Lade Turnierstand…</p></main>
 <footer style="text-align:center;padding:0 16px 30px;font-size:14px"><a href="impressum.html" style="color:inherit;opacity:.7">Impressum</a> · <a href="impressum.html#datenschutz" style="color:inherit;opacity:.7">Datenschutz</a></footer>
 
-<script src="assets/demo.js?v=29a8dfe0"></script>
-<script src="assets/client.js?v=29a8dfe0"></script>
+<script src="assets/demo.js?v=190bf3f2"></script>
+<script src="assets/client.js?v=190bf3f2"></script>
 <script>
 (function(){
   const main=document.getElementById('main'),conn=document.getElementById('conn');
   let view=null,archived=null;
   PBC.onConnection(on=>{conn.classList.toggle('on',on);conn.lastChild.textContent=on?'live':'keine Verbindung'});
-  function tabsFor(t){const v=[['tische','Tische']];if(t.groups&&t.groups.length)v.push(['gruppen','Gruppen']);v.push(['baum',t.mode==='groups'?'K.-o.-Runde':'Turnierbaum'],['ergebnisse','Ergebnisse']);return v}
+  function tabsFor(t){const v=[['tische','Tische']];if(t.groups&&t.groups.length)v.push(['gruppen','Gruppen']);v.push(['baum',t.mode==='groups'?'K.-o.-Runde':t.mode==='sudden'?'Leben':'Turnierbaum'],['ergebnisse','Ergebnisse']);return v}
   function results(t){
     const done=PBC.matches(t).filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0));
     if(!done.length)return '<p class="empty">Noch keine Ergebnisse.</p>';

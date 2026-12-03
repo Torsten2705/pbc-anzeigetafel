@@ -110,6 +110,16 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 03.12.2026: Sudden Death
+- Modus `sudden` (ab 3 Spielern): jeder hat `t.lives` Leben (Standard 3, in der Turnierleitung 1–9), jede
+  verlorene Partie kostet eins (`t.life`, Ausscheiden in `t.out` = Platzierung von hinten). Kein fester Plan:
+  `assignTables` ruft `sdPair` – freie Spieler, wer weniger gespielt hat (bzw. länger wartet) zuerst, Gegner nur
+  unter den bisher seltensten Gegnern (sonst wartet man kurz statt sofort derselben Paarung); nur wenn sonst
+  niemand spielt, der beste verfügbare. Rein aus dem Zustand berechnet (Tablets ohne WLAN rechnen gleich).
+  Race gilt je Partie. Ansicht „Leben“ (`PBC.renderLives`) statt Turnierbaum, Fortschritt „höchstens“.
+- Test: n = 3–24, 1–3 Leben, 1/3/6 Tische: Sieger als einziger mit Leben, alle anderen nach genau L Niederlagen
+  raus, Spiele = n·L − Restleben des Siegers.
+
 ## Stand 03.12.2026: Multiball, Multiball Light, Doppel-K.-o. bis zum Finale
 - **Multiball** (`disc: 'multi'`, 8/9/10) und **Multiball Light** (`'multiL'`, 9/10): `t.choices` (engine `MULTI`).
   Am Tisch-Tablet erst „wer hat das Ausstoßen gewonnen“, dann wählt diese Person die Disziplin und stößt an

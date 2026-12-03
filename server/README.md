@@ -32,6 +32,8 @@ Overlay für OBS.
 - **Doppel-K.-o. bis zum Finale** (`double2`): volle Gewinner- und Verliererseite, Finale
   Gewinnerseite gegen Verliererseite, Entscheidungsspiel, wenn der Spieler von der
   Gewinnerseite verliert. Ab 3 Spielern.
+- **Sudden Death** (`sudden`): jeder hat 3 Leben (einstellbar), jede Niederlage kostet eins; freie
+  Spieler werden laufend gepaart (möglichst neue Gegner), bis einer übrig ist. Ab 3 Spielern.
 - **Multiball** (`disc: multi`, 8/9/10) und **Multiball Light** (`multiL`, 9/10): Wer das
   Ausstoßen gewinnt, wählt am Tisch-Tablet die Disziplin der Partie.
 - **K.-o.:** eine Niederlage, raus.

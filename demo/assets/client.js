@@ -36,7 +36,7 @@ const PBC = (() => {
 
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const discName = d => (d === '14.1' ? '14.1 endlos' : d === 'multi' ? 'Multiball (8/9/10)' : d === 'multiL' ? 'Multiball Light (9/10)' : d + '-Ball');
-  const modeName = m => ({ ko: 'K.-o.', double: 'Doppel-K.-o., letzte 8 K.-o.', double2: 'Doppel-K.-o. bis zum Finale', groups: 'Gruppen + K.-o.' }[m] || m);
+  const modeName = m => ({ ko: 'K.-o.', double: 'Doppel-K.-o., letzte 8 K.-o.', double2: 'Doppel-K.-o. bis zum Finale', sudden: 'Sudden Death', groups: 'Gruppen + K.-o.' }[m] || m);
   const raceFor = (t, m) => (m.race != null ? m.race : m.stage === 'G' ? t.race : t.raceKo);
   // Ligaspieltage, die gerade laufen (Partien an den Tischen)
   const ligaDays = s => Object.values((s && s.liga && s.liga.days) || {}).filter(d => d.stage !== 'done');
@@ -63,7 +63,8 @@ const PBC = (() => {
     pending: 'wartet', ready: 'wartet auf Tisch', called: `Tisch ${m.table} · aufgerufen`,
     live: `Tisch ${m.table} · läuft`, confirm: `Tisch ${m.table} · Bestätigung`, done: 'beendet',
   }[m.status]);
-  const metaLine = t => t.disc === '14.1'
+  const metaLine = t => metaLine0(t) + (t.mode === 'sudden' ? ` · ${t.lives} Leben` : '');
+  const metaLine0 = t => t.disc === '14.1'
     ? `${discName(t.disc)} · ${modeName(t.mode)} · auf ${t.race} Punkte${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''}`
     : `${discName(t.disc)} · ${modeName(t.mode)} · Race to ${t.race}${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''} · ${t.brk === 'winner' ? 'Winnerbreak' : 'Wechselbreak'}`;
   // 14.1-Statistik eines Spiels: Aufnahmen und Höchstserie (laufend aus m.st, danach aus m.inn/m.hs)
@@ -132,7 +133,29 @@ const PBC = (() => {
     return `<div class="mc ${cls}" ${canEdit ? `data-act="resultForm" data-id="${m.id}" style="cursor:pointer" title="Ergebnis eintragen"` : ''}>${pl(0)}${pl(1)}<div class="st">${statusText(m)}${m.disc && m.race == null ? ' · ' + discName(m.disc) : ''}${s141 ? ' · ' + s141 : ''}</div></div>`;
   }
 
+  // Sudden Death: Tabelle mit Leben statt Turnierbaum
+  function renderLives(t) {
+    const ms = matches(t), L = t.lives || 3;
+    const row = p => {
+      const own = ms.filter(m => m.p.includes(p)), done = own.filter(m => m.status === 'done');
+      const wins = done.filter(m => m.p[m.winner] === p).length;
+      const at = own.find(m => ACTIVE.includes(m.status)), wait = own.find(m => m.status === 'ready');
+      return { p, life: t.life[p], games: done.length, wins, at, wait };
+    };
+    const out = (t.out || []).slice().reverse(), n = t.players.length;
+    const alive = t.players.filter(p => t.life[p] > 0).map(row).sort((a, b) => b.life - a.life || b.wins - a.wins || a.games - b.games);
+    const rows = alive.map((r, i) => ({ r, place: t.champion ? 1 : null })).concat(out.map((p, i) => ({ r: row(p), place: n - (t.out.length - 1 - i) })));
+    rows.forEach(x => { if (x.place == null) x.place = ''; });
+    const hearts = l => Array.from({ length: L }, (_, i) => `<i class="hl ${i < l ? 'on' : ''}">♥</i>`).join('');
+    const status = r => r.life <= 0 ? 'ausgeschieden' : t.champion ? 'Sieger' : r.at ? `spielt an Tisch ${r.at.table}` : r.wait ? 'wartet auf Tisch' : 'wartet auf Gegner';
+    return `<div class="box"><div class="lbl" style="margin-bottom:6px">Noch im Spiel: ${alive.length} von ${n} · jede Niederlage kostet ein Leben</div>
+      <table class="st lives"><thead><tr><th>Pl.</th><th>Spieler</th><th>Leben</th><th>Sp</th><th>S</th><th>Status</th></tr></thead><tbody>
+      ${rows.map(({ r, place }) => `<tr class="${r.life <= 0 ? 'outp' : ''}"><td>${place ? place + '.' : ''}</td><td><b>${esc(r.p)}</b></td><td class="hearts">${hearts(r.life)}</td><td>${r.games}</td><td>${r.wins}</td><td>${status(r)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
   function renderBracket(t, { admin = false } = {}) {
+    if (t.mode === 'sudden') return renderLives(t);
     const ms = matches(t).filter(m => m.stage !== 'G');
     if (!ms.length) return '<p class="empty">Die K.-o.-Runde wird ausgelost, sobald alle Gruppenspiele beendet sind.</p>';
     const sec = (stage, title) => {

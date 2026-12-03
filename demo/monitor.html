@@ -7,7 +7,7 @@
 <title>PBC Monitor</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=29a8dfe0">
+<link rel="stylesheet" href="assets/app.css?v=190bf3f2">
 <style>
 /* Anzeige für Monitore im Vereinsheim: nur zum Ansehen, füllt jeden Bildschirm.
    --u = 1 % der Breite, höchstens so viel, wie die Höhe bei 16:9 erlaubt */
@@ -94,8 +94,8 @@ body.pick{cursor:auto}
 </head>
 <body>
 <div class="screen" id="scr"></div>
-<script src="assets/demo.js?v=29a8dfe0"></script>
-<script src="assets/client.js?v=29a8dfe0"></script>
+<script src="assets/demo.js?v=190bf3f2"></script>
+<script src="assets/client.js?v=190bf3f2"></script>
 <script>
 (function(){
 const scr=document.getElementById('scr'),esc=PBC.esc;
@@ -166,7 +166,7 @@ function overview(){
   if(!t)return bar(null,'<span class="tag">Übersicht</span>')+`<div class="body">${noTournament()}</div>`;
   const showTree=ROTATE>0&&phase%2===1&&!t.champion;
   if(showTree){
-    let tree=t.stage==='groups'?PBC.renderGroups(t):PBC.renderBracket(t),title=t.stage==='groups'?'Gruppen':'Turnierbaum';
+    let tree=t.stage==='groups'?PBC.renderGroups(t):PBC.renderBracket(t),title=t.stage==='groups'?'Gruppen':t.mode==='sudden'?'Leben':'Turnierbaum';
     // Doppel-K.-o.: Gewinnerseite, Verliererseite und letzte 8 nacheinander zeigen, damit es lesbar bleibt
     const tmp=document.createElement('div');tmp.innerHTML=tree;const secs=[...tmp.querySelectorAll('.bsec')];
     if(secs.length>1){const sec=secs[treeIdx%secs.length];const h=sec.querySelector('h3');title=h?h.textContent:title;if(h)h.remove();tree=sec.outerHTML}

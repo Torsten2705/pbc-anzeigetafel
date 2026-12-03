@@ -254,11 +254,74 @@ function resolve(t) {
 }
 
 const ACTIVE = ['called', 'live', 'confirm'];
+
+// ---------- Sudden Death: jeder hat t.lives Leben, jede verlorene Partie kostet eins ----------
+// Kein fester Plan: Wird ein Tisch frei, werden zwei freie Spieler gepaart – wer weniger gespielt hat
+// (bzw. länger wartet) zuerst, als Gegner möglichst jemand, gegen den man noch nicht (oder seltener) gespielt hat.
+// Alles nur aus dem Zustand berechnet (keine Zufallszahlen), damit Tablets ohne WLAN dasselbe Ergebnis rechnen.
+const alive = t => t.players.filter(p => t.life[p] > 0);
+function sdStats(t) {
+  const st = Object.fromEntries(t.players.map(p => [p, { games: 0, last: -1, vs: {} }]));
+  for (const m of Object.values(t.matches)) {
+    if (m.status !== 'done' && !ACTIVE.includes(m.status) && m.status !== 'ready') continue;
+    for (const k of [0, 1]) {
+      const a = st[m.p[k]], b = m.p[1 - k];
+      a.games++; a.vs[b] = (a.vs[b] || 0) + 1;
+      if (m.status === 'done') a.last = Math.max(a.last, m.sdN || 0);
+    }
+  }
+  return st;
+}
+function sdPair(t, freeTables) {
+  if (t.stage === 'done') return;
+  const ms = Object.values(t.matches);
+  const busy = new Set(ms.filter(m => ACTIVE.includes(m.status) || m.status === 'ready').flatMap(m => m.p));
+  const st = sdStats(t), order = t.players.slice(), live = alive(t);
+  const vs = (a, b) => st[a].vs[b] || 0;
+  // Nur gegen einen Gegner, den man bisher am seltensten hatte (unter allen, die noch im Spiel sind).
+  // Ist so einer gerade am Tisch, wartet man lieber kurz, statt sofort denselben Gegner wieder zu bekommen.
+  const fewest = a => Math.min(...live.filter(c => c !== a).map(c => vs(a, c)));
+  const ok = (a, b) => vs(a, b) <= fewest(a) && vs(a, b) <= fewest(b);
+  const idle = live.filter(p => !busy.has(p))
+    .sort((a, b) => st[a].games - st[b].games || st[a].last - st[b].last || order.indexOf(a) - order.indexOf(b));
+  const make = (a, b) => newMatch(t, { stage: 'S', label: 'Spiel ' + (Object.keys(t.matches).length + 1), prio: t.seq, idx: 0, p: [a, b], status: 'ready' });
+  let n = freeTables, made = 0;
+  const rest = idle.slice();
+  for (let i = 0; i < rest.length && n > 0; i++) {
+    const a = rest[i];
+    const cand = rest.filter((b, j) => j > i && ok(a, b));
+    if (!cand.length) continue;
+    const b = cand.reduce((x, y) => (vs(a, y) < vs(a, x) ? y : x));
+    rest.splice(rest.indexOf(b), 1); rest.splice(i, 1); i--;
+    make(a, b); n--; made++;
+  }
+  // Niemand am Tisch, aber keine „neue“ Paarung möglich: dann eben den besten verfügbaren Gegner
+  const running = ms.some(m => ACTIVE.includes(m.status) || m.status === 'ready');
+  if (!made && !running && n > 0 && rest.length >= 2) {
+    const a = rest[0], b = rest.slice(1).reduce((x, y) => (vs(a, y) < vs(a, x) ? y : x));
+    make(a, b);
+  }
+}
+function sdFinish(t, m) {
+  const loser = m.p[1 - m.winner];
+  t.sdCount = (t.sdCount || 0) + 1; m.sdN = t.sdCount;
+  t.life[loser] = Math.max(0, t.life[loser] - 1);
+  if (!t.life[loser]) t.out.push(loser); // Reihenfolge des Ausscheidens = Platzierung von hinten
+  const left = alive(t);
+  if (left.length === 1) { t.champion = left[0]; t.stage = 'done'; }
+}
 // Multiball: Wer das Ausstoßen gewinnt, wählt die Disziplin der Partie (m.disc)
 const MULTI = { multi: ['8', '9', '10'], multiL: ['9', '10'] };
 
 function assignTables(t) {
   if (t.stage === 'done' || t.kind === 'liga') return [];
+  if (t.mode === 'sudden') {
+    const act = Object.values(t.matches).filter(m => ACTIVE.includes(m.status));
+    const used = new Set(act.map(m => m.table).concat(t.extraBusy || []));
+    let free = 0; for (let tb = 1; tb <= t.tables; tb++) if (!used.has(tb) && !(t.blocked || []).includes(tb)) free++;
+    const waiting = Object.values(t.matches).filter(m => m.status === 'ready').length;
+    sdPair(t, free - waiting);
+  }
   const ms = Object.values(t.matches);
   const usedTables = new Set(ms.filter(m => ACTIVE.includes(m.status)).map(m => m.table).concat(t.extraBusy || []));
   const busy = new Set(ms.filter(m => ACTIVE.includes(m.status)).flatMap(m => m.p));
@@ -281,6 +344,7 @@ function create(cfg, rnd = Math.random) {
   if (players.length < 2) throw new Error('Mindestens 2 Spieler eintragen.');
   if (mode === 'double' && players.length < 9) throw new Error('Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler. Bitte K.-o., Doppel-K.-o. bis zum Finale oder Gruppen wählen.');
   if (mode === 'double2' && players.length < 3) throw new Error('Doppel-K.-o. braucht mindestens 3 Spieler.');
+  if (mode === 'sudden' && players.length < 3) throw new Error('Sudden Death braucht mindestens 3 Spieler.');
   if (mode === 'groups') {
     const G = cfg.groupCfg?.groups || 2;
     if (players.length < G * 2) throw new Error(`Für ${G} Gruppen braucht es mindestens ${G * 2} Spieler.`);
@@ -299,6 +363,11 @@ function create(cfg, rnd = Math.random) {
   if (mode === 'ko') buildKo(t, seededEntries(drawn, pow2(drawn.length)), { prioBase: 1 });
   else if (mode === 'double') buildDoubleTo8(t, drawn);
   else if (mode === 'double2') buildDouble(t, drawn, true);
+  else if (mode === 'sudden') {
+    t.players = drawn; t.stage = 'sudden'; t.raceKo = t.race;
+    t.lives = Math.max(1, Math.min(9, +cfg.lives || 3));
+    t.life = Object.fromEntries(drawn.map(p => [p, t.lives])); t.out = []; t.sdCount = 0;
+  }
   else buildGroups(t, drawn);
   resolve(t);
   assignTables(t);
@@ -410,6 +479,7 @@ function tableAction(t, a) {
 function finish(t, m) {
   m.winner = m.score[0] > m.score[1] ? 0 : 1;
   m.status = 'done'; m.finishedAt = Date.now();
+  if (t.mode === 'sudden') sdFinish(t, m);
   if (m.st) { m.inn = m.st.inn.slice(); m.hs = m.st.high.slice(); m.log = m.st.log || null; m.st = null; m.hist = []; } // 14.1-Statistik bleibt am Spiel
   resolve(t);
   assignTables(t);
@@ -443,6 +513,6 @@ function adminAction(t, a) {
   }
 }
 
-module.exports = { BYE, MULTI, create, tableAction, adminAction, standings, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
+module.exports = { BYE, MULTI, alive, create, tableAction, adminAction, standings, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
 
 window.PBC_ENGINE=module.exports;})();
