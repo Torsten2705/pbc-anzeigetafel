@@ -127,6 +127,8 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 <script src="assets/client.js?v=190bf3f2"></script>
 <script>
 // 14.1-Tasten als echte Billardkugeln (1–8 voll, 9–15 halb)
+// Schalter „Kugeln / Zahlen“ steht in den Einstellungen der Anzeigetafel (gleiches Tablet, gleicher Speicher)
+const numKeys=()=>{try{return ((JSON.parse(localStorage.getItem('pbc-anzeigetafel')||'{}')||{}).club||{}).keys==='nums'}catch(e){return false}};
 const KCOL={1:'#f5c400',2:'#1d4fb8',3:'#d8261c',4:'#5b2a86',5:'#f07c13',6:'#138a3e',7:'#7a1f1f',8:'#111'};
 function kball(n){const c=KCOL[n>8?n-8:n],st=n>8;
   return `<svg class="kb" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="kbs${n}" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><clipPath id="kbc${n}"><circle cx="50" cy="50" r="46"/></clipPath></defs>`
@@ -201,7 +203,7 @@ function straight(t,m,race){
   let h=`<div class="m141">${side(0)}<div class="mid">${T.bp?'<span class="openbrk">Eröffnungsstoß</span>':''}<div class="k">${PBC.esc(m.label)}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div><div class="k">Stand</div><div class="v">${T.score[0]} : ${T.score[1]}</div><button class="sbtn" data-a="swap">Spieler am Tisch tauschen</button></div>${side(1)}</div>
     <div class="entry">
       <div class="q"><span>1. Wie viele Kugeln liegen <u>jetzt</u> auf dem Tisch?</span><b>${pend==null?'noch nichts eingegeben':nm+': +'+pp+(pend>T.table?' (inkl. Neuaufbau)':'')}</b></div>
-      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-n="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${kball(n)}${n===1?'<small>Neuaufbau</small>':''}</button>`}).join('')}</div>
+      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-n="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${numKeys()?n:kball(n)}${n===1?'<small>Neuaufbau</small>':''}</button>`}).join('')}</div>
       <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird sofort neu aufgebaut, ${nm} spielt weiter.</span></div>
       <div class="ends">
         <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${on} ist dran</small></button>

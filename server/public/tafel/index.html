@@ -431,7 +431,7 @@ function straightView(){
     ${solo()?train():side(1)}</div>
     <div class="entry">
       <div class="q"><span>1. Wie viele Kugeln liegen <u>jetzt</u> auf dem Tisch?</span><b>${S.ui.pend==null?'noch nichts eingegeben':nm+': +'+pp+(S.ui.pend>T.table?' (inkl. Neuaufbau)':'')}</b></div>
-      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-v="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${S.ui.pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${kball(n)}${n===1?'<small>Neu&shy;aufbau</small>':''}</button>`}).join('')}</div>
+      <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-v="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${S.ui.pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${S.club.keys==='nums'?n:kball(n)}${n===1?'<small>Neu&shy;aufbau</small>':''}</button>`}).join('')}</div>
       <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird automatisch neu aufgebaut, ${nm} spielt weiter.</span></div>
       <div class="ends">
         <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${solo()?'neue Aufnahme':esc(S.names[1-a])+' ist dran'}</small></button>
@@ -501,7 +501,10 @@ function settingsView(){
       <span class="lbl">Logo</span><div class="up">${logoHTML()}<label>Logo hochladen<input type="file" id="logo-file" accept="image/*"></label>${S.club.logo?'<button class="sbtn" style="width:auto;padding:calc(.9*var(--u)) calc(1.4*var(--u))" data-a="nologo">Entfernen</button>':''}</div>
       <p class="note">PNG oder SVG mit transparentem Hintergrund wirkt am besten.</p>
       <span class="lbl">Vereins-Code für die Vereinsstatistik</span><input class="txt" id="club-vc" data-vc="1" value="${esc(S.club.vc||'')}" placeholder="z. B. K7M2QX" autocomplete="off" style="text-transform:uppercase">
-      <p class="note">${vAuth()?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen'+(tabKey()?' (über den Tischschlüssel dieses Tablets, kein Code nötig).':'.')):'Nur an Geräten ohne Tisch-Link nötig: Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p></div>
+      <p class="note">${vAuth()?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen'+(tabKey()?' (über den Tischschlüssel dieses Tablets, kein Code nötig).':'.')):'Nur an Geräten ohne Tisch-Link nötig: Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p>
+      <span class="lbl">14.1: Tasten „Wie viele Kugeln liegen noch?“</span>
+      <div class="seg"><button data-a="keys" data-v="balls" aria-pressed="${S.club.keys!=='nums'}">Kugeln<small>bunte Billardkugeln</small></button><button data-a="keys" data-v="nums" aria-pressed="${S.club.keys==='nums'}">Zahlen<small>nur die Zahl</small></button></div>
+      <p class="note">Gilt für dieses Tablet, auch für die Tisch-App im Turnier.</p></div>
     <div class="card"><span class="lbl">Vereinsfarben</span>
       <div class="colors"><label>Hauptfarbe<input type="color" id="c1" data-color="c1" value="${S.club.c1}"></label><label>Akzent<input type="color" id="c2" data-color="c2" value="${S.club.c2}"></label><label>Hintergrund<input type="color" id="c3" data-color="c3" value="${S.club.c3}"></label></div>
       <span class="lbl">Vorschläge</span>
@@ -545,6 +548,7 @@ const A={
     // Aufnahme läuft weiter: Abschluss beim Sieg zurücknehmen
     T.inn[p]=Math.max(0,T.inn[p]-1);T.run[p]=T.wrun||0;if(p===0&&T.log&&T.log.length)T.log.pop();T.winner=null;
     toast(`<b>Weiter bis ${tgt(p)}.</b> ${esc(S.names[p])} spielt weiter.`)},
+  keys(v){S.club.keys=v==='nums'?'nums':'balls'},
   goSetup(){S.screen='setup'},goMatch(){S.screen='match'},goSettings(){S.screen='settings'},
   game(v){S.game=v},solo(v){S.solo=v==='1'},bm(v){S.breakMode=v},first(v){S.first=+v},
   tinc(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.min(is141()?500:99,S.targets[k][p]+(is141()?5:1))},

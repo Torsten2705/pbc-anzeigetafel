@@ -139,7 +139,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   sind gezeichnete Billardkugeln (SVG `kball(n)`: 1–8 voll, 9–15 halb, Farben `KCOL`, Glanz und Schatten).
   Gilt für die Tafel (`index.html` + Kopie `server/public/tafel/`) und das Tisch-Tablet (`tisch.html`).
   „Neuaufbau“ unter der 1, „jetzt“ unter der aktuellen Zahl, Kugeln über „jetzt“ blasser (`.over` 0.6).
-  Service Worker `pbc-tafel-11`. Bilder in Handbuch, Präsentation (neues Asset in der Folie tafel141)
+  **Schalter „Kugeln / Zahlen“** in den Tafel-Einstellungen (Zahnrad → Verein), gespeichert als
+  `S.club.keys` ('balls'|'nums') in `localStorage 'pbc-anzeigetafel'`. Die Tisch-App liest denselben
+  Speicher (`numKeys()`), der Schalter gilt also fürs ganze Tablet. Service Worker `pbc-tafel-12`.
+  Service Worker zuvor `pbc-tafel-11`. Bilder in Handbuch, Präsentation (neues Asset in der Folie tafel141)
   und Kurzanleitung erneuert.
 
 ## Stand 03.12.2026: Tafel – 14.1 weiterspielen nach dem Ziel
