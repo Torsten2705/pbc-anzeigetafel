@@ -112,7 +112,7 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 
 Wunsch des Nutzers: „Ich habe gegen Peter 12-mal gespielt und nur 3-mal gewonnen“ sehen und bei
 14.1 erkennen, ob die **Aufnahmen bis 100** weniger werden. Entschieden (Nutzer): nur
-vereinsintern (Vereins-Code), Spieler aus einer **Vereinsliste**, an der Tafel auswählbar;
+vereinsintern mit **einem gemeinsamen Vereins-Code** für alle (keine persönlichen Codes, vom Nutzer bestätigt), Spieler aus einer **Vereinsliste**, an der Tafel auswählbar;
 gezählt werden **freie Spiele an der Tafel** zwischen zwei Vereinsspielern und **14.1-Training
 allein**. Daten **getrennt** vom Turnierbetrieb, Pflege **nicht in der Turnierleitung**.
 - **Server** `server/src/verein.js`: eigene Datei `data/verein.json` (`code`, `members`, `games`).
