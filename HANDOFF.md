@@ -111,6 +111,27 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Sitzungsende 03.12.2026 (abends) – Kurzüberblick
+- **Alles auf `main` gepusht**, der Nutzer hat danach das Server-Update von Hand angestoßen
+  („Update wurde durchgeführt“). Ob Schalter und Kugel-Tasten auf den Tablets ankommen, prüft der
+  Nutzer selbst (pbc.thor27.de ist aus der Claude-Umgebung nicht erreichbar). Kommt noch die alte
+  Ansicht: Tafel schließen/öffnen (Service Worker `pbc-tafel-12`), sonst Screenshot erbitten.
+- Heute dazugekommen (Details in den Abschnitten unten):
+  1. HPBV-Mannschafts-Spielbericht auf dem **gescannten Original-Bogen** (`/spielbericht`).
+  2. **Kurzanleitung Tafel** für Mitglieder (`docs/Anleitung-Tafel-kurz.pdf`, 2 Seiten, „für 4-Jährige“).
+  3. Tafel 14.1: **„Weiterspielen bis …“** nach dem Ziel (Statistik wertet nur das echte Ende).
+  4. 14.1-Tasten als **echte Billardkugeln** (Tafel + Tisch-App), mit **Schalter Kugeln / Zahlen**
+     unter Zahnrad → Zahnrad (Seite „Verein“), gilt je Tablet für Tafel und Tisch-App.
+- Zum Zurückbauen der Kugel-Tasten: Commit `b392d24` gezielt zurücknehmen (Schalter `a4b81f9`
+  hängt daran) – oder einfach überall „Zahlen“ einstellen.
+- Doku-Pflege (ständige Anweisung): Handbuch 14 Seiten (`node <scratchpad>/liga/manual.js`),
+  Präsentation PDF + Artifact (Folie `tafel141` hat neues Bild-Asset `609d094d…`),
+  Kurzanleitung (`<scratchpad>/kids/pdf.js`, Bilder in `docs/vorlagen/tafel-bilder/`).
+  Der scratchpad ist flüchtig: Bau-Skripte notfalls aus diesen Hinweisen neu schreiben.
+- Offen wie gehabt: siehe „Offene Punkte“ unten (Impressum, Tablets einrichten, Probeturnier,
+  Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
+  Regeln prüfen, 3-Spieler-Regel, Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
+
 ## Stand 03.12.2026: Sudden Death
 - Modus `sudden` (ab 3 Spielern): jeder hat `t.lives` Leben (Standard 3, in der Turnierleitung 1–9), jede
   verlorene Partie kostet eins (`t.life`, Ausscheiden in `t.out` = Platzierung von hinten). Kein fester Plan:
