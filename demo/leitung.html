@@ -294,7 +294,11 @@ document.addEventListener('click',async e=>{
   if(a==='suToggle')return suAct('signupToggle',{sid:b.dataset.sid});
   if(a==='suRemove'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';return}return suAct('signupRemove',{sid:b.dataset.sid,eid:b.dataset.eid})}
   if(a==='suDelete'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}return suAct('signupDelete',{sid:b.dataset.sid})}
-  if(a==='suAdd'){const id=b.dataset.sid;if(await suAct('signupAdd',{sid:id,name:$('#add-'+id).value,email:$('#adde-'+id).value,phone:$('#addp-'+id).value})){}return}
+  if(a==='suAdd'){const id=b.dataset.sid,f=['add-','adde-','addp-'].map(k=>$('#'+k+id)),v=f.map(x=>x.value);
+    if(!v[0].trim()){f[0].focus();return}
+    const ok=await suAct('signupAdd',{sid:id,name:v[0],email:v[1],phone:v[2]});
+    // Erfolg: Felder leer, gleich den nächsten Namen eintippen; Fehler: Eingaben bleiben stehen
+    const g=['add-','adde-','addp-'].map(k=>$('#'+k+id));if(!ok)g.forEach((x,i)=>{if(x)x.value=v[i]});if(g[0])g[0].focus();return}
   if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if((x.disc==='14.1')!==(form.disc==='14.1')){if(x.disc==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';msg='';render();return}
   if(a==='backups')return backupsOpen(b.dataset.cid);
   if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
@@ -314,6 +318,9 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login(e.target.value.trim())});
+// Nachmelden: Enter in Name, E-Mail oder Telefon trägt den Spieler ein
+document.addEventListener('keydown',e=>{const m=e.key==='Enter'&&/^add[ep]?-(.+)$/.exec(e.target.id||'');if(!m)return;e.preventDefault();
+  const btn=document.querySelector(`[data-act="suAdd"][data-sid="${CSS.escape(m[1])}"]`);if(btn)btn.click()});
 PBC.onState(()=>{if(view==='anmeldung'&&authed){loadSu();loadOb()}if(!modal.innerHTML)render()});
 PBC.connect();render();
 })();
