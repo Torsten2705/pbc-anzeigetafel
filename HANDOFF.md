@@ -114,6 +114,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Wer das Ausstoßen gewinnt, eröffnet (Tablet: `lag` mit k=0/1, `m.breaker`); Aufnahmen werden je
   Spieler gezählt, daher stimmt der Bogen unabhängig davon, wer beginnt. Eigener Test in
   `test/engine.test.js` (Gast eröffnet). `/bogen141` markiert den Eröffnenden mit „Anstoß“ neben dem Namen.
+- **Heim/Gast fest:** Im Ligaspieltag ist `p[0]` immer Heim, `p[1]` Gast (Aufstellung, Tablet, Bogen,
+  Spielbericht, Wertung in `liga.js`). Das Tisch-Tablet zeigt bei Liga-Partien unter jedem Namen
+  „Heim · Mannschaft“ bzw. „Gast · Mannschaft“ (auch auf den Ausstoß-Knöpfen). Der Ruf-Bildschirm nimmt
+  die Disziplin jetzt von der Partie (`m.disc`), vorher stand bei Liga-14.1 fälschlich „stößt an“/Race.
 
 ## Stand 03.12.2026: Vereinsstatistik und 14.1-Training allein
 
