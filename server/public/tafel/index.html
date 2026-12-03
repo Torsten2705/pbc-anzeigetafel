@@ -573,12 +573,19 @@ const A={
 
 el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);track();render();save()});
 el.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.name!=null){const i=+t.dataset.name;S.names[i]=t.value||(i?'Gast':'Heim');if(S.mid[i]&&memName(S.mid[i])!==S.names[i])S.mid[i]=null;save();if(S.screen==='setup')render();return}
+  // Namen tippen: nicht bei jedem Tastendruck neu zeichnen (sonst kommt beim Löschen sofort wieder „Gast“ hinein);
+  // ein leeres Feld wird erst beim Verlassen wieder zu „Heim“/„Gast“
+  if(t.dataset.name!=null){const i=+t.dataset.name;S.names[i]=t.value.trim()?t.value:(i?'Gast':'Heim');if(S.mid[i]&&memName(S.mid[i])!==S.names[i])S.mid[i]=null;save();return}
   if(t.dataset.vc){S.club.vc=t.value.trim().toUpperCase();save();return}
   if(t.dataset.club){S.club[t.dataset.club]=t.value;render();save();return}
   if(t.dataset.color){S.club[t.dataset.color]=t.value;el.style.setProperty('--'+t.dataset.color,t.value);save()}});
+// Antippen eines Namensfelds mit „Heim“/„Gast“ markiert den Text, dann einfach lostippen
+el.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.name!=null&&['Heim','Gast','Spieler'].includes(t.value))setTimeout(()=>{try{t.select()}catch(x){}},0)});
 el.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.name!=null)render();
+  if(t.dataset.name!=null){const i=+t.dataset.name;if(!t.value.trim())S.names[i]=i?'Gast':'Heim';save();
+    // Neu zeichnen, ohne dem nächsten Feld (z. B. „Heim“ nach „Gast“) den Cursor wegzunehmen
+    setTimeout(()=>{const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart,se=a&&a.selectionEnd;render();
+      const n=id&&document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(ss,se)}catch(x){}}},0)}
   if(t.dataset.mem!=null){const i=+t.dataset.mem;const was=S.mid[i];S.mid[i]=t.value||null;if(t.value)S.names[i]=memName(t.value);else if(was)S.names[i]=i?'Gast':'Heim';render();save()}
   if(t.dataset.vc){loadMembers()}
   if(t.dataset.color)render();
