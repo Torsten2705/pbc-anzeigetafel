@@ -465,6 +465,8 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
    stellen. Vorher klären: bestehende Webseite/Anbieter, wer pflegt, Vereins-E-Mails
    über die Domain (Mail-DNS-Einträge nicht anfassen), YouTube-Kanal.
    Thor und private Projekte gehören nicht auf den Vereinsserver.
+10. **Merkposten (vom Nutzer zurückgestellt, nicht von selbst ansprechen):** Setzliste bei der
+    Gruppenauslosung (z. B. Beste des letzten Turniers in verschiedene Gruppen). Bisher reines Los.
 
 ## Arbeitsweise mit dem Nutzer
 
