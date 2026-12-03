@@ -1,6 +1,6 @@
 # Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
 
-Stand: 02.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Stand: 03.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
 Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
 weitergehen kann.
 
@@ -30,10 +30,10 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
 | Präsentation für den Vorstand (15 Folien, Stand 02.12.2026) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
-| Entwurf Ligaspieltag (Claude-Artifact) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
-| Entwurf Ligaspieltag (GitHub Pages, aus der Demo verlinkt) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
+| Alter Entwurf Ligaspieltag (Claude-Artifact, nur Referenz) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
+| Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
-| Anleitung für die ganze App (11 Seiten, mit Links) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
+| Anleitung für die ganze App (12 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
 | Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
@@ -66,9 +66,10 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
   src/signups.js      Online-Anmeldung ohne Konto (Ausschreibungen, Abmelde-Code, Löschfrist)
   src/server.js       HTTP + WebSocket, Zustand in data/stand.json, PIN-Schutz
   src/streams.js      YouTube-Links je Tisch → Video-IDs
+  src/liga.js, liga-data.json   Ligaspieltage (HPBV): Spielplan, Aufstellung, Wertung
   public/             Seiten: index (Ergebnisse), leitung, tisch, overlay, live, anmeldung,
                       tafel/ (Kopie der Anzeigetafel), assets/ (CSS, client.js, Schriften, Logo)
-  test/               engine.test.js (435 Zufallsturniere), server.test.js (WebSocket-Ablauf)
+  test/               engine.test.js (447 Zufallsturniere), liga.test.js, server.test.js (WebSocket-Ablauf)
   tools/build-demo.js baut /demo
   Dockerfile, docker-compose.yml, Caddyfile, .env.example, README.md
 /demo                 automatisch erzeugt: alle Seiten mit Browser-„Server“ (nicht von Hand ändern)
@@ -76,7 +77,7 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
 
 ### Wichtige Abläufe
 
-- **Zustand** ist ein JSON-Objekt `{ current, archive[], signups[] }`. Jede
+- **Zustand** ist ein JSON-Objekt `{ current, archive[], signups[], streams, liga }`. Jede
   Änderung wird komplett per WebSocket an alle Geräte geschickt.
 - **Nachrichten** an den Server: `auth`, `admin` (mit PIN), `table` (vom
   Tisch-Tablet, optional mit `TABLE_KEY`), `signup`, `signupCancel`.
@@ -108,7 +109,7 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 ## Stand 02.12.2026: Automatische Updates
 
 - `server/auto-update.sh` + `server/install-auto-update.sh` (cron `/etc/cron.d/pbc-update`, 3:17 UTC):
-  holt `main`, verschiebt bei laufendem Spiel (`called/live/confirm` in `stand.json`), testet in
+  holt `main`, verschiebt bei laufendem Spiel (`live/confirm` in Turnier oder Ligaspieltag, `stand.json`), testet in
   `node:22-alpine` (`npm ci && npm test` im git-worktree), übernimmt per fast-forward, baut neu,
   prüft `/health` im Container; sonst Rückkehr zur alten Version und Merker
   `/var/lib/pbc-update-fehlgeschlagen`. Lokale Code-Änderungen auf dem Server blockieren das Update.
