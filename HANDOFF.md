@@ -37,6 +37,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
 | Spielbericht 14.1-Endlos (Original-HPBV-Bogen mit Logo) | `docs/Spielbericht-14.1-HPBV-Vorlage.pdf`, online `/bogen141`, ausgefüllt `/bogen141?id=<Partie>&t=<Turnier>` |
 | Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
+| Links und Zugangsdaten (3 Seiten, ausfüllbare Felder für PIN, Tischschlüssel, Vereins-Code, Konten) | `docs/Links-und-Zugangsdaten-PBC.pdf` (Quelle `docs/vorlagen/zugangsdaten.html`, Bau `python3 docs/vorlagen/zugangsdaten-pdf.py`). **Nur die leere Vorlage ins Repo**, ausgefüllt bleibt sie beim Nutzer (`*ausgefuellt*.pdf` ist in .gitignore). Neue Seiten/Links der App dort nachtragen. |
 
 GitHub Pages muss unter Settings → Pages auf Branch `main`, Ordner `/ (root)`
 stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.

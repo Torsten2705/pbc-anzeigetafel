@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>PBC-App – Links und Zugangsdaten</title>
+<!--
+  Vorlage für docs/Links-und-Zugangsdaten-PBC.pdf (Bau: python3 docs/vorlagen/zugangsdaten-pdf.py).
+  HIER NIE PIN, Tischschlüssel, Vereins-Code oder Passwörter eintragen – das Repository ist öffentlich lesbar.
+  <span class="f" data-f="name"></span> wird in der PDF zu einem ausfüllbaren Feld (Breite über style).
+-->
+<style>
+@font-face{font-family:'Barlow';font-weight:400;src:url(../../server/public/assets/fonts/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(../../server/public/assets/fonts/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(../../server/public/assets/fonts/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Saira Condensed';font-weight:800;src:url(../../server/public/assets/fonts/saira-condensed-latin-800-normal.woff2)}
+*{box-sizing:border-box}
+:root{--blue:#156eba;--night:#071629;--ink:#14213d;--soft:#eef3f9;--gold:#ffb020;--green:#1f9d57;--red:#d0342c;--muted:#4a5568}
+body{margin:0;font:10pt/1.35 'Barlow',Arial,sans-serif;color:var(--ink)}
+a{color:var(--blue);font-weight:700;text-decoration:none}
+h1,h2{font-family:'Saira Condensed',Arial,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:15pt;line-height:1.3;text-transform:uppercase;color:var(--blue);margin:5mm 0 1.5mm;padding-bottom:1mm;border-bottom:.8mm solid var(--gold);break-after:avoid}
+p{margin:0 0 2mm}
+.hero{background:var(--blue);color:#fff;border-radius:4mm;padding:4mm 6mm;display:flex;gap:6mm;align-items:center;border-bottom:2mm solid var(--gold)}
+.hero img{width:20mm;height:20mm;object-fit:contain}
+.hero h1{font-size:24pt;text-transform:uppercase}
+.hero p{margin:1mm 0 0;font-size:10.5pt}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:1mm 2mm;border-bottom:.5mm solid var(--ink)}
+td{padding:1.3mm 2mm;border-bottom:.25mm solid #d3dbe6;vertical-align:middle}
+tr{break-inside:avoid}
+.sec{break-inside:avoid}
+td:first-child{font-weight:700;width:48mm}
+td.z{width:62mm;color:var(--muted);font-size:9pt}
+.url{font-family:'Saira Condensed',Arial;font-weight:800;font-size:11pt;color:var(--blue)}
+.f{display:inline-block;height:6.2mm;width:60mm;border:.3mm solid #9aa9bc;border-radius:1mm;background:#f7faff;vertical-align:middle}
+.box{border-radius:3mm;padding:2.5mm 3.5mm;margin:3mm 0;break-inside:avoid;font-size:9.5pt}
+.warn{background:#fff6e0;border:.5mm solid var(--gold)}
+.info{background:var(--soft);border:.5mm solid #c9d6e6}
+.k{font-weight:700}
+.stand{display:flex;gap:3mm;align-items:center;margin-top:2mm;font-size:9.5pt}
+code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
+</style>
+</head>
+<body>
+
+<div class="hero"><img src="../../logo.png" alt=""><div><h1>LINKS UND ZUGANGSDATEN</h1><p>PBC-App des PBC Gelnhausen e.V. · Anzeigetafel, Turniere, Liga, Monitore, Livestream</p></div></div>
+
+<div class="box warn"><b>Vertraulich nach dem Ausfüllen.</b> Die grauen Felder lassen sich am Computer ausfüllen (z. B. mit Vorschau am Mac oder Adobe Reader) und speichern. Ausgefüllt gehört die Datei nur zum Vorstand und zur Turnierleitung: nicht per WhatsApp verteilen, nicht aushängen, nicht ins Internet stellen. Die leere Vorlage liegt im Repository unter <code>docs/</code>.</div>
+<div class="stand">Stand der Einträge: <span class="f" data-f="stand" style="width:40mm"></span> eingetragen von: <span class="f" data-f="stand_wer" style="width:60mm"></span></div>
+
+<section class="sec"><h2>1. ZUGÄNGE FÜR VORSTAND UND TURNIERLEITUNG</h2>
+<table>
+<tr><th>Was</th><th>Adresse</th><th>Zugang</th></tr>
+<tr><td>Turnierleitung und Ligaspieltag</td><td><a class="url" href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a></td><td class="z">Admin-PIN<br><span class="f" data-f="pin"></span></td></tr>
+<tr><td>Vereinsspieler und Vereins-Code</td><td><a class="url" href="https://pbc.thor27.de/verein">pbc.thor27.de/verein</a></td><td class="z">dieselbe Admin-PIN</td></tr>
+<tr><td>Vereins-Code (für Tafeln und Statistik)</td><td>steht oben auf <a href="https://pbc.thor27.de/verein">/verein</a>. „Neuen Code erzeugen“ macht den alten ungültig: dann hier und an allen Tafeln ändern.</td><td class="z">Vereins-Code<br><span class="f" data-f="vereinscode"></span></td></tr>
+<tr><td>Tischschlüssel (TABLE_KEY)</td><td>steckt in den Tablet-Links. Die fertigen Links zeigt die Turnierleitung unter „Tablets &amp; OBS“.</td><td class="z">Tischschlüssel<br><span class="f" data-f="tablekey"></span></td></tr>
+<tr><td>Übungs-Demo (ohne Server)</td><td><a class="url" href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">torsten2705.github.io/pbc-anzeigetafel/demo</a></td><td class="z">PIN 1234 (nur Demo)</td></tr>
+</table>
+</section>
+
+<section class="sec"><h2>2. FÜR ALLE (OHNE ZUGANG)</h2>
+<table>
+<tr><th>Was</th><th>Adresse</th><th>Zugang</th></tr>
+<tr><td>Ergebnisse live, frühere Turniere</td><td><a class="url" href="https://pbc.thor27.de/">pbc.thor27.de</a></td><td class="z">frei</td></tr>
+<tr><td>Turnier-Anmeldung</td><td><a class="url" href="https://pbc.thor27.de/anmeldung">pbc.thor27.de/anmeldung</a></td><td class="z">frei, ohne Konto</td></tr>
+<tr><td>Livestreams aller Tische</td><td><a class="url" href="https://pbc.thor27.de/live">pbc.thor27.de/live</a> · ein Tisch: <code>/live#tisch3</code></td><td class="z">frei</td></tr>
+<tr><td>Vereinsstatistik</td><td><a class="url" href="https://pbc.thor27.de/statistik">pbc.thor27.de/statistik</a></td><td class="z">Vereins-Code (siehe 1.)</td></tr>
+<tr><td>Anzeigetafel (Training, freies Spiel)</td><td><a class="url" href="https://pbc.thor27.de/tafel/">pbc.thor27.de/tafel</a></td><td class="z">frei · für die Statistik einmal den Vereins-Code eintragen</td></tr>
+<tr><td>HPBV-Spielbericht, leer</td><td><a class="url" href="https://pbc.thor27.de/spielbericht">pbc.thor27.de/spielbericht</a></td><td class="z">frei</td></tr>
+<tr><td>14.1-Bogen, leer</td><td><a class="url" href="https://pbc.thor27.de/bogen141">pbc.thor27.de/bogen141</a></td><td class="z">frei · ausgefüllt über „14.1-Bogen“ in der Turnierleitung</td></tr>
+<tr><td>Impressum und Datenschutz</td><td><a class="url" href="https://pbc.thor27.de/impressum">pbc.thor27.de/impressum</a> · <code>/datenschutz</code></td><td class="z">frei</td></tr>
+</table>
+</section>
+
+<section class="sec"><h2>3. GERÄTE IM VEREINSHEIM</h2>
+<table>
+<tr><th>Was</th><th>Adresse</th><th>Zugang</th></tr>
+<tr><td>Tisch-Tablet 1 bis 6</td><td><code>pbc.thor27.de/tisch?nr=1&amp;key=…</code> (nr = Tischnummer)</td><td class="z">Tischschlüssel (siehe 1.) · nicht öffentlich teilen</td></tr>
+<tr><td>Monitor mit Auswahl am Gerät</td><td><a class="url" href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a></td><td class="z">frei</td></tr>
+<tr><td>Monitor fest auf einen Tisch</td><td><code>pbc.thor27.de/monitor?tisch=1</code> … <code>?tisch=6</code></td><td class="z">frei</td></tr>
+<tr><td>Monitor Turnierübersicht</td><td><code>pbc.thor27.de/monitor?ansicht=uebersicht</code></td><td class="z">frei</td></tr>
+<tr><td>OBS-Overlay je Tisch</td><td><code>pbc.thor27.de/overlay?tisch=1</code> (1920 × 1080, mit <code>&amp;pos=oben</code> oben)</td><td class="z">frei</td></tr>
+</table>
+</section>
+
+<section class="sec"><h2>4. YOUTUBE-LIVESTREAMS JE TISCH</h2>
+<p style="font-size:9pt;color:var(--muted)">Eintragen in der Turnierleitung unter „Tablets &amp; OBS → YouTube-Livestreams“. Hier zum Nachschlagen festhalten.</p>
+<table>
+<tr><td>Tisch 1</td><td><span class="f" data-f="yt1" style="width:120mm"></span></td></tr>
+<tr><td>Tisch 2</td><td><span class="f" data-f="yt2" style="width:120mm"></span></td></tr>
+<tr><td>Tisch 3</td><td><span class="f" data-f="yt3" style="width:120mm"></span></td></tr>
+<tr><td>Tisch 4</td><td><span class="f" data-f="yt4" style="width:120mm"></span></td></tr>
+<tr><td>Tisch 5</td><td><span class="f" data-f="yt5" style="width:120mm"></span></td></tr>
+<tr><td>Tisch 6</td><td><span class="f" data-f="yt6" style="width:120mm"></span></td></tr>
+<tr><td>YouTube-Kanal / Konto</td><td><span class="f" data-f="yt_konto" style="width:120mm"></span></td></tr>
+</table>
+</section>
+
+<section class="sec"><h2>5. TECHNIK UND VERWALTUNG</h2>
+<table>
+<tr><th>Was</th><th>Adresse</th><th>Zugang</th></tr>
+<tr><td>Server (Hetzner Cloud)</td><td><a class="url" href="https://console.hetzner.cloud/">console.hetzner.cloud</a> · Projekt „PBC Turnier“, Server <code>pbc-turnier</code>, IP <code>5.222.78.197</code></td><td class="z">Konto (2FA an)<br><span class="f" data-f="hetzner"></span></td></tr>
+<tr><td>Zugriff per SSH</td><td><code>ssh -i ~/.ssh/id_ed25519_pbc root@5.222.78.197</code></td><td class="z">Schlüssel nur auf dem Mac von<br><span class="f" data-f="ssh_wer"></span></td></tr>
+<tr><td>Update von Hand</td><td>Auf dem Server: <code>sudo /opt/pbc-anzeigetafel/server/auto-update.sh</code>. Automatisch jede Nacht um 4:17 Uhr.</td><td class="z">SSH (siehe oben)</td></tr>
+<tr><td>Domain und DNS</td><td><a class="url" href="https://dash.cloudflare.com/">dash.cloudflare.com</a> · nur A-Eintrag <code>pbc</code> → 5.222.78.197 (DNS only)</td><td class="z">Konto<br><span class="f" data-f="cloudflare"></span></td></tr>
+<tr><td>Quellcode</td><td><a class="url" href="https://github.com/Torsten2705/pbc-anzeigetafel">github.com/Torsten2705/pbc-anzeigetafel</a></td><td class="z">GitHub-Konto<br><span class="f" data-f="github"></span></td></tr>
+<tr><td>HPBV-Ligabetrieb</td><td><a class="url" href="https://hpbv-ligabetrieb.de/">hpbv-ligabetrieb.de</a></td><td class="z">Konto<br><span class="f" data-f="hpbv"></span></td></tr>
+</table>
+</section>
+
+<section class="sec"><h2>6. WEITERE EINTRÄGE</h2>
+<table>
+<tr><th>Was</th><th>Adresse</th><th>Zugang</th></tr>
+<tr><td><span class="f" data-f="x1a" style="width:44mm"></span></td><td><span class="f" data-f="x1b" style="width:70mm"></span></td><td class="z"><span class="f" data-f="x1c"></span></td></tr>
+<tr><td><span class="f" data-f="x2a" style="width:44mm"></span></td><td><span class="f" data-f="x2b" style="width:70mm"></span></td><td class="z"><span class="f" data-f="x2c"></span></td></tr>
+<tr><td><span class="f" data-f="x3a" style="width:44mm"></span></td><td><span class="f" data-f="x3b" style="width:70mm"></span></td><td class="z"><span class="f" data-f="x3c"></span></td></tr>
+<tr><td><span class="f" data-f="x4a" style="width:44mm"></span></td><td><span class="f" data-f="x4b" style="width:70mm"></span></td><td class="z"><span class="f" data-f="x4c"></span></td></tr>
+<tr><td><span class="f" data-f="x5a" style="width:44mm"></span></td><td><span class="f" data-f="x5b" style="width:70mm"></span></td><td class="z"><span class="f" data-f="x5c"></span></td></tr>
+<tr><td><span class="f" data-f="x6a" style="width:44mm"></span></td><td><span class="f" data-f="x6b" style="width:70mm"></span></td><td class="z"><span class="f" data-f="x6c"></span></td></tr>
+</table>
+
+</section>
+
+<div class="box info"><b>Neue Seiten oder Änderungen?</b> Kommt in der App etwas dazu, wird diese Vorlage im Repository ergänzt und neu gebaut. Deine ausgefüllten Werte überträgst du dann in die neue Fassung (oder trägst Kleinigkeiten unter 6. selbst ein).</div>
+
+</body>
+</html>
