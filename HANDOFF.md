@@ -122,10 +122,19 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   3. Tafel 14.1: **„Weiterspielen bis …“** nach dem Ziel (Statistik wertet nur das echte Ende).
   4. 14.1-Tasten als **echte Billardkugeln** (Tafel + Tisch-App), mit **Schalter Kugeln / Zahlen**
      unter Zahnrad → Zahnrad (Seite „Verein“), gilt je Tablet für Tafel und Tisch-App.
+  5. **Regeln geprüft** (WPA 21.10.2026, HPBV-STO 03.07.2026, Sportprogramm 2026/27): alles stimmt;
+     einziger Fund behoben – **Ligaspieltage jetzt mit Winnerbreak**.
+  6. **Mannschaft zu dritt** in `/liga` (Häkchen bei der Aufstellung oder Knopf „… nur zu dritt“):
+     Partie 4 und 8 gestrichen, spiellos mit vollem Race (z. B. 5:0) für die vollständige
+     Mannschaft; beide zu dritt: Partie 4 → Heim, Partie 8 → Gast; nicht in der Oberliga.
+     Beide Auslegungen vom Nutzer bestätigt. Commits `1bffd5e`, `551ad89`.
+- **Server-Update für Punkt 5/6 steht noch aus** (nächtlich 4:17 automatisch oder von Hand).
+  Danach in `/liga` prüfen: Häkchen „Team tritt zu dritt an“ sichtbar.
 - Zum Zurückbauen der Kugel-Tasten: Commit `b392d24` gezielt zurücknehmen (Schalter `a4b81f9`
   hängt daran) – oder einfach überall „Zahlen“ einstellen.
 - Doku-Pflege (ständige Anweisung): Handbuch 14 Seiten (`node <scratchpad>/liga/manual.js`),
-  Präsentation PDF + Artifact (Folie `tafel141` hat neues Bild-Asset `609d094d…`),
+  Präsentation PDF + Artifact (Version 35; Folie `tafel141` hat Bild-Asset `609d094d…`,
+  Folie `liga` erwähnt Winnerbreak und „zu dritt“),
   Kurzanleitung (`<scratchpad>/kids/pdf.js`, Bilder in `docs/vorlagen/tafel-bilder/`).
   Der scratchpad ist flüchtig: Bau-Skripte notfalls aus diesen Hinweisen neu schreiben.
 - Offen wie gehabt: siehe „Offene Punkte“ unten (Impressum, Tablets einrichten, Probeturnier,
