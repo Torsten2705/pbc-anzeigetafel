@@ -30,6 +30,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
 | Präsentation für den Vorstand (16 Folien, Stand 04.12.2026) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
+| Entwurf neue Turnierleitung (04.12.2026, wartet auf Rückmeldung): Startseite mit Kacheln Turniere + 5 Mannschaften, PIN-Feld mit „angemeldet bleiben“, eigene PIN je Turnierleiter, Zugänge, TV-Großbild 65″ | https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt |
 | Alter Entwurf Ligaspieltag (Claude-Artifact, nur Referenz) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
 | Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
@@ -142,6 +143,19 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Offen wie gehabt: siehe „Offene Punkte“ unten (Impressum, Tablets einrichten, Probeturnier,
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
+
+## Stand 04.12.2026: Entwurf neue Turnierleitung (noch nicht eingebaut)
+- Wunsch des Nutzers: schöneres Design der Leitung, Knöpfe je Mannschaftsführer (nur PIN), Turnierbereich nur
+  für einen Personenkreis (Sportwart, ausgewählte Vorstands-/Vereinsmitglieder), dazu eine Seite für einen
+  65″-Fernseher (Baum oder laufende Spiele). Vorgeschlagen und vom Nutzer so beauftragt („bau den Entwurf so“):
+  Startseite `/leitung` mit Kachel „Turniere“ + je Mannschaft (nächstes Heimspiel), PIN-Feld mit Häkchen
+  „Auf diesem Gerät angemeldet bleiben“, **eigene PIN je Turnierleiter** (Admin legt an, sperrt einzeln, „Neue PIN“),
+  Spielführer sehen nur ihre Mannschaft, Admin-PIN darf alles; zusätzlich eigener Link je Mannschaft.
+  TV-Seite (Vorschlag `/tv`): Baum füllt 2/3, rechts „Läuft gerade“ mit Shot Clock, unten Laufband
+  „Als Nächstes/Zuletzt“; zweite Ansicht „Nur laufende Spiele“ (6 Tische groß), Wechsel alle 20 s.
+- Entwurf: https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt (Quelle im scratchpad `entwurf/src.html`).
+  **Nächster Schritt:** Rückmeldung des Nutzers abwarten, dann einbauen (Server: Personen-PINs ähnlich
+  `captains.js`, Sitzung merken; Seiten leitung.html/liga.html; neue tv.html).
 
 ## Stand 04.12.2026: Shot Clock (9-/10-Ball)
 - Auf Wunsch des Nutzers, mit Claudes Standardwerten (vom Nutzer so bestätigt): **30 s je Stoß,
