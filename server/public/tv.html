@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#156eba">
+<title>PBC TV</title>
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+/* Großer Fernseher (65 Zoll) im Vereinsheim: Turnierbaum mit laufenden Spielen, im Wechsel alle Tische groß.
+   --u = 1 % der Breite, höchstens so viel, wie die Höhe bei 16:9 erlaubt */
+:root{--u:min(1cqw,1.7778cqh);--yel:#f5c400}
+html,body{height:100%;overflow:hidden}
+body{cursor:none}
+.screen{container-type:size;width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at 50% 0%, color-mix(in srgb,var(--c1) 45%,var(--c3)) 0%, var(--c3) 70%)}
+.bar{display:flex;align-items:center;gap:calc(1.2*var(--u));padding:calc(.9*var(--u)) calc(1.6*var(--u));background:var(--c1);border-bottom:calc(.25*var(--u)) solid var(--c2);flex:none}
+.bar .logo{width:calc(3.8*var(--u));height:calc(3.8*var(--u));flex:none}
+.bar .logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1px rgba(255,255,255,.95))}
+.bar h1{margin:0;font:800 calc(2.2*var(--u))/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar h1 small{display:block;font:500 calc(1.15*var(--u)) var(--f-body);text-transform:none;letter-spacing:0;opacity:.9;margin-top:calc(.3*var(--u))}
+.bar .sp{flex:1}
+.tag{font:800 calc(1.9*var(--u))/1 var(--f-display);background:#fff;color:#0c1a2e;border-radius:calc(.7*var(--u));padding:calc(.45*var(--u)) calc(1.1*var(--u));text-transform:uppercase;white-space:nowrap}
+.steps{display:flex;gap:calc(.5*var(--u))}
+.steps i{width:calc(.9*var(--u));height:calc(.9*var(--u));border-radius:50%;background:rgba(255,255,255,.35)}
+.steps i.on{background:#fff}
+.clock{font:800 calc(2.1*var(--u)) var(--f-display);font-variant-numeric:tabular-nums}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:calc(1.4*var(--u));padding:calc(1.4*var(--u)) calc(1.6*var(--u))}
+.body.one{grid-template-columns:minmax(0,1fr)}
+/* Turnierbaum: zoomt auf den freien Platz */
+.zoom{min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(.8*var(--u))}
+.zoom .champ2{flex:none}
+.zbox{flex:1;min-height:0;overflow:hidden}
+.zbox .bracket{overflow:visible}
+.zbox .mc.bye{display:none}
+.zbox .mc{min-width:0}
+/* rechte Spalte */
+.now{display:flex;flex-direction:column;gap:calc(.8*var(--u));min-height:0;overflow:hidden}
+.now h4{font:700 calc(1*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.12em;color:#9fb6d3;margin:0}
+.nc{background:rgba(255,255,255,.07);border-radius:calc(.8*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:calc(.1*var(--u)) calc(.8*var(--u));border-left:calc(.4*var(--u)) solid var(--live);flex:none}
+.nc.confirm{border-left-color:var(--c2)}
+.nc .t{grid-column:1/-1;font:700 calc(.85*var(--u)) var(--f-body);color:#9fb6d3;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;gap:calc(.6*var(--u))}
+.nc .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc .t i{font-style:normal;color:#7fe0a6;white-space:nowrap}
+.nc .t i.w{color:var(--yel)}.nc .t i.c{color:#ff5a50}
+.nc span.n{font:700 calc(1.6*var(--u))/1.15 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc b{font:800 calc(1.9*var(--u))/1.1 var(--f-display);text-align:right;font-variant-numeric:tabular-nums}
+.call{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(.3*var(--u)) calc(.8*var(--u));font:600 calc(1.25*var(--u)) var(--f-body);background:rgba(245,196,0,.1);border:calc(.1*var(--u)) solid rgba(245,196,0,.5);border-radius:calc(.8*var(--u));padding:calc(.5*var(--u)) calc(.9*var(--u));flex:none}
+.call b{font:800 calc(1.3*var(--u)) var(--f-display);color:var(--yel);text-transform:uppercase}
+.call span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quiet{font:600 calc(1.2*var(--u)) var(--f-body);color:var(--muted)}
+/* Laufband */
+.ticker{flex:none;display:flex;gap:calc(2*var(--u));align-items:center;background:rgba(0,0,0,.35);padding:calc(.7*var(--u)) calc(1.6*var(--u));font:600 calc(1.15*var(--u)) var(--f-body);white-space:nowrap;overflow:hidden}
+.ticker b{color:var(--yel);text-transform:uppercase;letter-spacing:.08em;font-size:calc(.95*var(--u))}
+.ticker .w{color:#7fe0a6}
+/* Alle Tische groß */
+.tvgrid{flex:1;min-height:0;display:grid;gap:calc(1.4*var(--u));padding:calc(1.4*var(--u)) calc(1.6*var(--u))}
+.big{background:rgba(255,255,255,.06);border:calc(.15*var(--u)) solid rgba(255,255,255,.12);border-radius:calc(1*var(--u));padding:calc(1.1*var(--u)) calc(1.4*var(--u));display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:0;gap:calc(.4*var(--u))}
+.big.live{border-color:var(--live)}.big.called{border-color:var(--yel)}.big.confirm{border-color:var(--c2)}
+.big .t{display:flex;justify-content:space-between;align-items:baseline;gap:calc(1*var(--u));font:800 calc(2*var(--u)) var(--f-display);text-transform:uppercase}
+.big .t i{font:700 calc(1*var(--u)) var(--f-body);font-style:normal;color:#9fb6d3;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big .pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:calc(.2*var(--u)) calc(1*var(--u));align-items:center}
+.big .pp span{font:700 calc(2.4*var(--u))/1.1 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big .pp b{font:800 calc(4*var(--u))/1 var(--f-display);text-align:right;font-variant-numeric:tabular-nums}
+.big .ft{display:flex;justify-content:space-between;font:700 calc(1.1*var(--u)) var(--f-body);color:#9fb6d3}
+.big .ft .clk{color:#7fe0a6}.big .ft .clk.w{color:var(--yel)}.big .ft .clk.c{color:#ff5a50}
+.big .ft .st{color:var(--yel)}
+.big.free{color:#6f86a3;justify-content:center;align-items:center;font:700 calc(2*var(--u)) var(--f-display);text-transform:uppercase;opacity:.75}
+.champ2{border:calc(.15*var(--u)) solid var(--yel);border-radius:calc(1*var(--u));padding:calc(.8*var(--u)) calc(1.4*var(--u));font:700 calc(1.6*var(--u)) var(--f-body);display:flex;gap:calc(1*var(--u));align-items:center}
+.champ2 b{font:800 calc(3*var(--u))/1 var(--f-display);text-transform:uppercase;color:var(--yel)}
+.free2{flex:1;display:grid;place-items:center;text-align:center}
+.free2 h2{margin:0;font:800 calc(4.5*var(--u))/1.1 var(--f-display);text-transform:uppercase}
+.free2 p{margin:calc(.6*var(--u)) 0 0;font:500 calc(2*var(--u)) var(--f-body);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="screen" id="scr"></div>
+<script src="/assets/client.js"></script>
+<script>
+(function(){
+// Ansichten: Turnierbaum (bei Doppel-K.-o. Gewinner- und Verliererseite nacheinander) und „Alle Tische“.
+// ?ansicht=baum oder ?ansicht=tische hält eine Ansicht fest, ?wechsel=30 ändert die Sekunden (Standard 20).
+const scr=document.getElementById('scr'),esc=PBC.esc,q=new URLSearchParams(location.search);
+const FIX=q.get('ansicht')||'',ROTATE=Math.max(5,+(q.get('wechsel')||20));
+let step=0,tick=0;
+let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});wake();
+const clock=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const live=t=>!!t&&t.stage!=='done';
+
+function bar(sub,tag,n,i){return `<div class="bar"><span class="logo"><img src="/assets/logo.png" alt="PBC Gelnhausen"></span><h1>PBC Gelnhausen e.V.<small>${sub}</small></h1><span class="sp"></span>
+  ${n>1?`<span class="steps" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span>`:''}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="clock">${clock()}</span></div>`}
+const clkCls=c=>c<=5?'c':c<=10?'w':'';
+
+// Abschnitte des Baums (nur solche mit bekannten Spielern), jeweils ohne Überschrift
+function sections(t){
+  if(t.stage==='groups')return [{title:'Gruppen',html:PBC.renderGroups(t)}];
+  const tmp=document.createElement('div');tmp.innerHTML=PBC.renderBracket(t);
+  if(t.mode==='sudden')return [{title:'Leben',html:tmp.innerHTML}];
+  const secs=[...tmp.querySelectorAll('.bsec')].filter(s=>[...s.querySelectorAll('.mc .pl span')].some(x=>x.textContent!=='offen'&&x.textContent!=='Freilos'));
+  if(!secs.length)return [{title:'Turnierbaum',html:tmp.innerHTML}];
+  return secs.map(s=>{const h=s.querySelector('h3'),title=h&&h.textContent||'Turnierbaum';if(h)h.remove();return {title,html:s.outerHTML}});
+}
+function views(t){
+  const v=[];
+  if(FIX!=='tische')sections(t).forEach((s,i)=>v.push({k:'baum',s}));
+  if(FIX!=='baum'&&!t.champion)v.push({k:'tische'});
+  return v.length?v:[{k:'tische'}];
+}
+const sub=t=>esc(t.name)+' · '+esc(PBC.discName(t.disc))+' · '+esc(PBC.modeName(t.mode));
+
+function nowCol(t){
+  const ms=PBC.matches(t),act=ms.filter(m=>m.status==='live'||m.status==='confirm').sort((a,b)=>a.table-b.table),cal=ms.filter(m=>m.status==='called').sort((a,b)=>a.table-b.table);
+  const card=m=>{const c=t.clock?PBC.clockLeft(m):null;return `<div class="nc ${m.status}"><div class="t"><span>Tisch ${m.table} · ${esc(m.label)}</span>${m.status==='confirm'?'<i>Ergebnis wird bestätigt</i>':c!=null?`<i class="${clkCls(c)}">⏱ ${c} s</i>`:''}</div>
+    <span class="n">${esc(m.p[0])}</span><b>${m.score[0]}</b><span class="n">${esc(m.p[1])}</span><b>${m.score[1]}</b></div>`};
+  return `<div class="now"><h4>Läuft gerade</h4>${act.map(card).join('')||'<div class="quiet">Gerade läuft kein Spiel.</div>'}
+    ${cal.length?`<h4 style="margin-top:calc(.4*var(--u))">Aufgerufen</h4>${cal.map(m=>`<div class="call"><b>Tisch ${m.table}</b><span>${esc(m.p[0])} – ${esc(m.p[1])}</span></div>`).join('')}`:''}</div>`;
+}
+function ticker(t){
+  const ms=PBC.matches(t);
+  const nx=ms.filter(m=>m.status==='ready').sort((a,b)=>a.prio-b.prio||a.idx-b.idx).slice(0,4);
+  const rc=ms.filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,4);
+  const w=(m,k)=>m.winner===k?`<span class="w">${esc(m.p[k])}</span>`:esc(m.p[k]);
+  return `<div class="ticker">${nx.length?`<b>Als Nächstes</b><span>${nx.map(m=>esc(m.p[0])+' – '+esc(m.p[1])).join(' · ')}</span>`:''}${rc.length?`<b>Zuletzt</b><span>${rc.map(m=>`${w(m,0)} ${m.score[0]}:${m.score[1]} ${w(m,1)}`).join(' · ')}</span>`:''}${!nx.length&&!rc.length?'<span>Viel Erfolg allen Spielerinnen und Spielern!</span>':''}</div>`;
+}
+// Alle Tische groß (Turnier oder Ligaspieltag)
+function grid(n,cell){const cols=n<=2?n:n<=4?2:n<=6?3:n<=8?4:n<=12?4:6,rows=Math.ceil(n/cols);
+  return `<div class="tvgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${Array.from({length:n},(_,i)=>cell(i+1)).join('')}</div>`}
+function bigCell(t,nr){
+  const f=PBC.findAt(PBC.state,nr),m=f&&f.m,bl=(t.blocked||[]).includes(nr);
+  if(!m)return `<div class="big free">Tisch ${nr} · ${bl?'gesperrt':'frei'}</div>`;
+  const tt=f.t,race=PBC.raceFor(tt,m),c=tt.clock?PBC.clockLeft(m):null,sc=m.status!=='called';
+  const foot=m.status==='called'?'<span class="st">aufgerufen · Ausstoßen</span>':m.status==='confirm'?'<span class="st">Ergebnis wird bestätigt</span>':c!=null?`<span class="clk ${clkCls(c)}">Shot Clock ${c} s</span>`:'<span></span>';
+  return `<div class="big ${m.status}"><div class="t">Tisch ${nr}<i>${esc(m.label)}${m.disc&&m.race==null?' · '+esc(PBC.discName(m.disc)):''}</i></div>
+    <div class="pp"><span>${esc(m.p[0])}</span><b>${sc?m.score[0]:''}</b><span>${esc(m.p[1])}</span><b>${sc?m.score[1]:''}</b></div>
+    <div class="ft">${foot}<span>${tt.disc==='14.1'||m.disc==='14.1'?'auf '+race+' Punkte':'Race to '+race}</span></div></div>`;
+}
+function noTournament(){
+  const open=((PBC.state&&PBC.state.signups)||[]).filter(s=>s.accepting);
+  return bar('Billard','',0,0)+`<div class="free2"><div><h2>Gerade läuft kein Turnier</h2>${open.length?`<p>Anmeldung offen: ${open.map(s=>esc(s.name)).join(' · ')}</p><p>${esc(PBC.link('/anmeldung').replace(/^https?:\/\//,''))}</p>`:'<p>Schön, dass ihr da seid.</p>'}</div></div>`;
+}
+
+function render(){
+  const s=PBC.state;if(!s){scr.innerHTML='';return}
+  const t=s.current,days=PBC.ligaDays(s);
+  // Ligaspieltag ohne laufendes Turnier: alle Tische groß mit dem Spielstand
+  if(!live(t)&&days.length){const d=days[0],x=PBC.ligaTotals(d);
+    scr.innerHTML=bar(esc(d.liga||'Ligaspieltag')+' · '+esc(d.home)+' – '+esc(d.away),`${x.pkt[0]} : ${x.pkt[1]}`,0,0)+grid(d.tables,nr=>bigCell(d,nr));return}
+  if(!t){scr.innerHTML=noTournament();return}
+  const v=views(t),i=step%v.length,cur=v[i];
+  if(cur.k==='tische'){scr.innerHTML=bar(sub(t),'Alle Tische',v.length,i)+grid(t.tables,nr=>bigCell(t,nr))+ticker(t);return}
+  const right=!t.champion;
+  scr.innerHTML=bar(sub(t),cur.s.title,v.length,i)+`<div class="body ${right?'':'one'}"><div class="zoom">${t.champion?`<div class="champ2">Turniersieger <b>${esc(t.champion)}</b></div>`:''}<div class="zbox" id="zoom"><div id="zin" style="transform-origin:0 0;display:inline-block">${cur.s.html}</div></div></div>${right?nowCol(t):''}</div>`+ticker(t);
+  fit();
+}
+// Baum so groß wie möglich in den freien Platz
+function fit(){const z=document.getElementById('zoom'),i=document.getElementById('zin');if(!z||!i)return;
+  i.style.transform='none';const s=Math.min(z.clientWidth/i.scrollWidth,z.clientHeight/i.scrollHeight,2.2);i.style.transform=`scale(${s})`}
+setInterval(()=>{if(++tick>=ROTATE){tick=0;step++}render()},1000);
+window.addEventListener('resize',render);
+PBC.onState(render);PBC.connect();
+})();
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
 | Präsentation für den Vorstand (16 Folien, Stand 04.12.2026) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
-| Entwurf neue Turnierleitung (04.12.2026, wartet auf Rückmeldung): Startseite mit Kacheln Turniere + 5 Mannschaften, PIN-Feld mit „angemeldet bleiben“, eigene PIN je Turnierleiter, Zugänge, TV-Großbild 65″ | https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt |
+| Entwurf neue Turnierleitung (04.12.2026, **eingebaut**): Startseite mit Kacheln, eigene PIN je Turnierleiter, Zugänge, TV-Seite `/tv` | https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt |
 | Alter Entwurf Ligaspieltag (Claude-Artifact, nur Referenz) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
 | Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
@@ -73,7 +73,8 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
   src/server.js       HTTP + WebSocket, Zustand in data/stand.json, PIN-Schutz
   src/streams.js      YouTube-Links je Tisch → Video-IDs
   src/liga.js, liga-data.json   Ligaspieltage (HPBV): Spielplan, Aufstellung, Wertung
-  public/             Seiten: index (Ergebnisse), leitung, tisch, overlay, live, anmeldung,
+  src/captains.js, src/staff.js   Spielführer-PINs bzw. eigene PINs der Turnierleitung (Dateien in data/)
+  public/             Seiten: index (Ergebnisse), leitung (Startseite + Leitung), tv, tisch, overlay, live, anmeldung,
                       tafel/ (Kopie der Anzeigetafel), assets/ (CSS, client.js, Schriften, Logo)
   test/               engine.test.js (765 Zufallsturniere, Shot Clock), liga.test.js, server.test.js (WebSocket-Ablauf)
   tools/build-demo.js baut /demo
@@ -130,21 +131,62 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
      Mannschaft; beide zu dritt: Partie 4 → Heim, Partie 8 → Gast; nicht in der Oberliga.
      Beide Auslegungen vom Nutzer bestätigt. Commits `1bffd5e`, `551ad89`.
   7. (04.12.) **Shot Clock** für 9-/10-Ball auf Tafel, Tisch-App, Monitor und Stream (Abschnitt unten).
-- **Server-Update für Punkt 5–7 steht noch aus** (nächtlich 4:17 automatisch oder von Hand).
+  8. (04.12.) **Neue Turnierleitung:** Startseite mit Kacheln, eigene PIN je Turnierleiter, Zugänge,
+     helles Design, **TV-Seite `/tv`** (Abschnitt unten).
+- **Server-Update für Punkt 5–8 steht noch aus** (nächtlich 4:17 automatisch oder von Hand).
   Danach in `/liga` prüfen: Häkchen „Team tritt zu dritt an“ sichtbar; auf der Tafel (SW `pbc-tafel-13`)
-  bei 9-Ball „Shot Clock“ unter „Neues Spiel“, in der Leitung die Option beim neuen Turnier.
+  bei 9-Ball „Shot Clock“ unter „Neues Spiel“, in der Leitung die Option beim neuen Turnier;
+  `/leitung` zeigt die Startseite mit Kacheln, mit Admin-PIN unter „Zugänge“ die Personen anlegen; `/tv` am Fernseher.
 - Zum Zurückbauen der Kugel-Tasten: Commit `b392d24` gezielt zurücknehmen (Schalter `a4b81f9`
   hängt daran) – oder einfach überall „Zahlen“ einstellen.
 - Doku-Pflege (ständige Anweisung): Handbuch 14 Seiten (`node <scratchpad>/liga/manual.js`),
-  Präsentation PDF + Artifact (Version 36; Folie `tafel141` hat Bild-Asset `609d094d…`,
-  Folie `liga` erwähnt Winnerbreak und „zu dritt“),
+  Präsentation PDF + Artifact (Version 37; Folie `tafel141` hat Bild-Asset `609d094d…`,
+  Folie `leitung` Asset `4b236405…` = deck-img/leitstand.png, Folie `monitore` Asset `9311ed19…` = tv-baum.png,
+  Folie `liga` erwähnt Winnerbreak und „zu dritt“), Anleitung Tablets (PDF mit Chromium `preferCSSPageSize`),
+  Zugangsdaten-Vorlage (`python3 docs/vorlagen/zugangsdaten-pdf.py`),
   Kurzanleitung (`<scratchpad>/kids/pdf.js`, Bilder in `docs/vorlagen/tafel-bilder/`).
   Der scratchpad ist flüchtig: Bau-Skripte notfalls aus diesen Hinweisen neu schreiben.
 - Offen wie gehabt: siehe „Offene Punkte“ unten (Impressum, Tablets einrichten, Probeturnier,
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
-## Stand 04.12.2026: Entwurf neue Turnierleitung (noch nicht eingebaut)
+## Stand 04.12.2026: Neue Turnierleitung, Zugänge und TV-Seite (eingebaut)
+- Vom Nutzer nach dem Entwurf beauftragt („bau das so ein, auch das mit den 20 Sekunden“).
+- **Server:** neue Datei `src/staff.js` → `data/turnierleitung.json` (nicht öffentlich, nicht im Repo):
+  Personen {id,name,role (Aufgabe),pin,on,last}. PINs 6-stellig, nie gleich Admin- oder Spielführer-PIN
+  (`captains.create(dir, adminPin, taken)` prüft umgekehrt genauso). `leitWho` in `server.js`:
+  Admin-PIN → role `admin`, Personen-PIN (nur freigeschaltet) → role `staff`. `auth` liefert
+  `role,name,job` und merkt „zuletzt angemeldet“ (höchstens 1× je Minute gespeichert).
+  **staff darf alles rund ums Turnier** (anlegen, Ergebnisse, Anmeldungen, Streams, Sicherungen nur
+  von Turnieren), **nicht** `staff*`, `verein*`, `liga*`. Admin-Aktionen `staffList/staffAdd/staffToggle/
+  staffPin/staffDel` → `{t:'staff',list}`. Personen-PINs gelten **nicht** auf `/liga`.
+- **`/leitung` (leitung.html), helles Design** (`body.light` überschreibt die Farbvariablen von app.css;
+  Tafel, Tisch, Monitor, TV bleiben dunkel): nicht angemeldet → **Startseite** mit Kachel „Turniere“ und je
+  Mannschaft einer Kachel (Kugel in Mannschaftsfarbe, Liga, nächstes Heimspiel bzw. „Spieltag läuft“).
+  PIN-Feld mit Ziffernblock (auch Tastatur), Häkchen **„Auf diesem Gerät angemeldet bleiben“** (an =
+  localStorage, aus = sessionStorage; `PBC.store.keep/put/del` in client.js). Mannschaftskachel: PIN per
+  `ligaAuth` prüfen, fremde Mannschaft → Fehler, dann `ligaPin`/`ligaTeam` speichern und weiter auf `/liga`;
+  ist schon eine passende PIN gespeichert, geht es ohne PIN-Feld weiter. **Link je Mannschaft:**
+  `/leitung?team=g1` … `g5` öffnet gleich das PIN-Feld. Angemeldet: blaues Band „Name · Aufgabe“ +
+  Abmelden, **Reiter** statt Seitenleiste (Leitstand, Anmeldungen, Neues Turnier, Tablets & Bildschirme,
+  nur Admin: Zugänge, Ligaspieltage ↗). Leitstand: Fortschrittsring, Kennzahl-Chips, **Tischkarten** mit
+  Status-Pille (läuft/aufgerufen/bestätigen/frei/gesperrt), Hauptknopf, ⋯-Menü (Vom Tisch nehmen, Tisch
+  sperren, 14.1-Bogen), rechts „Als Nächstes“/„Zuletzt beendet“. `PBC.renderTables` (öffentlich) unverändert.
+  **Zugänge** (Admin): Tabelle Personen (Sperren, Neue PIN, Entfernen, zuletzt angemeldet, PINs verdeckt
+  bis „PINs anzeigen“), Formular Name + Aufgabe, Spielführer-PINs mit „Link kopieren“ und „Neue PIN“.
+- **`/tv` (tv.html)** für den 65″-Fernseher: Ansicht Baum (Baum skaliert auf ~2/3, rechts „Läuft gerade“
+  mit Shot Clock und „Aufgerufen“, unten Laufband „Als Nächstes / Zuletzt“) und „Alle Tische“ groß.
+  Wechsel alle 20 s (`?wechsel=30`), bei Doppel-K.-o. Gewinner-, Verlierer-, Finalseite nacheinander
+  (nur Abschnitte mit bekannten Spielern), Gruppenphase zeigt die Gruppen, Sudden Death die Leben.
+  Fest: `?ansicht=baum` / `?ansicht=tische`. Ligaspieltag ohne Turnier: alle Tische groß mit Stand.
+- Demo: Admin 1234, Turnierleitung 2001 (Erika Beispiel, Sportwart), Spielführer 1001–1005.
+- Tests: `server.test.js` Block „Turnierleitung“ (eigene PIN, Rechte, Sperren, Neue PIN, `/tv`).
+- Doku: Handbuch Kapitel 4 (Startseite, Tischkarten, F · Zugänge), 5 (Kachel/Link), 6 (Fernseher);
+  Zugangsdaten-Vorlage Abschnitt 1B „Turnierleitung (eigene PINs)“ + `/tv`; „Tablets & OBS“ heißt jetzt
+  „Tablets & Bildschirme“; Präsentation Folien `leitung` und `monitore` (Artifact Version 37).
+- Entwurf (nur noch Referenz): https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt
+
+## Alt: Entwurf neue Turnierleitung
 - Wunsch des Nutzers: schöneres Design der Leitung, Knöpfe je Mannschaftsführer (nur PIN), Turnierbereich nur
   für einen Personenkreis (Sportwart, ausgewählte Vorstands-/Vereinsmitglieder), dazu eine Seite für einen
   65″-Fernseher (Baum oder laufende Spiele). Vorgeschlagen und vom Nutzer so beauftragt („bau den Entwurf so“):
@@ -153,9 +195,7 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Spielführer sehen nur ihre Mannschaft, Admin-PIN darf alles; zusätzlich eigener Link je Mannschaft.
   TV-Seite (Vorschlag `/tv`): Baum füllt 2/3, rechts „Läuft gerade“ mit Shot Clock, unten Laufband
   „Als Nächstes/Zuletzt“; zweite Ansicht „Nur laufende Spiele“ (6 Tische groß), Wechsel alle 20 s.
-- Entwurf: https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt (Quelle im scratchpad `entwurf/src.html`).
-  **Nächster Schritt:** Rückmeldung des Nutzers abwarten, dann einbauen (Server: Personen-PINs ähnlich
-  `captains.js`, Sitzung merken; Seiten leitung.html/liga.html; neue tv.html).
+- Entwurf: https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt – inzwischen eingebaut (Abschnitt oben).
 
 ## Stand 04.12.2026: Shot Clock (9-/10-Ball)
 - Auf Wunsch des Nutzers, mit Claudes Standardwerten (vom Nutzer so bestätigt): **30 s je Stoß,

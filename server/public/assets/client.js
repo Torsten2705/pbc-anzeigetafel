@@ -185,7 +185,7 @@ const PBC = (() => {
   function link(path) {
     if (!window.PBC_DEMO) return location.origin + path;
     const [p, q] = path.split('?');
-    const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/liga': 'liga.html', '/tafel/': '../' };
+    const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/liga': 'liga.html', '/tv': 'tv.html', '/tafel/': '../' };
     return new URL((map[p] || p.replace(/^\//, '')) + (q ? '?' + q : ''), location.href).href;
   }
 
@@ -195,9 +195,15 @@ const PBC = (() => {
     onState(h) { handlers.push(h); if (st) h(st); },
     onConnection(h) { connHandlers.push(h); },
     get state() { return st; },
+    // Gespeichert wird auf dem Gerät (localStorage) oder nur bis zum Schließen des Browsers (sessionStorage)
     store: {
-      get(k) { try { return localStorage.getItem('pbc-' + k); } catch { return null; } },
+      get(k) { try { return localStorage.getItem('pbc-' + k) || sessionStorage.getItem('pbc-' + k); } catch { return null; } },
       set(k, v) { try { localStorage.setItem('pbc-' + k, v); } catch { /* privat */ } },
+      // stay: auf dem Gerät angemeldet bleiben (sonst nur bis der Browser geschlossen wird)
+      keep(k, v, stay) { try { (stay ? localStorage : sessionStorage).setItem('pbc-' + k, v); (stay ? sessionStorage : localStorage).removeItem('pbc-' + k); } catch { /* privat */ } },
+      // dort weiterspeichern, wo der Wert schon liegt
+      put(k, v) { try { (sessionStorage.getItem('pbc-' + k) != null ? sessionStorage : localStorage).setItem('pbc-' + k, v); } catch { /* privat */ } },
+      del(k) { try { localStorage.removeItem('pbc-' + k); sessionStorage.removeItem('pbc-' + k); } catch { /* privat */ } },
     },
   };
 })();

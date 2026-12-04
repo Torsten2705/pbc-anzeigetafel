@@ -71,9 +71,9 @@ li{margin-bottom:1mm}
     <tr><td class="who">Alle</td><td>Ergebnisse, Tische, Turnierbaum, frühere Turniere</td><td><a href="https://pbc.thor27.de/">pbc.thor27.de</a></td></tr>
     <tr><td class="who">Vereinsmitglieder</td><td>Eigene Statistik (Spielerliste: /verein mit PIN)</td><td><a href="https://pbc.thor27.de/statistik">pbc.thor27.de/statistik</a> (Vereins-Code)</td></tr>
     <tr><td class="who">Zuschauer zu Hause</td><td>Livestreams aller Tische mit Spielstand</td><td><a href="https://pbc.thor27.de/live">pbc.thor27.de/live</a></td></tr>
-    <tr><td class="who">Tablet am Tisch</td><td>Tisch-App: bekommt im Turnier die Spiele</td><td>eigener Link je Tisch, steht in der Turnierleitung unter „Tablets &amp; OBS“</td></tr>
-    <tr><td class="who">Turnierleitung</td><td>Turniere steuern</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> (Admin-PIN)</td></tr>
-    <tr><td class="who">Spielführer</td><td>Ligaspieltage der eigenen Mannschaft</td><td><a href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a> (Spielführer-PIN)</td></tr>
+    <tr><td class="who">Tablet am Tisch</td><td>Tisch-App: bekommt im Turnier die Spiele</td><td>eigener Link je Tisch, steht in der Turnierleitung unter „Tablets &amp; Bildschirme“</td></tr>
+    <tr><td class="who">Turnierleitung</td><td>Turniere steuern</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> → Kachel „Turniere“ (eigene PIN)</td></tr>
+    <tr><td class="who">Spielführer</td><td>Ligaspieltage der eigenen Mannschaft</td><td><a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> → Kachel der Mannschaft (Spielführer-PIN)</td></tr>
     <tr><td class="who">Monitore im Vereinsheim</td><td>Ein Tisch groß oder die Turnierübersicht</td><td><a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a></td></tr>
     <tr><td class="who">Zum Üben</td><td>Demo ohne Server, nichts kann kaputtgehen (PIN 1234)</td><td><a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo öffnen</a></td></tr>
   </table></div>
@@ -208,7 +208,7 @@ li{margin-bottom:1mm}
 <!-- ============ 4 TURNIERLEITUNG ============ -->
 <section class="chapter">
 <h2>4 · Die Turnierleitung</h2>
-<p>Am Laptop: <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a>. Mit der <b>PIN</b> anmelden. Sie steht in der Datei „Zugangsdaten_PBC“ beim Vorstand. Links ist die Seitenleiste mit allen Bereichen.</p>
+<p>Am Laptop: <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a>. Die <b>Startseite</b> zeigt die Kachel <b>„Turniere“</b> und je Mannschaft eine Kachel mit dem nächsten Heimspiel. Auf „Turniere“ tippen und die <b>eigene PIN</b> eintippen. Mit dem Häkchen <b>„Auf diesem Gerät angemeldet bleiben“</b> fragt die Seite beim nächsten Mal nicht mehr; ohne Häkchen gilt die Anmeldung nur, bis der Browser geschlossen wird. Oben im blauen Band steht, wer angemeldet ist, daneben <span class="btn light">Abmelden</span>. Die Bereiche sind Reiter oben.</p>
 <img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/leitstand.png" alt="" style="width:145mm">
 
 <h3>A · Turnier ausschreiben (Bereich „Anmeldungen“)</h3>
@@ -233,11 +233,10 @@ li{margin-bottom:1mm}
 
 <h3>C · Während des Turniers (Bereich „Leitstand“)</h3>
 <ul>
-<li>Oben die <b>Kennzahlen</b>: Fortschritt, laufende, aufgerufene und wartende Spiele, freie Tische.</li>
-<li>Die <b>6 Tische</b> mit Spielstand. Je Tisch:
-  <span class="btn light">Ergebnis eintragen</span> (wenn ein Tablet streikt),
-  <span class="btn light">Vom Tisch nehmen</span> (das Spiel kommt zurück in die Warteschlange),
-  <span class="btn light">Sperren</span> (der Tisch bekommt keine Spiele mehr).</li>
+<li>Oben der <b>Fortschritt</b> als Ring und darunter: laufende, aufgerufene und wartende Spiele, freie Tische.</li>
+<li>Die <b>6 Tische</b> als Karten mit Status (<b>läuft</b>, <b>aufgerufen</b>, <b>bestätigen</b>, <b>frei</b>). Unten der Hauptknopf
+  <span class="btn light">Ergebnis eintragen</span> (wenn ein Tablet streikt), unter <span class="btn light">⋯</span> der Rest:
+  <b>Vom Tisch nehmen</b> (das Spiel kommt zurück in die Warteschlange) und <b>Tisch sperren</b> (bekommt keine Spiele mehr).</li>
 <li>Rechts <b>„Als Nächstes“</b> und <b>„Zuletzt beendet“</b>.</li>
 <li>Unten <b>Turnierbaum, Gruppen oder „Alle Spiele“</b> mit <b>Spielersuche</b> („Wann spielt Jana?“). Ein Klick auf ein Spiel öffnet „Ergebnis eintragen“.</li>
 </ul>
@@ -245,15 +244,17 @@ li{margin-bottom:1mm}
 <p>Der Server sichert das <b>laufende Turnier</b> und jeden <b>laufenden Ligaspieltag</b> jede Minute, sobald sich etwas geändert hat. Die <b>letzten 10 Stände</b> bleiben. Ist etwas schiefgegangen (falsches Ergebnis, Spiel versehentlich zurückgeholt), oben auf <span class="btn light">Sicherungen</span> tippen, den Stand mit der passenden Uhrzeit wählen und zweimal <span class="btn light">Zurückholen</span> tippen. Das betrifft nur dieses Turnier bzw. diesen Spieltag, auch die Partien an den Tischen springen zurück. Der Stand davor wird vorher selbst gesichert.</p>
 <h3>D · Turnier beenden</h3>
 <p>Nach dem Finale steht der Turniersieger oben. <span class="btn bad">Turnier beenden</span> legt das Turnier ins Archiv. Auf der Ergebnisseite bleibt es sichtbar.</p>
-<h3>E · Tablets &amp; OBS</h3>
-<p>Hier stehen alle fertigen Links: <b>Tisch-Tablets 1–6</b> (mit Schlüssel), <b>Monitore</b>, <b>OBS-Einblendungen</b> und die Felder für die <b>YouTube-Livestreams</b> je Tisch (<span class="btn light">Streams speichern</span>). Mit <span class="btn light">Kopieren</span> holt man jeden Link.</p>
+<h3>E · Tablets &amp; Bildschirme</h3>
+<p>Hier stehen alle fertigen Links: <b>Tisch-Tablets 1–6</b> (mit Schlüssel), <b>Monitore</b>, <b>Fernseher (TV)</b>, <b>OBS-Einblendungen</b> und die Felder für die <b>YouTube-Livestreams</b> je Tisch (<span class="btn light">Streams speichern</span>). Mit <span class="btn light">Kopieren</span> holt man jeden Link.</p>
+<h3>F · Zugänge (nur mit der Admin-PIN)</h3>
+<p>Turniere leiten nur freigeschaltete Personen, jede mit <b>eigener PIN</b> (z. B. Sportwart, Vorstand, ausgewählte Mitglieder). Unter <b>„Zugänge“</b> Name und Aufgabe eintragen → <span class="btn">Hinzufügen</span>; die 6-stellige PIN erzeugt der Server. <span class="btn light">Sperren</span> und <span class="btn light">Neue PIN</span> gelten sofort, „Zuletzt angemeldet“ zeigt, wer zuletzt drin war. Daneben stehen die <b>Spielführer-PINs</b> mit dem Link je Mannschaft. Mit eigener PIN sieht man die Reiter Zugänge und Ligaspieltage nicht; das bleibt beim Admin (Vorstand).</p>
 </section>
 
 <!-- ============ 5 LIGASPIELTAG ============ -->
 <section class="chapter">
 <h2>5 · Ligaspieltag (für Spielführer)</h2>
-<p>Bei einem Heimspiel in der Liga steuert der <b>Spielführer</b> alles am Laptop, Tablet oder Handy auf einer eigenen Seite: <a href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a>. Jede Mannschaft hat ihre <b>eigene Spielführer-PIN</b>. Damit sieht der Spielführer nur die Heimspiele seiner Mannschaft und kann nur diese bearbeiten. Die Spieler spielen an den Tisch-Tablets ganz normal, wie im Turnier.</p>
-<div class="box tip"><b class="t">Spielführer-PINs</b>Die PINs vergibt der Vorstand: <a href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a> mit der <b>Admin-PIN</b> öffnen, dann stehen dort alle Mannschaften und unter „Spielführer-PINs“ die PIN jeder Mannschaft. <span class="btn light">Neue PIN</span> macht die alte sofort ungültig, z. B. wenn der Spielführer wechselt. In der Turnierleitung führt der Knopf <span class="btn light">Ligaspieltage ↗</span> ebenfalls dorthin.</div>
+<p>Bei einem Heimspiel in der Liga steuert der <b>Spielführer</b> alles am Laptop, Tablet oder Handy: auf <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> die <b>Kachel seiner Mannschaft</b> antippen und seine <b>eigene Spielführer-PIN</b> eintippen (oder gleich den Link der Mannschaft öffnen). Damit sieht der Spielführer nur die Heimspiele seiner Mannschaft und kann nur diese bearbeiten. Die Spieler spielen an den Tisch-Tablets ganz normal, wie im Turnier.</p>
+<div class="box tip"><b class="t">Spielführer-PINs</b>Vergibt der Vorstand mit der <b>Admin-PIN</b> unter <b>„Zugänge“</b>, dort steht auch der Link je Mannschaft. <span class="btn light">Neue PIN</span> macht die alte sofort ungültig.</div>
 <div class="box info"><b class="t">So läuft ein Ligaspieltag</b>8 Partien in 2 Durchgängen. <b>1. Durchgang:</b> 14.1 endlos, 8-Ball, 9-Ball, 10-Ball. <b>2. Durchgang:</b> 14.1 endlos, 8-Ball, 10-Ball, 9-Ball. Jede gewonnene Partie gibt <b>1 Punkt</b>. Die <b>Spiele</b> werden nur aus 8-, 9- und 10-Ball zusammengezählt. Die Ziele (z. B. „Race to 5“ oder „auf 75 Bälle“) stellt die App je Liga von selbst ein.</div>
 
 <h3>A · Begegnung auswählen und starten</h3>
@@ -307,7 +308,7 @@ li{margin-bottom:1mm}
 <section class="chapter">
 <h2>6 · Monitore im Vereinsheim</h2>
 <p>Jeder Monitor braucht ein kleines Gerät mit Browser (Streaming-Stick, Mini-PC oder Smart-TV). Darauf <a href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a> im Vollbild öffnen.</p>
-<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/monitor-ov.png" alt="" style="width:108mm">
+<img class="shot" src="file:///tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/deck-img/monitor-ov.png" alt="" style="width:92mm">
 <ol class="steps">
 <li><div>Beim ersten Öffnen fragt der Monitor: <b>„Was soll dieser Monitor zeigen?“</b></div></li>
 <li><div><b>Tisch 1–6:</b> großer Spielstand dieses Tisches. Ohne Spiel steht „Tisch frei“ und die nächsten Paarungen.</div></li>
@@ -317,6 +318,7 @@ li{margin-bottom:1mm}
 <li>Die Auswahl wird gespeichert. <b>Ändern:</b> unten rechts <b>zweimal schnell</b> tippen oder klicken.</li>
 <li>Feste Links ohne Frage: <span class="url">…/monitor?tisch=3</span> oder <span class="url">…/monitor?ansicht=uebersicht</span>.</li>
 <li>Freie Spiele (Anzeigetafel ohne Turnier) erscheinen <b>nicht</b> auf den Monitoren.</li>
+<li><b>Großer Fernseher:</b> <a href="https://pbc.thor27.de/tv">pbc.thor27.de/tv</a> zeigt den <b>Turnierbaum</b> mit „Läuft gerade“ und „Aufgerufen“, alle 20 Sekunden im Wechsel mit <b>allen Tischen</b> groß.</li>
 </ul>
 
 <!-- ============ 6 LIVESTREAM ============ -->
@@ -324,8 +326,8 @@ li{margin-bottom:1mm}
 <ul>
 <li><b>Für Zuschauer:</b> <a href="https://pbc.thor27.de/live">pbc.thor27.de/live</a> zeigt alle gestreamten Tische nebeneinander, darunter den Spielstand. Erst auf <span class="btn">Streams anzeigen</span> tippen (Datenschutz). Ein Tipp auf einen Tisch zeigt ihn groß, mit Ton.</li>
 <li>Einen Tisch direkt verlinken: <span class="url">pbc.thor27.de/live#tisch3</span>.</li>
-<li><b>Für den Stream-Rechner:</b> In OBS je Tisch eine <b>„Browser“-Quelle</b> mit 1920 × 1080 anlegen und den <b>Overlay-Link</b> aus der Turnierleitung (Tablets &amp; OBS) eintragen. Der Balken mit Namen und Stand erscheint durchsichtig über dem Kamerabild.</li>
-<li>Die YouTube-Links der Streams trägt die Turnierleitung unter „Tablets &amp; OBS → YouTube-Livestreams“ ein.</li>
+<li><b>Für den Stream-Rechner:</b> In OBS je Tisch eine <b>„Browser“-Quelle</b> mit 1920 × 1080 anlegen und den <b>Overlay-Link</b> aus der Turnierleitung (Tablets &amp; Bildschirme) eintragen. Der Balken mit Namen und Stand erscheint durchsichtig über dem Kamerabild.</li>
+<li>Die YouTube-Links der Streams trägt die Turnierleitung unter „Tablets &amp; Bildschirme → YouTube-Livestreams“ ein.</li>
 </ul>
 <div class="box warn"><b class="t">Wichtig</b>Wenn gefilmt wird, muss ein <b>Aushang im Vereinsheim</b> darauf hinweisen. Am besten steht es auch in der Ausschreibung.</div>
 </section>
@@ -336,13 +338,13 @@ li{margin-bottom:1mm}
 <table style="font-size:9.5pt" class="help">
 <tr><th style="width:62mm">Problem</th><th>Lösung</th></tr>
 <tr><td><b>Roter Punkt</b> oben am Tablet</td><td>Keine Verbindung. Weiterzählen geht trotzdem, die Eingaben werden nachgeschickt. WLAN prüfen, die Seite aber nicht neu laden.</td></tr>
-<tr><td>„Dieses Tablet ist nicht freigeschaltet“</td><td>Den Tisch-Link aus der Turnierleitung (Tablets &amp; OBS) noch einmal auf dem Tablet öffnen.</td></tr>
+<tr><td>„Dieses Tablet ist nicht freigeschaltet“</td><td>Den Tisch-Link aus der Turnierleitung (Tablets &amp; Bildschirme) noch einmal auf dem Tablet öffnen.</td></tr>
 <tr><td>Falsche Tischnummer am Tablet</td><td>Oben rechts zweimal schnell auf „TISCH …“ tippen und die richtige Nummer wählen.</td></tr>
 <tr><td>Es kommt kein Spiel an den Tisch</td><td>Läuft ein Turnier? Ist der Tisch gesperrt? Warten Spiele? In der Turnierleitung im Leitstand nachsehen.</td></tr>
 <tr><td>Tablet ausgefallen</td><td>In der Turnierleitung beim Tisch <span class="btn light">Ergebnis eintragen</span> oder <span class="btn light">Vom Tisch nehmen</span> und den Tisch <span class="btn light">Sperren</span>.</td></tr>
 <tr><td>Ergebnis falsch bestätigt</td><td>Lässt sich bisher nicht mehr ändern. Deshalb vor dem Bestätigen genau prüfen. Die Turnierleitung notiert es und klärt es mit den Spielern.</td></tr>
 <tr><td>Anzeige sieht komisch aus</td><td>App schließen (in der Übersicht nach oben wegwischen) und über das Wappen neu starten.</td></tr>
-<tr><td>PIN vergessen</td><td>Steht in „Zugangsdaten_PBC“ beim Vorstand.</td></tr>
+<tr><td>PIN vergessen</td><td>Der Admin (Vorstand) sieht sie unter „Zugänge“ oder vergibt eine neue. Die Admin-PIN steht in „Zugangsdaten_PBC“.</td></tr>
 <tr><td>Spieler hat Abmelde-Code verloren</td><td>Die Turnierleitung entfernt ihn unter „Anmeldungen“.</td></tr>
 <tr><td>Bildschirm geht aus</td><td>Tablet-Einstellungen → Display → Bildschirm-Timeout auf den längsten Wert.</td></tr>
 </table>
@@ -356,7 +358,7 @@ li{margin-bottom:1mm}
 <li><b>Quellcode und technische Doku:</b> <a href="https://github.com/Torsten2705/pbc-anzeigetafel">github.com/Torsten2705/pbc-anzeigetafel</a> (dort auch HANDOFF.md und server/README.md).</li>
 <li><b>Ligaspielplan:</b> Die 44 Heimspiele der Saison 2026/27 kommen aus VeVeTo (HPBV) und sind fest in der App hinterlegt. Zur nächsten Saison wird er neu eingelesen.</li>
 </ul>
-<div class="box tip"><b class="t">Zum Üben ohne Risiko</b>Die <a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo</a> hat alle Seiten (Turnierleitung mit PIN 1234, Tische, Anmeldung, Monitor). Alles bleibt im eigenen Browser und stört den echten Betrieb nicht. Unten links „zurücksetzen“ fängt von vorn an.</div>
+<div class="box tip"><b class="t">Zum Üben ohne Risiko</b>Die <a href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">Demo</a> hat alle Seiten (Turnierleitung mit Admin-PIN 1234 oder eigener PIN 2001, Spielführer 1001–1005, Tische, Anmeldung, Monitor). Alles bleibt im eigenen Browser und stört den echten Betrieb nicht. Unten links „zurücksetzen“ fängt von vorn an.</div>
 </section>
 </body>
 </html>

@@ -51,17 +51,28 @@ code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
 <section class="sec"><h2>1. ZUGÄNGE FÜR VORSTAND UND TURNIERLEITUNG</h2>
 <table>
 <tr><th>Was</th><th>Adresse</th><th>Zugang</th></tr>
-<tr><td>Turnierleitung (Turniere)</td><td><a class="url" href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a></td><td class="z">Admin-PIN<br><span class="f" data-f="pin"></span></td></tr>
+<tr><td>Startseite: Turniere und Mannschaften. Mit der Admin-PIN zusätzlich „Zugänge“ (eigene PINs für die Turnierleitung, Spielführer-PINs)</td><td><a class="url" href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a></td><td class="z">Admin-PIN<br><span class="f" data-f="pin"></span></td></tr>
 <tr><td>Vereinsspieler und Vereins-Code</td><td><a class="url" href="https://pbc.thor27.de/verein">pbc.thor27.de/verein</a></td><td class="z">dieselbe Admin-PIN</td></tr>
-<tr><td>Ligaspieltage (alle Mannschaften, Spielführer-PINs verwalten)</td><td><a class="url" href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a></td><td class="z">dieselbe Admin-PIN</td></tr>
+<tr><td>Ligaspieltage (alle Mannschaften)</td><td><a class="url" href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a></td><td class="z">dieselbe Admin-PIN</td></tr>
 <tr><td>Vereins-Code (für Tafeln und Statistik)</td><td>steht oben auf <a href="https://pbc.thor27.de/verein">/verein</a>. „Neuen Code erzeugen“ macht den alten ungültig: dann hier und an allen Tafeln ändern.</td><td class="z">Vereins-Code<br><span class="f" data-f="vereinscode"></span></td></tr>
-<tr><td>Tischschlüssel (TABLE_KEY)</td><td>steckt in den Tablet-Links. Die fertigen Links zeigt die Turnierleitung unter „Tablets &amp; OBS“.</td><td class="z">Tischschlüssel<br><span class="f" data-f="tablekey"></span></td></tr>
+<tr><td>Tischschlüssel (TABLE_KEY)</td><td>steckt in den Tablet-Links. Die fertigen Links zeigt die Turnierleitung unter „Tablets &amp; Bildschirme“.</td><td class="z">Tischschlüssel<br><span class="f" data-f="tablekey"></span></td></tr>
 <tr><td>Übungs-Demo (ohne Server)</td><td><a class="url" href="https://torsten2705.github.io/pbc-anzeigetafel/demo/">torsten2705.github.io/pbc-anzeigetafel/demo</a></td><td class="z">PIN 1234 (nur Demo)</td></tr>
 </table>
 </section>
 
+<section class="sec"><h2>1B. TURNIERLEITUNG (EIGENE PINS)</h2>
+<p style="font-size:9pt;color:var(--muted)">Turniere leiten nur freigeschaltete Personen, jede mit eigener PIN (Kachel „Turniere“ auf /leitung). Anlegen, sperren und neue PIN: mit der Admin-PIN unter „Zugänge“. Dort steht auch, wer sich zuletzt angemeldet hat.</p>
+<table>
+<tr><th>Name</th><th>Aufgabe</th><th>PIN</th></tr>
+<tr><td><span class="f" data-f="tl1_name" style="width:62mm"></span></td><td><span class="f" data-f="tl1_rolle" style="width:42mm"></span></td><td class="z"><span class="f" data-f="tl1_pin" style="width:34mm"></span></td></tr>
+<tr><td><span class="f" data-f="tl2_name" style="width:62mm"></span></td><td><span class="f" data-f="tl2_rolle" style="width:42mm"></span></td><td class="z"><span class="f" data-f="tl2_pin" style="width:34mm"></span></td></tr>
+<tr><td><span class="f" data-f="tl3_name" style="width:62mm"></span></td><td><span class="f" data-f="tl3_rolle" style="width:42mm"></span></td><td class="z"><span class="f" data-f="tl3_pin" style="width:34mm"></span></td></tr>
+<tr><td><span class="f" data-f="tl4_name" style="width:62mm"></span></td><td><span class="f" data-f="tl4_rolle" style="width:42mm"></span></td><td class="z"><span class="f" data-f="tl4_pin" style="width:34mm"></span></td></tr>
+</table>
+</section>
+
 <section class="sec"><h2>1A. SPIELFÜHRER-PINS (LIGASPIELTAGE)</h2>
-<p style="font-size:9pt;color:var(--muted)">Jede Mannschaft meldet sich auf <a href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a> mit ihrer eigenen PIN an und sieht nur ihre Heimspiele. Die PINs stehen auf /liga, wenn man sich mit der Admin-PIN anmeldet. „Neue PIN“ macht die alte ungültig: dann hier ändern.</p>
+<p style="font-size:9pt;color:var(--muted)">Der Spielführer tippt auf <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> die Kachel seiner Mannschaft an und gibt die PIN ein; der eigene Link <code>/leitung?team=g1</code> … <code>g5</code> öffnet gleich das PIN-Feld. Er sieht nur seine Heimspiele. Die PINs stehen mit der Admin-PIN unter „Zugänge“. „Neue PIN“ macht die alte ungültig: dann hier ändern.</p>
 <table>
 <tr><th>Mannschaft</th><th>Spielführer (Name)</th><th>PIN</th></tr>
 <tr><td>PBC Gelnhausen 1 · Oberliga</td><td><span class="f" data-f="sf1_name" style="width:70mm"></span></td><td class="z"><span class="f" data-f="sf1_pin" style="width:40mm"></span></td></tr>
@@ -93,12 +104,13 @@ code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
 <tr><td>Monitor mit Auswahl am Gerät</td><td><a class="url" href="https://pbc.thor27.de/monitor">pbc.thor27.de/monitor</a></td><td class="z">frei</td></tr>
 <tr><td>Monitor fest auf einen Tisch</td><td><code>pbc.thor27.de/monitor?tisch=1</code> … <code>?tisch=6</code></td><td class="z">frei</td></tr>
 <tr><td>Monitor Turnierübersicht</td><td><code>pbc.thor27.de/monitor?ansicht=uebersicht</code></td><td class="z">frei</td></tr>
+<tr><td>Großer Fernseher (Turnierbaum und alle Tische, Wechsel alle 20 s)</td><td><a class="url" href="https://pbc.thor27.de/tv">pbc.thor27.de/tv</a> · fest: <code>?ansicht=baum</code> / <code>?ansicht=tische</code></td><td class="z">frei</td></tr>
 <tr><td>OBS-Overlay je Tisch</td><td><code>pbc.thor27.de/overlay?tisch=1</code> (1920 × 1080, mit <code>&amp;pos=oben</code> oben)</td><td class="z">frei</td></tr>
 </table>
 </section>
 
 <section class="sec"><h2>4. YOUTUBE-LIVESTREAMS JE TISCH</h2>
-<p style="font-size:9pt;color:var(--muted)">Eintragen in der Turnierleitung unter „Tablets &amp; OBS → YouTube-Livestreams“. Hier zum Nachschlagen festhalten.</p>
+<p style="font-size:9pt;color:var(--muted)">Eintragen in der Turnierleitung unter „Tablets &amp; Bildschirme → YouTube-Livestreams“. Hier zum Nachschlagen festhalten.</p>
 <table>
 <tr><td>Tisch 1</td><td><span class="f" data-f="yt1" style="width:120mm"></span></td></tr>
 <tr><td>Tisch 2</td><td><span class="f" data-f="yt2" style="width:120mm"></span></td></tr>

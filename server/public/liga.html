@@ -76,15 +76,15 @@ const teamOfDay=d=>((L().fixtures||[]).find(f=>f.id===d.fid)||{}).team;
 const visible=team=>admin()?(lTeam==='alle'||team===lTeam):team===myTeam();
 PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!who)login(pin,true)});
 
-async function login(p,silent){try{const r=await PBC.send({t:'liga',pin:p,a:'ligaAuth'});who=r;pin=p;PBC.store.set('ligaPin',p);msg='';autoOpen=true;if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
-function logout(){who=null;pin='';pins=null;lSel=null;PBC.store.set('ligaPin','');render()}
+async function login(p,silent){try{const r=await PBC.send({t:'liga',pin:p,a:'ligaAuth'});who=r;pin=p;PBC.store.put('ligaPin',p);msg='';autoOpen=true;if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
+function logout(){who=null;pin='';pins=null;lSel=null;PBC.store.del('ligaPin');render()}
 async function act(a,extra={}){try{const r=await PBC.send(Object.assign({t:'liga',pin,a},extra));msg='';return r||true}catch(e){msg=e.message;render();return false}}
 async function loadPins(){const r=await act('ligaPins');if(r){pins=r.pins;render()}}
 
 function loginView(){return `<div class="box login"><div class="h2">Anmelden</div>
   <p class="meta" style="margin:0">${PBC.demo?'Demo: Spielführer-PIN <b>1001</b> bis <b>1005</b> (je Mannschaft), Admin-PIN <b>1234</b>.':'Mit der <b>Spielführer-PIN</b> deiner Mannschaft. Du siehst dann nur eure Spieltage. Die PINs vergibt der Vorstand.'}</p>
   <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" style="font-size:22px;text-align:center">
-  ${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button></div>`}
+  ${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button><a class="btn ghost small" href="${esc(PBC.link('/leitung'))}" style="text-align:center;text-decoration:none">Zur Startseite (Mannschaft antippen)</a></div>`}
 
 function whoBar(){
   const t=tn(myTeam());

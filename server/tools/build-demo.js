@@ -41,8 +41,15 @@ function emit(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if
 if(ch)ch.onmessage=()=>{state=read()||state;listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})};
 window.addEventListener('storage',e=>{if(e.key===KEY){state=read()||state;listener&&listener({t:'state',state:pub()})}});
 function handle(m){
-  const pin=()=>{if(String(m.pin)!==PIN)throw new Error('Falsche PIN. In der Demo ist die PIN 1234.')};
-  if(m.t==='auth'){pin();return{t:'auth',ok:true}}
+  // Turnierleitung: Admin 1234 oder eigene PIN (Demo-Person 2001)
+  state.demoStaff=state.demoStaff||[{id:'d1',name:'Erika Beispiel',role:'Sportwart',pin:'2001',on:true,last:0}];
+  const who=()=>{const p=String(m.pin||'');if(p===PIN)return{role:'admin',name:'Admin',job:'Vorstand'};const x=state.demoStaff.find(s=>s.pin===p&&s.on);if(x)return{role:'staff',id:x.id,name:x.name,job:x.role,x};throw new Error('Falsche PIN. In der Demo: Admin 1234, Turnierleitung 2001.')};
+  const pin=()=>{const w=who();if(w.role!=='admin'&&/^(staff|verein|liga)/.test(String(m.a||'')))throw new Error('Das darf nur der Admin (Vorstand).');return w};
+  if(m.t==='auth'){const w=who();if(w.x){w.x.last=Date.now();emit()}return{t:'auth',ok:true,role:w.role,name:w.name,job:w.job}}
+  if(m.t==='admin'&&String(m.a).startsWith('staff')){pin();const S=state.demoStaff,g=()=>{const x=S.find(s=>s.id===m.id);if(!x)throw new Error('Person nicht gefunden.');return x};
+    if(m.a==='staffAdd'){const n=String(m.name||'').trim();if(!n)throw new Error('Bitte einen Namen eingeben.');S.push({id:'d'+Date.now(),name:n,role:String(m.role||''),pin:String(2002+S.length),on:true,last:0})}
+    else if(m.a==='staffToggle'){const x=g();x.on=!x.on}else if(m.a==='staffPin')throw new Error('In der Demo sind die PINs fest.');else if(m.a==='staffDel'){g();state.demoStaff=S.filter(s=>s.id!==m.id)}
+    emit();return{t:'staff',list:state.demoStaff}}
   const mail=(to,t)=>{const x=Object.assign({to},t);MAIL.outbox.unshift(Object.assign({at:Date.now(),status:'Demo: nicht versendet'},x));return x};
   if(m.t==='signup'){const r=SU.register(state.signups,m);emit();return{t:'signedUp',sid:r.sid,eid:r.eid,code:r.code,name:r.entry.name,demoMail:r.entry.email?mail(r.entry.email,MAIL.templates.signedUp(r.entry.name,r.tournament,r.code)):null}}
   if(m.t==='signupCancel'){const r=SU.cancel(state.signups,m);emit();return{t:'cancelled',sid:m.sid,eid:r.entry.id,demoMail:r.entry.email?mail(r.entry.email,MAIL.templates.cancelled(r.entry.name,r.tournament)):null}}
@@ -107,6 +114,6 @@ for (const f of fs.readdirSync(OUT).filter(f => f.endsWith('.html'))) {
 }
 // Startseite der Demo verlinkt alle Bereiche
 let idx = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
-idx = idx.replace('<main class="page" id="main">', `<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung (PIN 1234)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="live.html">Livestreams</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="liga.html">Ligaspieltage (Spielführer-PIN 1001–1005)</a></div></div></nav>\n<main class="page" id="main">`);
+idx = idx.replace('<main class="page" id="main">', `<nav class="page" style="padding-bottom:0"><div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Demo zum Ausprobieren</div><p class="meta" style="margin:0">Alle Bereiche laufen hier ohne Server. Öffne Turnierleitung und Tisch in zwei Tabs, dann siehst du, wie ein Spiel am Tisch ankommt.</p><div class="tabs"><a class="btn light small" href="leitung.html">Turnierleitung &amp; Mannschaften (PIN 1234)</a><a class="btn ghost small" href="tv.html">Fernseher (TV)</a><a class="btn ghost small" href="tisch.html?nr=1">Tisch 1</a><a class="btn ghost small" href="tisch.html?nr=2">Tisch 2</a><a class="btn ghost small" href="anmeldung.html">Anmeldung</a><a class="btn ghost small" href="overlay.html?tisch=1">OBS-Overlay</a><a class="btn ghost small" href="monitor.html">Monitor</a><a class="btn ghost small" href="live.html">Livestreams</a><a class="btn ghost small" href="../">Anzeigetafel</a><a class="btn ghost small" href="liga.html">Ligaspieltage (Spielführer-PIN 1001–1005)</a></div></div></nav>\n<main class="page" id="main">`);
 fs.writeFileSync(path.join(OUT, 'index.html'), idx);
 console.log('Demo gebaut in', OUT);

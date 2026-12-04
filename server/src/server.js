@@ -14,6 +14,7 @@ const LG = require('./liga');
 const SNAP = require('./snapshots');
 const VEREIN = require('./verein');
 const CAPT = require('./captains');
+const STAFF = require('./staff');
 // engine.js als Browser-Skript (window.PBC_ENGINE) für die Tablets
 const ENGINE_JS = '(function(){var module={exports:{}},exports=module.exports;\n' + fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8') + '\nwindow.PBC_ENGINE=module.exports;})();\n';
 
@@ -48,7 +49,11 @@ const snapshots = SNAP.create(DATA_DIR);
 // Vereinsstatistik: eigene Datei data/verein.json, getrennt vom Turnierbetrieb
 const verein = VEREIN.create(DATA_DIR);
 // Spielführer-PINs je Mannschaft: eigene Datei data/spielfuehrer.json
-const captains = CAPT.create(DATA_DIR, ADMIN_PIN);
+// Spielführer und Turnierleitung bekommen nie dieselbe PIN wie jemand anderes
+let staff = null;
+const captains = CAPT.create(DATA_DIR, ADMIN_PIN, p => !!(staff && staff.has(p)));
+// Turnierleitung: Personen mit eigener PIN, eigene Datei data/turnierleitung.json
+staff = STAFF.create(DATA_DIR, p => p === String(ADMIN_PIN) || captains.has(p));
 captains.ensure(state.liga.teams);
 if (stateBroken) {
   const got = snapshots.recover(state);
@@ -84,7 +89,7 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/liga': 'liga.html', '/statistik': 'statistik.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/liga': 'liga.html', '/tv': 'tv.html', '/statistik': 'statistik.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
 
 // Impressum und Datenschutz: Vereinsdaten kommen aus der .env (nicht ins Repository)
 const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -187,6 +192,8 @@ function pinCheck(ip, pin, test) {
   return r;
 }
 const pinOk = (ip, pin) => pinCheck(ip, pin, p => CAPT.same(p, ADMIN_PIN));
+// Turnierleitung: Admin-PIN (alles) oder eigene PIN einer freigeschalteten Person (nur Turniere)
+const leitWho = (ip, pin) => pinCheck(ip, pin, p => CAPT.same(p, ADMIN_PIN) ? { role: 'admin', name: 'Admin', job: 'Vorstand' } : (x => x ? { role: 'staff', id: x.id, name: x.name, job: x.role } : null)(staff.who(p)));
 // Ligaseite: Admin-PIN (alle Mannschaften) oder Spielführer-PIN (nur die eigene Mannschaft)
 const ligaWho = (ip, pin) => pinCheck(ip, pin, p => CAPT.same(p, ADMIN_PIN) ? { role: 'admin' } : (t => t ? { role: 'team', team: t } : null)(captains.who(p)));
 
@@ -216,7 +223,11 @@ function ligaMsg(msg, ip) {
 }
 
 function handle(msg, ip) {
-  if (msg.t === 'auth') { pinOk(ip, msg.pin); return { t: 'auth', ok: true, tableKey: TABLE_KEY }; }
+  if (msg.t === 'auth') {
+    const who = leitWho(ip, msg.pin);
+    if (who.id) staff.touch(who.id);
+    return { t: 'auth', ok: true, tableKey: TABLE_KEY, role: who.role, name: who.name, job: who.job };
+  }
 
   // ---- Online-Anmeldung (ohne Konto) ----
   const limit = () => {
@@ -241,19 +252,32 @@ function handle(msg, ip) {
   }
 
   if (msg.t === 'admin') {
-    pinOk(ip, msg.pin);
-    const a = msg.a;
+    const who = leitWho(ip, msg.pin), boss = who.role === 'admin';
+    const a = String(msg.a || '');
+    // Turnierleitung (eigene PIN): nur Turniere – Zugänge, Liga und Vereinsliste bleiben beim Admin
+    if (!boss && /^(staff|verein|liga)/.test(a)) throw new Error('Das darf nur der Admin (Vorstand).');
+    const mineB = c => boss || c.kind !== 'liga';
+    if (a.startsWith('staff')) {
+      if (a === 'staffAdd') staff.add(msg.name, msg.role);
+      else if (a === 'staffToggle') staff.toggle(String(msg.id || ''));
+      else if (a === 'staffPin') staff.renew(String(msg.id || ''));
+      else if (a === 'staffDel') staff.remove(String(msg.id || ''));
+      else if (a !== 'staffList') throw new Error('Unbekannte Aktion.');
+      return { t: 'staff', list: staff.list() };
+    }
     if (a === 'signupDetails') return { t: 'signups', list: SU.adminView(state.signups) };
-    if (String(a).startsWith('verein')) return verein.admin(msg);
-    if (a === 'backups') return { t: 'backups', list: snapshots.list(state) };
+    if (a.startsWith('verein')) return verein.admin(msg);
+    if (a === 'backups') return { t: 'backups', list: snapshots.list(state).filter(mineB) };
     if (a === 'restore') {
-      snapshots.restore(state, String(msg.id || ''), msg.ts);
+      const id = String(msg.id || '');
+      if (!boss && !snapshots.list(state).some(c => c.id === id && mineB(c))) throw new Error('Das darf nur der Admin (Vorstand).');
+      snapshots.restore(state, id, msg.ts);
       syncTables();
       broadcast();
-      return { t: 'backups', list: snapshots.list(state) };
+      return { t: 'backups', list: snapshots.list(state).filter(mineB) };
     }
     if (a === 'outbox') return { t: 'outbox', list: MAIL.outbox, configured: MAIL.configured() };
-    if (String(a).startsWith('signup')) {
+    if (a.startsWith('signup')) {
       SU.adminAction(state.signups, msg);
       broadcast();
       return { t: 'signups', list: SU.adminView(state.signups) };
@@ -263,7 +287,7 @@ function handle(msg, ip) {
       broadcast();
       return { t: 'ok' };
     }
-    if (String(a).startsWith('liga')) {
+    if (a.startsWith('liga')) {
       LG.admin(state, msg);
       syncTables();
       broadcast();
