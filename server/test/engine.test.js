@@ -227,3 +227,23 @@ for (let n = 2; n <= 12; n++) { play141(E.create({ mode: 'ko', disc: '14.1', rac
 play141(E.create({ mode: 'groups', disc: '14.1', race: 25, raceKo: 40, players: players(8), tables: 4, groupCfg: { groups: 2, advance: 2 } }, rnd), rnd); count++;
 
 console.log('OK, ' + count + ' Turniere komplett durchgespielt (davon 12 mit 14.1)');
+
+// Shot Clock: nur 9-/10-Ball, nur eingeschaltet, Stand wird bereinigt gespeichert
+{
+  assert.strictEqual(E.create({ mode: 'ko', disc: '8', clock: true, players: players(4), tables: 2 }, rnd).clock, false, 'kein Shot Clock bei 8-Ball');
+  assert.strictEqual(E.create({ mode: 'ko', disc: '14.1', clock: true, players: players(4), tables: 2 }, rnd).clock, false, 'kein Shot Clock bei 14.1');
+  const off = E.create({ mode: 'ko', disc: '9', players: players(4), tables: 2 }, rnd);
+  const t = E.create({ mode: 'ko', disc: '10', clock: true, players: players(4), tables: 2 }, rnd);
+  assert.strictEqual(t.clock, true);
+  const m = Object.values(t.matches).find(x => x.status === 'called');
+  E.tableAction(t, { id: m.id, table: m.table, a: 'clock', clk: { run: true, left: 30 } }); // vor dem Ausstoßen: ignoriert
+  assert.ok(!m.clk);
+  E.tableAction(t, { id: m.id, table: m.table, a: 'lag', k: 0 });
+  E.tableAction(t, { id: m.id, table: m.table, a: 'clock', clk: { run: true, left: 9999, full: 30, ext: [1, 5], evil: 'x' } });
+  assert.deepStrictEqual(Object.keys(m.clk).sort(), ['at', 'brk', 'ext', 'full', 'left', 'paused', 'run']);
+  assert.strictEqual(m.clk.left, 600); assert.deepStrictEqual(m.clk.ext, [1, 1]); assert.ok(m.clk.run);
+  const m2 = Object.values(off.matches).find(x => x.status === 'called');
+  E.tableAction(off, { id: m2.id, table: m2.table, a: 'lag', k: 0 });
+  assert.throws(() => E.tableAction(off, { id: m2.id, table: m2.table, a: 'clock', clk: {} }), /ausgeschaltet/);
+  console.log('OK, Shot Clock: nur 9-/10-Ball, nur eingeschaltet, Stand bereinigt');
+}

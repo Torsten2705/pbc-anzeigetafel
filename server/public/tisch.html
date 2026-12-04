@@ -81,6 +81,18 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 .push b{font:800 calc(3*var(--u)) var(--f-display);text-transform:uppercase;display:block}
 .toast{position:absolute;left:50%;bottom:calc(2.4*var(--u));transform:translateX(-50%);background:var(--bad);color:#fff;border-radius:calc(1.2*var(--u));padding:calc(1.2*var(--u)) calc(2*var(--u));font:600 calc(1.9*var(--u)) var(--f-body);z-index:8;max-width:calc(85*var(--u));text-align:center}
 @keyframes drop{from{transform:translateY(-140%)}to{transform:none}}
+/* Shot Clock */
+.clk{display:flex;flex-direction:column;align-items:center;gap:calc(.6*var(--u));width:100%}
+.clk-dial{--p:100;--scc:#3fbf6a;width:calc(13.5*var(--u));aspect-ratio:1;border-radius:50%;border:0;padding:calc(.8*var(--u));background:conic-gradient(var(--scc) calc(var(--p)*1%),rgba(255,255,255,.12) 0);display:grid;place-items:center}
+.clk-dial .in{width:100%;height:100%;border-radius:50%;background:var(--c3);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.clk-dial b{font:800 calc(5.8*var(--u))/1 var(--f-display);font-variant-numeric:tabular-nums}
+.clk-dial small{font:600 calc(1.05*var(--u))/1.15 var(--f-body);opacity:.8;max-width:90%}
+.clk.cw .clk-dial{--scc:#f5c400}.clk.cc .clk-dial{--scc:#e53935}
+.clk.co .clk-dial{--scc:#e53935;animation:clkblink .6s steps(2) infinite}.clk.co .clk-dial b{color:#ff6b61}
+@keyframes clkblink{50%{opacity:.35}}
+.clk-row{display:grid;grid-template-columns:1fr 1fr;gap:calc(.5*var(--u));width:100%}
+.clk-row button,.clkx{border:calc(.2*var(--u)) solid var(--line);background:rgba(255,255,255,.06);border-radius:calc(1*var(--u));padding:calc(.7*var(--u)) calc(.6*var(--u));font:600 calc(1.3*var(--u)) var(--f-body)}
+.clkx:disabled,.clk-row button:disabled{opacity:.35}
 /* 14.1 endlos: Eingabe wie auf der Anzeigetafel */
 .m141{display:grid;grid-template-columns:1fr calc(17*var(--u)) 1fr;gap:calc(1.2*var(--u));flex:1;min-height:0}
 .m141 .side{gap:calc(.5*var(--u))}
@@ -185,6 +197,37 @@ async function act(a,extra){if(busy)return;const m=cur();
 function found(){return PBC.findAt(vstate(),nr)}
 function cur(){const f=found();return f?f.m:null}
 
+// ---- Shot Clock (WPA 3.14; nur wenn im Turnier eingeschaltet, 9-/10-Ball) ----
+// Das Tablet führt die Uhr selbst und meldet jeden Stand an den Server (für Monitore und Stream).
+const SC={SHOT:30,BREAK:60,EXT:30};
+let ck=null,ckFor=null,ckLast=null,ckOutShown=false,AC=null,mute=PBC.store.get('mute')==='1';
+const ckFresh=()=>({run:false,left:SC.BREAK,full:SC.BREAK,brk:true,paused:false,ext:[1,1],at:0});
+const ckLeft=c=>c.run?Math.max(0,c.left-(Date.now()-c.at)/1000):c.left;
+const clockOn=(t,m)=>!!(t&&t.clock&&m&&m.status==='live'&&!m.st&&['9','10'].includes(String(m.disc||t.disc)));
+function ckSync(m){if(m.id===ckFor)return;ckFor=m.id;ckOutShown=false;
+  ck=m.clk?Object.assign({},m.clk,{at:m.clk.at-PBC.skew()}):ckFresh()}
+function ckSend(){const m=cur();if(!m||!ck)return;
+  PBC.send({t:'table',key,table:nr,id:m.id,a:'clock',clk:Object.assign({},ck,{left:ckLeft(ck)}),aid:newAid()}).catch(()=>{})}
+function ckAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function ckBeep(f,d){if(mute)return;try{ckAudio();const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.3,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d)}catch(e){}}
+function ckInfo(){const c=ck,l=ckLeft(c),n=Math.ceil(l-1e-6),out=c.run&&l<=0;
+  return {n,out,p:Math.max(0,Math.min(100,l/(c.full||SC.BREAK)*100)),cls:out?'co':c.run&&n<=5?'cc':c.run&&n<=10?'cw':'',
+    lbl:out?'Zeit! Foul':c.run?'Antippen = nächster Stoß':c.paused?'Pause':c.brk?`Nach dem Break antippen: ${SC.BREAK} s`:'Antippen: Stoß startet'}}
+function clockHTML(){const i=ckInfo();
+  return `<div class="clk ${i.cls}" id="clk"><button class="clk-dial" data-a="cktap" style="--p:${i.p}" aria-label="Shot Clock, antippen für den nächsten Stoß"><span class="in"><b id="clk-n">${i.n}</b><small id="clk-l">${i.lbl}</small></span></button>
+    <div class="clk-row"><button data-a="ckpause" ${!ck.run&&!ck.paused?'disabled':''}>${ck.run?'Pause':'Weiter'}</button><button data-a="ckmute">Ton ${mute?'aus':'an'}</button></div></div>`}
+const ckExtBtn=k=>`<button class="clkx" data-a="ckext" data-k="${k}" ${ck.ext[k]&&ckLeft(ck)>0?'':'disabled'}>Verlängerung +${SC.EXT} s${ck.ext[k]?'':' (verbraucht)'}</button>`;
+setInterval(()=>{const box=document.getElementById('clk');if(!box||!ck)return;const i=ckInfo();
+  box.className='clk '+i.cls;box.querySelector('.clk-dial').style.setProperty('--p',i.p);document.getElementById('clk-n').textContent=i.n;document.getElementById('clk-l').textContent=i.lbl;
+  if(ck.run&&i.n!==ckLast){if(i.out)ckBeep(440,1.2);else if(i.n<=5)ckBeep(880,.15);else if(i.n===10)ckBeep(660,.2)}
+  ckLast=ck.run?i.n:null;if(i.out&&!ckOutShown){ckOutShown=true;render()}},200);
+function ckAct(a,k){const c=ck;if(!c)return;
+  if(a==='cktap'){ckAudio();const lim=c.brk?SC.BREAK:SC.SHOT;ck=Object.assign({},c,{run:true,left:lim,full:lim,at:Date.now(),brk:false,paused:false});ckLast=lim;ckOutShown=false}
+  else if(a==='ckpause'){if(c.run){if(ckLeft(c)<=0)return;ck=Object.assign({},c,{run:false,left:ckLeft(c),paused:true})}else if(c.paused)ck=Object.assign({},c,{run:true,at:Date.now(),paused:false});else return}
+  else if(a==='ckext'){if(!c.ext[k]||ckLeft(c)<=0)return;const e=c.ext.slice();e[k]=0;const l=ckLeft(c)+SC.EXT;ck=Object.assign({},c,{ext:e,left:l,full:Math.max(c.full||SC.SHOT,l),at:Date.now()})}
+  else if(a==='ckmute'){mute=!mute;PBC.store.set('mute',mute?'1':'0');render();return}
+  render();ckSend()}
+
 // Ligaspieltag: Heim steht immer links bzw. zuerst, Gast rechts
 const club=(t,k)=>t&&t.kind==='liga'?`<div class="club">${k?'Gast':'Heim'} · ${PBC.esc(k?t.away:t.home)}</div>`:'';
 // 14.1: pend = angetippte Zahl „Kugeln jetzt auf dem Tisch“, wird mit dem Ende der Aufnahme gesendet
@@ -255,10 +298,11 @@ function render(){
     }else if(m.st||t.disc==='14.1'){
       body=straight(t,m,race);
     }else{
+      const co=clockOn(t,m);if(co)ckSync(m);
       const side=k=>`<div class="side ${m.breaker===k?'on':''}">${m.breaker===k?'<span class="badge">Anstoß</span>':''}<div class="nm">${PBC.esc(m.p[k])}</div>${club(t,k)}<div class="sc">${m.score[k]}</div>
-        <div class="pips">${race<=15?Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join(''):''}</div>
+        <div class="pips">${race<=15?Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join(''):''}</div>${co?ckExtBtn(k):''}
         <div class="btns"><button class="minus" data-a="rack" data-k="${k}" data-d="-1" aria-label="Rack abziehen">−</button><button class="plus" data-a="rack" data-k="${k}" data-d="1">+ Rack</button></div></div>`;
-      body=`<div class="match">${side(0)}<div class="mid"><div class="k">${PBC.esc(m.label)}</div>${t.choices&&m.disc?`<div class="k" style="font-weight:800;opacity:1">${PBC.esc(PBC.discName(m.disc))}</div>`:''}<div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div></div>${side(1)}</div>`;
+      body=`<div class="match">${side(0)}<div class="mid">${co?clockHTML():''}<div class="k">${PBC.esc(m.label)}</div>${t.choices&&m.disc?`<div class="k" style="font-weight:800;opacity:1">${PBC.esc(PBC.discName(m.disc))}</div>`:''}<div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div></div>${side(1)}</div>`;
       if(m.status==='confirm'){const w=m.score[0]>m.score[1]?0:1;
         body+=`<div class="ov"><h3>${PBC.esc(m.p[w])} gewinnt</h3><p>${PBC.esc(m.p[0])} ${m.score[0]} : ${m.score[1]} ${PBC.esc(m.p[1])}</p><div class="hint">Beide Spieler bestätigen das Ergebnis mit ihrem Namen.</div>
           <div class="two">${[0,1].map(k=>`<button class="big-btn ${m.confirm[k]?'done':''}" data-a="confirm" data-k="${k}" ${m.confirm[k]?'disabled':''}>${m.confirm[k]?'✓ ':''}${PBC.esc(m.p[k])}<small>${m.confirm[k]?'hat bestätigt':'bestätigt das Ergebnis'}</small></button>`).join('')}</div>
@@ -279,6 +323,8 @@ scr.addEventListener('click',e=>{
     pend=(n===m.st.table||pend===n)?null:n;render();return}
   if(['miss','foul'].includes(a)){const n=pend;pend=null;act(a,n==null?{}:{n});return}
   if(a==='undo'&&pend!=null){pend=null;render();return}
+  if(['cktap','ckpause','ckext','ckmute'].includes(a)){ckAct(a,+b.dataset.k);return}
+  if(a==='rack'&&+b.dataset.d>0&&ck&&clockOn(found()&&found().t,cur())){ck=ckFresh();ckOutShown=false;act('rack',{k:+b.dataset.k,d:1}).then(ckSend);return}
   if(a==='lagWin'){lagK=+b.dataset.k;render();return}
   if(a==='lagBack'){lagK=null;render();return}
   if(a==='lag'&&b.dataset.disc){lagK=null;act('lag',{k:+b.dataset.k,disc:b.dataset.disc});return}

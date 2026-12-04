@@ -133,13 +133,31 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Zum Zurückbauen der Kugel-Tasten: Commit `b392d24` gezielt zurücknehmen (Schalter `a4b81f9`
   hängt daran) – oder einfach überall „Zahlen“ einstellen.
 - Doku-Pflege (ständige Anweisung): Handbuch 14 Seiten (`node <scratchpad>/liga/manual.js`),
-  Präsentation PDF + Artifact (Version 35; Folie `tafel141` hat Bild-Asset `609d094d…`,
+  Präsentation PDF + Artifact (Version 36; Folie `tafel141` hat Bild-Asset `609d094d…`,
   Folie `liga` erwähnt Winnerbreak und „zu dritt“),
   Kurzanleitung (`<scratchpad>/kids/pdf.js`, Bilder in `docs/vorlagen/tafel-bilder/`).
   Der scratchpad ist flüchtig: Bau-Skripte notfalls aus diesen Hinweisen neu schreiben.
 - Offen wie gehabt: siehe „Offene Punkte“ unten (Impressum, Tablets einrichten, Probeturnier,
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
+
+## Stand 04.12.2026: Shot Clock (9-/10-Ball)
+- Auf Wunsch des Nutzers, mit Claudes Standardwerten (vom Nutzer so bestätigt): **30 s je Stoß,
+  60 s für den ersten Stoß nach dem Break, je Spieler 1 Verlängerung (+30 s) pro Rack**. Ab 10 s
+  gelb, ab 5 s rot mit Piepton je Sekunde (Ton je Tablet abschaltbar), bei 0 „Zeit! Foul“ (WPA 3.14:
+  normales Foul, Ball in der Hand; das Foul tippt der Mensch). Bedienung: Uhr (Kreis) antippen =
+  nächster Stoß, „Pause/Weiter“. Liga: **keine** Shot Clock (Sportprogramm 1 k).
+- **Tafel** (`index.html`, Kopie `server/public/tafel/`, SW `pbc-tafel-13`): Schalter „Shot Clock
+  Aus/An“ unter „Neues Spiel“ nur bei 9-/10-Ball (`S.clock`, Uhrstand `S.ck`, beides in localStorage).
+  Uhr ersetzt in der Mitte die 9er/10er-Kugel; „Verlängerung“ je Spieler unter den Fouls.
+  „+ Rack gewonnen“ setzt auf „nach dem Break 60 s“ zurück, „+ Foul“ auf 30 s wartend.
+- **Turnier:** Leitung → Neues Turnier → „Shot Clock (9-/10-Ball)“ (nicht bei 8-Ball/14.1) →
+  `t.clock` (`engine.create`). Die Tisch-App führt die Uhr selbst (kein Warten aufs WLAN) und meldet
+  jeden Stand mit Tisch-Aktion `clock` → `m.clk` {run,left,full,brk,paused,ext,at} (Serverzeit).
+  `publicState` hat jetzt `now`; `PBC.clockLeft(m)` rechnet mit dem Zeitversatz. Monitor-Tischansicht
+  und OBS-Overlay zeigen die Uhr (grün/gelb/rot). Uhr-Meldungen werden nicht offline gepuffert.
+- Tests: `engine.test.js` Block „Shot Clock“. Handbuch (14 S.) und Präsentation (Folie `tafel`,
+  Artifact Version 36) ergänzt. Kurzanleitung Tafel bewusst ohne Shot Clock (Zusatzfunktion).
 
 ## Stand 03.12.2026 (spät): Regeln geprüft, Mannschaft zu dritt, Winnerbreak in der Liga
 - **Regel-Check** gegen die Originaltexte (WPA Rules of Play, gültig ab 21.10.2026; HPBV

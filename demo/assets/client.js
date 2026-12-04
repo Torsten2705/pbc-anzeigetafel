@@ -1,13 +1,13 @@
 'use strict';
 // Verbindung zum Server und gemeinsame Darstellung (Tische, Gruppen, Turnierbaum).
 const PBC = (() => {
-  let ws, st = null, ref = 0;
+  let ws, st = null, ref = 0, skew = 0; // skew: Serverzeit minus Gerätezeit (für die Shot Clock)
   const handlers = [], pending = {}, connHandlers = [];
   const BYE = '__FREILOS__';
   const ACTIVE = ['called', 'live', 'confirm'];
 
   function onMsg(m) {
-    if (m.t === 'state') { st = m.state; handlers.forEach(h => h(st)); return; }
+    if (m.t === 'state') { st = m.state; if (st && st.now) skew = st.now - Date.now(); handlers.forEach(h => h(st)); return; }
     const p = m.ref && pending[m.ref];
     if (p) { delete pending[m.ref]; m.t === 'err' ? p.rej(new Error(m.msg)) : p.res(m); }
   }
@@ -37,6 +37,13 @@ const PBC = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const discName = d => (d === '14.1' ? '14.1 endlos' : d === 'multi' ? 'Multiball (8/9/10)' : d === 'multiL' ? 'Multiball Light (9/10)' : d + '-Ball');
   const modeName = m => ({ ko: 'K.-o.', double: 'Doppel-K.-o., letzte 8 K.-o.', double2: 'Doppel-K.-o. bis zum Finale', sudden: 'Sudden Death', groups: 'Gruppen + K.-o.' }[m] || m);
+  // Shot Clock einer laufenden Partie: Restsekunden (aufgerundet) oder null, wenn keine Uhr läuft/angezeigt wird
+  const clockLeft = m => {
+    const c = m && m.status === 'live' && m.clk;
+    if (!c) return null;
+    const l = c.run ? Math.max(0, c.left - (Date.now() + skew - c.at) / 1000) : c.left;
+    return Math.ceil(l - 1e-6);
+  };
   const raceFor = (t, m) => (m.race != null ? m.race : m.stage === 'G' ? t.race : t.raceKo);
   // Ligaspieltage, die gerade laufen (Partien an den Tischen)
   const ligaDays = s => Object.values((s && s.liga && s.liga.days) || {}).filter(d => d.stage !== 'done');
@@ -66,7 +73,7 @@ const PBC = (() => {
   const metaLine = t => metaLine0(t) + (t.mode === 'sudden' ? ` · ${t.lives} Leben` : '');
   const metaLine0 = t => t.disc === '14.1'
     ? `${discName(t.disc)} · ${modeName(t.mode)} · auf ${t.race} Punkte${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''}`
-    : `${discName(t.disc)} · ${modeName(t.mode)} · Race to ${t.race}${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''} · ${t.brk === 'winner' ? 'Winnerbreak' : 'Wechselbreak'}`;
+    : `${discName(t.disc)} · ${modeName(t.mode)} · Race to ${t.race}${t.raceKo !== t.race ? ' / K.-o. ' + t.raceKo : ''} · ${t.brk === 'winner' ? 'Winnerbreak' : 'Wechselbreak'}${t.clock ? ' · Shot Clock' : ''}`;
   // 14.1-Statistik eines Spiels: Aufnahmen und Höchstserie (laufend aus m.st, danach aus m.inn/m.hs)
   const stat141 = m => { const inn = m.st ? m.st.inn : m.inn, hs = m.st ? m.st.high : m.hs; return inn ? `Aufn. ${inn[0]} : ${inn[1]} · HS ${hs[0]} : ${hs[1]}` : ''; };
 
@@ -183,7 +190,7 @@ const PBC = (() => {
   }
 
   return {
-    BYE, ACTIVE, ligaDays, ligaTotals, findAt, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, stat141, name, matches, atTable, metaLine, standings,
+    clockLeft, skew: () => skew, BYE, ACTIVE, ligaDays, ligaTotals, findAt, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, stat141, name, matches, atTable, metaLine, standings,
     renderTables, renderGroups, renderBracket,
     onState(h) { handlers.push(h); if (st) h(st); },
     onConnection(h) { connHandlers.push(h); },

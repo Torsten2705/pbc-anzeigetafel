@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=2c753a14">
+<link rel="stylesheet" href="assets/app.css?v=21c3d6c1">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -79,13 +79,13 @@ table.all tr.hit td{background:color-mix(in srgb,var(--c1) 22%,transparent)}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=2c753a14"></script>
-<script src="assets/client.js?v=2c753a14"></script>
+<script src="assets/demo.js?v=21c3d6c1"></script>
+<script src="assets/client.js?v=21c3d6c1"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
 let tableKey='',pin=PBC.store.get('pin')||'',authed=false,view='turnier',sub='tische',msg='';
-const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',mode:'double',tables:6,groups:4,advance:2,lives:3,players:''};
+const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',clock:'0',mode:'double',tables:6,groups:4,advance:2,lives:3,players:''};
 try{Object.assign(form,JSON.parse(PBC.store.get('form')||'{}'))}catch(e){}
 PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!authed)login(pin,true)});
 
@@ -124,6 +124,7 @@ function newView(){
         ${form.mode==='sudden'?`<div class="field"><span class="lbl">Leben je Spieler</span>${step('lives',1,9)}</div>`:`<div class="field"><span class="lbl">${rl} (K.-o.)</span>${rs('raceKo')}</div>`}
         <div class="field"><span class="lbl">Tische</span>${step('tables',1,24)}</div></div>
       ${s141?'<p class="meta" style="margin:0">14.1: Das Tisch-Tablet zählt Punkte, Aufnahmen und Höchstserie. Wer das Ausstoßen gewinnt, eröffnet.</p>':`<div class="field"><span class="lbl">Anstoß</span>${seg('brk',[['alternate','Wechselbreak'],['winner','Winnerbreak']])}</div>`}
+      ${form.disc==='8'||s141?'':`<div class="field"><span class="lbl">Shot Clock (9-/10-Ball)</span>${seg('clock',[['0','Aus','ohne Zeitlimit'],['1','An','30 s je Stoß, 60 s nach dem Break']])}</div>${form.clock==='1'?'<p class="meta" style="margin:0">Das Tisch-Tablet zeigt die Uhr. Je Spieler eine Verlängerung (+30 s) pro Rack. Zeit abgelaufen = Foul (WPA 3.14). Monitore und Stream zeigen die Uhr mit.</p>':''}`}
     </div>
     <div class="box">
       <div class="field"><span class="lbl">Spieler (${n}) · ein Name pro Zeile</span><textarea class="in" id="f-players" data-f="players" spellcheck="false" placeholder="Vorname Nachname">${PBC.esc(form.players)}</textarea></div>
@@ -305,7 +306,7 @@ document.addEventListener('click',async e=>{
     try{await PBC.send({t:'admin',pin,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${PBC.esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
   if(a==='login')return login($('#pin').value.trim());
-  if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
+  if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,clock:form.clock==='1',mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
   if(a==='end'){modal.innerHTML='';await admin('end');render();return}
   if(a==='close'){modal.innerHTML='';render();return}

@@ -353,7 +353,7 @@ function create(cfg, rnd = Math.random) {
     id: 't' + Date.now().toString(36),
     // Bei 14.1 ist „race“ das Punkteziel (z. B. 75)
     name: cfg.name || 'Turnier', disc: cfg.disc || '9', choices: MULTI[cfg.disc] || null, race: +cfg.race || (cfg.disc === '14.1' ? 75 : 5), raceKo: +cfg.raceKo || +cfg.race || (cfg.disc === '14.1' ? 75 : 5),
-    brk: cfg.brk || 'alternate', mode, tables: +cfg.tables || 6,
+    brk: cfg.brk || 'alternate', clock: !!cfg.clock && !['8', '14.1'].includes(String(cfg.disc || '9')), mode, tables: +cfg.tables || 6,
     groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2 },
     players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,
     finalId: null, groups: [], blocked: [], createdAt: Date.now(), extraBusy: Array.isArray(cfg.extraBusy) ? cfg.extraBusy : [],
@@ -441,6 +441,14 @@ function tableAction(t, a) {
   const m = t.matches[a.id];
   if (!m || m.table !== +a.table || !ACTIVE.includes(m.status)) throw new Error('Dieses Spiel läuft nicht an diesem Tisch.');
   const race = raceFor(t, m);
+  if (a.a === 'clock') { // Shot Clock: das Tisch-Tablet führt die Uhr, der Server merkt sich den Stand für Monitore und Stream
+    if (!t.clock) throw new Error('Die Shot Clock ist für dieses Turnier ausgeschaltet.');
+    if (m.status !== 'live') return;
+    const c = a.clk || {}, num = (v, d) => Math.max(0, Math.min(600, Number.isFinite(+v) ? +v : d));
+    m.clk = { run: !!c.run, left: num(c.left, 30), full: num(c.full, 30), brk: !!c.brk, paused: !!c.paused,
+      ext: [0, 1].map(k => (Array.isArray(c.ext) && +c.ext[k] > 0 ? 1 : 0)), at: Date.now() };
+    return;
+  }
   if (is141(t, m) && !['lag', 'confirm'].includes(a.a)) return action141(t, m, a, race);
   switch (a.a) {
     case 'lag':

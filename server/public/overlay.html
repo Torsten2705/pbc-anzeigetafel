@@ -23,6 +23,8 @@ html,body{background:transparent!important;height:100%;overflow:hidden}
 .sc{width:5vw;display:grid;place-items:center;font:800 3vw/1 var(--f-display);color:#111;background:var(--c2);font-variant-numeric:tabular-nums}
 .race{display:grid;place-items:center;padding:0 1vw;font:600 1vw/1.1 var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center}
 .race b{display:block;font:800 1.8vw/1 var(--f-display);color:#fff}
+.clk{display:none;place-items:center;width:5vw;font:800 2.6vw/1 var(--f-display);color:#fff;background:#2e7d4f;font-variant-numeric:tabular-nums}
+.clk.on{display:grid}.clk.w{background:#c79a00}.clk.c,.clk.o{background:#c62828}
 </style>
 </head>
 <body>
@@ -39,10 +41,15 @@ PBC.onState(s=>{
   ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}${t.choices&&m.disc?' · '+PBC.esc(PBC.discName(m.disc)):''}</div>
   <div class="row"><div class="logo"><img src="/assets/logo.png" alt=""></div>
     <div class="nm r"><span class="brk ${showBrk&&m.breaker===0?'on':''}"></span>${PBC.esc(m.p[0])}</div><div class="sc">${m.score[0]}</div>
-    <div class="race">${t.disc==='14.1'?'Ziel':'Race to'}<b>${race}</b></div>
+    <div class="race">${t.disc==='14.1'?'Ziel':'Race to'}<b>${race}</b></div><div class="clk" id="clk"></div>
     <div class="sc">${m.score[1]}</div><div class="nm">${PBC.esc(m.p[1])}<span class="brk ${showBrk&&m.breaker===1?'on':''}"></span></div></div>`;
-  ov.classList.remove('off');
+  ov.classList.remove('off');cur=t.clock?m:null;tick();
 });
+// Shot Clock mitlaufen lassen
+let cur=null;
+function tick(){const e=document.getElementById('clk');if(!e)return;const n=PBC.clockLeft(cur);
+  e.className='clk'+(n==null?'':' on'+(n<=0?' o':n<=5?' c':n<=10?' w':''));e.textContent=n==null?'':n}
+setInterval(tick,250);
 PBC.connect();
 })();
 </script>

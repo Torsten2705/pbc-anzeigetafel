@@ -76,7 +76,7 @@ function save() {
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { saveNow(); snapshots.tick(state); verein.saveNow(); } catch (e) { console.error(e.message); } process.exit(0); });
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
-const publicState = () => ({ current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: state.liga, tableKeyRequired: !!TABLE_KEY });
+const publicState = () => ({ now: Date.now(), current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: state.liga, tableKeyRequired: !!TABLE_KEY });
 
 // ---------- HTTP ----------
 const TYPES = {

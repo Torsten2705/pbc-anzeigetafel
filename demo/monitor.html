@@ -7,7 +7,7 @@
 <title>PBC Monitor</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=2c753a14">
+<link rel="stylesheet" href="assets/app.css?v=21c3d6c1">
 <style>
 /* Anzeige für Monitore im Vereinsheim: nur zum Ansehen, füllt jeden Bildschirm.
    --u = 1 % der Breite, höchstens so viel, wie die Höhe bei 16:9 erlaubt */
@@ -42,6 +42,7 @@ body.pick{cursor:auto}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.6*var(--u));text-align:center;min-width:calc(14*var(--u))}
 .mid .k{font:600 calc(1.3*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .mid .v{font:800 calc(5*var(--u))/1 var(--f-display)}
+.mid .v.clk{color:#5fd38a}.mid .v.clk.w{color:#f5c400}.mid .v.clk.c{color:#ff5a50}
 .state{font:700 calc(1.8*var(--u)) var(--f-body);color:var(--warn);text-align:center}
 .free{flex:1;display:grid;place-items:center;text-align:center}
 .free .n{font:800 calc(22*var(--u))/0.9 var(--f-display);opacity:.14}
@@ -94,8 +95,8 @@ body.pick{cursor:auto}
 </head>
 <body>
 <div class="screen" id="scr"></div>
-<script src="assets/demo.js?v=2c753a14"></script>
-<script src="assets/client.js?v=2c753a14"></script>
+<script src="assets/demo.js?v=21c3d6c1"></script>
+<script src="assets/client.js?v=21c3d6c1"></script>
 <script>
 (function(){
 const scr=document.getElementById('scr'),esc=PBC.esc;
@@ -137,7 +138,7 @@ function tableView(nr){
     return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="free"><div><div class="n">${nr}</div><h2>${esc(msg[0])}</h2>${msg[1]?`<p>${esc(msg[1])}</p>`:''}
       ${nx.length&&!t.champion?`<div class="upnext"><p style="margin:0">Als Nächstes im Turnier</p>${nx.map(x=>`<div><span>${esc(x.p[0])}</span><b>–</b><span>${esc(x.p[1])}</span></div>`).join('')}</div>`:''}</div></div></div>`;
   }
-  const race=PBC.raceFor(t,m),showScore=m.status!=='called';
+  const race=PBC.raceFor(t,m),showScore=m.status!=='called',clk=t.clock?PBC.clockLeft(m):null;
   const w=m.status==='confirm'?(m.score[0]>m.score[1]?0:1):-1;
   const T=m.st,on=k=>m.status==='live'&&(T?T.active===k:m.breaker===k);
   const side=k=>`<div class="ply ${on(k)?'on':''} ${w===k?'win':''}">${on(k)?`<span class="brk">${T?'am Tisch':'Anstoß'}</span>`:''}
@@ -145,7 +146,7 @@ function tableView(nr){
     ${race<=15?`<div class="pips">${Array.from({length:race},(_,i)=>`<i class="${i<m.score[k]?'f':''}"></i>`).join('')}</div>`:''}</div>`;
   const state=m.status==='called'?'Spiel aufgerufen · Ausstoßen':m.status==='confirm'?esc(m.p[w])+' gewinnt · Ergebnis wird bestätigt':'';
   return bar(t,`<span class="tag">Tisch ${nr}</span>`)+`<div class="body"><div class="label">${esc(m.label)}${m.disc&&m.race==null?' · '+esc(PBC.discName(m.disc)):''}</div>
-    <div class="duel">${side(0)}<div class="mid">${T?`<div class="k">Ziel</div><div class="v">${race}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div>`:`<div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div>`}</div>${side(1)}</div>
+    <div class="duel">${side(0)}<div class="mid">${T?`<div class="k">Ziel</div><div class="v">${race}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div>`:`<div class="k">Race to</div><div class="v">${race}</div><div class="k">Rack</div><div class="v">${m.rack}</div>`}${clk!=null?`<div class="k">Shot Clock</div><div class="v clk ${clk<=5?'c':clk<=10?'w':''}">${clk}</div>`:''}</div>${side(1)}</div>
     ${T?`<div class="state">${esc(PBC.stat141(m))}${T.run[T.active]?' · Serie '+T.run[T.active]:''}</div>`:''}${state?`<div class="state">${state}</div>`:''}</div>`;
 }
 
