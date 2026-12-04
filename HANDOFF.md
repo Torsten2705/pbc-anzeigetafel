@@ -1,6 +1,6 @@
 # Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
 
-Stand: 03.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Stand: 04.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
 Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
 weitergehen kann.
 
@@ -29,11 +29,11 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Entwurf Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/JRuDfdr5GuwZmk1fN5VEET |
 | Vollbild-Anzeigetafel (Claude-Artifact) | https://claude.ai/artifact/MpJUC5piaLQURpyRoh1SYm |
 | Entwurf Turnierbetrieb (Claude-Artifact) | https://claude.ai/artifact/QuvVakcVJFspcLhhb5a9Ek |
-| Präsentation für den Vorstand (15 Folien, Stand 02.12.2026) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
+| Präsentation für den Vorstand (16 Folien, Stand 04.12.2026) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
 | Alter Entwurf Ligaspieltag (Claude-Artifact, nur Referenz) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
 | Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
-| Anleitung für die ganze App (12 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
+| Anleitung für die ganze App (14 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
 | Tafel-Kurzanleitung für Mitglieder (2 Seiten, „für 4-Jährige“: Bilder mit rotem Rahmen, mit/ohne Statistik, ohne Internet, 14.1) | `docs/Anleitung-Tafel-kurz.pdf`, Quelle `docs/vorlagen/anleitung-tafel-kurz.html` + Bilder `docs/vorlagen/tafel-bilder/` (Testnamen Anna/Ben/Mia/Tom). PDF mit Chromium `preferCSSPageSize`. Bei sichtbaren Änderungen an der Tafel mit nachziehen. |
 | Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
 | Spielbericht 14.1-Endlos (Original-HPBV-Bogen mit Logo) | `docs/Spielbericht-14.1-HPBV-Vorlage.pdf`, online `/bogen141`, ausgefüllt `/bogen141?id=<Partie>&t=<Turnier>` |
@@ -74,7 +74,7 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
   src/liga.js, liga-data.json   Ligaspieltage (HPBV): Spielplan, Aufstellung, Wertung
   public/             Seiten: index (Ergebnisse), leitung, tisch, overlay, live, anmeldung,
                       tafel/ (Kopie der Anzeigetafel), assets/ (CSS, client.js, Schriften, Logo)
-  test/               engine.test.js (447 Zufallsturniere), liga.test.js, server.test.js (WebSocket-Ablauf)
+  test/               engine.test.js (765 Zufallsturniere, Shot Clock), liga.test.js, server.test.js (WebSocket-Ablauf)
   tools/build-demo.js baut /demo
   Dockerfile, docker-compose.yml, Caddyfile, .env.example, README.md
 /demo                 automatisch erzeugt: alle Seiten mit Browser-„Server“ (nicht von Hand ändern)
@@ -128,8 +128,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
      Partie 4 und 8 gestrichen, spiellos mit vollem Race (z. B. 5:0) für die vollständige
      Mannschaft; beide zu dritt: Partie 4 → Heim, Partie 8 → Gast; nicht in der Oberliga.
      Beide Auslegungen vom Nutzer bestätigt. Commits `1bffd5e`, `551ad89`.
-- **Server-Update für Punkt 5/6 steht noch aus** (nächtlich 4:17 automatisch oder von Hand).
-  Danach in `/liga` prüfen: Häkchen „Team tritt zu dritt an“ sichtbar.
+  7. (04.12.) **Shot Clock** für 9-/10-Ball auf Tafel, Tisch-App, Monitor und Stream (Abschnitt unten).
+- **Server-Update für Punkt 5–7 steht noch aus** (nächtlich 4:17 automatisch oder von Hand).
+  Danach in `/liga` prüfen: Häkchen „Team tritt zu dritt an“ sichtbar; auf der Tafel (SW `pbc-tafel-13`)
+  bei 9-Ball „Shot Clock“ unter „Neues Spiel“, in der Leitung die Option beim neuen Turnier.
 - Zum Zurückbauen der Kugel-Tasten: Commit `b392d24` gezielt zurücknehmen (Schalter `a4b81f9`
   hängt daran) – oder einfach überall „Zahlen“ einstellen.
 - Doku-Pflege (ständige Anweisung): Handbuch 14 Seiten (`node <scratchpad>/liga/manual.js`),
