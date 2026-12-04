@@ -51,7 +51,7 @@ code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
 <section class="sec"><h2>1. ZUGÄNGE FÜR VORSTAND UND TURNIERLEITUNG</h2>
 <table>
 <tr><th>Was</th><th>Adresse</th><th>Zugang</th></tr>
-<tr><td>Startseite: Turniere und Mannschaften. Mit der Admin-PIN zusätzlich „Zugänge“ (eigene PINs für die Turnierleitung, Spielführer-PINs)</td><td><a class="url" href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a></td><td class="z">Admin-PIN<br><span class="f" data-f="pin"></span></td></tr>
+<tr><td>Startseite: Turniere und Mannschaften. Mit der Admin-PIN zusätzlich „Zugänge“ (Start-PINs für Turnierleitung und Spielführer)</td><td><a class="url" href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a></td><td class="z">Admin-PIN<br><span class="f" data-f="pin"></span></td></tr>
 <tr><td>Vereinsspieler und Vereins-Code</td><td><a class="url" href="https://pbc.thor27.de/verein">pbc.thor27.de/verein</a></td><td class="z">dieselbe Admin-PIN</td></tr>
 <tr><td>Ligaspieltage (alle Mannschaften)</td><td><a class="url" href="https://pbc.thor27.de/liga">pbc.thor27.de/liga</a></td><td class="z">dieselbe Admin-PIN</td></tr>
 <tr><td>Vereins-Code (für Tafeln und Statistik)</td><td>steht oben auf <a href="https://pbc.thor27.de/verein">/verein</a>. „Neuen Code erzeugen“ macht den alten ungültig: dann hier und an allen Tafeln ändern.</td><td class="z">Vereins-Code<br><span class="f" data-f="vereinscode"></span></td></tr>
@@ -61,9 +61,9 @@ code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
 </section>
 
 <section class="sec"><h2>1B. TURNIERLEITUNG (EIGENE PINS)</h2>
-<p style="font-size:9pt;color:var(--muted)">Turniere leiten nur freigeschaltete Personen, jede mit eigener PIN (Kachel „Turniere“ auf /leitung). Anlegen, sperren und neue PIN: mit der Admin-PIN unter „Zugänge“. Dort steht auch, wer sich zuletzt angemeldet hat.</p>
+<p style="font-size:9pt;color:var(--muted)">Turniere leiten nur freigeschaltete Personen (Kachel „Turniere“ auf /leitung → Namen antippen → PIN). Der Admin legt sie unter „Zugänge“ an und gibt die <b>Start-PIN</b> weiter. Bei der ersten Anmeldung wählt jede Person ihre <b>eigene PIN</b>, die nur sie kennt (hier nicht eintragen). PIN vergessen: „Neue PIN“ gibt eine neue Start-PIN.</p>
 <table>
-<tr><th>Name</th><th>Aufgabe</th><th>PIN</th></tr>
+<tr><th>Name</th><th>Aufgabe</th><th>Start-PIN (bis zur ersten Anmeldung)</th></tr>
 <tr><td><span class="f" data-f="tl1_name" style="width:62mm"></span></td><td><span class="f" data-f="tl1_rolle" style="width:42mm"></span></td><td class="z"><span class="f" data-f="tl1_pin" style="width:34mm"></span></td></tr>
 <tr><td><span class="f" data-f="tl2_name" style="width:62mm"></span></td><td><span class="f" data-f="tl2_rolle" style="width:42mm"></span></td><td class="z"><span class="f" data-f="tl2_pin" style="width:34mm"></span></td></tr>
 <tr><td><span class="f" data-f="tl3_name" style="width:62mm"></span></td><td><span class="f" data-f="tl3_rolle" style="width:42mm"></span></td><td class="z"><span class="f" data-f="tl3_pin" style="width:34mm"></span></td></tr>
@@ -72,9 +72,9 @@ code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
 </section>
 
 <section class="sec"><h2>1A. SPIELFÜHRER-PINS (LIGASPIELTAGE)</h2>
-<p style="font-size:9pt;color:var(--muted)">Der Spielführer tippt auf <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> die Kachel seiner Mannschaft an und gibt die PIN ein; der eigene Link <code>/leitung?team=g1</code> … <code>g5</code> öffnet gleich das PIN-Feld. Er sieht nur seine Heimspiele. Die PINs stehen mit der Admin-PIN unter „Zugänge“. „Neue PIN“ macht die alte ungültig: dann hier ändern.</p>
+<p style="font-size:9pt;color:var(--muted)">Der Spielführer tippt auf <a href="https://pbc.thor27.de/leitung">pbc.thor27.de/leitung</a> die Kachel seiner Mannschaft an und gibt die PIN ein; der eigene Link <code>/leitung?team=g1</code> … <code>g5</code> öffnet gleich das PIN-Feld. Er sieht nur seine Heimspiele. Beim ersten Mal wählt er mit der Start-PIN eine eigene PIN der Mannschaft (mit „PIN ändern“ jederzeit neu). Vergessen: Admin unter „Zugänge“ → „Neue PIN“, dann hier die neue Start-PIN eintragen.</p>
 <table>
-<tr><th>Mannschaft</th><th>Spielführer (Name)</th><th>PIN</th></tr>
+<tr><th>Mannschaft</th><th>Spielführer (Name)</th><th>Start-PIN (bis zur ersten Anmeldung)</th></tr>
 <tr><td>PBC Gelnhausen 1 · Oberliga</td><td><span class="f" data-f="sf1_name" style="width:70mm"></span></td><td class="z"><span class="f" data-f="sf1_pin" style="width:40mm"></span></td></tr>
 <tr><td>PBC Gelnhausen 2 · Verbandsliga</td><td><span class="f" data-f="sf2_name" style="width:70mm"></span></td><td class="z"><span class="f" data-f="sf2_pin" style="width:40mm"></span></td></tr>
 <tr><td>PBC Gelnhausen 3 · Landesliga</td><td><span class="f" data-f="sf3_name" style="width:70mm"></span></td><td class="z"><span class="f" data-f="sf3_pin" style="width:40mm"></span></td></tr>

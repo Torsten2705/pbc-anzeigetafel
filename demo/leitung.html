@@ -39,19 +39,20 @@ textarea.in{min-height:340px;resize:vertical;line-height:1.5;font-weight:500}
 .li .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li .sub{grid-column:1/-1;color:var(--muted);font-size:12px}
 /* Helles, freundliches Aussehen nur für die Leitung (Tafel, Monitore und Tablets bleiben dunkel) */
-body.light{--c3:#ffffff;--panel:#f3f6fa;--panel2:#ffffff;--line:#dbe3ee;--fg:#0c1a2e;--muted:#5a6a80;--live:#1f9d55;--warn:#b77900;--bad:#d93a2b;--yel:#f5b800;color-scheme:light}
-.light .topbar{background:var(--c1);border-bottom:0;color:#fff}
-.light .btn{color:#fff}.light .btn.ghost{color:var(--fg);background:#fff}.light .btn.bad{color:var(--bad);background:#fff}
-.light .btn.light,.light .seg button[aria-pressed="true"],.light .tabs button[aria-pressed="true"]{background:var(--c1);border-color:var(--c1);color:#fff}
-.light .seg button[aria-pressed="true"] small{color:#dbe9f7}
-.light .seg button,.light .tabs button,.light .in{background:#fff}
-.light .links code,.light .li{background:var(--panel)}
-.light .mc{background:#fff}.light .mc .pl+.pl{border-top-color:var(--line)}.light .mc .st{background:var(--panel)}
-.light table.st .hl{color:#d5dbe4}.light .dot{background:#c5cfdb}
-.light .err{background:#fdeceb;color:#8f1d12}
-.light .champ{background:#fff8e0;border-color:var(--yel)}
-.light .modal{background:rgba(4,12,24,.55)}.light .modal .box{background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.light :focus-visible{outline-color:#0b4f8a}
+:root{--card:#263246;--acc:#7cbcff}
+/* Leitung: dunkles Schiefer-Design – dunkler als früher hell, aber klar anders als Tafel, Monitore und TV (Nachtblau) */
+body.dim{--c3:#18202d;--panel:#212b3b;--panel2:#2a3750;--line:#3a4a63;--fg:#f1f5fa;--muted:#a8b6c9;--live:#3ccf80;--warn:#ffbf3c;--bad:#ff7066;--yel:#f5c400;color-scheme:dark}
+.dim .topbar{background:var(--c1);border-bottom:3px solid var(--yel);color:#fff}
+.dim .btn{color:#fff}.dim .btn.ghost{color:var(--fg);background:transparent}.dim .btn.bad{color:var(--bad);background:transparent}
+.dim .btn.light,.dim .seg button[aria-pressed="true"],.dim .tabs button[aria-pressed="true"]{background:var(--c1);border-color:var(--c1);color:#fff}
+.dim .seg button[aria-pressed="true"] small{color:#dbe9f7}
+.dim .seg button,.dim .tabs button{background:var(--panel2)}
+.dim .in{background:#121925;border-color:var(--line)}
+.dim .links code,.dim .li{background:#1a2333}
+.dim .mc{background:var(--card)}.dim .mc .pl+.pl{border-top-color:var(--line)}.dim .mc .st{background:rgba(0,0,0,.18)}
+.dim .err{background:rgba(255,112,102,.14);color:#ffd3cf}
+.dim .champ{background:rgba(245,196,0,.12);border-color:var(--yel)}
+.dim .modal{background:rgba(4,8,14,.7)}.dim .modal .box{background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 /* Kopfband: wer ist angemeldet */
 .whoami{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 6px 5px 14px;font-weight:600;font-size:14px;white-space:nowrap}
@@ -77,22 +78,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tile.team b{font:700 24px/1.05 var(--f-display);text-transform:uppercase}
 .tile.team .t{color:var(--fg)}
 .tile.team .t>span{color:var(--muted);font-size:15px}
-.tile.team em{font-style:normal;font-size:14px;font-weight:600;color:var(--c1)}
+.tile.team em{font-style:normal;font-size:14px;font-weight:600;color:var(--acc)}
 .tile.team em.on{color:var(--live)}
 .secthead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
 .secthead h3{font:800 22px var(--f-display);text-transform:uppercase;margin:0}
 .secthead p{margin:0;color:var(--muted);font-size:15px}
 .minor{display:flex;flex-wrap:wrap;gap:10px}
-.minor a{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;color:var(--fg);text-decoration:none}
+.minor a{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;font-weight:600;color:var(--fg);text-decoration:none}
 /* PIN-Fenster */
 .veil{position:fixed;inset:0;background:rgba(4,12,24,.55);display:grid;place-items:center;padding:16px;z-index:60}
-.pinbox{background:#fff;border-radius:22px;width:min(380px,100%);padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pinbox{background:var(--card);border-radius:22px;width:min(380px,100%);padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .pinbox .hd{display:flex;align-items:center;gap:12px}
 .pinbox .hd h3{font:800 26px/1.05 var(--f-display);text-transform:uppercase;margin:0}
 .pinbox .hd span{color:var(--muted);font-size:15px;display:block}
 .dots{display:flex;justify-content:center;gap:12px;padding:6px 0;min-height:30px}
-.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--c1)}
-.dots i.f{background:var(--c1)}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--acc)}
+.dots i.f{background:var(--acc)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pad button{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 0;font:700 26px var(--f-display)}
 .pad button:active{background:var(--c1);color:#fff}
@@ -121,7 +122,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border-radius:99px;background:var(--panel);border:1.5px solid var(--line);padding:5px 12px;font-size:14px;font-weight:600;color:var(--muted)}
 .chip b{color:var(--fg);font:800 17px var(--f-display);margin-right:4px}
-.chip.warn{border-color:var(--yel);background:#fff8e0}
+.chip.warn{border-color:var(--yel);background:rgba(245,196,0,.12)}
 .ls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:22px;align-items:start}
 @media (max-width:1100px){.ls{grid-template-columns:minmax(0,1fr)}}
 .ttl{font:800 20px var(--f-display);text-transform:uppercase;margin:0 0 10px}
@@ -143,13 +144,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tc.called{border-color:color-mix(in srgb,var(--yel) 75%,var(--line))}
 .tc.confirm{border-color:color-mix(in srgb,var(--c1) 55%,var(--line))}
 .tc.blocked{opacity:.7}
-.menu{position:absolute;right:10px;bottom:56px;z-index:5;background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:grid;min-width:200px;overflow:hidden}
+.menu{position:absolute;right:10px;bottom:56px;z-index:5;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:grid;min-width:200px;overflow:hidden}
 .menu button{border:0;background:none;text-align:left;padding:11px 14px;font-weight:600}
 .menu button+button{border-top:1px solid var(--line)}
-.menu button:hover{background:var(--panel)}
+.menu button:hover{background:var(--panel2)}
 .menu button.bad{color:var(--bad)}
 .sidec{display:grid;gap:14px}
-.sbox{border-radius:16px;border:1.5px solid var(--line);padding:16px;background:#fff}
+.sbox{border-radius:16px;border:1.5px solid var(--line);padding:16px;background:var(--panel)}
 .sbox .ttl{font-size:19px;margin-bottom:6px}
 .rw{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;align-items:center}
 .ttl+.rw{border-top:0}
@@ -158,7 +159,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .rw b{font:800 18px var(--f-display);white-space:nowrap;text-align:center}
 .rw .w{font-weight:700}
 .rw small{grid-column:1/-1;color:var(--muted);font-size:12px;margin-top:-4px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.rw small button{border:0;background:none;color:var(--c1);font-weight:700;font-size:12px;padding:0}
+.rw small button{border:0;background:none;color:var(--acc);font-weight:700;font-size:12px;padding:0}
 .search{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .search .in{max-width:340px}
 table.all{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -175,7 +176,7 @@ table.zg th{text-align:left;color:var(--muted);font-weight:600;font-size:13px;pa
 table.zg td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.zg td.act{white-space:nowrap;text-align:right}
 table.zg td.act .btn{margin-left:4px}
-.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--c1) 14%,transparent);color:var(--c1)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--c1) 30%,transparent);color:var(--acc)}
 .tag.off{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
 .addp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto;gap:10px;margin-top:6px}
@@ -183,9 +184,16 @@ table.zg td.act .btn{margin-left:4px}
 .zcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
 @media (max-width:1000px){.zcols{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
+.names{display:grid;gap:8px;max-height:52vh;overflow:auto}
+.names button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.names button:hover,.names button:focus-visible{border-color:var(--acc);outline:none}
+.names b{font-size:17px}.names span{font-size:13px;color:var(--muted)}
+.pinfo{margin:0;padding:10px 12px;border-radius:10px;background:rgba(124,188,255,.12);color:var(--fg);font-size:14px;line-height:1.4}
+.note{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(60,207,128,.14);color:var(--fg)}
+.nmode{margin-bottom:16px}.nmode button{flex:1;padding:12px 14px;font-size:17px}
 </style>
 </head>
-<body class="light">
+<body class="dim">
 <header class="topbar">
   <span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span>
   <h1>Turnierleitung<small id="sub">PBC Gelnhausen e.V.</small></h1>
@@ -203,22 +211,33 @@ table.zg td.act .btn{margin-left:4px}
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),pinv=$('#pinv'),esc=PBC.esc;
 const qs=new URLSearchParams(location.search);
-let tableKey='',pin=PBC.store.get('pin')||'',authed=false,me=null,view='turnier',sub='tische',msg='';
+let tableKey='',pin=PBC.store.get('pin')||'',wid=PBC.store.get('leitWho')||'admin',authed=false,me=null,view='turnier',sub='tische',msg='',note='';
 // Startseite erzwingen, wenn der Link einer Mannschaft geöffnet wurde (/leitung?team=g3)
 let startForced=qs.has('team'),pad=null,menu=0;
 const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',clock:'0',mode:'double',tables:6,groups:4,advance:2,lives:3,players:''};
 try{Object.assign(form,JSON.parse(PBC.store.get('form')||'{}'))}catch(e){}
 const isAdmin=()=>!!(me&&me.role==='admin');
 const stays=()=>{try{return !!localStorage.getItem('pbc-pin')}catch(e){return false}};
-PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!authed)login(pin,null,true)});
+PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!authed)login(wid,pin,null,true)});
 
-// Anmelden mit Admin-PIN oder persönlicher PIN der Turnierleitung; keep: auf dem Gerät angemeldet bleiben
-async function login(p,keep,silent){
-  try{const r=await PBC.send({t:'auth',pin:p});tableKey=r.tableKey||'';pin=p;authed=true;me={role:r.role||'admin',name:r.name||'Turnierleitung',job:r.job||''};
-    if(keep!=null)PBC.store.keep('pin',p,keep);msg='';if(!isAdmin()&&view==='zugaenge')view='turnier';render();return true}
+// Anmelden mit Name + PIN (Admin oder Person der Turnierleitung); keep: auf dem Gerät angemeldet bleiben.
+// Antwortet der Server mit must, gilt noch die Start-PIN: dann zuerst eine eigene PIN wählen.
+async function login(w,p,keep,silent){
+  try{const r=await PBC.send({t:'auth',who:w,pin:p});
+    if(r.must){if(silent){PBC.store.del('pin');pin='';render();return false}return r}
+    tableKey=r.tableKey||'';pin=p;wid=r.id||'admin';authed=true;me={role:r.role||'admin',id:wid,name:r.name||'Turnierleitung',job:r.job||''};
+    if(keep!=null){PBC.store.keep('pin',p,keep);PBC.store.keep('leitWho',wid,keep)}
+    lastSet({id:wid,name:me.name,job:me.job});msg='';if(!isAdmin()&&view==='zugaenge')view='turnier';render();return r}
   catch(e){authed=false;me=null;if(!silent)throw e;if(/Falsche PIN/.test(e.message)){PBC.store.del('pin');pin=''}render();return false}}
-function logout(){PBC.store.del('pin');pin='';authed=false;me=null;view='turnier';zg=null;zgPins=null;menu=0;render()}
-async function admin(a,extra={}){try{await PBC.send(Object.assign({t:'admin',pin,a},extra));msg='';return true}catch(e){msg=e.message;render();return false}}
+function logout(){PBC.store.del('pin');PBC.store.del('leitWho');pin='';authed=false;me=null;view='turnier';zg=null;zgPins=null;menu=0;render()}
+async function admin(a,extra={}){try{await PBC.send(Object.assign({t:'admin',pin,who:wid,a},extra));msg='';return true}catch(e){msg=e.message;render();return false}}
+// zuletzt auf diesem Gerät gewählter Name (nur Name, keine PIN): beim nächsten Mal gleich das PIN-Feld
+const lastGet=()=>{try{return JSON.parse(localStorage.getItem('pbc-leitLast')||'null')}catch(e){return null}};
+const lastSet=x=>{try{localStorage.setItem('pbc-leitLast',JSON.stringify(x))}catch(e){}};
+// Selbst gewählte PIN prüfen (der Server prüft genauso)
+function weak(p){if(!/^\d{6}$/.test(p))return 'Die PIN muss genau 6 Ziffern haben.';const d=[...p].map(Number),st=d.slice(1).map((x,i)=>(x-d[i]+10)%10);
+  if(new Set(d).size===1||st.every(s=>s===1)||st.every(s=>s===9))return 'Zu leicht zu erraten (z. B. 111111 oder 123456). Bitte eine andere.';
+  if(p.slice(0,2).repeat(3)===p||p.slice(0,3).repeat(2)===p)return 'Zu leicht zu erraten (Muster wie 121212). Bitte eine andere.';return ''}
 
 // ---------- Startseite: Kachel Turniere + eine Kachel je Mannschaft ----------
 const BALL={g1:'#f5b800',g2:'#1d4fd1',g3:'#d93a2b',g4:'#6b3fa0',g5:'#f07c00',g6:'#1f9d55',g7:'#8a2b1a',g8:'#222'};
@@ -245,43 +264,82 @@ function startView(){
   <div class="minor"><a href="${esc(PBC.link('/'))}">Ergebnisse live</a><a href="${esc(PBC.link('/tv'))}">Fernseher (TV-Ansicht)</a><a href="${esc(PBC.link('/monitor'))}">Monitore</a><a href="${esc(PBC.link('/tafel/'))}">Anzeigetafel</a></div>`;
 }
 // ---------- PIN-Fenster ----------
-function padOpen(f){let k=true;try{k=localStorage.getItem('pbc-keep')!=='0'}catch(e){}pad={for:f,v:'',err:'',keep:k,busy:false};padDraw();setTimeout(()=>{const x=pinv.querySelector('[data-key="1"]');if(x)x.focus()},30)}
+// pad.for: 'turnier' oder Mannschafts-ID; pad.who: gewählte Person {id,name,job};
+// pad.mode: 'login' → PIN eingeben, 'neu1'/'neu2' → eigene PIN wählen und wiederholen
+const initials=n=>String(n||'?').split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
+let names=null;
+async function pickOpen(){
+  pad=null;pinv.innerHTML=`<div class="veil" data-act="padx"><div class="pinbox"><p class="meta" style="margin:0;text-align:center">Lade Namen …</p></div></div>`;
+  try{names=(await PBC.send({t:'leitNames'})).list}catch(e){names=[]}
+  pinv.innerHTML=`<div class="veil" data-act="padx"><div class="pinbox" role="dialog" aria-modal="true" aria-label="Wer bist du?">
+    <div class="hd"><span class="tball" style="background:var(--c1);width:46px;height:46px"><i>T</i></span><div><h3>Wer bist du?</h3><span>Namen antippen, dann die eigene PIN</span></div></div>
+    <div class="names">${names.map(n=>`<button data-pick="${esc(n.id)}" data-nm="${esc(n.name)}" data-job="${esc(n.role||'')}"><b>${esc(n.name)}</b><span>${esc(n.role||'')}</span></button>`).join('')}
+      <button data-pick="admin" data-nm="Admin" data-job="Vorstand"><b>Admin</b><span>Vorstand · Admin-PIN</span></button></div>
+    ${names.length?'':'<p class="meta" style="margin:0;font-size:14px">Noch keine Personen freigeschaltet. Der Admin legt sie unter „Zugänge“ an.</p>'}
+    <button class="x" data-act="padx">Abbrechen</button></div></div>`;
+  setTimeout(()=>{const x=pinv.querySelector('[data-pick]');if(x)x.focus()},30);
+}
+function padOpen(f,who,extra){let k=true;try{k=localStorage.getItem('pbc-keep')!=='0'}catch(e){}
+  pad=Object.assign({for:f,who:who||null,mode:'login',v:'',err:'',info:'',keep:k,busy:false},extra||{});padDraw();
+  setTimeout(()=>{const x=pinv.querySelector('[data-key="1"]');if(x)x.focus()},30)}
 function padClose(){pad=null;pinv.innerHTML='';if(startForced&&qs.has('team')){startForced=false;history.replaceState(null,'',location.pathname);render()}}
 function padDraw(){
   if(!pad){pinv.innerHTML='';return}
   const tm=pad.for==='turnier'?null:teams().find(x=>x.id===pad.for)||{name:'Mannschaft'};
-  const head=tm?`${ball(pad.for,tm,46)}<div><h3>${esc(tm.name)}</h3><span>Spielführer-PIN eingeben</span></div>`
-    :`<span class="tball" style="background:var(--c1);width:46px;height:46px"><i>T</i></span><div><h3>Turniere</h3><span>Deine persönliche PIN eingeben</span></div>`;
-  const n=Math.min(10,Math.max(6,pad.v.length));
+  const sub={login:tm?'Spielführer-PIN eingeben':'PIN eingeben',neu1:'Eigene PIN wählen: 6 Ziffern',neu2:'Neue PIN noch einmal eingeben'}[pad.mode];
+  const head=tm?`${ball(pad.for,tm,46)}<div><h3>${esc(tm.name)}</h3><span>${sub}</span></div>`
+    :`<span class="tball" style="background:var(--c1);width:46px;height:46px"><i style="font-size:15px">${esc(initials(pad.who&&pad.who.name))}</i></span><div><h3>${esc(pad.who?pad.who.name:'Turniere')}</h3><span>${sub}</span></div>`;
+  const n=pad.mode==='login'?Math.min(10,Math.max(6,pad.v.length)):6;
   pinv.innerHTML=`<div class="veil" data-act="padx"><div class="pinbox" role="dialog" aria-modal="true" aria-label="PIN eingeben"><div class="hd">${head}</div>
+    ${pad.info?`<p class="pinfo">${esc(pad.info)}</p>`:''}
     <div class="dots" aria-label="${pad.v.length} Ziffern eingegeben">${Array.from({length:n},(_,i)=>`<i class="${i<pad.v.length?'f':''}"></i>`).join('')}</div>
     <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-key="${d}">${d}</button>`).join('')}<button data-key="del" aria-label="Ziffer löschen">⌫</button><button data-key="0">0</button><button class="ok" data-key="ok">OK</button></div>
-    <label class="keep"><input type="checkbox" id="keep" ${pad.keep?'checked':''}> Auf diesem Gerät angemeldet bleiben</label>
-    <p class="perr" role="alert">${esc(pad.err)}</p>${PBC.demo?`<p class="demo">Demo: ${tm?'Spielführer-PIN 1001 bis 1005, Admin 1234':'Admin 1234, Turnierleitung 2001'}</p>`:''}
-    <button class="x" data-act="padx">Abbrechen</button></div></div>`;
+    ${pad.mode==='login'&&!pad.change?`<label class="keep"><input type="checkbox" id="keep" ${pad.keep?'checked':''}> Auf diesem Gerät angemeldet bleiben</label>`:''}
+    <p class="perr" role="alert">${esc(pad.err)}</p>${PBC.demo&&pad.mode==='login'?`<p class="demo">Demo: ${tm?'Spielführer-PIN 1001 bis 1005, Admin 1234':pad.who&&pad.who.id==='admin'?'Admin-PIN 1234':'Erika Beispiel: 200100'}</p>`:''}
+    <div style="display:flex;justify-content:center;gap:18px">${!tm&&pad.mode==='login'&&!pad.change?'<button class="x" data-act="pick">Anderer Name</button>':''}<button class="x" data-act="padx">Abbrechen</button></div></div></div>`;
 }
 function padKey(k){
   if(!pad||pad.busy)return;
   if(k==='ok')return padSubmit();
-  if(k==='del')pad.v=pad.v.slice(0,-1);else if(pad.v.length<10)pad.v+=k;
+  if(k==='del')pad.v=pad.v.slice(0,-1);else if(pad.v.length<(pad.mode==='login'?10:6))pad.v+=k;
   pad.err='';padDraw();
+  if(pad.mode!=='login'&&pad.v.length===6)setTimeout(padSubmit,120);
 }
+// Eigene PIN wählen: Start-PIN (pad.cur) gegen die neue tauschen, danach mit der neuen weiter
+function neuStart(p,info){Object.assign(pad,{mode:'neu1',cur:p,v:'',busy:false,err:'',info});padDraw()}
 async function padSubmit(){
   if(!pad||pad.busy||!pad.v)return;
-  pad.busy=true;const p=pad.v,keep=pad.keep;try{localStorage.setItem('pbc-keep',keep?'1':'0')}catch(e){}
+  const v=pad.v,team=pad.for!=='turnier';
+  if(pad.mode==='neu1'){const w=weak(v);if(w){pad.v='';pad.err=w;return padDraw()}pad.first=v;pad.v='';pad.mode='neu2';pad.info='';return padDraw()}
+  pad.busy=true;
   try{
-    if(pad.for==='turnier'){await login(p,keep);pad=null;pinv.innerHTML='';startForced=false;if(qs.has('team'))history.replaceState(null,'',location.pathname);render();return}
-    const r=await PBC.send({t:'liga',pin:p,a:'ligaAuth'});
-    if(r.role!=='admin'&&r.team!==pad.for)throw new Error('Diese PIN gehört zu einer anderen Mannschaft.');
-    PBC.store.keep('ligaPin',p,keep);PBC.store.set('ligaTeam',pad.for);location.href=PBC.link('/liga');
-  }catch(e){if(!pad)return;pad.busy=false;pad.v='';pad.err=e.message;padDraw()}
+    if(pad.mode==='neu2'){
+      if(v!==pad.first){Object.assign(pad,{mode:'neu1',v:'',busy:false,err:'Die beiden PINs waren verschieden. Bitte noch einmal.'});return padDraw()}
+      await PBC.send({t:'pinSet',kind:team?'liga':'leit',who:team?pad.for:pad.who.id,pin:pad.cur,neu:v});
+      if(pad.change&&!team){pin=v;PBC.store.put('pin',v);pad=null;pinv.innerHTML='';msg='';note='Deine PIN ist geändert.';render();return}
+      pad.mode='login';pad.wantNew=false;
+    }
+    try{localStorage.setItem('pbc-keep',pad.keep?'1':'0')}catch(e){}
+    if(!team){
+      const r=await login(pad.who.id,v,pad.keep);
+      if(r&&r.must)return neuStart(v,'Willkommen! Die Start-PIN gilt nur fürs erste Mal. Wähle jetzt deine eigene PIN, nur du kennst sie.');
+      pad=null;pinv.innerHTML='';startForced=false;if(qs.has('team'))history.replaceState(null,'',location.pathname);render();return;
+    }
+    const r=await PBC.send({t:'liga',who:pad.for,pin:v,a:'ligaAuth'});
+    if(r.must)return neuStart(v,'Willkommen! Die Start-PIN gilt nur fürs erste Mal. Wähle jetzt die eigene PIN der Mannschaft.');
+    if(pad.wantNew&&r.role!=='admin')return neuStart(v,'Jetzt die neue PIN wählen.');
+    PBC.store.keep('ligaPin',v,pad.keep);PBC.store.keep('ligaWho',r.role==='admin'?'admin':pad.for,pad.keep);PBC.store.set('ligaTeam',pad.for);location.href=PBC.link('/liga');
+  }catch(e){if(!pad)return;pad.busy=false;pad.v='';pad.err=e.message;if(pad.mode==='neu2'){pad.mode='neu1'}padDraw()}
 }
 // Mannschaft: ist auf dem Gerät schon die passende PIN gespeichert, direkt weiter
-async function teamGo(id){
-  const p=PBC.store.get('ligaPin');
-  if(p){try{const r=await PBC.send({t:'liga',pin:p,a:'ligaAuth'});if(r.role==='admin'||r.team===id){PBC.store.set('ligaTeam',id);location.href=PBC.link('/liga');return}}catch(e){}}
-  padOpen(id);
+async function teamGo(id,wantNew){
+  const p=PBC.store.get('ligaPin'),w=PBC.store.get('ligaWho');
+  if(p&&(w===id||w==='admin')&&!wantNew){try{const r=await PBC.send({t:'liga',who:w,pin:p,a:'ligaAuth'});if(!r.must){PBC.store.set('ligaTeam',id);location.href=PBC.link('/liga');return}}catch(e){}}
+  if(p&&w===id&&wantNew){padOpen(id,null,{change:true});return neuStart(p,'Neue PIN für die Mannschaft wählen. Die alte gilt danach nicht mehr.')}
+  padOpen(id,null,{wantNew:!!wantNew});
 }
+// Turniere: zuletzt gewählter Name → gleich PIN-Feld, sonst Namensliste
+function turnierGo(){const l=lastGet();if(l&&l.id)padOpen('turnier',l);else pickOpen()}
 
 function ligaBadge(){const ds=Object.values((PBC.state.liga&&PBC.state.liga.days)||{}).filter(d=>d.stage!=='done');const n=ds.reduce((a,d)=>a+Object.values(d.matches).filter(m=>PBC.ACTIVE.includes(m.status)).length,0);return ds.length?(n?n+' live':'aktiv'):''}
 function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduce((n,x)=>n+(x.accepting?x.entries.length:0),0);
@@ -291,7 +349,13 @@ function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduc
   return `<nav class="nav" aria-label="Bereiche">${items.map(([k,l,b,on])=>`<button data-view="${k}" aria-pressed="${view===k}">${l}${b?`<span class="badge ${on?'on':''}">${b}</span>`:''}</button>`).join('')}</nav>`}
 
 function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
+let nmode='los';
+// Reiter „Neues Turnier“: oben wählen, ob ausgeschrieben (Online-Anmeldung) oder gleich ausgelost wird
 function newView(){
+  const bar=`<div class="seg nmode" role="tablist" aria-label="Wie soll das Turnier starten?"><button data-act="nmode" data-val="aus" aria-pressed="${nmode==='aus'}">Ausschreiben<small>Online-Anmeldung, Spieler melden sich selbst an</small></button><button data-act="nmode" data-val="los" aria-pressed="${nmode==='los'}">Gleich auslosen<small>Spieler eintragen und Turnier starten</small></button></div>`;
+  return bar+(nmode==='aus'?suForm():newDraw());
+}
+function newDraw(){
   const s=PBC.state,running=s.current&&s.current.stage!=='done';
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l,sm])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${String(form[key])===String(v)}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>`;
   const step=(key,min,max,inc=1)=>`<div class="step"><button data-step="${key}" data-d="${-inc}" data-min="${min}" data-max="${max}" aria-label="weniger">−</button><output>${form[key]}</output><button data-step="${key}" data-d="${inc}" data-min="${min}" data-max="${max}" aria-label="mehr">+</button></div>`;
@@ -395,20 +459,20 @@ function runView(){
 // ---------- Zugänge (nur Admin): Turnierleitung mit eigener PIN, Spielführer-PINs ----------
 let zg=null,zgPins=null,zgShow=false,zgMsg='';const zf={name:'',role:'Turnierleiter'};
 async function zgLoad(){
-  try{const r=await PBC.send({t:'admin',pin,a:'staffList'});zg=r.list;zgMsg=''}catch(e){zg=[];zgMsg=e.message}
-  try{const r=await PBC.send({t:'liga',pin,a:'ligaPins'});zgPins=r.pins}catch(e){zgPins={}}
+  try{const r=await PBC.send({t:'admin',pin,who:wid,a:'staffList'});zg=r.list;zgMsg=''}catch(e){zg=[];zgMsg=e.message}
+  try{const r=await PBC.send({t:'liga',who:'admin',pin,a:'ligaPins'});zgPins=r.pins}catch(e){zgPins={}}
   if(!modal.innerHTML)render();
 }
-async function zgAct(a,extra){try{const r=await PBC.send(Object.assign({t:'admin',pin,a},extra));zg=r.list;zgMsg='';render();return true}catch(e){zgMsg=e.message;render();return false}}
+async function zgAct(a,extra){try{const r=await PBC.send(Object.assign({t:'admin',pin,who:wid,a},extra));zg=r.list;zgMsg='';render();return true}catch(e){zgMsg=e.message;render();return false}}
 const ago=ts=>{if(!ts)return 'noch nie';const d=Date.now()-ts;if(d<120000)return 'gerade eben';if(d<3600000)return 'vor '+Math.round(d/60000)+' Min.';if(new Date(ts).toDateString()===new Date().toDateString())return 'heute, '+hhmm(ts)+' Uhr';return new Date(ts).toLocaleDateString('de-DE')+', '+hhmm(ts)+' Uhr'};
 function zugView(){
   if(!zg){zgLoad();return '<p class="empty">Lade Zugänge…</p>'}
-  const pt=p=>p?(zgShow?esc(p):'••••••'):'–';
-  const rows=zg.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.role||'')}</td><td class="mono">${pt(x.pin)}</td><td><span class="tag ${x.on?'':'off'}">${x.on?'aktiv':'gesperrt'}</span></td><td class="meta" style="font-size:14px">${ago(x.last)}</td>
+  const pt=p=>p?`${zgShow?esc(p):'••••••'} <span class="meta" style="font-size:12px;font-family:inherit;letter-spacing:0">Start-PIN</span>`:'<span class="tag">selbst gewählt</span>';
+  const rows=zg.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.role||'')}</td><td class="mono">${pt(x.own?null:x.pin)}</td><td><span class="tag ${x.on?'':'off'}">${x.on?'aktiv':'gesperrt'}</span></td><td class="meta" style="font-size:14px">${ago(x.last)}</td>
     <td class="act"><button class="btn ghost small" data-act="zgToggle" data-id="${x.id}">${x.on?'Sperren':'Freischalten'}</button><button class="btn ghost small" data-act="zgPin" data-id="${x.id}">Neue PIN</button><button class="btn bad small" data-act="zgDel" data-id="${x.id}">Entfernen</button></td></tr>`).join('');
   const trows=teams().map(tm=>{const url=PBC.link('/leitung?team='+encodeURIComponent(tm.id));return `<tr><td><span style="display:flex;gap:10px;align-items:center">${ball(tm.id,tm,30).replace('<i>','<i style="width:16px;height:16px;font-size:11px">')}<span><b>${esc(tm.name)}</b><br><span class="meta" style="font-size:13px">${esc(tm.liga||'')}</span></span></span></td><td class="mono">${pt(zgPins&&zgPins[tm.id])}</td>
     <td class="act"><button class="btn ghost small" data-copy="${esc(url)}">Link kopieren</button><button class="btn ghost small" data-act="zgTeamPin" data-team="${esc(tm.id)}">Neue PIN</button></td></tr>`}).join('');
-  return `<div class="lshead"><div class="tt"><div class="h2">Zugänge</div><div class="meta">Wer darf was? Jede Person hat ihre eigene PIN. Gesperrte oder neu vergebene PINs gelten sofort nicht mehr.</div></div>
+  return `<div class="lshead"><div class="tt"><div class="h2">Zugänge</div><div class="meta">Wer darf was? Du vergibst eine Start-PIN. Bei der ersten Anmeldung wählt jede Person (und jede Mannschaft) ihre eigene PIN, die nur sie kennt. „Neue PIN“ hilft, wenn jemand seine PIN vergessen hat.</div></div>
       <div class="hacts"><button class="btn ghost small" data-act="zgShow">${zgShow?'PINs verbergen':'PINs anzeigen'}</button></div></div>
     ${zgMsg?`<div class="err">${esc(zgMsg)}</div>`:''}
     <div class="zcols"><div class="sbox"><div class="ttl">Turnierleitung</div><p class="meta" style="margin:0 0 8px">Diese Personen dürfen Turniere anlegen und leiten, Anmeldungen bearbeiten und die Tablets einrichten. Zugänge, Ligaspieltage und Vereinsliste bleiben beim Admin.</p>
@@ -416,8 +480,8 @@ function zugView(){
         <div class="ttl" style="font-size:16px;margin:18px 0 4px">Person hinzufügen</div>
         <div class="addp"><input class="in" id="zg-name" data-zf="name" placeholder="Vor- und Nachname" value="${esc(zf.name)}" autocomplete="off"><input class="in" id="zg-role" data-zf="role" list="zg-roles" placeholder="Aufgabe, z. B. Sportwart" value="${esc(zf.role)}" autocomplete="off"><button class="btn light" data-act="zgAdd">Hinzufügen</button></div>
         <datalist id="zg-roles"><option value="Sportwart"><option value="Vorstand"><option value="Turnierleiter"><option value="Vereinsmitglied"></datalist>
-        <p class="meta" style="margin:8px 0 0;font-size:14px">Die PIN (6 Ziffern) erzeugt der Server. Bitte persönlich weitergeben, nicht per Gruppen-Chat.</p></div>
-      <div class="sbox"><div class="ttl">Spielführer</div><p class="meta" style="margin:0 0 8px">Jede Mannschaft hat eine eigene PIN und sieht nur ihre Spieltage. Der Link öffnet gleich die PIN-Eingabe der Mannschaft.</p>
+        <p class="meta" style="margin:8px 0 0;font-size:14px">Die Start-PIN (6 Ziffern) erzeugt der Server. Bitte persönlich weitergeben. Sie gilt nur für die erste Anmeldung, danach steht hier „selbst gewählt“.</p></div>
+      <div class="sbox"><div class="ttl">Spielführer</div><p class="meta" style="margin:0 0 8px">Jede Mannschaft hat eine eigene PIN und sieht nur ihre Spieltage. Der Spielführer bekommt die Start-PIN und wählt beim ersten Mal eine eigene. Der Link öffnet gleich die PIN-Eingabe der Mannschaft.</p>
         <div class="scroll"><table class="zg"><thead><tr><th>Mannschaft</th><th>PIN</th><th></th></tr></thead><tbody>${trows||'<tr><td colspan="3" class="meta">Keine Mannschaften.</td></tr>'}</tbody></table></div></div></div>
     <div class="sbox"><div class="ttl">Admin</div><p class="meta" style="margin:0">Die Admin-PIN (Vorstand) darf alles: Zugänge, Turniere, alle Mannschaften und die Vereinsliste. Sie wird in der Server-Einstellung <code>ADMIN_PIN</code> festgelegt.</p></div>`;
 }
@@ -449,24 +513,28 @@ function streamsBox(n,row){
     ${row('Livestreams für Zuschauer',PBC.link('/live'))}</div>`;
 }
 async function saveStreams(links){
-  try{await PBC.send({t:'admin',pin,a:'streams',links});yt=null;ytMsg='✓ Gespeichert. Die Seite „Livestreams“ zeigt jetzt '+Object.keys(PBC.state.streams||{}).length+' Tisch(e).'}catch(e){ytMsg=e.message}
+  try{await PBC.send({t:'admin',pin,who:wid,a:'streams',links});yt=null;ytMsg='✓ Gespeichert. Die Seite „Livestreams“ zeigt jetzt '+Object.keys(PBC.state.streams||{}).length+' Tisch(e).'}catch(e){ytMsg=e.message}
   render();
 }
 
 let su=null;const suf={name:'',date:'',time:'18:00',deadline:'',disc:'9',mode:'double',max:32,fee:'',info:''};
-async function loadSu(){try{const r=await PBC.send({t:'admin',pin,a:'signupDetails'});su=r.list;if(!modal.innerHTML)render()}catch(e){}}
-async function suAct(a,extra){try{const r=await PBC.send(Object.assign({t:'admin',pin,a},extra));su=r.list;msg='';render();return true}catch(e){msg=e.message;render();return false}}
+async function loadSu(){try{const r=await PBC.send({t:'admin',pin,who:wid,a:'signupDetails'});su=r.list;if(!modal.innerHTML)render()}catch(e){}}
+async function suAct(a,extra){try{const r=await PBC.send(Object.assign({t:'admin',pin,who:wid,a},extra));su=r.list;msg='';render();return true}catch(e){msg=e.message;render();return false}}
 const fmtD=d=>d?new Date(d+'T12:00:00').toLocaleDateString('de-DE'):'';
-function suView(){
-  if(!su){loadSu();return '<p class="empty">Lade Anmeldungen…</p>'}
+// Formular „Neue Ausschreibung“ (steht im Reiter „Neues Turnier“ unter „Ausschreiben“)
+function suForm(){
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-suset="${key}" data-val="${v}" aria-pressed="${suf[key]===v}">${l}</button>`).join('')}</div>`;
   const inp=(k,l,type='text',extra='')=>`<div class="field"><span class="lbl">${l}</span><input class="in" id="su-${k}" data-suf="${k}" type="${type}" value="${esc(suf[k])}" ${extra}></div>`;
-  const create=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Neue Ausschreibung</div>
+  return `${msg?`<div class="err">${esc(msg)}</div>`:''}<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Neue Ausschreibung</div>
     ${inp('name','Turniername')}
     <div class="row">${inp('date','Datum','date')}${inp('time','Beginn','time')}${inp('deadline','Meldeschluss','date')}${inp('max','Max. Teilnehmer (0 = offen)','number','min="0"')}${inp('fee','Startgeld','text','placeholder="z. B. 10 €"')}</div>
     <div class="row"><div class="field"><span class="lbl">Disziplin</span>${seg('disc',[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1'],['multi','Multiball'],['multiL','Multiball Light']])}</div><div class="field"><span class="lbl">Modus</span>${seg('mode',[['groups','Gruppen'],['double','Doppel-K.-o. (letzte 8 K.-o.)'],['double2','Doppel-K.-o. bis zum Finale'],['ko','K.-o.'],['sudden','Sudden Death']])}</div></div>
     <div class="field"><span class="lbl">Infos für die Spieler (optional)</span><textarea class="in" id="su-info" data-suf="info" style="min-height:80px">${esc(suf.info)}</textarea></div>
     <div><button class="btn light" data-act="suCreate">Ausschreibung veröffentlichen</button></div></div>`;
+}
+function suView(){
+  if(!su){loadSu();return '<p class="empty">Lade Anmeldungen…</p>'}
+  const create=`<div class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span class="meta">${su.length?'':'Noch keine Ausschreibung. '}Eine neue Ausschreibung legst du unter „Neues Turnier“ an.</span><button class="btn light small" data-act="toAus">Neue Ausschreibung</button></div>`;
   const list=su.map(x=>`<div class="box" style="display:grid;gap:10px">
     <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start"><div><div class="h2" style="font-size:22px">${esc(x.name)}</div>
       <div class="meta">${[x.date?fmtD(x.date)+(x.time?', '+x.time+' Uhr':''):'',PBC.discName(x.disc),PBC.modeName(x.mode),x.deadline?'Meldeschluss '+fmtD(x.deadline):'',x.fee?'Startgeld '+esc(x.fee):''].filter(Boolean).join(' · ')}</div>
@@ -478,10 +546,10 @@ function suView(){
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-copy="${esc(x.entries.map(e=>e.email).filter(Boolean).join(', '))}">E-Mail-Adressen kopieren</button><button class="btn ghost small" data-copy="${esc(x.entries.filter(e=>e.phone).map(e=>e.name+': '+e.phone).join('\n'))}">Telefonliste kopieren</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="add-${x.id}" placeholder="Nachmeldung: Vor- und Nachname" style="max-width:280px"><input class="in" id="adde-${x.id}" placeholder="E-Mail (optional)" style="max-width:240px"><input class="in" id="addp-${x.id}" placeholder="Telefon (optional)" style="max-width:180px"><button class="btn ghost small" data-act="suAdd" data-sid="${x.id}">Nachmelden</button></div>
   </div>`).join('');
-  return `${msg?`<div class="err">${esc(msg)}</div>`:''}<div class="box links"><span class="meta">Öffentliche Anmeldeseite zum Teilen (WhatsApp, Vereinsseite, Aushang). Spieler melden sich ohne Konto an, Telefon und E-Mail werden eine Woche nach dem Turnier automatisch gelöscht:</span><code><span>${esc(PBC.link('/anmeldung'))}</span><button class="btn ghost small" data-copy="${esc(PBC.link('/anmeldung'))}">Kopieren</button></code></div>${list}${create}${outboxView()}`;
+  return `${msg?`<div class="err">${esc(msg)}</div>`:''}<div class="box links"><span class="meta">Öffentliche Anmeldeseite zum Teilen (WhatsApp, Vereinsseite, Aushang). Spieler melden sich ohne Konto an, Telefon und E-Mail werden eine Woche nach dem Turnier automatisch gelöscht:</span><code><span>${esc(PBC.link('/anmeldung'))}</span><button class="btn ghost small" data-copy="${esc(PBC.link('/anmeldung'))}">Kopieren</button></code></div>${create}${list}${outboxView()}`;
 }
 let ob=null;
-async function loadOb(){try{ob=await PBC.send({t:'admin',pin,a:'outbox'});if(!modal.innerHTML)render()}catch(e){}}
+async function loadOb(){try{ob=await PBC.send({t:'admin',pin,who:wid,a:'outbox'});if(!modal.innerHTML)render()}catch(e){}}
 function outboxView(){
   if(!ob){loadOb();return ''}
   return `<div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Postausgang</div>
@@ -492,7 +560,7 @@ function outboxView(){
 let bkCid=null;
 async function backupsOpen(cid,note){bkCid=cid;
   if(!note)modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Sicherungen</div><p class="meta" style="margin:0">Wird geladen …</p></div></div>`;
-  try{const r=await PBC.send({t:'admin',pin,a:'backups'});backupsShow(r.list,note)}catch(e){modal.innerHTML=`<div class="modal"><div class="box"><div class="err">${esc(e.message)}</div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-act="close">Schließen</button></div></div></div>`}}
+  try{const r=await PBC.send({t:'admin',pin,who:wid,a:'backups'});backupsShow(r.list,note)}catch(e){modal.innerHTML=`<div class="modal"><div class="box"><div class="err">${esc(e.message)}</div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-act="close">Schließen</button></div></div></div>`}}
 function backupsShow(list,note){
   const c=list.find(x=>x.id===bkCid),items=c?c.items:[],was=c&&c.kind==='liga'?'diesen Spieltag':'dieses Turnier';
   const hm=ts=>new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr';
@@ -505,13 +573,13 @@ function backupsShow(list,note){
 function render(){
   if(!PBC.state){main.innerHTML='<p class="empty">Verbinde mit dem Server…</p>';return}
   const h1=document.querySelector('.topbar h1');
-  $('#who').innerHTML=authed&&!startForced?`<span class="whoami"><span>${esc(me.name)}${me.job?' · '+esc(me.job):''}</span><button data-act="logout">Abmelden</button></span>`:'';
+  $('#who').innerHTML=authed&&!startForced?`<span class="whoami"><span>${esc(me.name)}${me.job?' · '+esc(me.job):''}</span>${me.role==='staff'?'<button data-act="pinNew">PIN ändern</button>':''}<button data-act="logout">Abmelden</button></span>`:'';
   if(!authed||startForced){h1.firstChild.textContent='PBC Gelnhausen';$('#sub').textContent='Turniere & Ligaspieltage';main.innerHTML=startView();return}
   const t=PBC.state.current;h1.firstChild.textContent='Turnierleitung';$('#sub').textContent=t?t.name:'PBC Gelnhausen e.V.';
   if(view==='zugaenge'&&!isAdmin())view='turnier';
   const act=document.activeElement,fid=act&&act.id,sel=act&&act.selectionStart,scroll=window.scrollY;
   let html;
-  try{html=`${nav()}<div class="content">${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='zugaenge'?zugView():runView()}</div>`}
+  try{html=`${nav()}<div class="content">${note?`<p class="note" role="status">${esc(note)}</p>`:''}${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='zugaenge'?zugView():runView()}</div>`}
   catch(err){console.error(err);html=`<div class="box" style="display:grid;gap:10px"><div class="h2">Seite neu laden</div><p class="meta" style="margin:0">Die Anzeige passt nicht zur Version auf dem Server (meist direkt nach einem Update). Bitte die Seite neu laden: am PC <b>Strg + F5</b>, am Mac <b>Cmd + Shift + R</b>.</p><p class="meta" style="margin:0">Technisch: ${esc(err.message)}</p><button class="btn light" onclick="location.reload()">Neu laden</button></div>`}
   main.innerHTML=html;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
@@ -528,11 +596,12 @@ function resultForm(id){
 document.addEventListener('click',async e=>{
   // offenes ⋯-Menü schließt bei jedem Klick daneben
   if(menu&&!e.target.closest('.menu,[data-act="menu"]')){menu=0;render()}
-  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-pinfor],[data-key]');if(!b)return;
+  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-pinfor],[data-key],[data-pick]');if(!b)return;
+  if(b.dataset.pick){const w={id:b.dataset.pick,name:b.dataset.nm,job:b.dataset.job};lastSet(w);return padOpen('turnier',w)}
   if(b.dataset.key)return padKey(b.dataset.key);
-  if(b.dataset.pinfor){const f=b.dataset.pinfor;if(f!=='turnier')return teamGo(f);if(authed){startForced=false;render();return}return padOpen('turnier')}
-  if(b.dataset.view==='liga'){PBC.store.keep('ligaPin',pin,stays());location.href=PBC.link('/liga');return}
-  if(b.dataset.view){view=b.dataset.view;msg='';menu=0;if(view==='anmeldung'){su=null;ob=null}if(view==='zugaenge'){zg=null;zgMsg=''}render();window.scrollTo(0,0);return}
+  if(b.dataset.pinfor){const f=b.dataset.pinfor;if(f!=='turnier')return teamGo(f);if(authed){startForced=false;render();return}return turnierGo()}
+  if(b.dataset.view==='liga'){PBC.store.keep('ligaPin',pin,stays());PBC.store.keep('ligaWho','admin',stays());location.href=PBC.link('/liga');return}
+  if(b.dataset.view){view=b.dataset.view;msg='';note='';menu=0;if(view==='anmeldung'){su=null;ob=null}if(view==='zugaenge'){zg=null;zgMsg=''}render();window.scrollTo(0,0);return}
   if(b.dataset.sub){sub=b.dataset.sub;render();return}
   if(b.dataset.set){const k=b.dataset.set;
     if(k==='disc'&&(b.dataset.val==='14.1')!==(form.disc==='14.1')){if(b.dataset.val==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}
@@ -543,6 +612,8 @@ document.addEventListener('click',async e=>{
   const a=b.dataset.act;
   if(a==='padx'){if(e.target===b||b.classList.contains('x'))padClose();return}
   if(a==='logout')return logout();
+  if(a==='pick')return pickOpen();
+  if(a==='pinNew'){padOpen('turnier',{id:wid,name:me.name,job:me.job},{change:true});return neuStart(pin,'Neue PIN wählen: 6 Ziffern. Die alte gilt danach nicht mehr.')}
   if(a==='menu'){const nr=+b.dataset.nr;menu=menu===nr?0:nr;render();return}
   if(b.closest('.menu'))menu=0;
   if(a==='zgShow'){zgShow=!zgShow;render();return}
@@ -551,8 +622,10 @@ document.addEventListener('click',async e=>{
   if(a==='zgPin'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Alte PIN gilt dann nicht mehr';return}zgShow=true;return zgAct('staffPin',{id:b.dataset.id})}
   if(a==='zgDel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich entfernen?';return}return zgAct('staffDel',{id:b.dataset.id})}
   if(a==='zgTeamPin'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Alte PIN gilt dann nicht mehr';return}
-    try{const r=await PBC.send({t:'liga',pin,a:'ligaPinNew',team:b.dataset.team});zgPins=r.pins;zgShow=true;zgMsg=''}catch(err){zgMsg=err.message}render();return}
-  if(a==='suCreate'){if(await suAct('signupCreate',{cfg:suf})){Object.assign(suf,{name:'',date:'',deadline:'',fee:'',info:''});render()}return}
+    try{const r=await PBC.send({t:'liga',who:'admin',pin,a:'ligaPinNew',team:b.dataset.team});zgPins=r.pins;zgShow=true;zgMsg=''}catch(err){zgMsg=err.message}render();return}
+  if(a==='suCreate'){if(await suAct('signupCreate',{cfg:suf})){Object.assign(suf,{name:'',date:'',deadline:'',fee:'',info:''});view='anmeldung';nmode='los';render();window.scrollTo(0,0)}return}
+  if(a==='nmode'){nmode=b.dataset.val;msg='';render();return}
+  if(a==='toAus'){view='neu';nmode='aus';msg='';render();window.scrollTo(0,0);return}
   if(a==='suToggle')return suAct('signupToggle',{sid:b.dataset.sid});
   if(a==='suRemove'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';return}return suAct('signupRemove',{sid:b.dataset.sid,eid:b.dataset.eid})}
   if(a==='suDelete'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}return suAct('signupDelete',{sid:b.dataset.sid})}
@@ -561,17 +634,17 @@ document.addEventListener('click',async e=>{
     const ok=await suAct('signupAdd',{sid:id,name:v[0],email:v[1],phone:v[2]});
     // Erfolg: Felder leer, gleich den nächsten Namen eintippen; Fehler: Eingaben bleiben stehen
     const g=['add-','adde-','addp-'].map(k=>$('#'+k+id));if(!ok)g.forEach((x,i)=>{if(x)x.value=v[i]});if(g[0])g[0].focus();return}
-  if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if((x.disc==='14.1')!==(form.disc==='14.1')){if(x.disc==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';msg='';render();return}
+  if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if((x.disc==='14.1')!==(form.disc==='14.1')){if(x.disc==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';nmode='los';msg='';render();return}
   if(a==='backups')return backupsOpen(b.dataset.cid);
   if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
-    try{await PBC.send({t:'admin',pin,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
+    try{await PBC.send({t:'admin',pin,who:wid,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
   if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,clock:form.clock==='1',mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
   if(a==='end'){modal.innerHTML='';await admin('end');render();return}
   if(a==='close'){modal.innerHTML='';render();return}
   if(a==='resultForm')return resultForm(b.dataset.id);
-  if(a==='saveResult'){try{await PBC.send({t:'admin',pin,a:'result',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
+  if(a==='saveResult'){try{await PBC.send({t:'admin',pin,who:wid,a:'result',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='saveStreams'){const links={};document.querySelectorAll('[data-yt]').forEach(i=>{links[i.dataset.yt]=i.value});return saveStreams(links)}
   if(a==='clearStreams'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich alle entfernen?';return}return saveStreams({})}
   if(a==='recall')return admin('recall',{id:b.dataset.id});
@@ -588,7 +661,7 @@ document.addEventListener('keydown',e=>{const m=e.key==='Enter'&&/^add[ep]?-(.+)
   const btn=document.querySelector(`[data-act="suAdd"][data-sid="${CSS.escape(m[1])}"]`);if(btn)btn.click()});
 PBC.onState(()=>{if(view==='anmeldung'&&authed){loadSu();loadOb()}if(!modal.innerHTML)render()});
 // Link einer Mannschaft: PIN-Feld öffnen, sobald die Daten da sind
-let teamAsk=startForced;PBC.onState(()=>{if(teamAsk){teamAsk=false;padOpen(qs.get('team'))}});
+let teamAsk=startForced;PBC.onState(()=>{if(teamAsk){teamAsk=false;teamGo(qs.get('team'),qs.has('neu'))}});
 PBC.connect();render();
 })();
 </script>

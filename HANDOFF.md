@@ -150,6 +150,38 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 04.12.2026: Name + eigene PIN, dunkle Leitung, Ausschreibung unter „Neues Turnier“
+Wunsch des Nutzers: „ein wenig dunkler vom Design für die Leitung, aber sie sollte sich dennoch abheben“,
+„das mit der PIN und Namen würde ich einbauen, auch für die Spielführer“, und: die neue Ausschreibung stand
+fälschlich im Reiter „Anmeldungen“.
+- **Design:** `body.dim` in leitung.html (ersetzt `body.light`): dunkles Schiefer-Blau (`--c3:#18202d`,
+  Karten `--panel:#212b3b`, Akzent `--acc:#7cbcff`), Kopf in Vereinsblau mit gelbem 3-px-Strich. Die anderen
+  Seiten bleiben nachtblau, die Leitung hebt sich so ab.
+- **Anmeldung mit Name + PIN** (Server): `auth`/`admin` tragen `who` (Personen-ID oder `'admin'`; leer =
+  admin, deshalb geht verein.html unverändert). `leitNames` liefert die freigeschalteten Namen.
+  Personen und Mannschaften bekommen eine **Start-PIN**; solange sie gilt, antwortet `auth`/`ligaAuth` mit
+  `must:true`, alles andere wird mit „Bitte zuerst eine eigene PIN wählen.“ abgelehnt (auch kein Tischschlüssel).
+  `{t:'pinSet',kind:'leit'|'liga',who,pin,neu}` setzt die eigene PIN (6 Ziffern, `captains.weak`: keine
+  gleichen Ziffern, Folgen wie 123456/654321, Muster 121212/123123; nicht gleich der Start-PIN). Die Admin-PIN
+  bleibt `ADMIN_PIN`. Der Admin sieht eigene PINs nicht mehr (`pin:null`, „selbst gewählt“); „Neue PIN“ gibt eine
+  neue Start-PIN. Zwei Mannschaften dürfen dieselbe PIN haben, weil die Mannschaft mitgeschickt wird.
+  **Nach dem Update gelten die bisherigen Spielführer- und Personen-PINs als Start-PINs**: jeder wählt beim
+  nächsten Anmelden einmal eine eigene.
+- **leitung.html:** Kachel „Turniere“ → „Wer bist du?“ (Namen + „Admin“); der zuletzt gewählte Name steht in
+  localStorage `pbc-leitLast` (nur Name), dann gleich das PIN-Feld mit „Anderer Name“. Gespeichert: `pin` +
+  `leitWho`. PIN-Feld-Modi `login` → `neu1` → `neu2`; oben „PIN ändern“ (nur Personen). Mannschaftskachel:
+  `ligaAuth` mit `who:team`, bei `must` gleich eigene PIN wählen, dann `ligaPin`/`ligaWho`/`ligaTeam` und weiter
+  auf /liga. `/leitung?team=g2&neu=1` = PIN der Mannschaft ändern. Zugänge: Spalte PIN zeigt Start-PIN oder
+  „selbst gewählt“.
+- **liga.html:** schickt `who` (`ligaWho`), bei `must` → `/leitung?team=…&neu=1`. Anmeldeseite: Mannschaften
+  als Knöpfe (→ PIN-Feld auf /leitung) und das Feld für die Admin-PIN. Oben „PIN ändern“ für Spielführer.
+- **Neues Turnier:** oben Auswahl „Ausschreiben (Online-Anmeldung)“ | „Gleich auslosen“. „Anmeldungen“ zeigt
+  nur noch die Ausschreibungen mit den Gemeldeten und einen Knopf „Neue Ausschreibung“ dorthin.
+- Demo: Admin 1234, **Erika Beispiel 200100** (eigene PIN), Spielführer 1001–1005 (gelten als eigene PINs);
+  neu angelegte Personen bekommen eine Start-PIN, so lässt sich der Ablauf ausprobieren.
+- Doku: Handbuch Kap. 4/5/8/9 (14 Seiten), Zugangsdaten-Vorlage (Start-PIN), Präsentation Folien `leitung`
+  und `liga` mit dunklem Leitstand-Bild (Artifact Version 38).
+
 ## Stand 04.12.2026: Neue Turnierleitung, Zugänge und TV-Seite (eingebaut)
 - Vom Nutzer nach dem Entwurf beauftragt („bau das so ein, auch das mit den 20 Sekunden“).
 - **Server:** neue Datei `src/staff.js` → `data/turnierleitung.json` (nicht öffentlich, nicht im Repo):
@@ -179,7 +211,7 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Wechsel alle 20 s (`?wechsel=30`), bei Doppel-K.-o. Gewinner-, Verlierer-, Finalseite nacheinander
   (nur Abschnitte mit bekannten Spielern), Gruppenphase zeigt die Gruppen, Sudden Death die Leben.
   Fest: `?ansicht=baum` / `?ansicht=tische`. Ligaspieltag ohne Turnier: alle Tische groß mit Stand.
-- Demo: Admin 1234, Turnierleitung 2001 (Erika Beispiel, Sportwart), Spielführer 1001–1005.
+- Demo: Admin 1234, Turnierleitung Erika Beispiel (seit dem Namen-Login 200100), Spielführer 1001–1005.
 - Tests: `server.test.js` Block „Turnierleitung“ (eigene PIN, Rechte, Sperren, Neue PIN, `/tv`).
 - Doku: Handbuch Kapitel 4 (Startseite, Tischkarten, F · Zugänge), 5 (Kachel/Link), 6 (Fernseher);
   Zugangsdaten-Vorlage Abschnitt 1B „Turnierleitung (eigene PINs)“ + `/tv`; „Tablets & OBS“ heißt jetzt

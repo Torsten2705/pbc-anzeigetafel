@@ -63,7 +63,7 @@ table.all td.r,table.all th.r{text-align:right}
 // Ligaspieltage für die Spielführer: jede Mannschaft hat eine eigene PIN und sieht nur ihre Spieltage.
 // Mit der Admin-PIN (Turnierleitung) sieht man alle Mannschaften und verwaltet die Spielführer-PINs.
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),esc=PBC.esc;
-let pin=PBC.store.get('ligaPin')||'',who=null,msg='',lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null,pins=null,autoOpen=false;
+let pin=PBC.store.get('ligaPin')||'',wid=PBC.store.get('ligaWho')||'',who=null,msg='',lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null,pins=null,autoOpen=false;
 const lu={},luShort={},lfx={team:'',date:'',away:''};
 const L=()=>PBC.state.liga||{teams:[],fixtures:[],days:{}};
 const admin=()=>who&&who.role==='admin';
@@ -75,22 +75,30 @@ const lms=d=>Object.values(d.matches).sort((a,b)=>a.idx-b.idx);
 const zielTxt=m=>m.disc==='14.1'?`auf ${m.race} Bälle`:`Race to ${m.race}`;
 const teamOfDay=d=>((L().fixtures||[]).find(f=>f.id===d.fid)||{}).team;
 const visible=team=>admin()?(lTeam==='alle'||team===lTeam):team===myTeam();
-PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!who)login(pin,true)});
+PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!who)login(wid,pin,true)});
 
-async function login(p,silent){try{const r=await PBC.send({t:'liga',pin:p,a:'ligaAuth'});who=r;pin=p;PBC.store.put('ligaPin',p);msg='';autoOpen=true;if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
-function logout(){who=null;pin='';pins=null;lSel=null;PBC.store.del('ligaPin');render()}
-async function act(a,extra={}){try{const r=await PBC.send(Object.assign({t:'liga',pin,a},extra));msg='';return r||true}catch(e){msg=e.message;render();return false}}
+// Anmelden mit Mannschaft (oder 'admin') und PIN. Gilt noch die Start-PIN, wählt der Spielführer
+// auf der Startseite zuerst eine eigene PIN (/leitung?team=…&neu=1).
+async function login(w,p,silent){try{const r=await PBC.send({t:'liga',who:w,pin:p,a:'ligaAuth'});
+  if(r.must){location.href=PBC.link('/leitung?team='+encodeURIComponent(w)+'&neu=1');return}
+  who=r;pin=p;wid=w;PBC.store.put('ligaPin',p);PBC.store.put('ligaWho',w);msg='';autoOpen=true;if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
+function logout(){who=null;pin='';wid='';pins=null;lSel=null;PBC.store.del('ligaPin');PBC.store.del('ligaWho');render()}
+async function act(a,extra={}){try{const r=await PBC.send(Object.assign({t:'liga',who:wid,pin,a},extra));msg='';return r||true}catch(e){msg=e.message;render();return false}}
 async function loadPins(){const r=await act('ligaPins');if(r){pins=r.pins;render()}}
 
+// Spielführer melden sich über ihre Mannschaft an (PIN-Feld auf der Startseite), der Admin hier mit der Admin-PIN
 function loginView(){return `<div class="box login"><div class="h2">Anmelden</div>
-  <p class="meta" style="margin:0">${PBC.demo?'Demo: Spielführer-PIN <b>1001</b> bis <b>1005</b> (je Mannschaft), Admin-PIN <b>1234</b>.':'Mit der <b>Spielführer-PIN</b> deiner Mannschaft. Du siehst dann nur eure Spieltage. Die PINs vergibt der Vorstand.'}</p>
-  <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" style="font-size:22px;text-align:center">
-  ${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button><a class="btn ghost small" href="${esc(PBC.link('/leitung'))}" style="text-align:center;text-decoration:none">Zur Startseite (Mannschaft antippen)</a></div>`}
+  <p class="meta" style="margin:0">Spielführer: Mannschaft antippen und eure PIN eingeben. Ihr seht dann nur eure Spieltage.</p>
+  <div style="display:grid;gap:8px">${(L().teams||[]).map(t=>`<a class="btn ghost" style="text-decoration:none;text-align:left" href="${esc(PBC.link('/leitung?team='+encodeURIComponent(t.id)))}"><b>${esc(t.name)}</b> <span class="meta" style="font-size:13px">${esc(t.liga||'')}</span></a>`).join('')}</div>
+  <div class="lbl" style="margin-top:8px">Admin (Vorstand)</div>
+  <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Admin-PIN" style="font-size:22px;text-align:center">
+  ${PBC.demo?'<p class="meta" style="margin:0">Demo: Admin-PIN <b>1234</b></p>':''}
+  ${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Als Admin anmelden</button></div>`}
 
 function whoBar(){
   const t=tn(myTeam());
   return `<div class="who-bar"><div><div class="h2">${admin()?'Alle Mannschaften':esc(t.name||'Mannschaft')}</div><div class="meta">${admin()?'Angemeldet mit der Admin-PIN':`${esc(t.liga||'')} · angemeldet als Spielführer`}</div></div>
-    <button class="btn ghost small" data-act="logout">Abmelden</button></div>`}
+    <span style="display:flex;gap:6px;flex-wrap:wrap">${admin()?'':`<a class="btn ghost small" style="text-decoration:none" href="${esc(PBC.link('/leitung?team='+encodeURIComponent(myTeam())+'&neu=1'))}">PIN ändern</a>`}<button class="btn ghost small" data-act="logout">Abmelden</button></span></div>`}
 
 const localDate=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
 // Heutige Heimspiele, die noch nicht gestartet sind: groß oben anbieten
@@ -126,7 +134,7 @@ function pinsView(){
   return `<div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Spielführer-PINs</div>
     <p class="meta" style="margin:0">Jede Mannschaft hat eine eigene PIN für diese Seite (pbc.thor27.de/liga). Damit sieht und bearbeitet der Spielführer nur die Spieltage seiner Mannschaft. „Neue PIN“ macht die alte sofort ungültig.</p>
     <div class="scroll"><table class="all"><thead><tr><th>Mannschaft</th><th>Liga</th><th>PIN</th><th></th></tr></thead><tbody>
-    ${(L().teams||[]).map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.liga||'')}</td><td><span class="pin">${esc(pins[t.id]||'–')}</span></td><td class="r"><button class="btn ghost small" data-act="pinNew" data-team="${t.id}">Neue PIN</button></td></tr>`).join('')}
+    ${(L().teams||[]).map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.liga||'')}</td><td>${pins[t.id]?`<span class="pin">${esc(pins[t.id])}</span> <span class="meta" style="font-size:12px">Start-PIN</span>`:'<span class="meta">selbst gewählt</span>'}</td><td class="r"><button class="btn ghost small" data-act="pinNew" data-team="${t.id}">Neue PIN</button></td></tr>`).join('')}
     </tbody></table></div></div>`;
 }
 
@@ -231,7 +239,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act],[data-lteam]');if(!b)return;
   if(b.dataset.lteam){lTeam=b.dataset.lteam;PBC.store.set('ligaTeam',lTeam);render();return}
   const a=b.dataset.act;
-  if(a==='login')return login($('#pin').value.trim());
+  if(a==='login')return login('admin',$('#pin').value.trim());
   if(a==='logout')return logout();
   if(a==='ligaStart'){if(await act('ligaStart',{fid:b.dataset.fid})){lSel=b.dataset.fid;render()}return}
   if(a==='ligaOpen'){lSel=b.dataset.fid;msg='';render();return}
@@ -253,7 +261,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.dataset.lu){const[k,i,f]=e.target.dataset.lu.split('|');lu[k][+i][f]=e.target.value;return}if(e.target.dataset.lfx){lfx[e.target.dataset.lfx]=e.target.value}});
 document.addEventListener('change',e=>{if(e.target.dataset.lshort){const[k,i]=e.target.dataset.lshort.split('|');luShort[k][+i]=e.target.checked;render();return}if(e.target.dataset.ltable)act('ligaTable',{id:e.target.dataset.ltable,table:+e.target.value})});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login(e.target.value.trim())});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login('admin',e.target.value.trim())});
 PBC.onState(()=>{if(!modal.innerHTML)render()});
 PBC.connect();render();
 })();
