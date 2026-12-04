@@ -7,7 +7,7 @@
 <title>PBC Ligaspieltage</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=267e4d1b">
+<link rel="stylesheet" href="assets/app.css?v=9bad08ff">
 <style>
 .page{max-width:1400px;display:grid;gap:18px}
 .in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600}
@@ -56,8 +56,8 @@ table.all td.r,table.all th.r{text-align:right}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=267e4d1b"></script>
-<script src="assets/client.js?v=267e4d1b"></script>
+<script src="assets/demo.js?v=9bad08ff"></script>
+<script src="assets/client.js?v=9bad08ff"></script>
 <script>
 (function(){
 // Ligaspieltage für die Spielführer: jede Mannschaft hat eine eigene PIN und sieht nur ihre Spieltage.
@@ -132,7 +132,7 @@ function planView(){
 function pinsView(){
   if(!pins)return '';
   return `<div class="box" style="display:grid;gap:10px"><div class="h2" style="font-size:22px">Spielführer-PINs</div>
-    <p class="meta" style="margin:0">Jede Mannschaft hat eine eigene PIN für diese Seite (pbc.thor27.de/liga). Damit sieht und bearbeitet der Spielführer nur die Spieltage seiner Mannschaft. „Neue PIN“ macht die alte sofort ungültig.</p>
+    <p class="meta" style="margin:0">Jede Mannschaft hat eine eigene PIN für diese Seite (pbc.thor27.de/liga). Damit sieht und bearbeitet der Spielführer nur die Spieltage seiner Mannschaft. Bei der ersten Anmeldung wählt jede Mannschaft eine eigene PIN, die nur sie kennt. „Neue PIN“ gibt eine neue Start-PIN.</p>
     <div class="scroll"><table class="all"><thead><tr><th>Mannschaft</th><th>Liga</th><th>PIN</th><th></th></tr></thead><tbody>
     ${(L().teams||[]).map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.liga||'')}</td><td>${pins[t.id]?`<span class="pin">${esc(pins[t.id])}</span> <span class="meta" style="font-size:12px">Start-PIN</span>`:'<span class="meta">selbst gewählt</span>'}</td><td class="r"><button class="btn ghost small" data-act="pinNew" data-team="${t.id}">Neue PIN</button></td></tr>`).join('')}
     </tbody></table></div></div>`;

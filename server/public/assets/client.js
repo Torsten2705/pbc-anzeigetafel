@@ -207,3 +207,35 @@ const PBC = (() => {
     },
   };
 })();
+
+// Zurück zur Turnierleitung (PC im Vereinsheim): Wer von /leitung kommt, findet auf jeder Seite
+// „← Leitung“. Mit Kopfleiste steht der Knopf dort, sonst (Bögen, Spielbericht) unten rechts und blendet
+// sich aus, solange die Maus ruht. /liga zeigt ihn immer. Nie auf Tisch-Tablets, OBS-Overlay, TV, Monitoren und der öffentlichen Anmeldung.
+(function () {
+  const p = location.pathname, is = n => new RegExp('/' + n + '(\\.html)?$').test(p);
+  let url = '';
+  try {
+    if (is('leitung')) { sessionStorage.setItem('pbc-leitUrl', location.origin + location.pathname); return; }
+    if (['tisch', 'overlay', 'tv', 'monitor', 'anmeldung'].some(is)) return;
+    url = sessionStorage.getItem('pbc-leitUrl') || '';
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (!url && ref && ref.origin === location.origin && /\/leitung(\.html)?$/.test(ref.pathname)) url = ref.origin + ref.pathname;
+    if (url) sessionStorage.setItem('pbc-leitUrl', url);
+  } catch { /* privat */ }
+  if (!url && is('liga')) url = PBC.link('/leitung');
+  if (!url) return;
+  const put = () => {
+    const st = document.createElement('style');
+    st.textContent = '.backleit{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;font:600 14px/1 Barlow,system-ui,sans-serif;text-decoration:none;white-space:nowrap;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}.backleit:hover{background:rgba(255,255,255,.28)}'
+      + '.backleit.float{position:fixed;right:16px;bottom:16px;z-index:9999;background:#1d6fc4;border-color:#1d6fc4;padding:10px 18px;font-size:16px;box-shadow:0 4px 18px rgba(0,0,0,.4);transition:opacity .4s}.backleit.float.hide{opacity:0;pointer-events:none}';
+    document.head.appendChild(st);
+    const a = document.createElement('a');
+    a.className = 'backleit'; a.href = url; a.textContent = '← Leitung'; a.title = 'Zurück zur Turnierleitung';
+    const bar = document.querySelector('.topbar');
+    if (bar) { const c = bar.querySelector('#conn,.conn'); c ? bar.insertBefore(a, c) : bar.appendChild(a); return; }
+    a.classList.add('float'); document.body.appendChild(a);
+    let t; const show = () => { a.classList.remove('hide'); clearTimeout(t); t = setTimeout(() => a.classList.add('hide'), 6000); };
+    ['mousemove', 'touchstart', 'keydown'].forEach(e => addEventListener(e, show, { passive: true })); show();
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', put) : put();
+})();

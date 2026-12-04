@@ -175,6 +175,10 @@ fälschlich im Reiter „Anmeldungen“.
   „selbst gewählt“.
 - **liga.html:** schickt `who` (`ligaWho`), bei `must` → `/leitung?team=…&neu=1`. Anmeldeseite: Mannschaften
   als Knöpfe (→ PIN-Feld auf /leitung) und das Feld für die Admin-PIN. Oben „PIN ändern“ für Spielführer.
+- **„← Leitung“ (client.js, Wunsch des Nutzers):** /leitung merkt sich ihre Adresse in sessionStorage
+  `pbc-leitUrl`; jede Seite, die man von dort (auch per Referrer, z. B. neuer Tab) erreicht, zeigt den Knopf
+  „← Leitung“ in der Kopfleiste bzw. unten rechts (blendet nach 6 s aus). /liga zeigt ihn immer.
+  **Nicht** auf Tafel, Tisch-Tablets, Overlay, TV, Monitoren und der öffentlichen Anmeldeseite (so gewünscht).
 - **Neues Turnier:** oben Auswahl „Ausschreiben (Online-Anmeldung)“ | „Gleich auslosen“. „Anmeldungen“ zeigt
   nur noch die Ausschreibungen mit den Gemeldeten und einen Knopf „Neue Ausschreibung“ dorthin.
 - Demo: Admin 1234, **Erika Beispiel 200100** (eigene PIN), Spielführer 1001–1005 (gelten als eigene PINs);
