@@ -32,6 +32,7 @@ body{cursor:none}
 /* Turnierbaum: zoomt auf den freien Platz */
 .zoom{min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(.8*var(--u))}
 .zoom .champ2{flex:none}
+.tvgroups .groups{grid-template-columns:repeat(var(--gc),380px)}
 .zbox{flex:1;min-height:0;overflow:hidden}
 .zbox .bracket{overflow:visible}
 .zbox .mc.bye{display:none}
@@ -96,7 +97,8 @@ const clkCls=c=>c<=5?'c':c<=10?'w':'';
 
 // Abschnitte des Baums (nur solche mit bekannten Spielern), jeweils ohne Überschrift
 function sections(t){
-  if(t.stage==='groups')return [{title:'Gruppen',html:PBC.renderGroups(t)}];
+  // Gruppen (und „Beste Dritte“) in zwei Reihen nebeneinander, damit sie groß genug skaliert werden
+  if(t.stage==='groups'){const h=PBC.renderGroups(t),n=(h.match(/class="box/g)||[]).length,c=n>3?Math.ceil(n/2):n;return [{title:'Gruppen',html:`<div class="tvgroups" style="--gc:${c}">${h}</div>`}]}
   const tmp=document.createElement('div');tmp.innerHTML=PBC.renderBracket(t);
   if(t.mode==='sudden')return [{title:'Leben',html:tmp.innerHTML}];
   const secs=[...tmp.querySelectorAll('.bsec')].filter(s=>[...s.querySelectorAll('.mc .pl span')].some(x=>x.textContent!=='offen'&&x.textContent!=='Freilos'));

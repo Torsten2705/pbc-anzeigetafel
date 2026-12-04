@@ -150,6 +150,25 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 04.12.2026: Gruppen – mit den besten Dritten auffüllen
+Wunsch des Nutzers: bei z. B. 6 Fünfergruppen kommen die ersten beiden jeder Gruppe plus die besten Dritten
+ins Achtelfinale, bis es voll ist.
+- **Engine** (`qualify(t)`, exportiert): direkt weiter die ersten `advance` je Gruppe; mit `groupCfg.fill`
+  (Standard **an**, im Formular „Bis zur vollen Runde: Mit besten Dritten auffüllen | Freilose“, nur sichtbar
+  wenn Gruppen × Weiter keine 2er-Potenz ist) wird bis 4/8/16/32 mit den besten Dritten aufgefüllt, notfalls
+  Vierten (5 Gruppen × 2 → 10 + 5 Dritte + 1 Vierter). Vergleich über Gruppen: Anteil Siege, dann Differenz
+  und Racks **je Spiel** (`crossCmp`), damit ungleich große Gruppen fair sind.
+- **Setzliste** (`startKoAfterGroups`): alle Gruppensieger nach Leistung, dann alle Zweiten, dann die
+  Aufgefüllten; Seed s gegen size+1−s → die besten Sieger gegen die Dritten (bzw. Freilos, wenn fill aus),
+  schwächere Sieger gegen Zweite, Zweite gegen Zweite. Gleiche Gruppe in Runde 1 wird durch Tausch innerhalb
+  derselben Stufe vermieden (14.400 Zufallsrunden ohne Treffer). Geht es genau auf (2 weiter, 2×G = Feldgröße),
+  bleiben die alten Kreuzspiele A1–B2.
+- **Anzeige** (`PBC.renderGroups`): Kasten „Beste Dritte“ (bzw. Vierte) mit Gruppe, Siegen, Diff;
+  die Weiterkommenden grün, in der Gruppentabelle hellgrün (`tr.q.x`). TV: Gruppen in zwei Reihen
+  (`.tvgroups`, vorher winzig in einer Spalte).
+- Tests: engine.test.js (6×5 → Achtelfinale ohne Freilos, Dritte gegen Sieger; ohne fill 4 Freilose für die
+  besten Sieger; 5×4 → 5 Dritte + 1 Vierter). Doku: Handbuch „Modi kurz erklärt“, Folie `modi` (Version 39).
+
 ## Stand 04.12.2026: Name + eigene PIN, dunkle Leitung, Ausschreibung unter „Neues Turnier“
 Wunsch des Nutzers: „ein wenig dunkler vom Design für die Leitung, aber sie sollte sich dennoch abheben“,
 „das mit der PIN und Namen würde ich einbauen, auch für die Spielführer“, und: die neue Ausschreibung stand

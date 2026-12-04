@@ -195,22 +195,68 @@ function standings(t, gi) {
   return { rows: list, complete: ms.length === total };
 }
 
+// Vergleich über Gruppen hinweg (z. B. „beste Dritte“): Anteil Siege, dann Differenz und gewonnene
+// Racks je Spiel. Bei gleich großen Gruppen ist das dieselbe Reihenfolge wie Siege, Diff, Racks.
+const per = (x, r) => (r.played ? x / r.played : 0);
+const crossCmp = (a, b) => per(b.won, b) - per(a.won, a) || per(b.diff, b) - per(a.diff, a) || per(b.rf, b) - per(a.rf, a) || a.name.localeCompare(b.name);
+
+// Wer kommt in die K.-o.-Runde? Die ersten „advance“ jeder Gruppe; mit groupCfg.fill wird bis zur
+// nächsten Feldgröße (4, 8, 16, 32 …) mit den besten Dritten (bei Bedarf Vierten …) aufgefüllt.
+// pools: je Platz ab „advance“ die Rangliste über alle Gruppen (für die Anzeige „Beste Dritte“).
+function qualify(t, tables) {
+  const adv = t.groupCfg.advance, G = t.groups.length;
+  tables = tables || t.groups.map((_, gi) => standings(t, gi).rows);
+  const tiers = [];
+  for (let place = 0; place < adv; place++) {
+    tiers.push(tables.map((rows, g) => rows[place] && Object.assign({}, rows[place], { g, place })).filter(Boolean).sort(crossCmp));
+  }
+  const n = tiers.reduce((a, x) => a + x.length, 0), size = pow2(n);
+  let need = t.groupCfg.fill ? size - n : 0;
+  const pools = [], extra = [];
+  for (let place = adv; need > 0; place++) {
+    const pool = tables.map((rows, g) => rows[place] && Object.assign({}, rows[place], { g, place })).filter(Boolean).sort(crossCmp);
+    if (!pool.length) break;
+    const take = pool.slice(0, need);
+    pools.push({ place, list: pool, take: take.length });
+    extra.push(...take); need -= take.length;
+  }
+  if (extra.length) tiers.push(extra);
+  return { tiers, size, direct: n, extra: extra.length, pools };
+}
+
 function startKoAfterGroups(t) {
   const adv = t.groupCfg.advance, G = t.groups.length;
   const tables = t.groups.map((_, gi) => standings(t, gi).rows);
-  const q = [];
-  for (let place = 0; place < adv; place++) for (let g = 0; g < G; g++) if (tables[g][place]) q.push({ name: tables[g][place].name, g, place });
-  const size = pow2(q.length);
+  const Q = qualify(t, tables), size = Q.size;
   let seeds;
-  if (adv === 2 && G >= 2 && size === 2 * G) {
+  if (!Q.extra && adv === 2 && G >= 2 && size === 2 * G) {
     // Kreuzspiele: Gruppensieger gegen Zweite einer anderen Gruppe (A1–B2, B1–A2, ...)
     seeds = new Array(size);
     for (let g = 0; g < G; g++) {
-      seeds[g] = q.find(x => x.g === g && x.place === 0).name;
+      seeds[g] = tables[g][0].name;
       const partner = (g ^ 1) < G ? (g ^ 1) : g;
-      seeds[size - 1 - g] = q.find(x => x.g === partner && x.place === 1).name;
+      seeds[size - 1 - g] = tables[partner][1].name;
     }
-  } else seeds = q.map(x => x.name);
+  } else {
+    // Setzliste: alle Gruppensieger nach Leistung, dann die Zweiten …, dann die Aufgefüllten.
+    // So spielen die besten Sieger gegen die Aufgefüllten (oder haben Freilos), Zweite gegen Zweite.
+    const list = Q.tiers.flatMap((tier, ti) => tier.map(x => ({ name: x.name, g: x.g, tier: ti })));
+    // Erste Runde: Seed s gegen Seed size+1-s. Spieler derselben Gruppe möglichst nicht gleich gegeneinander:
+    // dann den schwächeren mit einem anderen aus derselben Stufe tauschen.
+    const opp = i => size - 1 - i;
+    const clash = i => { const j = opp(i); return j < list.length && i < list.length && list[i].g === list[j].g; };
+    for (let i = 0; i < list.length; i++) {
+      if (i >= opp(i) || !clash(i)) continue;
+      const j = opp(i);
+      for (let k = list.length - 1; k >= 0; k--) {
+        if (k === i || k === j || list[k].tier !== list[j].tier) continue;
+        [list[j], list[k]] = [list[k], list[j]];
+        if (!clash(i) && !clash(k) && !clash(opp(k))) break;
+        [list[j], list[k]] = [list[k], list[j]];
+      }
+    }
+    seeds = list.map(x => x.name);
+  }
   buildKo(t, seededEntries(seeds, size), { prioBase: 1000 });
   t.stage = 'ko';
 }
@@ -355,7 +401,7 @@ function create(cfg, rnd = Math.random) {
     // Bei 14.1 ist „race“ das Punkteziel (z. B. 75)
     name: cfg.name || 'Turnier', disc: cfg.disc || '9', choices: MULTI[cfg.disc] || null, race: +cfg.race || (cfg.disc === '14.1' ? 75 : 5), raceKo: +cfg.raceKo || +cfg.race || (cfg.disc === '14.1' ? 75 : 5),
     brk: cfg.brk || 'alternate', clock: !!cfg.clock && !['8', '14.1'].includes(String(cfg.disc || '9')), mode, tables: +cfg.tables || 6,
-    groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2 },
+    groupCfg: { groups: +(cfg.groupCfg?.groups) || 2, advance: +(cfg.groupCfg?.advance) || 2, fill: cfg.groupCfg?.fill !== false },
     players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,
     finalId: null, groups: [], blocked: [], createdAt: Date.now(), extraBusy: Array.isArray(cfg.extraBusy) ? cfg.extraBusy : [],
   };
@@ -521,6 +567,6 @@ function adminAction(t, a) {
   }
 }
 
-module.exports = { BYE, MULTI, alive, create, tableAction, adminAction, standings, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
+module.exports = { BYE, MULTI, alive, create, tableAction, adminAction, standings, qualify, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
 
 window.PBC_ENGINE=module.exports;})();

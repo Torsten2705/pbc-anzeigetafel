@@ -126,7 +126,9 @@ for (let n = 4; n <= 30; n++) for (const G of [2, 3, 4]) {
       st.rows.forEach(r => assert.strictEqual(r.played, g.players.length - 1));
     });
     const qualified = new Set(Object.values(t.matches).filter(m => m.stage === 'K').flatMap(m => m.p).filter(p => p && p !== E.BYE));
-    assert.strictEqual(qualified.size, G * adv, 'richtige Anzahl in der K.-o.-Runde');
+    // mit Auffüllen (Standard): bis zur nächsten Feldgröße, höchstens so viele, wie es Spieler gibt
+    let size = 1; while (size < G * adv) size *= 2;
+    assert.strictEqual(qualified.size, Math.min(size, n), 'richtige Anzahl in der K.-o.-Runde');
     count++;
   }
 }
@@ -139,6 +141,43 @@ for (let n = 4; n <= 30; n++) for (const G of [2, 3, 4]) {
 }
 
 assert.throws(() => E.create({ mode: 'double', players: players(8) }), /mindestens 9/);
+
+// 6 Gruppen à 5, 2 kommen weiter: 12 + 4 beste Dritte = Achtelfinale ohne Freilos
+{
+  const t = play(E.create({ mode: 'groups', players: players(30), tables: 6, race: 2, raceKo: 3, groupCfg: { groups: 6, advance: 2 } }, rnd), rnd);
+  const grp = {}; t.groups.forEach((g, gi) => g.players.forEach(p => (grp[p] = gi)));
+  const af = Object.values(t.matches).filter(m => m.label === 'Achtelfinale');
+  assert.strictEqual(af.length, 8);
+  assert.ok(af.every(m => !m.bye), 'kein Freilos');
+  af.forEach(m => assert.notStrictEqual(grp[m.p[0]], grp[m.p[1]], 'nicht gleich gegen die eigene Gruppe'));
+  const tables = t.groups.map((_, gi) => E.standings(t, gi).rows);
+  const thirds = tables.map(r => r[2]);
+  const inKo = new Set(af.flatMap(m => m.p));
+  assert.strictEqual(thirds.filter(r => inKo.has(r.name)).length, 4, 'genau 4 Dritte');
+  const Q = E.qualify(t);
+  assert.strictEqual(Q.size, 16); assert.strictEqual(Q.extra, 4); assert.strictEqual(Q.pools[0].list.length, 6);
+  // Die 4 besten Dritten sind drin (Siege, dann Differenz)
+  const best = thirds.slice().sort((a, b) => b.won - a.won || b.diff - a.diff || b.rf - a.rf || a.name.localeCompare(b.name)).slice(0, 4).map(r => r.name);
+  best.forEach(n => assert.ok(inKo.has(n), n + ' fehlt'));
+  // Die Dritten spielen gegen Gruppensieger
+  const winners = new Set(tables.map(r => r[0].name));
+  af.filter(m => m.p.some(p => best.includes(p))).forEach(m => assert.ok(m.p.some(p => winners.has(p)), 'Dritter gegen Gruppensieger'));
+}
+// Ohne Auffüllen: 4 Freilose für die 4 besten Gruppensieger
+{
+  const t = play(E.create({ mode: 'groups', players: players(30), tables: 6, race: 2, raceKo: 3, groupCfg: { groups: 6, advance: 2, fill: false } }, rnd), rnd);
+  const af = Object.values(t.matches).filter(m => m.label === 'Achtelfinale');
+  assert.strictEqual(af.filter(m => m.bye).length, 4);
+  const winners = t.groups.map((_, gi) => E.standings(t, gi).rows[0]).sort((a, b) => b.won - a.won || b.diff - a.diff || b.rf - a.rf || a.name.localeCompare(b.name));
+  const byeP = af.filter(m => m.bye).map(m => m.p.find(p => p !== E.BYE));
+  winners.slice(0, 4).forEach(w => assert.ok(byeP.includes(w.name), 'Freilos für ' + w.name));
+}
+// 5 Gruppen à 4, 2 weiter: 10 + 5 Dritte + 1 bester Vierter = 16
+{
+  const t = play(E.create({ mode: 'groups', players: players(20), tables: 6, race: 2, raceKo: 3, groupCfg: { groups: 5, advance: 2 } }, rnd), rnd);
+  const Q = E.qualify(t);
+  assert.deepStrictEqual(Q.pools.map(p => [p.place, p.take]), [[2, 5], [3, 1]]);
+}
 
 // ---------- 14.1 endlos am Tisch-Tablet ----------
 {

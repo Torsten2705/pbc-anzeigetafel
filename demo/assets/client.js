@@ -116,19 +116,45 @@ const PBC = (() => {
     return `<div class="tables">${h}</div>`;
   }
 
+  // Wie engine.qualify: Wer wird mit den besten Dritten (Vierten …) aufgefüllt? (Anteil Siege, Diff, Racks je Spiel)
+  const per = (x, r) => (r.played ? x / r.played : 0);
+  const crossCmp = (a, b) => per(b.won, b) - per(a.won, a) || per(b.diff, b) - per(a.diff, a) || per(b.rf, b) - per(a.rf, a) || a.name.localeCompare(b.name);
+  function fillPools(t, tables) {
+    const adv = t.groupCfg.advance;
+    let n = 0; tables.forEach(r => { n += Math.min(adv, r.length); });
+    let size = 1; while (size < n) size *= 2;
+    let need = t.groupCfg.fill ? size - n : 0;
+    const pools = [];
+    for (let place = adv; need > 0; place++) {
+      const list = tables.map((rows, g) => rows[place] && Object.assign({ g }, rows[place])).filter(Boolean).sort(crossCmp);
+      if (!list.length) break;
+      const take = Math.min(need, list.length); pools.push({ place, list, take }); need -= take;
+    }
+    return { pools, size, n };
+  }
+  const placeName = p => ['Ersten', 'Zweiten', 'Dritten', 'Vierten', 'Fünften', 'Sechsten'][p] || (p + 1) + '.';
   function renderGroups(t) {
     if (!t.groups || !t.groups.length) return '';
     const adv = t.groupCfg.advance;
+    const tables = t.groups.map((_, gi) => standings(t, gi));
+    const F = fillPools(t, tables), extra = new Set();
+    F.pools.forEach(p => p.list.slice(0, p.take).forEach(r => extra.add(r.name)));
+    const koName = { 2: 'Finale', 4: 'Halbfinale', 8: 'Viertelfinale', 16: 'Achtelfinale' }[F.size] || 'K.-o.-Runde';
+    const best = F.pools.map(p => `<div class="box best"><div class="h2" style="font-size:22px">Beste ${placeName(p.place)}</div>
+        <p class="meta" style="margin:0 0 6px">${p.take} von ${p.list.length} kommen ins ${esc(koName)}${p.take < p.list.length ? '' : ' (alle)'}. Reihenfolge: Siege, Differenz, Racks (je Spiel).</p>
+        <table class="st"><thead><tr><th>#</th><th>Spieler</th><th>Gr.</th><th>Sp</th><th>S</th><th>Diff</th></tr></thead><tbody>
+        ${p.list.map((r, i) => `<tr class="${i < p.take ? 'q' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(t.groups[r.g].name.replace('Gruppe ', ''))}</td><td>${r.played}</td><td><b>${r.won}</b></td><td>${r.diff > 0 ? '+' : ''}${r.diff}</td></tr>`).join('')}
+        </tbody></table></div>`).join('');
     return `<div class="groups">${t.groups.map((g, gi) => {
-      const rows = standings(t, gi);
+      const rows = tables[gi];
       const gms = matches(t).filter(m => m.stage === 'G' && m.group === gi).sort((a, b) => a.prio - b.prio || a.idx - b.idx);
       return `<div class="box"><div class="h2" style="font-size:22px">${esc(g.name)}</div>
         <table class="st"><thead><tr><th>#</th><th>Spieler</th><th>Sp</th><th>S</th><th>N</th><th>${t.disc === '14.1' ? 'Punkte' : 'Racks'}</th><th>Diff</th></tr></thead><tbody>
-        ${rows.map((r, i) => `<tr class="${i < adv ? 'q' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.played}</td><td><b>${r.won}</b></td><td>${r.lost}</td><td>${r.rf}:${r.ra}</td><td>${r.diff > 0 ? '+' : ''}${r.diff}</td></tr>`).join('')}
+        ${rows.map((r, i) => `<tr class="${i < adv ? 'q' : extra.has(r.name) ? 'q x' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.played}</td><td><b>${r.won}</b></td><td>${r.lost}</td><td>${r.rf}:${r.ra}</td><td>${r.diff > 0 ? '+' : ''}${r.diff}</td></tr>`).join('')}
         </tbody></table>
         <div class="gmatches">${gms.map(m => `<div class="gm ${m.status === 'done' ? 'done' : ''}"><span class="a ${m.status === 'done' && m.winner === 0 ? 'w' : ''}">${esc(m.p[0])}</span><b>${m.status === 'pending' || m.status === 'ready' || m.status === 'called' ? (m.status === 'called' ? 'T' + m.table : '–') : m.score[0] + ':' + m.score[1]}</b><span class="${m.status === 'done' && m.winner === 1 ? 'w' : ''}">${esc(m.p[1])}</span></div>`).join('')}</div>
       </div>`;
-    }).join('')}</div>`;
+    }).join('')}${best}</div>`;
   }
 
   function matchCard(m, admin) {

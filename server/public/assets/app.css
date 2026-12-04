@@ -73,6 +73,7 @@ table.st th{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:
 table.st th:nth-child(2),table.st td:nth-child(2){text-align:left}
 table.st td{padding:6px;border-top:1px solid var(--line);text-align:right}
 table.st tr.q td{background:color-mix(in srgb,var(--c1) 22%,transparent)}
+table.st tr.q.x td{background:color-mix(in srgb,var(--c1) 12%,transparent)}
 table.st td:first-child{width:24px;color:var(--muted)}
 table.st.lives td:last-child{text-align:left;color:var(--muted)}
 table.st.lives th:last-child{text-align:left}
