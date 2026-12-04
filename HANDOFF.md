@@ -151,6 +151,7 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
 ## Stand 04.12.2026: Gruppen – mit den besten Dritten auffüllen
+**Auf dem Server eingespielt (04.12.2026, vom Nutzer bestätigt)** – zusammen mit Name + eigener PIN und „← Leitung“.
 Wunsch des Nutzers: bei z. B. 6 Fünfergruppen kommen die ersten beiden jeder Gruppe plus die besten Dritten
 ins Achtelfinale, bis es voll ist.
 - **Engine** (`qualify(t)`, exportiert): direkt weiter die ersten `advance` je Gruppe; mit `groupCfg.fill`
