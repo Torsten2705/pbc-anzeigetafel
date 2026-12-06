@@ -156,6 +156,19 @@ const server = http.createServer((req, res) => {
   if (p === '/health') return send(res, 200, 'ok\n');
   if (p === '/api/stand') return send(res, 200, JSON.stringify(publicState()), 'application/json', { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
   if (p.startsWith('/api/verein/')) return vereinApi(req, res, url, p);
+  // Anzeigetafel: Vereinseinstellungen (Name, Tisch, Logo, Farben) nur mit Admin- oder Turnierleiter-PIN
+  if (req.method === 'POST' && p === '/api/tafel/pin') {
+    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const json = (code, obj) => send(res, code, JSON.stringify(obj), 'application/json', { 'Cache-Control': 'no-store' });
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 512) req.destroy(); });
+    req.on('end', () => {
+      let b = {}; try { b = JSON.parse(body); } catch { /* leer */ }
+      try { const w = pinCheck(ip, b.pin, x => (CAPT.same(x, ADMIN_PIN) ? ADMIN : staff.any(x))); json(200, { ok: true, name: w.name }); }
+      catch (e) { json(403, { err: e.message }); }
+    });
+    return;
+  }
   const arch = p.match(/^\/api\/turnier\/([\w-]+)$/);
   if (arch) {
     const t = state.archive.find(x => x.id === arch[1]) || (state.current && state.current.id === arch[1] ? state.current : null);

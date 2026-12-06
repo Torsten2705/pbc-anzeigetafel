@@ -38,7 +38,9 @@ function create(dataDir) {
   const list = () => P.list.map(x => Object.assign({}, x, { pin: x.own ? null : x.pin }));
   // Für die Startseite: nur Namen der freigeschalteten Personen
   const names = () => P.list.filter(x => x.on).map(x => ({ id: x.id, name: x.name, role: x.role }));
-  return { add, toggle, renew, remove, check, setOwn, touch, list, names };
+  // Irgendeine freigeschaltete Person mit dieser (selbst gewählten) PIN – für die Einstellungen der Anzeigetafel
+  function any(pin) { const x = P.list.find(s => s.on && s.own && same(pin, s.pin)); return x ? { id: x.id, name: x.name, role: x.role } : null; }
+  return { add, toggle, renew, remove, check, any, setOwn, touch, list, names };
 }
 
 module.exports = { create };

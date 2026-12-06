@@ -153,6 +153,19 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 06.12.2026: Einstellungen der Anzeigetafel nur mit PIN, 14.1-Tasten beim Spiel aussuchen
+
+- Wunsch des Nutzers: Spieler sollen Logo, Name, Tisch, Farben nicht ändern können; Kugeln/Zahlen
+  für 14.1 aber frei wählen. Die Auswahl steht jetzt auf „Neues Spiel“ rechts unter der Schnellwahl,
+  sobald 14.1 gewählt ist. Die Seite „Verein“ (Zahnrad → Zahnrad) ist ganz gesperrt und wird mit
+  Admin-PIN oder einer selbst gewählten Turnierleiter-PIN entsperrt (`POST /api/tafel/pin`, gleiche
+  Bremse wie die Turnierleitung, `staff.any`). Entsperrt bleibt sie nur, bis man die Seite verlässt.
+  Vereins-Code an fremden Geräten trägt damit der Vorstand ein. Ohne Server (GitHub Pages, Datei)
+  bleibt die Seite offen (`NOSRV`). Service Worker `pbc-tafel-15`.
+- `/index.html` (GitHub-Pages-Kopie) war hinter `server/public/tafel/index.html` zurück
+  (Shot Clock, Fouls) und ist wieder gleich. **Bei Änderungen an der Tafel immer beide Dateien.**
+- Anleitung (14 Seiten) und Anleitung Tablets (Schritt 5: mit Admin-PIN entsperren) angepasst.
+
 ## Stand 06.12.2026: Vereinsliste der Anzeigetafel aus den Mannschaftspässen
 
 - Wunsch des Nutzers: An der Tafel die Spieler aus den Mannschaftspässen auswählen können, eigene

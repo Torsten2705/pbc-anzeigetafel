@@ -137,6 +137,7 @@ select.txt{appearance:auto}select.txt option{color:#000}
 .fd i{width:calc(1.6*var(--u));height:calc(1.6*var(--u));border-radius:50%;border:calc(.2*var(--u)) solid rgba(255,90,80,.6)}
 .fd i.f{background:#ff5a50;border-color:#ff5a50}
 .warn{color:#ffb4ae;font-weight:700}
+.fouls button.fok{border-color:rgba(53,208,127,.6);background:rgba(53,208,127,.14);color:#9ff0c4}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.2*var(--u));text-align:center;min-width:0}
 .mid .vs{font:800 calc(2.2*var(--u)) var(--f-display);opacity:.5}
 .mid .k{font:600 calc(1.15*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.1em;opacity:.7}
@@ -370,7 +371,7 @@ function bar(){
 function memHint(){
   if(S.members.length&&!vcMsg)return '';
   if(location.protocol==='file:'||/github\.io$/.test(location.hostname))return '';
-  if(!vAuth())return `<button class="memhint" data-a="goSettings">Vereinsspieler aus der Liste wählen? Auf den Tisch-Tablets geht das von selbst, an anderen Geräten einmal den <b>Vereins-Code</b> eintragen ›</button>`;
+  if(!vAuth())return `<button class="memhint" data-a="goSettings">Vereinsspieler aus der Liste wählen? Auf den Tisch-Tablets geht das von selbst, an anderen Geräten trägt der Vorstand einmal den <b>Vereins-Code</b> ein ›</button>`;
   if(vcMsg)return `<button class="memhint bad" data-a="goSettings">${esc(vcMsg)} ›</button>`;
   return '<p class="note">Noch keine Vereinsspieler angelegt (pbc.thor27.de/verein).</p>';
 }
@@ -400,6 +401,7 @@ function setupView(){
     <div class="card"><span class="lbl">Spieler &amp; Ausspielziel</span><div class="players">${pl}</div>${memHint()}
       <span class="lbl">${solo()?'Schnellwahl':'Schnellwahl für beide'}</span>
       <div class="presets">${pres.map(v=>`<button data-a="preset" data-v="${v}" aria-pressed="${same===v}">${v}</button>`).join('')}</div>
+      ${is141()?`<span class="lbl">Tasten „Wie viele Kugeln liegen noch?“</span><div class="seg"><button data-a="keys" data-v="balls" aria-pressed="${S.club.keys!=='nums'}">Kugeln<small>bunte Billardkugeln</small></button><button data-a="keys" data-v="nums" aria-pressed="${S.club.keys==='nums'}">Zahlen<small>nur die Zahl</small></button></div><p class="note" style="margin:0">Gilt für dieses Tablet, auch für die Tisch-App im Turnier.</p>`:''}
       ${vAuth()&&S.members.length?`<p class="note ${counts()?'vs-ok':'vs-no'}">${counts()?'✓ Zählt für die Vereinsstatistik.':solo()?'Für die Statistik den Spieler aus der Vereinsliste wählen.':'Zählt nur für die Statistik, wenn beide Spieler aus der Vereinsliste gewählt sind.'}${vcMsg?' '+esc(vcMsg):''}</p>`:''}
       <button class="go" data-a="start">${solo()?'Training starten':'Spiel starten'}</button>
     </div></div></div>`;
@@ -409,8 +411,8 @@ function poolView(){
   const P=S.pool,threeFoul=S.game!=='8';
   const side=p=>{const t=tgt(p);const pips=t<=15?`<div class="pips">${Array.from({length:t},(_,i)=>`<i class="${i<P.score[p]?'f':''}"></i>`).join('')}</div>`:'';
     const brk=P.breaker===p?`<span class="badge">${ballHTML(0,'calc(2.3*var(--u))')}Anstoß</span>`:'';
-    const f=threeFoul?`<div class="fouls"><span>Fouls</span><button class="fd" data-a="pclr" data-p="${p}" aria-label="Fouls zurücksetzen">${[0,1,2].map(i=>`<i class="${i<P.fouls[p]?'f':''}"></i>`).join('')}</button><button data-a="pfoul" data-p="${p}">+ Foul</button>${P.fouls[p]===2?'<span class="warn">Verwarnung!</span>':''}</div>`:'';
-    const x=scOn()?`<button class="scx" data-a="scext" data-p="${p}" ${S.ck.ext[p]&&scLeft(S.ck)>0?'':'disabled'}>Verlängerung +${SC.EXT} s${S.ck.ext[p]?'':' (verbraucht)'}</button>`:'';
+    const f=threeFoul?`<div class="fouls"><span>Fouls</span><button class="fd" data-a="pclr" data-p="${p}" aria-label="Fouls zurücksetzen">${[0,1,2].map(i=>`<i class="${i<P.fouls[p]?'f':''}"></i>`).join('')}</button><button data-a="pfoul" data-p="${p}">+ Foul</button>${P.fouls[p]?`<button class="fok" data-a="pclr" data-p="${p}">✓ Korrekter Stoß</button>`:''}${P.fouls[p]===2?'<span class="warn">Verwarnung!</span>':''}</div>`:'';
+    const x=scOn()?`<button class="scx" data-a="scext" data-p="${p}" ${S.ck.ext[p]&&(!S.ck.run||scLeft(S.ck)>0)?'':'disabled'}>Verlängerung +${SC.EXT} s${S.ck.ext[p]?'':' (verbraucht)'}</button>`:'';
     return `<div class="side ${P.breaker===p?'on':''}">${brk}<span class="tag">${p?'Gast':'Heim'}</span>
       <input class="nm" id="m-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ändern">
       <div class="big">${P.score[p]}</div><div class="target">Ziel: ${t} Racks</div>${pips}${f}${x}
@@ -510,17 +512,33 @@ function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk
   if(solo()){const T=S.st;return `<div class="win"><div><h2>Ziel erreicht</h2><p>${esc(S.names[0])}: ${T.score[0]} Punkte in ${T.inn[0]} Aufnahmen · Schnitt ${(T.score[0]/Math.max(1,T.inn[0])).toFixed(2).replace('.',',')} · Höchstserie ${T.high[0]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Training</button>${moreHTML(0)}</div></div>`}
   return `<div class="win"><div><h2>${esc(S.names[w])} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="goSetup">Neues Spiel</button>${moreHTML(w)}</div></div>`}
 
+// Einstellungen: Vereins-Code und 14.1-Tasten für alle; Name, Tisch, Logo und Farben nur mit Admin- oder Turnierleiter-PIN
+// Ohne Server (GitHub Pages, Datei) gibt es nichts zu prüfen: dort bleiben die Einstellungen offen
+const NOSRV=/github\.io$/.test(location.hostname)||location.protocol==='file:';
+let unlocked=NOSRV,unlockMsg='',unlockBusy=false;
 function settingsView(){
+  const pub=`<span class="lbl">Vereins-Code für die Vereinsstatistik</span><input class="txt" id="club-vc" data-vc="1" value="${esc(S.club.vc||'')}" placeholder="z. B. K7M2QX" autocomplete="off" style="text-transform:uppercase">
+      <p class="note">${vAuth()?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen'+(tabKey()?' (über den Tischschlüssel dieses Tablets, kein Code nötig).':'.')):'Nur an Geräten ohne Tisch-Link nötig: Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p>
+      <span class="lbl">14.1: Tasten „Wie viele Kugeln liegen noch?“</span>
+      <div class="seg"><button data-a="keys" data-v="balls" aria-pressed="${S.club.keys!=='nums'}">Kugeln<small>bunte Billardkugeln</small></button><button data-a="keys" data-v="nums" aria-pressed="${S.club.keys==='nums'}">Zahlen<small>nur die Zahl</small></button></div>
+      <p class="note">Gilt für dieses Tablet, auch für die Tisch-App im Turnier.</p>`;
+  if(!unlocked)return `<div class="body"><div class="setup">
+    <div class="card"><span class="lbl">Vereinseinstellungen</span>
+      <p class="note" style="margin-top:0">Vereinsname, Tischnummer, Logo, Farben und Vereins-Code stellen der Vorstand und die Turnierleitung ein: mit der Admin-PIN oder der eigenen Turnierleiter-PIN entsperren.</p>
+      <input class="txt" id="unlock-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+      ${unlockMsg?`<p class="note" style="color:#ff8a80">${esc(unlockMsg)}</p>`:''}
+      <button class="sbtn" data-a="unlock" ${unlockBusy?'disabled':''}>${unlockBusy?'Wird geprüft …':'Entsperren'}</button></div>
+    <div class="card"><span class="lbl">Für Spieler</span>
+      <p class="note" style="margin-top:0">Die Tasten für 14.1 (Kugeln oder Zahlen) gibt es beim Spiel aussuchen, sobald 14.1 endlos gewählt ist.</p>
+      <span class="spacer" style="flex:1"></span>
+      <button class="go" data-a="goSetup">Zurück</button></div>
+  </div></div>`;
   return `<div class="body"><div class="setup">
     <div class="card"><span class="lbl">Vereinsname</span><input class="txt" id="club-name" data-club="name" value="${esc(S.club.name)}">
       <span class="lbl">Tischnummer / Untertitel (z. B. „Tisch 3“)</span><input class="txt" id="club-sub" data-club="sub" value="${esc(S.club.sub)}">
       <span class="lbl">Logo</span><div class="up">${logoHTML()}<label>Logo hochladen<input type="file" id="logo-file" accept="image/*"></label>${S.club.logo?'<button class="sbtn" style="width:auto;padding:calc(.9*var(--u)) calc(1.4*var(--u))" data-a="nologo">Entfernen</button>':''}</div>
       <p class="note">PNG oder SVG mit transparentem Hintergrund wirkt am besten.</p>
-      <span class="lbl">Vereins-Code für die Vereinsstatistik</span><input class="txt" id="club-vc" data-vc="1" value="${esc(S.club.vc||'')}" placeholder="z. B. K7M2QX" autocomplete="off" style="text-transform:uppercase">
-      <p class="note">${vAuth()?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen'+(tabKey()?' (über den Tischschlüssel dieses Tablets, kein Code nötig).':'.')):'Nur an Geräten ohne Tisch-Link nötig: Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p>
-      <span class="lbl">14.1: Tasten „Wie viele Kugeln liegen noch?“</span>
-      <div class="seg"><button data-a="keys" data-v="balls" aria-pressed="${S.club.keys!=='nums'}">Kugeln<small>bunte Billardkugeln</small></button><button data-a="keys" data-v="nums" aria-pressed="${S.club.keys==='nums'}">Zahlen<small>nur die Zahl</small></button></div>
-      <p class="note">Gilt für dieses Tablet, auch für die Tisch-App im Turnier.</p></div>
+      ${pub}</div>
     <div class="card"><span class="lbl">Vereinsfarben</span>
       <div class="colors"><label>Hauptfarbe<input type="color" id="c1" data-color="c1" value="${S.club.c1}"></label><label>Akzent<input type="color" id="c2" data-color="c2" value="${S.club.c2}"></label><label>Hintergrund<input type="color" id="c3" data-color="c3" value="${S.club.c3}"></label></div>
       <span class="lbl">Vorschläge</span>
@@ -528,6 +546,12 @@ function settingsView(){
       <button class="go" data-a="goMatch">Übernehmen</button></div>
   </div></div>`;
 }
+async function unlockTry(){const i=document.getElementById('unlock-pin'),pin=i?i.value.trim():'';if(!pin){if(i)i.focus();return}
+  unlockBusy=true;unlockMsg='';render();
+  try{const r=await fetch('/api/tafel/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin}),cache:'no-store'});const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok)unlocked=true;else unlockMsg=j.err||'PIN stimmt nicht.'}
+  catch(e){unlockMsg='Keine Verbindung zum Server. Entsperren geht nur mit Internet.'}
+  unlockBusy=false;render();if(!unlocked){const n=document.getElementById('unlock-pin');if(n)n.focus()}}
 
 function render(){
   document.body.style.background=S.club.c3;el.style.setProperty('--c1',S.club.c1);el.style.setProperty('--c2',S.club.c2);el.style.setProperty('--c3',S.club.c3);
@@ -581,15 +605,19 @@ function scTick(){if(S.screen!=='match'||!scOn())return;const box=document.getEl
   if(i.out&&!scOutShown){scOutShown=true;render()}}
 let scOutShown=false;
 setInterval(scTick,200);
-const scStart=lim=>{S.ck={...S.ck,run:true,left:lim,full:lim,at:Date.now(),brk:false,paused:false};scLast=lim;scOutShown=false};
-const scIdle=()=>{if(S.ck)S.ck={...S.ck,run:false,left:SC.SHOT,full:SC.SHOT,brk:false,paused:false};scOutShown=false};
+const scStart=lim=>{S.ck={...S.ck,run:true,left:lim,full:lim,at:Date.now(),brk:false,paused:false,pre:false};scLast=lim;scOutShown=false};
+const scIdle=()=>{if(S.ck)S.ck={...S.ck,run:false,left:SC.SHOT,full:SC.SHOT,brk:false,paused:false,pre:false};scOutShown=false};
 const scRack=()=>{S.ck=scFresh();scOutShown=false};
 
 const A={
   clock(v){S.clock=v==='1'},
-  sctap(){if(!S.ck)return;scAudio();scStart(S.ck.brk?SC.BREAK:SC.SHOT)},
+  sctap(){if(!S.ck)return;scAudio();scStart(!S.ck.run&&S.ck.pre?S.ck.left:S.ck.brk?SC.BREAK:SC.SHOT)},
   scpause(){const c=S.ck;if(!c)return;if(c.run){if(scLeft(c)<=0)return;S.ck={...c,run:false,left:scLeft(c),paused:true}}else if(c.paused)S.ck={...c,run:true,at:Date.now(),paused:false}},
-  scext(v,p){const c=S.ck;if(!c||!c.ext[p]||scLeft(c)<=0)return;const e=c.ext.slice();e[p]--;const l=scLeft(c)+SC.EXT;S.ck={...c,ext:e,left:l,full:Math.max(c.full||SC.SHOT,l),at:Date.now()};toast(`<b>Verlängerung</b> für ${esc(S.names[p])}: +${SC.EXT} s.`)},
+  scext(v,p){const c=S.ck;if(!c||!c.ext[p]||(c.run&&scLeft(c)<=0))return;const e=c.ext.slice();e[p]--;
+    // Uhr steht (vor dem Stoß): Verlängerung gilt für den nächsten Stoß, der mit Grundzeit + 30 s startet
+    if(!c.run&&!c.paused){const l=(c.pre?c.left:(c.brk?SC.BREAK:SC.SHOT))+SC.EXT;S.ck={...c,ext:e,left:l,full:l,pre:true}}
+    else{const l=scLeft(c)+SC.EXT;S.ck={...c,ext:e,left:l,full:(c.full||SC.SHOT)+SC.EXT,at:Date.now()}}
+    toast(`<b>Verlängerung</b> für ${esc(S.names[p])}: +${SC.EXT} s.`)},
   scmute(){S.club.mute=!S.club.mute},
   more(v){const T=S.st,p=T.winner;if(!is141()||p==null)return;snap();const k=tkey(),n=+v;
     S.targets[k]=S.targets[k].map(x=>x+n);
@@ -597,7 +625,8 @@ const A={
     T.inn[p]=Math.max(0,T.inn[p]-1);T.run[p]=T.wrun||0;if(p===0&&T.log&&T.log.length)T.log.pop();T.winner=null;
     toast(`<b>Weiter bis ${tgt(p)}.</b> ${esc(S.names[p])} spielt weiter.`)},
   keys(v){S.club.keys=v==='nums'?'nums':'balls'},
-  goSetup(){S.screen='setup'},goMatch(){S.screen='match'},goSettings(){S.screen='settings'},
+  goSetup(){S.screen='setup';unlocked=NOSRV},goMatch(){S.screen='match';unlocked=NOSRV},goSettings(){S.screen='settings';unlocked=NOSRV;unlockMsg=''},
+  unlock(){unlockTry()},
   game(v){S.game=v},solo(v){S.solo=v==='1'},bm(v){S.breakMode=v},first(v){S.first=+v},
   tinc(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.min(is141()?500:99,S.targets[k][p]+(is141()?5:1))},
   tdec(v,p){const k=tkey();S.targets[k]=S.targets[k]||[3,3];S.targets[k][p]=Math.max(1,S.targets[k][p]-(is141()?5:1))},
@@ -641,8 +670,8 @@ const A={
     toast(`<b>Eröffnungsfehler −2</b> für ${esc(S.names[a])}. ${esc(S.names[1-a])} entscheidet:`,[['bfTake','Tisch übernehmen'],['bfRe',S.names[a]+' eröffnet neu']])},
   bfTake(){S.st.active=1-S.st.active;S.st.bp=false;S.ui.toast=null},bfRe(){S.st.table=15;S.st.bp=true;S.ui.toast=null},
   swapactive(){snap();S.st.active=1-S.st.active},
-  pal(v){Object.assign(S.club,{c1:PALETTES[v].c1,c2:PALETTES[v].c2,c3:PALETTES[v].c3})},
-  nologo(){S.club.logo=null}
+  pal(v){if(!unlocked)return;Object.assign(S.club,{c1:PALETTES[v].c1,c2:PALETTES[v].c2,c3:PALETTES[v].c3})},
+  nologo(){if(unlocked)S.club.logo=null}
 };
 
 el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);track();render();save()});
@@ -650,9 +679,9 @@ el.addEventListener('input',e=>{const t=e.target;
   // Namen tippen: nicht bei jedem Tastendruck neu zeichnen (sonst kommt beim Löschen sofort wieder „Gast“ hinein);
   // ein leeres Feld wird erst beim Verlassen wieder zu „Heim“/„Gast“
   if(t.dataset.name!=null){const i=+t.dataset.name;S.names[i]=t.value.trim()?t.value:(i?'Gast':'Heim');if(S.mid[i]&&memName(S.mid[i])!==S.names[i])S.mid[i]=null;save();return}
-  if(t.dataset.vc){S.club.vc=t.value.trim().toUpperCase();save();return}
-  if(t.dataset.club){S.club[t.dataset.club]=t.value;render();save();return}
-  if(t.dataset.color){S.club[t.dataset.color]=t.value;el.style.setProperty('--'+t.dataset.color,t.value);save()}});
+  if(t.dataset.vc){if(!unlocked)return;S.club.vc=t.value.trim().toUpperCase();save();return}
+  if(t.dataset.club){if(!unlocked)return;S.club[t.dataset.club]=t.value;render();save();return}
+  if(t.dataset.color){if(!unlocked)return;S.club[t.dataset.color]=t.value;el.style.setProperty('--'+t.dataset.color,t.value);save()}});
 // Antippen eines Namensfelds mit „Heim“/„Gast“ markiert den Text, dann einfach lostippen
 el.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.name!=null&&['Heim','Gast','Spieler'].includes(t.value))setTimeout(()=>{try{t.select()}catch(x){}},0)});
 el.addEventListener('change',e=>{const t=e.target;
@@ -661,12 +690,13 @@ el.addEventListener('change',e=>{const t=e.target;
     setTimeout(()=>{const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart,se=a&&a.selectionEnd;render();
       const n=id&&document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(ss,se)}catch(x){}}},0)}
   if(t.dataset.mem!=null){const i=+t.dataset.mem;const was=S.mid[i];S.mid[i]=t.value||null;if(t.value)S.names[i]=memName(t.value);else if(was)S.names[i]=i?'Gast':'Heim';render();save()}
-  if(t.dataset.vc){loadMembers()}
+  if(t.dataset.vc){if(!unlocked)return;loadMembers()}
   if(t.dataset.color)render();
-  if(t.id==='logo-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{S.club.logo=r.result;render();save()};r.readAsDataURL(t.files[0])}});
+  if(t.id==='logo-file'&&t.files[0]&&unlocked){const r=new FileReader();r.onload=()=>{S.club.logo=r.result;render();save()};r.readAsDataURL(t.files[0])}});
 
 document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>{
   const v=b.dataset.view;S.ui.numpad=false;S.ui.toast=null;
+  unlocked=NOSRV;unlockMsg='';
   if(v==='setup')S.screen='setup';else if(v==='settings')S.screen='settings';
   else{S.screen='match';if(v==='pool'&&is141())S.game='9';if(v==='straight')S.game='14.1'}
   render()}));
@@ -677,6 +707,7 @@ try{const o=JSON.parse(localStorage.getItem('pbc-anzeigetafel')||'null');if(o){[
 let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 if(!S.ck)scRack();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='unlock-pin'){e.preventDefault();unlockTry()}});
 render();loadMembers();
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}

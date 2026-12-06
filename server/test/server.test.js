@@ -104,6 +104,10 @@ const client = () => new Promise(res => {
   // Vereinsstatistik über HTTP (Anzeigetafel, /statistik)
   { const v = await lead.send({ t: 'admin', pin: '4711', a: 'vereinAdd', names: 'Max Müller\nPeter Schmidt' });
     assert.strictEqual(v.t, 'verein');
+    // Anzeigetafel: Einstellungen nur mit Admin- bzw. Turnierleiter-PIN entsperren
+    const tp = pin => fetch('http://localhost:3911/api/tafel/pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
+    assert.strictEqual((await tp('0000')).status, 403, 'falsche PIN');
+    assert.strictEqual((await (await tp('4711')).json()).ok, true, 'Admin-PIN entsperrt');
     const U = 'http://localhost:3911/api/verein/';
     assert.strictEqual((await fetch(U + 'spieler?code=NEIN12')).status, 403);
     assert.strictEqual((await fetch(U + 'spieler?key=')).status, 403, 'ohne TABLE_KEY kein Zugang über Schlüssel');
