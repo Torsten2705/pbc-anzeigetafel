@@ -167,6 +167,14 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   vertonen (Lizenz). Skripte und Anleitung: `docs/medien-werkzeuge/README.md`.
 - Fehler behoben: 14.1-Bogen zeigte bei Ligaspielen die Klasse doppelt
   (`server/public/bogen141.html`).
+- **Offen:** Das Video (`PBC-App-Werbevideo.mp4`, 62 MB) liegt nur im Scratchpad der Sitzung
+  und wurde dem Nutzer als Datei geschickt. Er will Video und Präsentations-PDF im Ordner
+  „Dokumente“ auf dem Mac haben. Aus der Cloud-Sitzung ging das nicht, weil kein Mac-Ordner
+  über Remote Control freigegeben war. Nutzer lädt die Dateien selbst herunter oder gibt einen
+  Unterordner von „Dokumente“ frei. Geht das Video verloren: mit `docs/medien-werkzeuge/video/`
+  neu bauen (ca. 15 Minuten).
+- Noch kein Feedback des Nutzers zum Video (Text, Tempo, Musik). Bei Wünschen `scenes.py`
+  ändern, nur betroffene Sprachdateien neu erzeugen und dann `audio.py` und `render.py` neu laufen lassen.
 
 ## Stand 06.12.2026: Aufstellung aus dem VeVeTo-Mannschaftspass
 
