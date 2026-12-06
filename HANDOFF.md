@@ -155,6 +155,9 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 
 ## Stand 06.12.2026: Fenster „Sicherungen“ ließ sich nicht schließen (Meldung des Nutzers)
 
+**Auf dem Server eingespielt und vom Nutzer bestätigt (06.12.2026):** Sicherungsfenster, „Später spielen“,
+Shot-Clock-Verlängerung und „✓ Korrekter Stoß“ (Commit da2fab2).
+
 - Auf Tablet/Handy war das Fenster höher als der Bildschirm und nicht scrollbar, „Schließen“ unerreichbar.
   Jetzt in `leitung.html` und `liga.html`: `.modal .box` mit `max-height: 100dvh − 32px` und eigenem
   Scrollen, „✕ Schließen“ oben im Sicherungsfenster, Tipp auf den dunklen Hintergrund oder Escape
