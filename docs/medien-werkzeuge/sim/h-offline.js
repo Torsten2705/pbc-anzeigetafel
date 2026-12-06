@@ -1,0 +1,14 @@
+const W=require('./ws');const {chromium}=require('playwright');const {execSync,spawn}=require('child_process');const U='http://localhost:3999',IMG=__dirname+'/img/';
+(async()=>{let o=await W();
+ await o.A({a:'create',force:true,cfg:{name:'Trainingsabend 8-Ball',disc:'8',race:5,raceKo:5,mode:'ko',tables:1,players:['Anna Albrecht','Bernd Becker']}});await o.wait(300);
+ const m=o.ms().find(x=>x.status==='called');if(m)await o.T({a:'lag',table:1,id:m.id,k:0});o.close();
+ const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1280,height:800},deviceScaleFactor:2})).newPage();
+ await p.goto(U+'/tisch?nr=1');await p.waitForTimeout(6000);
+ await p.click('button:has-text("+ Rack") >> nth=0');await p.waitForTimeout(600);
+ execSync('fuser -k 3999/tcp');await p.waitForTimeout(1500);
+ await p.click('button:has-text("+ Rack") >> nth=1');await p.waitForTimeout(3800);await p.click('button:has-text("+ Rack") >> nth=0');await p.waitForTimeout(3800);
+ await p.screenshot({path:IMG+'tisch-offline.png'});
+ const S='/tmp/claude-0/-home-user/872375da-6c5f-5794-804e-1d9b9aab2910/scratchpad/sim';
+ spawn('node',['src/server.js'],{cwd:'/home/user/pbc-anzeigetafel/server',env:{...process.env,PORT:'3999',DATA_DIR:S+'/data',ADMIN_PIN:'4711',VEVETO:'0'},detached:true,stdio:'ignore'}).unref();
+ await p.waitForTimeout(9000);await p.screenshot({path:IMG+'tisch-wieder-online.png'});
+ o=await W();console.log(o.ms().map(x=>x.status+' '+x.score));o.close();await b.close();process.exit(0)})();

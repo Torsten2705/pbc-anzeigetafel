@@ -11,4 +11,5 @@ Aufbau, Befehle und offene Punkte.
 - `HANDOFF.md` aktuell halten, wenn sich Entscheidungen oder Stand ändern.
 - **Präsentation und Handbuch immer aktuell halten, ohne nachzufragen** (Wunsch des
   Nutzers): Ändert sich etwas Sichtbares an der App, auch `docs/PBC-Turnier-App-Praesentation.pdf`
-  (und das Claude-Artifact der Präsentation) sowie `docs/Anleitung-PBC-App.pdf` nachziehen.
+  (und das Claude-Artifact der Präsentation) sowie `docs/Anleitung-PBC-App.pdf` nachziehen, ebenso die Präsentation
+  `docs/PBC-App-Tafel-Liga-Turnier.pdf` mit ihrem Artifact (Werkzeuge in `docs/medien-werkzeuge/`).

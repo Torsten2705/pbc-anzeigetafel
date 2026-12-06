@@ -72,7 +72,7 @@ function build(t,m,liga){
   const sc=m.score||[0,0],has=['live','confirm','done'].includes(m.status);
   const schnitt=k=>inn&&inn[k]?(sc[k]/inn[k]).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
   const info={
-    klasse:liga?`${KL[liga.klasse]||''} ${liga.liga||''} · ${liga.home} – ${liga.away}`.trim():(t.name||'Turnier'),
+    klasse:liga?(String(liga.liga||'').startsWith(KL[liga.klasse]||'#')?liga.liga:`${KL[liga.klasse]||''} ${liga.liga||''}`.trim()):(t.name||'Turnier'),
     datum:fdate(liga?liga.date:(m.startedAt||m.finishedAt||t.created||Date.now())),
     ziel:(m.race!=null?m.race:PBC.raceFor(t,m))+' Punkte',
     partie:m.label||'',tisch:m.table?String(m.table):'',

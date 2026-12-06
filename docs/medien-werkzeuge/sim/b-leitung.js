@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const U='http://localhost:3999',IMG=__dirname+'/img/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1500,height:900},deviceScaleFactor:2});const p=await ctx.newPage();
+ await p.goto(U+'/anmeldung');await p.waitForTimeout(700);await p.click('[data-a="open"]');await p.waitForTimeout(400);
+ await p.fill('input[name=name]','Olga Ott');await p.fill('input[name=club]','PBC Gelnhausen');await p.fill('input[name=phone]','0151 2345678');
+ await p.check('input[name=consent]');
+ await p.screenshot({path:IMG+'anmelden-form.png'});
+ await p.click('button[type=submit]');await p.waitForTimeout(700);
+ await p.screenshot({path:IMG+'anmelden-ok.png'});
+ const l=await ctx.newPage();await l.goto(U+'/leitung');await l.waitForTimeout(700);await l.screenshot({path:IMG+'leit-start.png'});
+ await l.click('[data-pinfor="turnier"]');await l.waitForTimeout(400);await l.click('[data-pick="admin"]');for(const d of '4711')await l.click(`[data-key="${d}"]`);await l.click('[data-key="ok"]');await l.waitForTimeout(800);
+ await l.click('[data-view="anmeldung"]');await l.waitForTimeout(900);await l.screenshot({path:IMG+'leit-anmeldungen.png'});
+ await l.click('[data-act="suTake"]');await l.waitForTimeout(600);await l.screenshot({path:IMG+'leit-neu.png',fullPage:true});
+ await b.close();process.exit(0)})();

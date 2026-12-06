@@ -1,0 +1,415 @@
+1
+00:00:02,300 --> 00:00:02,738
+Hallo!
+
+2
+00:00:02,788 --> 00:00:04,610
+Schön, dass du da bist.
+
+3
+00:00:04,660 --> 00:00:08,516
+Das hier ist die Billard-App vom PBC Gelnhausen.
+
+4
+00:00:08,566 --> 00:00:13,806
+Sie hilft uns beim Zählen, bei den Ligaspielen und bei Turnieren.
+
+5
+00:00:13,856 --> 00:00:17,061
+Komm mit, ich zeige dir, wie alles geht!
+
+6
+00:00:18,711 --> 00:00:20,936
+Die App kann drei große Sachen.
+
+7
+00:00:20,986 --> 00:00:24,457
+Erstens: Sie ist eine Zähltafel für jedes Spiel.
+
+8
+00:00:24,507 --> 00:00:29,006
+Zweitens: Sie hilft unseren fünf Mannschaften am Ligaspieltag.
+
+9
+00:00:29,056 --> 00:00:33,042
+Und drittens: Sie macht ganze Turniere fast von allein.
+
+10
+00:00:34,692 --> 00:00:36,462
+Fangen wir mit der Zähltafel an.
+
+11
+00:00:38,511 --> 00:00:40,976
+An jedem Tisch liegt ein Tablet.
+
+12
+00:00:41,026 --> 00:00:44,747
+Du tippst auf das Wappen, und schon geht es los.
+
+13
+00:00:44,797 --> 00:00:52,134
+Zuerst suchst du dir dein Spiel aus: 8-Ball, 9-Ball, 10-Ball, 14.1, One Pocket oder Bank Pool.
+
+14
+00:00:52,184 --> 00:00:56,849
+Dann wählst du deinen Namen und den Namen von deinem Gegner.
+
+15
+00:00:56,899 --> 00:00:59,520
+Du sagst, bis wie viel ihr spielt.
+
+16
+00:00:59,570 --> 00:01:02,506
+Und dann tippst du auf: Spiel starten.
+
+17
+00:01:04,157 --> 00:01:05,627
+Jetzt wird gespielt!
+
+18
+00:01:05,677 --> 00:01:12,086
+Hast du ein Spiel gewonnen, tippst du auf den großen blauen Knopf unter deinem Namen.
+
+19
+00:01:12,136 --> 00:01:14,290
+Schon wird deine Zahl größer.
+
+20
+00:01:14,340 --> 00:01:18,241
+Die Tafel merkt sich auch, wer als Nächstes anstößt.
+
+21
+00:01:18,291 --> 00:01:19,913
+Hast du dich vertippt?
+
+22
+00:01:19,963 --> 00:01:20,901
+Kein Problem.
+
+23
+00:01:20,951 --> 00:01:25,688
+Der runde Pfeil oben macht den letzten Tipp einfach wieder weg.
+
+24
+00:01:27,337 --> 00:01:30,167
+Bei 14.1 endlos ist es auch ganz leicht.
+
+25
+00:01:30,217 --> 00:01:34,846
+Du tippst einfach an, wie viele Kugeln noch auf dem Tisch liegen.
+
+26
+00:01:34,896 --> 00:01:41,253
+Den Rest rechnet die Tafel für dich aus: die Punkte, die Aufnahmen und die höchste Serie.
+
+27
+00:01:42,904 --> 00:01:49,310
+Seid du und dein Gegner beide im Verein, dann zählt euer Spiel für die Vereinsstatistik.
+
+28
+00:01:49,360 --> 00:01:53,271
+Am Ende speichert die Tafel das Spiel ganz von allein.
+
+29
+00:01:53,321 --> 00:01:54,738
+Spielt ein Gast mit?
+
+30
+00:01:54,788 --> 00:01:58,480
+Dann wird genauso gezählt, nur eben ohne Statistik.
+
+31
+00:02:00,130 --> 00:02:05,690
+Deine Statistik kannst du dir in Ruhe zu Hause anschauen, auf dem Handy oder am Computer.
+
+32
+00:02:05,740 --> 00:02:08,022
+Da siehst du, wie gut du immer wirst.
+
+33
+00:02:09,672 --> 00:02:12,277
+Und wenn das Internet mal weg ist?
+
+34
+00:02:12,327 --> 00:02:13,605
+Macht gar nichts!
+
+35
+00:02:13,655 --> 00:02:16,026
+Die Tafel zählt einfach weiter.
+
+36
+00:02:16,076 --> 00:02:23,992
+Das Ergebnis wartet im Tablet und geht von allein in die Statistik, sobald das Internet wieder da ist.
+
+37
+00:02:24,042 --> 00:02:25,554
+Du musst nichts tun.
+
+38
+00:02:27,204 --> 00:02:30,985
+Auch bei Turnieren und Ligaspielen geht nichts verloren.
+
+39
+00:02:31,035 --> 00:02:36,390
+Ist das WLAN weg, zeigt das Tablet ein gelbes Schild und merkt sich jeden Tipp.
+
+40
+00:02:36,440 --> 00:02:39,468
+Kommt das WLAN zurück, schickt es alles nach.
+
+41
+00:02:39,518 --> 00:02:42,752
+Und der Server macht jede Minute eine Sicherung.
+
+42
+00:02:44,402 --> 00:02:46,300
+Jetzt kommt der Ligaspieltag.
+
+43
+00:02:46,350 --> 00:02:50,667
+Unsere fünf Mannschaften spielen ihre Heimspiele mit den Tablets.
+
+44
+00:02:52,718 --> 00:02:57,154
+Der Spielführer öffnet am Computer im Vereinsheim die Startseite.
+
+45
+00:02:57,204 --> 00:03:01,364
+Er tippt auf seine Mannschaft und gibt seine geheime PIN ein.
+
+46
+00:03:01,414 --> 00:03:03,365
+Dann startet er den Spieltag.
+
+47
+00:03:05,015 --> 00:03:06,659
+Jetzt wird aufgestellt.
+
+48
+00:03:06,709 --> 00:03:13,286
+Tippst du auf ein Feld, klappt eine Liste auf, mit allen Spielern aus dem Mannschaftspass.
+
+49
+00:03:13,336 --> 00:03:15,201
+Für uns und für die Gäste.
+
+50
+00:03:15,251 --> 00:03:17,631
+Du tippst nur noch auf den Namen.
+
+51
+00:03:17,681 --> 00:03:22,565
+Ist ein Ersatzspieler da, schreibst du ihn unten in das leere Feld.
+
+52
+00:03:22,615 --> 00:03:25,143
+Dann noch den Tisch wählen, fertig!
+
+53
+00:03:26,793 --> 00:03:31,671
+Die Partien kommen ganz von allein auf die Tablets an den Tischen.
+
+54
+00:03:31,721 --> 00:03:34,434
+Die Heimmannschaft steht immer links.
+
+55
+00:03:34,484 --> 00:03:37,944
+Bei 14.1 schreibt das Tablet jede Aufnahme mit.
+
+56
+00:03:37,994 --> 00:03:41,677
+Und am Ende bestätigen beide Spieler das Ergebnis.
+
+57
+00:03:43,327 --> 00:03:46,982
+Oben siehst du immer den Stand: die Punkte und die Spiele.
+
+58
+00:03:47,032 --> 00:03:51,645
+Nach vier Partien stellst du den zweiten Durchgang auf, genau wie vorher.
+
+59
+00:03:53,295 --> 00:03:57,497
+Ist der Spieltag fertig, tippst du auf: Spielbericht drucken.
+
+60
+00:03:57,547 --> 00:04:02,306
+Dann kommt der echte Spielbericht vom Verband, schon ganz ausgefüllt.
+
+61
+00:04:02,356 --> 00:04:05,442
+Mit allen Namen, Passnummern und Ergebnissen.
+
+62
+00:04:05,492 --> 00:04:07,952
+Nur noch drucken und unterschreiben.
+
+63
+00:04:09,602 --> 00:04:13,543
+Für jede 14.1-Partie gibt es noch den 14.1-Bogen.
+
+64
+00:04:13,593 --> 00:04:18,268
+Da steht jede einzelne Aufnahme drin, mit Serie und Summe.
+
+65
+00:04:18,318 --> 00:04:22,096
+Das musste man früher alles von Hand schreiben!
+
+66
+00:04:23,746 --> 00:04:26,841
+Und jetzt das Größte: ein ganzes Turnier.
+
+67
+00:04:26,891 --> 00:04:29,679
+Wir spielen es einmal zusammen durch.
+
+68
+00:04:29,729 --> 00:04:33,514
+Den Nikolaus-Cup im 9-Ball, mit fünfzehn Spielern.
+
+69
+00:04:35,564 --> 00:04:38,701
+Zuerst schreibt die Turnierleitung das Turnier aus.
+
+70
+00:04:38,751 --> 00:04:42,388
+Den Link kann man überall teilen, zum Beispiel in WhatsApp.
+
+71
+00:04:44,039 --> 00:04:49,413
+Jeder Spieler meldet sich selbst an: mit Namen, Verein und Telefonnummer.
+
+72
+00:04:49,463 --> 00:04:51,494
+Ein Konto braucht man nicht.
+
+73
+00:04:51,544 --> 00:04:53,500
+Das dauert nur eine Minute.
+
+74
+00:04:55,149 --> 00:05:00,952
+Am Turniertag holt die Turnierleitung alle Anmeldungen mit einem Tipp ins Turnier.
+
+75
+00:05:01,002 --> 00:05:04,307
+Sie wählt den Modus, zum Beispiel drei Gruppen.
+
+76
+00:05:04,357 --> 00:05:07,662
+Es gibt aber auch Doppel-K.-o., einfaches K.-o.
+
+77
+00:05:07,712 --> 00:05:08,875
+und Sudden Death.
+
+78
+00:05:08,925 --> 00:05:11,802
+Dann tippt sie auf: Auslosen und starten.
+
+79
+00:05:13,452 --> 00:05:14,056
+Schwupps!
+
+80
+00:05:14,106 --> 00:05:19,938
+Die ersten sechs Spiele gehen sofort an die sechs Tische, und die Tablets piepen.
+
+81
+00:05:19,988 --> 00:05:24,368
+Wird ein Tisch frei, kommt das nächste Spiel ganz von allein.
+
+82
+00:05:24,418 --> 00:05:26,547
+Niemand muss Zettel verteilen.
+
+83
+00:05:28,197 --> 00:05:32,329
+Am Tisch tippen die Spieler an, wer das Ausstoßen gewonnen hat.
+
+84
+00:05:32,379 --> 00:05:34,055
+Dann zählen sie die Racks.
+
+85
+00:05:34,105 --> 00:05:38,968
+Die Shot Clock in der Mitte zeigt, wie viel Zeit für den Stoß noch bleibt.
+
+86
+00:05:40,618 --> 00:05:45,805
+Ist das Spiel aus, bestätigen beide Spieler das Ergebnis mit ihrem Namen.
+
+87
+00:05:45,855 --> 00:05:47,097
+So ist alles fair.
+
+88
+00:05:47,147 --> 00:05:50,684
+Und der Sieger kommt im Turnier eine Runde weiter.
+
+89
+00:05:52,334 --> 00:05:58,626
+Auf dem großen Fernseher im Vereinsheim sieht jeder die Gruppen und alle Spiele, die gerade laufen.
+
+90
+00:05:58,676 --> 00:05:59,972
+Sogar die Shot Clock.
+
+91
+00:06:01,622 --> 00:06:05,007
+Sind die Gruppen fertig, kommen die Besten weiter.
+
+92
+00:06:05,057 --> 00:06:08,855
+Fehlen noch Plätze, dann rücken die besten Dritten nach.
+
+93
+00:06:08,905 --> 00:06:11,603
+Das rechnet die App ganz von allein aus.
+
+94
+00:06:13,253 --> 00:06:14,804
+Dann geht es im K.-o.
+
+95
+00:06:14,854 --> 00:06:18,236
+weiter: Viertelfinale, Halbfinale und Finale.
+
+96
+00:06:18,286 --> 00:06:21,133
+Der Turnierbaum füllt sich von selbst.
+
+97
+00:06:22,783 --> 00:06:26,120
+Und hier ist sie: unsere Siegerin, Carla Conrad!
+
+98
+00:06:26,170 --> 00:06:29,859
+Alle siebenunddreißig Spiele liefen über die Tablets.
+
+99
+00:06:31,509 --> 00:06:38,234
+Wer zuschaut, sieht alles live: auf dem Handy, auf den Monitoren im Vereinsheim und sogar im Livestream.
+
+100
+00:06:38,284 --> 00:06:41,035
+Niemand muss mehr fragen, wann er dran ist.
+
+101
+00:06:42,685 --> 00:06:44,309
+Das ist die PBC-App.
+
+102
+00:06:44,359 --> 00:06:49,582
+Zählen, Liga und Turnier, alles an einem Ort, und ganz einfach.
+
+103
+00:06:49,632 --> 00:06:50,838
+Probier es aus!
+
+104
+00:06:50,888 --> 00:06:52,763
+Wir sehen uns am Tisch.

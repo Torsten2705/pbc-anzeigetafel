@@ -34,6 +34,8 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Alter Entwurf Ligaspieltag (Claude-Artifact, nur Referenz) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
 | Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
+| **Präsentation Tafel, Ligaspieltag, Turnier** (31 Folien, 06.12.2026: Tafel mit/ohne Internet, Ligaspieltag mit Spielbericht und 14.1-Bogen, Turnier am simulierten Nikolaus-Cup) | https://claude.ai/artifact/1LJxWRnD9yRJUTaDKAK2Rd, PDF `docs/PBC-App-Tafel-Liga-Turnier.pdf`, Werkzeuge `docs/medien-werkzeuge/` |
+| **Werbevideo „Die PBC-App“** (7 Min., Stimme de-AT-IngridNeural, eigene Musik, Untertitel) | Datei beim Nutzer (62 MB, nicht im Repo), Bau mit `docs/medien-werkzeuge/video/` |
 | Anleitung für die ganze App (14 Seiten, mit Links, Kapitel 5 Ligaspieltag) | `docs/Anleitung-PBC-App.pdf` (Quelle `docs/vorlagen/anleitung-pbc-app.html`) |
 | Tafel-Kurzanleitung für Mitglieder (2 Seiten, „für 4-Jährige“: Bilder mit rotem Rahmen, mit/ohne Statistik, ohne Internet, 14.1) | `docs/Anleitung-Tafel-kurz.pdf`, Quelle `docs/vorlagen/anleitung-tafel-kurz.html` + Bilder `docs/vorlagen/tafel-bilder/` (Testnamen Anna/Ben/Mia/Tom). PDF mit Chromium `preferCSSPageSize`. Bei sichtbaren Änderungen an der Tafel mit nachziehen. |
 | Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
@@ -150,6 +152,21 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Offen wie gehabt: siehe „Offene Punkte“ unten (Impressum, Tablets einrichten, Probeturnier,
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
+
+## Stand 06.12.2026: Neue Präsentation und Werbevideo
+
+- Neue Präsentation (31 Folien) als Slides-Artifact https://claude.ai/artifact/1LJxWRnD9yRJUTaDKAK2Rd
+  und als PDF `docs/PBC-App-Tafel-Liga-Turnier.pdf`. Inhalt: Zähltafel (8/9/10/14.1,
+  Statistik, mit und ohne Internet), Ligaspieltag (Start, Aufstellung, Tisch, Stand,
+  Spielbericht drucken, 14.1-Bogen), Turnier anhand des simulierten „Nikolaus-Cup 9-Ball“
+  (15 Spieler, 3 Gruppen + beste Dritte, K.-o., 37 Spiele). Nur erfundene Namen.
+  **Diese Präsentation genauso aktuell halten wie die alte.**
+- Werbevideo „Die PBC-App“ (ca. 7 Min., kindgerecht erklärt): Stimme Microsoft
+  de-AT-IngridNeural über edge-tts (vom Nutzer gewählt, Siri-Stimmen abgelehnt), selbst
+  erzeugte Musik, Untertitelspur. Für öffentliche Werbung ggf. über Azure Speech neu
+  vertonen (Lizenz). Skripte und Anleitung: `docs/medien-werkzeuge/README.md`.
+- Fehler behoben: 14.1-Bogen zeigte bei Ligaspielen die Klasse doppelt
+  (`server/public/bogen141.html`).
 
 ## Stand 06.12.2026: Aufstellung aus dem VeVeTo-Mannschaftspass
 
