@@ -50,6 +50,17 @@ const snapshots = SNAP.create(DATA_DIR);
 // Mannschaftspässe (VeVeTo) für laufende Spieltage im Hintergrund laden; VEVETO=0 schaltet es ab (Tests)
 const passes = VV.create({ fetchFn: process.env.VEVETO === '0' ? null : globalThis.fetch, onChange: () => { save(); broadcast(); }, log: m => console.log('[VeVeTo] ' + m) });
 setTimeout(() => passes.need(state.liga), 2000).unref(); setInterval(() => passes.need(state.liga), 3600000).unref();
+// Vereinsliste der Anzeigetafel: Spieler aus den Mannschaftspässen der eigenen Mannschaften (beim Start und täglich)
+let clubBusy = null;
+function clubSync() {
+  if (!clubBusy) clubBusy = passes.club(state.liga).then(teams => { const r = verein.addFromPass(teams); console.log(`[VeVeTo] Vereinsliste: ${r.added} neu, ${r.total} in den Pässen`); return r; })
+    .finally(() => { clubBusy = null; });
+  return clubBusy;
+}
+if (process.env.VEVETO !== '0') {
+  setTimeout(() => clubSync().catch(e => console.log('[VeVeTo] Vereinsliste: ' + e.message)), 8000).unref();
+  setInterval(() => clubSync().catch(e => console.log('[VeVeTo] Vereinsliste: ' + e.message)), 24 * 3600e3).unref();
+}
 // Vereinsstatistik: eigene Datei data/verein.json, getrennt vom Turnierbetrieb
 const verein = VEREIN.create(DATA_DIR);
 // Spielführer-PINs je Mannschaft: eigene Datei data/spielfuehrer.json
@@ -292,6 +303,10 @@ function handle(msg, ip) {
       return { t: 'staff', list: staff.list() };
     }
     if (a === 'signupDetails') return { t: 'signups', list: SU.adminView(state.signups) };
+    if (a === 'vereinPass') {
+      if (process.env.VEVETO === '0') throw new Error('VeVeTo ist auf diesem Server ausgeschaltet.');
+      return clubSync().then(() => verein.view(), e => { throw new Error('Mannschaftspässe nicht geladen: ' + e.message); });
+    }
     if (a.startsWith('verein')) return verein.admin(msg);
     if (a === 'backups') return { t: 'backups', list: snapshots.list(state).filter(mineB) };
     if (a === 'restore') {
@@ -367,7 +382,8 @@ wss.on('connection', (ws, req) => {
     try { msg = JSON.parse(raw); } catch { return; }
     try {
       const r = handle(msg, ip);
-      if (r) ws.send(JSON.stringify(Object.assign({ ref: msg.ref }, r)));
+      if (r && typeof r.then === 'function') r.then(x => ws.send(JSON.stringify(Object.assign({ ref: msg.ref }, x))), e => ws.send(JSON.stringify({ t: 'err', ref: msg.ref, msg: e.message })));
+      else if (r) ws.send(JSON.stringify(Object.assign({ ref: msg.ref }, r)));
     } catch (e) {
       ws.send(JSON.stringify({ t: 'err', ref: msg.ref, msg: e.message }));
     }

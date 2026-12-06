@@ -38,5 +38,19 @@ const fetchFn = async url => { calls.push(url);
   LG.lineup(SL, f.id, 1, [['Anna Albers', 'Carla Conrad'], ['Ben Brandt', 'Dora Dahl'], ['Ersatz Eins', 'Emil Eck'], ['Finn Falk', 'Gina Gross']].map(([home, away], i) => ({ home, away, table: i + 1 })));
   const m1 = Object.values(d.matches).find(m => m.idx === 0), m2 = Object.values(d.matches).find(m => m.idx === 1);
   assert.deepStrictEqual(m1.pn, [11111, 33333]); assert.deepStrictEqual(m2.pn, [null, null]);
-  console.log('OK, Mannschaftspässe: Gast über die Begegnung, Passnummern in der Aufstellung');
+  // Vereinsliste der Anzeigetafel aus den Pässen der eigenen Mannschaften
+  const LC = { veveto: { saison: 9, staffel: { 'Oberliga 41': 67 } }, teams: [{ id: 'g1', name: 'PBC Gelnhausen 1', liga: 'Oberliga 41' }],
+    fixtures: [{ id: 'x', team: 'g1', date: '2026-10-10', home: 'SG Johannesberg 2', away: 'PBC Gelnhausen 1' }] };
+  const teams = await VV.create({ fetchFn }).club(LC);
+  assert.deepStrictEqual(teams, [{ team: 'PBC Gelnhausen 1', list: ['Anna Albers', 'Ben Brandt'] }], 'eigene Mannschaft auch über ein Auswärtsspiel');
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pbc-v-')), VE = require('../src/verein').create(dir);
+  VE.admin({ a: 'vereinAdd', names: 'ben brandt\nOtto Ohne' });
+  const gone = VE.view().members.find(m => m.name === 'Otto Ohne'); VE.admin({ a: 'vereinRemove', id: gone.id });
+  let r = VE.addFromPass([...teams, { team: 'PBC Gelnhausen 2', list: ['Otto Ohne', 'Anna Albers'] }]);
+  assert.strictEqual(r.added, 1, 'nur Anna neu (Ben gibt es schon, Otto wurde entfernt)'); assert.strictEqual(r.total, 3);
+  assert.deepStrictEqual(VE.players().members.map(m => m.name), ['Anna Albers', 'ben brandt']);
+  r = VE.addFromPass(teams); assert.strictEqual(r.added, 0, 'zweiter Abgleich: nichts doppelt');
+  await assert.rejects(VV.create({ fetchFn: null }).club(LC), /nicht eingeschaltet/);
+  console.log('OK, Mannschaftspässe: Gast über die Begegnung, Passnummern in der Aufstellung, Vereinsliste aus den eigenen Pässen');
 })().catch(e => { console.error(e); process.exit(1); });

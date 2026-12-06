@@ -153,6 +153,18 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 06.12.2026: Vereinsliste der Anzeigetafel aus den Mannschaftspässen
+
+- Wunsch des Nutzers: An der Tafel die Spieler aus den Mannschaftspässen auswählen können, eigene
+  Einträge (z. B. Mitglieder ohne Pass) weiterhin möglich.
+- `veveto.js` → `club(L)`: holt für jede eigene Mannschaft (`L.teams`, Team-ID über ein beliebiges Spiel
+  aus `L.fixtures`, auch auswärts) den Pass. `verein.js` → `addFromPass(teams)`: fügt nur **neue** Namen
+  hinzu (Vergleich ohne Groß/klein), entfernte (`gone`) kommen nicht wieder, nichts wird gelöscht;
+  Stand in `V.passSync`. `server.js`: `clubSync()` 8 s nach dem Start und alle 24 h (nicht bei
+  `VEVETO=0`), Admin-Aktion `vereinPass` (Knopf „Jetzt aus VeVeTo holen“ auf `/verein`).
+  `handle()` darf jetzt ein Promise zurückgeben. Geprüft gegen das echte VeVeTo: 5 Pässe, 36 Spieler.
+  Echte Namen stehen nur in `data/verein.json` auf dem Server, nicht im Repo.
+
 ## Stand 06.12.2026: Werkzeug „Turniere löschen“ (Wunsch des Nutzers: Testturniere weg)
 
 - `server/src/werkzeuge/turniere-loeschen.js` (liegt unter `src/`, damit es im Docker-Image ist):

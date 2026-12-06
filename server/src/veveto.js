@@ -60,7 +60,22 @@ function create({ fetchFn = globalThis.fetch, onChange = () => {}, log = () => {
       }
     })();
   }
-  return { need, load };
+  // Alle Spieler aus den Mannschaftspässen unserer eigenen Mannschaften (für die Vereinsliste der Anzeigetafel)
+  async function club(L) {
+    if (!L || !L.veveto || typeof fetchFn !== 'function') throw new Error('VeVeTo ist nicht eingeschaltet.');
+    const out = [];
+    for (const t of L.teams || []) {
+      const f = (L.fixtures || []).find(x => x.team === t.id);
+      if (!f) continue;
+      const side = tkey(f.away) === tkey(t.name) ? 1 : 0;
+      const id = await teamId(L, { liga: t.liga, date: f.date, home: f.home, away: f.away }, side);
+      const j = await getJson(`${BASE}/api/1/season/${L.veveto.saison}/team/${id}/pass?start=0&length=100`);
+      const list = (j.data || []).map(p => `${String(p.first_name || '').trim()} ${String(p.last_name || '').trim()}`.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      out.push({ team: t.name, list });
+    }
+    return out;
+  }
+  return { need, load, club };
 }
 
 module.exports = { create };

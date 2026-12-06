@@ -55,6 +55,9 @@ function render(){
       <textarea class="in" id="names" placeholder="Ein Name pro Zeile, z. B.&#10;Max Müller&#10;Peter Schmidt"></textarea>
       <button class="btn light" data-act="add">Hinzufügen</button>
       <p class="meta" style="margin:0">Bitte Vor- und Nachname, so wie er an der Tafel erscheinen soll.</p>
+      <div class="h2" style="font-size:22px;margin-top:10px">Aus den Mannschaftspässen</div>
+      <p class="meta" style="margin:0">Die Spieler aller PBC-Mannschaften kommen einmal am Tag automatisch aus VeVeTo dazu. Wer hier entfernt wird, kommt nicht wieder.${V.passSync?` Zuletzt: ${new Date(V.passSync.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr, ${V.passSync.total} Spieler in ${V.passSync.teams.length} Pässen, ${V.passSync.added} neu.`:''}</p>
+      <button class="btn ghost small" data-act="pass">Jetzt aus VeVeTo holen</button>
     </section>
     <section class="box"><div class="h2" style="font-size:22px">Vereinsspieler (${V.members.length})</div>
       <div>${V.members.map(m=>`<div class="mem"><input class="in" value="${esc(m.name)}" data-ren="${m.id}" aria-label="Name"><button class="btn bad small" data-act="rm" data-id="${m.id}">Entfernen</button></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Spieler eingetragen.</p>'}</div>
@@ -68,6 +71,7 @@ function render(){
 }
 main.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;note='';
   if(a==='login')return login($('#pin').value.trim());
+  if(a==='pass'){b.disabled=true;b.textContent='Wird geladen …';if(await act('vereinPass'))note=V.passSync?`${V.passSync.added} neue Spieler übernommen (${V.passSync.total} in den Pässen).`:'Geladen.';render();return}
   if(a==='add'){if(await act('vereinAdd',{names:$('#names').value}))note='Gespeichert.';render();return}
   if(a==='rm'||a==='del'||a==='code'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';return}}
   if(a==='rm')return act('vereinRemove',{id:b.dataset.id});

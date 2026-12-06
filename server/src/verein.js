@@ -61,6 +61,19 @@ function create(dataDir) {
     return { ok: true };
   }
 
+  // Spieler aus den Mannschaftspässen übernehmen: nur neue Namen; wer in der Liste entfernt wurde, kommt nicht wieder
+  function addFromPass(teams) {
+    let added = 0; const total = new Set();
+    for (const t of teams) for (const raw of t.list) {
+      const name = clean(raw, 40); if (name.length < 2) continue;
+      total.add(name.toLowerCase());
+      if (V.members.some(m => m.name.toLowerCase() === name.toLowerCase())) continue;
+      V.members.push({ id: newId(), name, pass: true }); added++;
+    }
+    V.passSync = { at: Date.now(), added, total: total.size, teams: teams.map(t => t.team) };
+    save();
+    return V.passSync;
+  }
   // Verwaltung (/verein, mit Admin-PIN)
   function admin(msg) {
     const a = msg.a;
@@ -88,10 +101,10 @@ function create(dataDir) {
     if (a !== 'vereinGet') save();
     return adminView();
   }
-  const adminView = () => ({ t: 'verein', code: V.code, members: activeMembers(), games: V.games.length, recent: V.games.slice(-40).reverse() , all: V.members.map(m => ({ id: m.id, name: m.name })) });
+  const adminView = () => ({ t: 'verein', passSync: V.passSync || null, code: V.code, members: activeMembers(), games: V.games.length, recent: V.games.slice(-40).reverse() , all: V.members.map(m => ({ id: m.id, name: m.name })) });
 
   return {
-    codeOk, addGame, admin, saveNow,
+    codeOk, addGame, admin, saveNow, addFromPass, view: adminView,
     players: () => ({ members: activeMembers() }),
     stats: () => ({ members: V.members.map(m => ({ id: m.id, name: m.name, gone: !!m.gone })), games: V.games }),
   };
