@@ -358,6 +358,10 @@ function sdFinish(t, m) {
 // Multiball: Wer das Ausstoßen gewinnt, wählt die Disziplin der Partie (m.disc)
 const MULTI = { multi: ['8', '9', '10'], multiL: ['9', '10'] };
 
+// Reihenfolge der Warteschlange: zurückgestellte Spiele (lp = Priorität beim Zurückstellen) stehen hinter allen,
+// die damals warteten, aber vor später entstehenden Runden
+const qEff = m => (m.lp != null ? m.lp : m.prio);
+const queueOrder = (a, b) => qEff(a) - qEff(b) || (a.lp != null) - (b.lp != null) || (a.ls || 0) - (b.ls || 0) || a.idx - b.idx;
 function assignTables(t) {
   if (t.stage === 'done' || t.kind === 'liga') return [];
   if (t.mode === 'sudden') {
@@ -370,13 +374,13 @@ function assignTables(t) {
   const ms = Object.values(t.matches);
   const usedTables = new Set(ms.filter(m => ACTIVE.includes(m.status)).map(m => m.table).concat(t.extraBusy || []));
   const busy = new Set(ms.filter(m => ACTIVE.includes(m.status)).flatMap(m => m.p));
-  const ready = ms.filter(m => m.status === 'ready').sort((a, b) => a.prio - b.prio || a.idx - b.idx);
+  const ready = ms.filter(m => m.status === 'ready').sort(queueOrder);
   const called = [];
   for (let tb = 1; tb <= t.tables; tb++) {
     if (usedTables.has(tb) || (t.blocked || []).includes(tb)) continue;
     const m = ready.find(x => x.status === 'ready' && !busy.has(x.p[0]) && !busy.has(x.p[1]));
     if (!m) break;
-    m.status = 'called'; m.table = tb; m.calledAt = Date.now();
+    m.status = 'called'; m.table = tb; m.calledAt = Date.now(); delete m.lp; delete m.ls;
     busy.add(m.p[0]); busy.add(m.p[1]);
     called.push(m.id);
   }
@@ -554,6 +558,14 @@ function adminAction(t, a) {
       Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false], st: null, hist: [] });
       if (t.choices) m.disc = null;
       assignTables(t); break;
+    case 'later': { // Spieler fehlt: Spiel vom Tisch nehmen und hinter alle wartenden Spiele stellen
+      if (!m || !ACTIVE.includes(m.status)) throw new Error('Spiel läuft nicht.');
+      const wait = Object.values(t.matches).filter(x => x.status === 'ready' && x !== m);
+      Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false], st: null, hist: [], clk: null });
+      if (t.choices) m.disc = null;
+      m.lp = Math.max(m.prio, ...wait.map(qEff)); t.lseq = (t.lseq || 0) + 1; m.ls = t.lseq;
+      assignTables(t); break;
+    }
     case 'block': {
       const tb = +a.table;
       t.blocked = t.blocked || [];
@@ -566,4 +578,4 @@ function adminAction(t, a) {
   }
 }
 
-module.exports = { BYE, MULTI, alive, create, tableAction, adminAction, standings, qualify, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
+module.exports = { queueOrder, BYE, MULTI, alive, create, tableAction, adminAction, standings, qualify, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };

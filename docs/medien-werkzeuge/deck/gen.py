@@ -242,7 +242,8 @@ sl('t-leitstand', 'Turnier · Schritt 5', 'Sofort an allen 6 Tischen',
       ul(['Die ersten <b>6 Spiele</b> gehen sofort an Tisch 1 bis 6, die Tablets piepen',
           'Rechts warten die nächsten <b>24 Spiele</b>',
           'Wird ein Tisch frei, kommt das nächste Spiel von selbst',
-          'Notfalls: Ergebnis von Hand eintragen, Spiel vom Tisch holen, Tisch sperren',
+          'Spieler fehlt? Unter ⋯ „Später spielen“: Spiel geht nach hinten',
+          'Notfalls: Ergebnis von Hand eintragen, Tisch sperren',
           'Jede Minute wird gesichert']),
       'Die Turnierleitung muss nichts verteilen. Die App achtet darauf, dass niemand zwei Spiele gleichzeitig hat und Gruppenspiele gleichmäßig laufen.')
 

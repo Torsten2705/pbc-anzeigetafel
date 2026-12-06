@@ -153,6 +153,19 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 06.12.2026: „Später spielen (Spieler fehlt)“ im Leitstand
+
+- Wunsch des Nutzers: Spiel nach hinten stellen, wenn ein Spieler noch nicht da ist. „Vom Tisch
+  nehmen“ half nicht, weil das Spiel mit seiner alten Priorität sofort wieder an den Tisch kam.
+- Neu unter „⋯“ beim Tisch: **Später spielen (Spieler fehlt)** → Admin-Aktion `later` in `engine.js`.
+  Das Spiel wird wie bei `recall` zurückgesetzt und bekommt `lp` (= höchste Priorität der gerade
+  wartenden Spiele) und `ls` (laufende Nummer). Sortierung der Warteschlange überall über
+  `queueOrder` (engine.js und `PBC.queueOrder` in client.js; Leitung, Monitor, TV): hinter allen damals
+  wartenden Spielen, aber vor später entstehenden Runden. Beim Aufrufen werden `lp/ls` gelöscht.
+  „Als Nächstes“ zeigt „zurückgestellt“. Wartet sonst nichts, kommt es gleich wieder an den Tisch.
+- Test in `test/engine.test.js` (K.-o., Gruppen, Doppel-K.-o.). Anleitung (14 Seiten, Kap. 4 und
+  Problem-Tabelle) und neue Präsentation (Folie t-leitstand, Artifact Version 4, PDF) nachgezogen.
+
 ## Stand 06.12.2026: Shot-Clock-Verlängerung und Fouls zurücksetzen (Meldung des Nutzers)
 
 - **Verlängerung** (Anzeigetafel und Tisch-Tablet): Im laufenden Stoß kamen +30 s schon immer auf

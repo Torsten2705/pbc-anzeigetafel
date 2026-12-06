@@ -7,7 +7,7 @@
 <title>PBC TV</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=5c969092">
+<link rel="stylesheet" href="assets/app.css?v=67c3b77e">
 <style>
 /* Großer Fernseher (65 Zoll) im Vereinsheim: Turnierbaum mit laufenden Spielen, im Wechsel alle Tische groß.
    --u = 1 % der Breite, höchstens so viel, wie die Höhe bei 16:9 erlaubt */
@@ -78,8 +78,8 @@ body{cursor:none}
 </head>
 <body>
 <div class="screen" id="scr"></div>
-<script src="assets/demo.js?v=5c969092"></script>
-<script src="assets/client.js?v=5c969092"></script>
+<script src="assets/demo.js?v=67c3b77e"></script>
+<script src="assets/client.js?v=67c3b77e"></script>
 <script>
 (function(){
 // Ansichten: Turnierbaum (bei Doppel-K.-o. Gewinner- und Verliererseite nacheinander) und „Alle Tische“.
@@ -123,7 +123,7 @@ function nowCol(t){
 }
 function ticker(t){
   const ms=PBC.matches(t);
-  const nx=ms.filter(m=>m.status==='ready').sort((a,b)=>a.prio-b.prio||a.idx-b.idx).slice(0,4);
+  const nx=ms.filter(m=>m.status==='ready').sort(PBC.queueOrder).slice(0,4);
   const rc=ms.filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,4);
   const w=(m,k)=>m.winner===k?`<span class="w">${esc(m.p[k])}</span>`:esc(m.p[k]);
   return `<div class="ticker">${nx.length?`<b>Als Nächstes</b><span>${nx.map(m=>esc(m.p[0])+' – '+esc(m.p[1])).join(' · ')}</span>`:''}${rc.length?`<b>Zuletzt</b><span>${rc.map(m=>`${w(m,0)} ${m.score[0]}:${m.score[1]} ${w(m,1)}`).join(' · ')}</span>`:''}${!nx.length&&!rc.length?'<span>Viel Erfolg allen Spielerinnen und Spielern!</span>':''}</div>`;

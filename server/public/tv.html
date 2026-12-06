@@ -122,7 +122,7 @@ function nowCol(t){
 }
 function ticker(t){
   const ms=PBC.matches(t);
-  const nx=ms.filter(m=>m.status==='ready').sort((a,b)=>a.prio-b.prio||a.idx-b.idx).slice(0,4);
+  const nx=ms.filter(m=>m.status==='ready').sort(PBC.queueOrder).slice(0,4);
   const rc=ms.filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,4);
   const w=(m,k)=>m.winner===k?`<span class="w">${esc(m.p[k])}</span>`:esc(m.p[k]);
   return `<div class="ticker">${nx.length?`<b>Als Nächstes</b><span>${nx.map(m=>esc(m.p[0])+' – '+esc(m.p[1])).join(' · ')}</span>`:''}${rc.length?`<b>Zuletzt</b><span>${rc.map(m=>`${w(m,0)} ${m.score[0]}:${m.score[1]} ${w(m,1)}`).join(' · ')}</span>`:''}${!nx.length&&!rc.length?'<span>Viel Erfolg allen Spielerinnen und Spielern!</span>':''}</div>`;

@@ -115,6 +115,21 @@ for (const [disc, ch] of [['multi', ['8', '9', '10']], ['multiL', ['9', '10']]])
   play(t, rnd); count++;
 }
 
+// Später spielen (Spieler fehlt): Spiel geht hinter alle wartenden Spiele, der Tisch bekommt das nächste
+for (const mode of ['ko', 'groups', 'double2']) {
+  const t = E.create({ mode, players: players(12), tables: 2, race: 3, groups: 3, adv: 2 }, rnd);
+  const m = Object.values(t.matches).find(x => x.status === 'called');
+  const tb = m.table, waiting = Object.values(t.matches).filter(x => x.status === 'ready');
+  E.adminAction(t, { a: 'later', id: m.id });
+  assert.strictEqual(m.status, 'ready', mode + ': zurückgestellt wartet');
+  const now = Object.values(t.matches).find(x => x.table === tb && E.ACTIVE.includes(x.status));
+  assert.ok(now && now !== m, mode + ': anderes Spiel am Tisch');
+  const q = Object.values(t.matches).filter(x => x.status === 'ready').sort(E.queueOrder);
+  if (waiting.length > 1) assert.strictEqual(q[q.length - 1], m, mode + ': hinten in der Warteschlange');
+  play(t, rnd); count++;
+  assert.strictEqual(m.status, 'done', mode + ': wird trotzdem gespielt');
+}
+
 for (let n = 4; n <= 30; n++) for (const G of [2, 3, 4]) {
   if (n < G * 2) continue;
   for (const adv of [1, 2]) {

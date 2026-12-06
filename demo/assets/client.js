@@ -65,6 +65,8 @@ const PBC = (() => {
   };
   const name = p => (p === BYE ? 'Freilos' : p == null ? 'offen' : p);
   const matches = t => Object.values(t.matches);
+  const qEff = m => (m.lp != null ? m.lp : m.prio);
+  const queueOrder = (a, b) => qEff(a) - qEff(b) || (a.lp != null) - (b.lp != null) || (a.ls || 0) - (b.ls || 0) || a.idx - b.idx;
   const atTable = (t, nr) => matches(t).find(m => m.table === nr && ACTIVE.includes(m.status));
   const statusText = m => m.bye ? 'Freilos' : ({
     pending: 'wartet', ready: 'wartet auf Tisch', called: `Tisch ${m.table} · aufgerufen`,
@@ -216,7 +218,7 @@ const PBC = (() => {
   }
 
   return {
-    clockLeft, skew: () => skew, BYE, ACTIVE, ligaDays, ligaTotals, findAt, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, stat141, name, matches, atTable, metaLine, standings,
+    clockLeft, skew: () => skew, BYE, ACTIVE, queueOrder, ligaDays, ligaTotals, findAt, connect, link, demo: !!window.PBC_DEMO, send, esc, discName, modeName, raceFor, stat141, name, matches, atTable, metaLine, standings,
     renderTables, renderGroups, renderBracket,
     onState(h) { handlers.push(h); if (st) h(st); },
     onConnection(h) { connHandlers.push(h); },

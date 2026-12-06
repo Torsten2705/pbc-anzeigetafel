@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=5c969092">
+<link rel="stylesheet" href="assets/app.css?v=67c3b77e">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -205,8 +205,8 @@ table.zg td.act .btn{margin-left:4px}
 <div id="modal"></div>
 <div id="pinv"></div>
 
-<script src="assets/demo.js?v=5c969092"></script>
-<script src="assets/client.js?v=5c969092"></script>
+<script src="assets/demo.js?v=67c3b77e"></script>
+<script src="assets/client.js?v=67c3b77e"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),pinv=$('#pinv'),esc=PBC.esc;
@@ -413,7 +413,7 @@ function tablesAdmin(t){
       body=`<div class="r">${esc(m.label)}${m.disc&&m.race==null?' · '+PBC.discName(m.disc):''}</div><div class="p"><span>${esc(m.p[0])}</span><b>${sc?m.score[0]:''}</b><span>${esc(m.p[1])}</span><b>${sc?m.score[1]:''}</b></div>`;
       pri=`<button class="btn ${m.status==='confirm'?'light':'ghost'}" data-act="resultForm" data-id="${m.id}">${m.status==='confirm'?'Ergebnis prüfen':'Ergebnis eintragen'}</button>`;
       if(is141(t,m)&&m.status!=='called')more.push(`<button data-act="bogen141" data-id="${m.id}" data-tid="${esc(t.id||'')}">14.1-Bogen öffnen</button>`);
-      more.push(`<button data-act="recall" data-id="${m.id}">Vom Tisch nehmen</button>`,`<button class="bad" data-act="block" data-table="${nr}">Tisch sperren</button>`);
+      more.push(`<button data-act="later" data-id="${m.id}">Später spielen (Spieler fehlt)</button>`,`<button data-act="recall" data-id="${m.id}">Vom Tisch nehmen</button>`,`<button class="bad" data-act="block" data-table="${nr}">Tisch sperren</button>`);
     }else{
       body=`<div class="r">&nbsp;</div><div class="p none">${bl?'Gesperrt – hier wird nichts aufgerufen.':'Frei – das nächste Spiel kommt automatisch.'}</div>`;
       pri=`<button class="btn ghost" data-act="block" data-table="${nr}">${bl?'Tisch freigeben':'Tisch sperren'}</button>`;
@@ -423,8 +423,8 @@ function tablesAdmin(t){
   return `<div class="tbl">${h}</div>`;
 }
 function nextList(t){
-  const ms=PBC.matches(t).filter(m=>m.status==='ready').sort((a,b)=>a.prio-b.prio||a.idx-b.idx);
-  return `<div class="sbox"><div class="ttl">Als Nächstes${ms.length?' ('+ms.length+')':''}</div>${ms.slice(0,8).map(m=>`<div class="rw"><span>${esc(m.p[0])}</span><b>–</b><span>${esc(m.p[1])}</span><small><span>${esc(m.label)}</span><button data-act="resultForm" data-id="${m.id}">Ergebnis</button></small></div>`).join('')||'<p class="meta" style="margin:0">Keine wartenden Spiele.</p>'}${ms.length>8?`<p class="meta" style="margin:6px 0 0">… und ${ms.length-8} weitere</p>`:''}</div>`;
+  const ms=PBC.matches(t).filter(m=>m.status==='ready').sort(PBC.queueOrder);
+  return `<div class="sbox"><div class="ttl">Als Nächstes${ms.length?' ('+ms.length+')':''}</div>${ms.slice(0,8).map(m=>`<div class="rw"><span>${esc(m.p[0])}</span><b>–</b><span>${esc(m.p[1])}</span><small><span>${esc(m.label)}${m.lp!=null?' · <em style="font-style:normal;font-weight:700;color:#f0b429">zurückgestellt</em>':''}</span><button data-act="resultForm" data-id="${m.id}">Ergebnis</button></small></div>`).join('')||'<p class="meta" style="margin:0">Keine wartenden Spiele.</p>'}${ms.length>8?`<p class="meta" style="margin:6px 0 0">… und ${ms.length-8} weitere</p>`:''}</div>`;
 }
 function recentList(t){
   const ms=PBC.matches(t).filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,8);
@@ -648,6 +648,7 @@ document.addEventListener('click',async e=>{
   if(a==='saveResult'){try{await PBC.send({t:'admin',pin,who:wid,a:'result',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='saveStreams'){const links={};document.querySelectorAll('[data-yt]').forEach(i=>{links[i.dataset.yt]=i.value});return saveStreams(links)}
   if(a==='clearStreams'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich alle entfernen?';return}return saveStreams({})}
+  if(a==='later')return admin('later',{id:b.dataset.id});
   if(a==='recall')return admin('recall',{id:b.dataset.id});
   if(a==='block')return admin('block',{table:b.dataset.table});
 });
