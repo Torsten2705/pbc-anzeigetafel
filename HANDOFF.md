@@ -151,6 +151,27 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 06.12.2026: Aufstellung aus dem VeVeTo-Mannschaftspass
+
+- **Wunsch:** Namen beider Mannschaften aus dem öffentlichen Mannschaftspass übernehmen; nur ein
+  Dropdown zum Antippen plus ein leeres Feld für einen Ersatzspieler.
+- **Server `src/veveto.js`:** öffentliche VeVeTo-API ohne Login.
+  Spielplan `https://hpbv-veveto.de/api/season/{saison}/{staffel}/league/leg/{1|2}/matches/public`,
+  Pass `https://hpbv-veveto.de/api/1/season/{saison}/team/{teamId}/pass`. Saison und Staffel-IDs in
+  `liga-data.json` → `veveto`. Gastteam wird über das Spiel gefunden (Heimteam + Datum), weil VeVeTo die
+  Vereine anders schreibt. Ergebnis in `state.liga.pass[team] = {at, list:[{name, nr}]}` (öffentlich).
+  Lädt nacheinander im Hintergrund: 2 s nach Start, stündlich, nach jeder Liga-Aktion; nur Spieltage, die
+  nicht fertig sind, und nur Pässe älter als 12 h. `ligaPass` (Knopf „Neu laden“) erzwingt das Laden.
+  `VEVETO=0` schaltet es ab (Tests).
+- **liga.js:** `passNr()`; `lineup` speichert `pn:[heim, gast]` je Partie (null bei Ersatzspieler).
+- **liga.html:** statt Textfeldern ein Auswahlfeld je Spieler: Liste aus Pass (+ schon eingesetzte
+  Spieler, bei Heim auch frühere Heimspieler), ausgegraut wer die Disziplin schon gespielt hat, Hinweis
+  „auch in Partie X“; unten Feld „Ersatzspieler“ + OK, „Feld leeren“. Fehlt der Pass: „wird geladen … Neu laden“.
+  Nebenbei behoben: liga.html schickte bei Sicherungen/Ergebnis ändern kein `who` mit.
+- **Spielbericht:** Pass-Nr.-Spalten werden ausgefüllt.
+- **Demo:** erfundene Pässe (keine echten Namen). Test `test/veveto.test.js` mit Stub-Fetch.
+- Server braucht Zugriff auf hpbv-veveto.de (HTTPS ausgehend).
+
 ## Stand 04.12.2026: Gruppen – mit den besten Dritten auffüllen
 **Auf dem Server eingespielt (04.12.2026, vom Nutzer bestätigt)** – zusammen mit Name + eigener PIN und „← Leitung“.
 Wunsch des Nutzers: bei z. B. 6 Fünfergruppen kommen die ersten beiden jeder Gruppe plus die besten Dritten

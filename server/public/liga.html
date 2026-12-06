@@ -44,6 +44,17 @@ table.all td.r,table.all th.r{text-align:right}
 .short label{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
 .short input{width:20px;height:20px}
 .short .meta{flex-basis:100%}
+/* Spielerauswahl: Feld antippen → Liste mit den Spielern aus dem Mannschaftspass, darunter Feld für Ersatzspieler */
+.pk{min-width:200px}
+.pkb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer;font:inherit}
+.pkb .ph{color:var(--muted)}.pkb i{font-style:normal;opacity:.7}
+.pkl{margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--c3,#0b1a2e);padding:6px;display:grid;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.pkl .nm{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.05);color:var(--fg);font:600 15px var(--f-body);cursor:pointer}
+.pkl .nm:hover,.pkl .nm.on{border-color:var(--c1);background:color-mix(in srgb,var(--c1) 25%,transparent)}
+.pkl .nm small{font-weight:400;color:var(--muted);font-size:12px}
+.pkl .nm:disabled{opacity:.4;cursor:not-allowed}
+.pkl .hint{font-size:12px;color:var(--muted);padding:2px 4px}
+.pkl .ers{display:flex;gap:6px;margin-top:4px}.pkl .ers .in{flex:1}
 </style>
 </head>
 <body>
@@ -64,6 +75,7 @@ table.all td.r,table.all th.r{text-align:right}
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),esc=PBC.esc;
 let pin=PBC.store.get('ligaPin')||'',wid=PBC.store.get('ligaWho')||'',who=null,msg='',lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null,pins=null,autoOpen=false;
 const lu={},luShort={},lfx={team:'',date:'',away:''};
+let pick=null,pkText=''; // offene Spielerauswahl {key,i,f}, Text im Feld „Ersatzspieler“
 const L=()=>PBC.state.liga||{teams:[],fixtures:[],days:{}};
 const admin=()=>who&&who.role==='admin';
 const myTeam=()=>who&&who.team;
@@ -153,6 +165,27 @@ const tOptions=(d,occ,sel)=>Array.from({length:d.tables},(_,k)=>`<option value="
 function occText(occ){const busy=Object.keys(occ).sort((a,b)=>a-b).map(k=>tLabel(occ,+k));return busy.length?`<div class="meta" style="color:var(--warn)">Gerade nicht frei: ${esc(busy.join(' · '))}. Wählt ihr einen belegten Tisch, wartet die Partie, bis er frei ist.</div>`:'<div class="meta" style="color:var(--live)">Alle Tische sind gerade frei.</div>'}
 function ligaNames(d){const n=new Set(),team=teamOfDay(d);Object.values(L().days||{}).forEach(x=>{if(teamOfDay(x)===team)lms(x).forEach(m=>{if(m.p[0])n.add(m.p[0])})});return[...n].sort()}
 const bogenBtn=(d,m)=>m.disc==='14.1'&&['live','confirm','done'].includes(m.status)?` <button class="btn ghost small" data-act="bogen141" data-id="${m.id}">14.1-Bogen</button>`:'';
+// Spieler aus dem Mannschaftspass (VeVeTo) und bisher am Spieltag eingesetzte; Passnummer, falls bekannt
+function passList(d,side){const team=side?d.away:d.home,p=(L().pass||{})[team],out=new Map();
+  ((p&&p.list)||[]).forEach(x=>out.set(x.name.toLowerCase(),{name:x.name,nr:x.nr}));
+  lms(d).forEach(m=>{const n=m.p&&m.p[side];if(n&&!out.has(n.toLowerCase()))out.set(n.toLowerCase(),{name:n,nr:null})});
+  if(!side)ligaNames(d).forEach(n=>{if(!out.has(n.toLowerCase()))out.set(n.toLowerCase(),{name:n,nr:null})}); // frühere Heimspieler (falls nicht im Pass)
+  return {list:[...out.values()].sort((a,b)=>a.name.localeCompare(b.name,'de')),loaded:!!p}}
+function pickField(d,key,i,f,rows,part){
+  const side=f==='away'?1:0,val=rows[i][f],open=pick&&pick.key===key&&pick.i===i&&pick.f===f;
+  const btn=`<button type="button" class="in pkb" id="pk-${i}-${f}" data-pick="${key}|${i}|${f}" aria-expanded="${open}">${val?esc(val):`<span class="ph">${side?'Gastspieler':'Heimspieler'} wählen</span>`}<i>${open?'▴':'▾'}</i></button>`;
+  if(!open)return `<div class="pk">${btn}</div>`;
+  const P=passList(d,side),m=part[i];
+  // schon in diesem Durchgang aufgestellt / Disziplin am Spieltag schon gespielt
+  const here=n=>rows.findIndex((r,k)=>k!==i&&String(r[f]||'').toLowerCase()===n.toLowerCase());
+  const played=n=>lms(d).find(x=>x.round!==m.round&&x.disc===m.disc&&String(x.p[side]||'').toLowerCase()===n.toLowerCase());
+  const items=P.list.map(x=>{const h=here(x.name),pl=played(x.name);
+    return `<button type="button" class="nm ${val&&val.toLowerCase()===x.name.toLowerCase()?'on':''}" data-pk="${esc(x.name)}" ${pl?'disabled':''}><span>${esc(x.name)}</span><small>${pl?esc(PBC.discName(m.disc))+' schon gespielt':h>=0?'auch in '+esc(part[h].label.split(' · ')[0]):x.nr?'Pass '+esc(x.nr):''}</small></button>`}).join('');
+  return `<div class="pk">${btn}<div class="pkl" role="listbox">
+    ${items||`<div class="hint">${P.loaded?'Im Mannschaftspass stehen keine Spieler.':'Mannschaftspass wird von VeVeTo geladen … <button type="button" class="btn ghost small" data-act="ligaPass">Neu laden</button>'}</div>`}
+    <div class="ers"><input class="in" id="pk-in" placeholder="Ersatzspieler: Vor- und Nachname" value="${esc(pkText)}" autocomplete="off"><button type="button" class="btn light small" data-act="pkTake">OK</button></div>
+    ${val?'<button type="button" class="btn ghost small" data-act="pkClear">Feld leeren</button>':''}</div></div>`;
+}
 function dayView(d){
   const t=ltot(d),ms=lms(d),st={open:'nicht aufgestellt',ready:'wartet auf Tisch',called:'aufgerufen',live:'läuft',confirm:'Bestätigung',done:'beendet'};
   const needRound=d.stage==='lineup'?(ms[0].status==='open'?1:2):0;
@@ -165,13 +198,12 @@ function dayView(d){
     const sh=luShort[key]=luShort[key]||[!!(d.short||[])[0],!!(d.short||[])[1]],anyShort=sh[0]||sh[1];
     const shortBox=d.klasse==='OL'?'':`<div class="short"><span class="lbl" style="margin:0">Nur drei Spieler da?</span>${[0,1].map(k=>`<label><input type="checkbox" data-lshort="${key}|${k}" ${sh[k]?'checked':''} ${(d.short||[])[k]?'disabled':''}> ${k?'Gast':'Heim'} · ${esc(k?d.away:d.home)} tritt zu dritt an</label>`).join('')}<span class="meta">Dann wird in beiden Durchgängen die letzte Partie gestrichen und spiellos für die Mannschaft mit vier Spielern gewertet (STO 2.2.8). Sind beide zu dritt, bekommt jede Mannschaft eine der beiden Partien.</span></div>`;
     form=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Aufstellung ${needRound}. Durchgang</div>
-      <p class="meta" style="margin:0">Spieler eintragen und für jede Partie einen Tisch wählen. <b>Links Heim (${esc(d.home)}), rechts Gast (${esc(d.away)}).</b> Haben zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist. Niemand darf am Spieltag dieselbe Disziplin zweimal spielen.${needRound===2?' Ihr dürft die Spieler neu verteilen.':''}</p>
+      <p class="meta" style="margin:0">Spieler antippen (aus dem Mannschaftspass in VeVeTo, Ersatzspieler unten in der Liste eintragen) und für jede Partie einen Tisch wählen. <b>Links Heim (${esc(d.home)}), rechts Gast (${esc(d.away)}).</b> Haben zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist. Niemand darf am Spieltag dieselbe Disziplin zweimal spielen.${needRound===2?' Ihr dürft die Spieler neu verteilen.':''}</p>
       ${occText(occ)}${shortBox}
-      <datalist id="lnames">${ligaNames(d).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
       <div class="scroll"><table class="all"><thead><tr><th>Partie</th><th>Heim · ${esc(d.home)}</th><th>Gast · ${esc(d.away)}</th><th>Tisch</th></tr></thead><tbody>
       ${part.map((m,i)=>m.forfeit||(anyShort&&(m.idx===3||m.idx===7))?`<tr><td><b>${esc(m.label)}</b></td><td colspan="3" class="meta"><b>Gestrichen</b> – ${esc(shortText(d,m,sh))}</td></tr>`:`<tr><td><b>${esc(m.label)}</b><div class="meta">${zielTxt(m)}</div></td>
-        <td><input class="in" id="lu-${i}-home" data-lu="${key}|${i}|home" list="lnames" value="${esc(r[i].home)}" placeholder="Heimspieler"></td>
-        <td><input class="in" id="lu-${i}-away" data-lu="${key}|${i}|away" value="${esc(r[i].away)}" placeholder="Gastspieler"></td>
+        <td>${pickField(d,key,i,'home',r,part)}</td>
+        <td>${pickField(d,key,i,'away',r,part)}</td>
         <td><select class="in" id="lu-${i}-table" data-lu="${key}|${i}|table">${tOptions(d,occ,r[i].table)}</select></td></tr>`).join('')}
       </tbody></table></div><div style="display:flex;justify-content:flex-end"><button class="btn light" data-act="ligaLineup" data-fid="${d.fid}" data-round="${needRound}">Aufstellung übernehmen · Partien an die Tische</button></div></div>`;
   }
@@ -209,7 +241,7 @@ function resultForm(id){
 let bkCid=null;
 async function backupsOpen(cid,note){bkCid=cid;
   if(!note)modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Sicherungen</div><p class="meta" style="margin:0">Wird geladen …</p></div></div>`;
-  try{const r=await PBC.send({t:'liga',pin,a:'backups'});backupsShow(r.list,note)}catch(e){modal.innerHTML=`<div class="modal"><div class="box"><div class="err">${esc(e.message)}</div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-act="close">Schließen</button></div></div></div>`}}
+  try{const r=await PBC.send({t:'liga',who:wid,pin,a:'backups'});backupsShow(r.list,note)}catch(e){modal.innerHTML=`<div class="modal"><div class="box"><div class="err">${esc(e.message)}</div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-act="close">Schließen</button></div></div></div>`}}
 function backupsShow(list,note){
   const c=list.find(x=>x.id===bkCid),items=c?c.items:[];
   const hm=ts=>new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr';
@@ -235,6 +267,12 @@ function render(){
 }
 
 document.addEventListener('click',async e=>{
+  // Spielerauswahl: Feld auf/zu, Name übernehmen, daneben tippen schließt
+  const pf=e.target.closest('[data-pick]');
+  if(pf){const[k,i,f]=pf.dataset.pick.split('|');pick=pick&&pick.key===k&&pick.i===+i&&pick.f===f?null:{key:k,i:+i,f};pkText='';render();if(pick){const x=$('#pk-in');if(x&&matchMedia('(pointer:fine)').matches)x.focus()}return}
+  const pn=e.target.closest('[data-pk]');
+  if(pn&&pick){lu[pick.key][pick.i][pick.f]=pn.dataset.pk;pick=null;render();return}
+  if(pick&&!e.target.closest('.pkl')){pick=null;render()}
   const b=e.target.closest('[data-act],[data-lteam]');if(!b)return;
   if(b.dataset.lteam){lTeam=b.dataset.lteam;PBC.store.set('ligaTeam',lTeam);render();return}
   const a=b.dataset.act;
@@ -250,17 +288,22 @@ document.addEventListener('click',async e=>{
   if(a==='ligaReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Alle Ergebnisse dieses Spieltags gehen verloren';return}if(await act('ligaReset',{fid:b.dataset.fid})){lSel=null;render()}return}
   if(a==='ligaFixture'){if(await act('ligaFixture',{team:admin()?lfx.team:myTeam(),date:lfx.date,away:lfx.away})){lfx.away='';lfx.date='';render()}return}
   if(a==='ligaResultForm')return resultForm(b.dataset.id);
-  if(a==='ligaSaveResult'){try{await PBC.send({t:'liga',pin,a:'ligaResult',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';msg='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
+  if(a==='ligaSaveResult'){try{await PBC.send({t:'liga',who:wid,pin,a:'ligaResult',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';msg='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='ligaRecall')return act('ligaRecall',{id:b.dataset.id});
   if(a==='backups')return backupsOpen(b.dataset.cid);
   if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
-    try{await PBC.send({t:'liga',pin,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
+    try{await PBC.send({t:'liga',who:wid,pin,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='pinNew'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Alte PIN gilt dann nicht mehr';return}const r=await act('ligaPinNew',{team:b.dataset.team});if(r){pins=r.pins;render()}return}
   if(a==='close'){modal.innerHTML='';render();return}
+  if(a==='pkTake'){const v=pkText.trim();if(!v||!pick){const x=$('#pk-in');if(x)x.focus();return}lu[pick.key][pick.i][pick.f]=v;pick=null;pkText='';render();return}
+  if(a==='pkClear'){if(pick){lu[pick.key][pick.i][pick.f]='';pick=null;render()}return}
+  if(a==='ligaPass'){await act('ligaPass');return}
 });
-document.addEventListener('input',e=>{if(e.target.dataset.lu){const[k,i,f]=e.target.dataset.lu.split('|');lu[k][+i][f]=e.target.value;return}if(e.target.dataset.lfx){lfx[e.target.dataset.lfx]=e.target.value}});
+document.addEventListener('input',e=>{if(e.target.id==='pk-in'){pkText=e.target.value;return}if(e.target.dataset.lu){const[k,i,f]=e.target.dataset.lu.split('|');lu[k][+i][f]=e.target.value;return}if(e.target.dataset.lfx){lfx[e.target.dataset.lfx]=e.target.value}});
 document.addEventListener('change',e=>{if(e.target.dataset.lshort){const[k,i]=e.target.dataset.lshort.split('|');luShort[k][+i]=e.target.checked;render();return}if(e.target.dataset.ltable)act('ligaTable',{id:e.target.dataset.ltable,table:+e.target.value})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login('admin',e.target.value.trim())});
+// Ersatzspieler mit Enter übernehmen, Esc schließt die Spielerauswahl
+document.addEventListener('keydown',e=>{if(!pick)return;if(e.key==='Escape'){pick=null;render();return}if(e.key==='Enter'&&e.target.id==='pk-in'){e.preventDefault();const x=document.querySelector('[data-act="pkTake"]');if(x)x.click()}});
 PBC.onState(()=>{if(!modal.innerHTML)render()});
 PBC.connect();render();
 })();

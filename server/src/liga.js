@@ -17,6 +17,8 @@ const ZIEL = {
 const discName = d => (d === '14.1' ? '14.1 endlos' : d + '-Ball');
 const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const norm = s => clean(s, 60).toLowerCase();
+// Passnummer aus dem Mannschaftspass (VeVeTo, state.liga.pass), sonst null
+const passNr = (L, team, name) => { const p = ((L && L.pass) || {})[team], n = norm(name); const x = p && n && p.list.find(y => norm(y.name) === n); return x ? x.nr : null; };
 
 function init(state) {
   state.liga = state.liga || {};
@@ -25,6 +27,7 @@ function init(state) {
   L.fixtures = L.fixtures && L.fixtures.length ? L.fixtures : DATA.fixtures.map(f => Object.assign({}, f));
   L.saison = L.saison || DATA.saison;
   L.days = L.days || {};
+  L.veveto = DATA.veveto; // Saison und Staffel-IDs für die Mannschaftspässe (src/veveto.js)
   return L;
 }
 
@@ -88,7 +91,8 @@ function lineup(L, fid, round, rows, short) {
   if (errs.length) throw new Error(errs.join(' '));
   rows.forEach((r, k) => {
     if (part[k].forfeit || isStruck(d, part[k])) return;
-    Object.assign(part[k], { p: [clean(r.home, 40), clean(r.away, 40)], want: +r.table, status: 'ready' });
+    const p = [clean(r.home, 40), clean(r.away, 40)];
+    Object.assign(part[k], { p, pn: [passNr(L, d.home, p[0]), passNr(L, d.away, p[1])], want: +r.table, status: 'ready' });
   });
   applyShort(d);
   d.round = round; d.stage = 'running';
@@ -241,4 +245,4 @@ function table(state, msg) {
   return true;
 }
 
-module.exports = { setShort, applyShort, isStruck, sync, admin, table, allowed, teamOf, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };
+module.exports = { passNr, setShort, applyShort, isStruck, sync, admin, table, allowed, teamOf, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };

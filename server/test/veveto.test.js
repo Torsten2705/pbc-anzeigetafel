@@ -1,0 +1,42 @@
+'use strict';
+// Mannschaftspässe aus VeVeTo: Gast über die Begegnung finden (andere Schreibweise), Liste und Passnummer
+const assert = require('node:assert');
+const VV = require('../src/veveto');
+const LG = require('../src/liga');
+
+const MATCHES = { data: [
+  { date: '03.10.2026 16:00', home_team: 'PBC Gelnhausen 1', home_team_id: 625, guest_team: 'Billardverein Kahl a. Main e.V. 2', guest_team_id: 901 },
+  { date: '10.10.2026 16:00', home_team: 'SG Johannesberg 2', home_team_id: 700, guest_team: 'PBC Gelnhausen 1', guest_team_id: 625 },
+] };
+const PASS = { 625: [{ first_name: 'Anna', last_name: 'Albers', hpbv_pass_number: 11111 }, { first_name: 'Ben ', last_name: 'Brandt', hpbv_pass_number: 22222 }],
+  901: [{ first_name: 'Carla', last_name: 'Conrad', hpbv_pass_number: 33333 }] };
+const calls = [];
+const fetchFn = async url => { calls.push(url);
+  const m = /team\/(\d+)\/pass/.exec(url);
+  const body = m ? { data: PASS[m[1]] || [] } : /leg\/1\//.test(url) ? MATCHES : { data: [] };
+  return { ok: true, json: async () => body };
+};
+
+(async () => {
+  const L = { veveto: { saison: 9, staffel: { 'Oberliga 41': 67 } }, days: {
+    a: { stage: 'lineup', home: 'PBC Gelnhausen 1', away: 'BV Kahl a. Main 2', date: '2026-10-03', liga: 'Oberliga 41' } } };
+  const done = [];
+  await new Promise(res => { const v = VV.create({ fetchFn, onChange: n => { done.push(n); if (done.length === 2) res(); }, log: m => assert.fail(m) }); v.need(L); });
+  assert.deepStrictEqual(L.pass['PBC Gelnhausen 1'].list, [{ name: 'Anna Albers', nr: 11111 }, { name: 'Ben Brandt', nr: 22222 }]);
+  assert.deepStrictEqual(L.pass['BV Kahl a. Main 2'].list, [{ name: 'Carla Conrad', nr: 33333 }], 'Gast trotz anderer Schreibweise gefunden');
+  assert.strictEqual(calls.filter(u => /matches/.test(u)).length, 2, 'Spielplan der Staffel nur einmal geholt');
+  assert.strictEqual(LG.passNr(L, 'PBC Gelnhausen 1', 'ben  BRANDT'), 22222);
+  assert.strictEqual(LG.passNr(L, 'PBC Gelnhausen 1', 'Ersatz Mann'), null);
+  // Frisch geladen: kein zweiter Abruf; ausgeschaltet (fetchFn null): nichts
+  const n = calls.length; VV.create({ fetchFn }).need(L); VV.create({ fetchFn: null }).need(L);
+  await new Promise(r => setTimeout(r, 20)); assert.strictEqual(calls.length, n);
+
+  // Aufstellung übernimmt die Passnummern (Ersatzspieler ohne Nummer)
+  const state = { liga: {} }; LG.init(state); const SL = state.liga;
+  const f = SL.fixtures[0]; LG.start(SL, f.id); const d = SL.days[f.id];
+  SL.pass = { [d.home]: { at: Date.now(), list: [{ name: 'Anna Albers', nr: 11111 }] }, [d.away]: { at: Date.now(), list: [{ name: 'Carla Conrad', nr: 33333 }] } };
+  LG.lineup(SL, f.id, 1, [['Anna Albers', 'Carla Conrad'], ['Ben Brandt', 'Dora Dahl'], ['Ersatz Eins', 'Emil Eck'], ['Finn Falk', 'Gina Gross']].map(([home, away], i) => ({ home, away, table: i + 1 })));
+  const m1 = Object.values(d.matches).find(m => m.idx === 0), m2 = Object.values(d.matches).find(m => m.idx === 1);
+  assert.deepStrictEqual(m1.pn, [11111, 33333]); assert.deepStrictEqual(m2.pn, [null, null]);
+  console.log('OK, Mannschaftspässe: Gast über die Begegnung, Passnummern in der Aufstellung');
+})().catch(e => { console.error(e); process.exit(1); });

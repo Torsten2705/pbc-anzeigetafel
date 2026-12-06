@@ -2,7 +2,7 @@
 // Startet den Server und spielt über WebSocket ein kleines Turnier wie die Tablets.
 const assert = require('node:assert');
 const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
-process.env.PORT = '3911'; process.env.ADMIN_PIN = '4711';
+process.env.PORT = '3911'; process.env.VEVETO = '0'; process.env.ADMIN_PIN = '4711';
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'pbc-'));
 const server = require('../src/server');
 const WebSocket = require('ws');
@@ -151,6 +151,7 @@ const client = () => new Promise(res => {
     await rej(lead.send({ t: 'liga', who: B, pin: pins[B], a: 'ligaReset', fid: fA.id }), /nicht zu deiner Mannschaft/);
     await rej(lead.send({ t: 'liga', who: B, pin: pins[B], a: 'restore', id: d.id, ts: 1 }), /nicht zu deiner Mannschaft/);
     assert.ok((await lead.send({ t: 'liga', who: B, pin: pins[B], a: 'backups' })).list.every(c => c.id !== d.id), 'fremde Sicherungen unsichtbar');
+    assert.strictEqual((await lead.send({ t: 'liga', who: B, pin: pins[B], a: 'ligaPass' })).t, 'ok', 'Mannschaftspässe neu laden (VeVeTo im Test aus)');
     const ap = await lead.send({ t: 'liga', pin: '4711', a: 'ligaPins' });
     assert.ok(ap.pins[A] === null && ap.own[A] && ap.pins[C] === pins0[C], 'selbst gewählte PIN sieht der Admin nicht');
     const np = (await lead.send({ t: 'liga', pin: '4711', a: 'ligaPinNew', team: B })).pins;

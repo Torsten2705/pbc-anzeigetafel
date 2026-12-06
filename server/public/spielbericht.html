@@ -56,6 +56,8 @@ function sheet(d){
       const p=m.p||[],done=m.status==='done';
       const y=disc==='14.1'?L[0]:L[k+1];
       h+=box(34.1,y-5,37.8,5,p[0],'l')+box(98.8,y-5,37.9,5,p[1],'l');
+      // Passnummern aus dem Mannschaftspass (VeVeTo), Spalte „Pass-Nr.“
+      const pn=m.pn||[];h+=box(74.3,y-5,17.3,5,pn[0]==null?'':String(pn[0]))+box(139,y-5,17.4,5,pn[1]==null?'':String(pn[1]));
       if(!done)return;
       h+=pair(ST[0],ST[1],y+.3,m.winner===0?'1':'0',m.winner===1?'1':'0');
       if(disc!=='14.1'){h+=pair(SP[0],SP[1],y+.3,String(m.score[0]),String(m.score[1]));return}

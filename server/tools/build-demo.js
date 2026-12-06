@@ -42,6 +42,12 @@ if(ch)ch.onmessage=()=>{state=read()||state;listener&&listener({t:'state',state:
 window.addEventListener('storage',e=>{if(e.key===KEY){state=read()||state;listener&&listener({t:'state',state:pub()})}});
 function ligaPins(){state.demoPins=state.demoPins||{};state.demoOwn=state.demoOwn||{};const P={};
   (state.liga.teams||[]).forEach((t,i)=>{if(!state.demoPins[t.id]){state.demoPins[t.id]=String(1001+i);state.demoOwn[t.id]=true}P[t.id]=state.demoPins[t.id]});return P}
+// Demo: erfundene Mannschaftspässe (auf dem Server kommen sie aus VeVeTo)
+const DVOR='Anna,Ben,Carla,David,Emil,Finn,Greta,Hanna,Ida,Jonas,Karl,Lea,Moritz,Nora,Oskar,Paula,Rosa,Samuel,Tilda,Ulf'.split(','),DNACH='Albers,Brandt,Conrad,Dorn,Eckert,Falk,Gerber,Hagen,Iske,Jansen,Kessler,Lorenz,Marx,Nolte,Ohm,Pohl,Rauch,Seidel,Thiel,Vogt'.split(',');
+function demoPass(force){const L=state.liga;L.pass=L.pass||{};Object.values(L.days||{}).filter(d=>d.stage!=='done').forEach(d=>[d.home,d.away].forEach(n=>{
+  if(L.pass[n]&&!force)return;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;
+  const list=Array.from({length:6},(_,i)=>({name:DVOR[(h+i*7)%20]+' '+DNACH[((h>>>3)+i)%20],nr:10000+(h%80000)+i*13}));
+  L.pass[n]={at:Date.now(),list:list.sort((a,b)=>a.name.localeCompare(b.name,'de'))}}))}
 function handle(m){
   // Turnierleitung: Name + PIN. Admin 1234, Demo-Person Erika Beispiel mit eigener PIN 200100.
   // Neu angelegte Personen bekommen eine Start-PIN und wählen bei der ersten Anmeldung eine eigene.
@@ -95,8 +101,9 @@ function handle(m){
     if(a==='backups')return{t:'backups',list:[]};
     if(a==='restore')throw new Error('In der Demo gibt es keine Sicherungen auf dem Server.');
     if(!/^liga[A-Z]/.test(String(a)))throw new Error('Unbekannte Aktion.');
+    if(a==='ligaPass'){demoPass(true);emit();return{t:'ok'}}
     if(!ok(m))throw new Error('Das gehört nicht zu deiner Mannschaft.');
-    LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}
+    LG.admin(state,m);demoPass();LG.sync(state);emit();return{t:'ok'}}
   if(m.t==='table'){if(!LG.table(state,m)){if(!state.current)throw new Error('Kein Turnier aktiv.');E.tableAction(state.current,m)}LG.sync(state);emit();return{t:'ok'}}
   throw new Error('Unbekannte Nachricht.');
 }

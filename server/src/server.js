@@ -14,6 +14,7 @@ const LG = require('./liga');
 const SNAP = require('./snapshots');
 const VEREIN = require('./verein');
 const CAPT = require('./captains');
+const VV = require('./veveto');
 const STAFF = require('./staff');
 // engine.js als Browser-Skript (window.PBC_ENGINE) für die Tablets
 const ENGINE_JS = '(function(){var module={exports:{}},exports=module.exports;\n' + fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8') + '\nwindow.PBC_ENGINE=module.exports;})();\n';
@@ -46,6 +47,9 @@ LG.init(state);
 delete state.players; // frühere Spielerkonten (gibt es nicht mehr)
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const snapshots = SNAP.create(DATA_DIR);
+// Mannschaftspässe (VeVeTo) für laufende Spieltage im Hintergrund laden; VEVETO=0 schaltet es ab (Tests)
+const passes = VV.create({ fetchFn: process.env.VEVETO === '0' ? null : globalThis.fetch, onChange: () => { save(); broadcast(); }, log: m => console.log('[VeVeTo] ' + m) });
+setTimeout(() => passes.need(state.liga), 2000).unref(); setInterval(() => passes.need(state.liga), 3600000).unref();
 // Vereinsstatistik: eigene Datei data/verein.json, getrennt vom Turnierbetrieb
 const verein = VEREIN.create(DATA_DIR);
 // Spielführer-PINs je Mannschaft: eigene Datei data/spielfuehrer.json
@@ -226,8 +230,10 @@ function ligaMsg(msg, ip) {
     return { t: 'backups', list: snapshots.list(state).filter(c => c.kind === 'liga' && mine({ a, id: c.id })) };
   }
   if (!/^liga[A-Z]/.test(String(a))) throw new Error('Unbekannte Aktion.');
+  if (a === 'ligaPass') { passes.need(state.liga, true); return { t: 'ok' }; } // Mannschaftspässe neu laden
   if (!mine(msg)) throw new Error('Das gehört nicht zu deiner Mannschaft.');
   LG.admin(state, msg);
+  passes.need(state.liga);
   syncTables(); broadcast();
   return { t: 'ok' };
 }

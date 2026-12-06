@@ -430,5 +430,21 @@
    "away": "SG Johannesberg 8",
    "result": ""
   }
- ]
+ ],
+ "veveto": {
+  "saison": 9,
+  "staffel": {
+   "Oberliga 41": 67,
+   "Verbandsliga 51": 66,
+   "Verbandsliga 52": 65,
+   "Landesliga 61": 68,
+   "Landesliga 62": 69,
+   "Landesliga 63": 75,
+   "Bezirksliga 71": 70,
+   "Bezirksliga 72": 72,
+   "Bezirksliga 73": 71,
+   "Bezirksliga 74": 73,
+   "Bezirksliga 75": 79
+  }
+ }
 }
