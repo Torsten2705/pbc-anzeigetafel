@@ -153,6 +153,15 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 06.12.2026: Werkzeug „Turniere löschen“ (Wunsch des Nutzers: Testturniere weg)
+
+- `server/src/werkzeuge/turniere-loeschen.js` (liegt unter `src/`, damit es im Docker-Image ist):
+  löscht laufendes Turnier + Archiv und deren Minutensicherungen; Ligaspieltage, Statistik, Zugänge
+  bleiben. `--auch-anmeldungen` löscht zusätzlich alle Ausschreibungen. Kopie vorher:
+  `data/stand.vor-loeschen-<Zeit>.json`. Nur bei gestopptem App-Container ausführen:
+  `docker compose stop app && docker compose run --rm --no-deps app node src/werkzeuge/turniere-loeschen.js && docker compose start app`
+  (im Ordner `/opt/pbc-anzeigetafel/server`). In der Oberfläche gibt es kein Löschen des Archivs.
+
 ## Stand 06.12.2026: Fenster „Sicherungen“ ließ sich nicht schließen (Meldung des Nutzers)
 
 **Auf dem Server eingespielt und vom Nutzer bestätigt (06.12.2026):** Sicherungsfenster, „Später spielen“,
