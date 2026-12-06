@@ -491,7 +491,7 @@ function tableAction(t, a) {
     if (!t.clock) throw new Error('Die Shot Clock ist für dieses Turnier ausgeschaltet.');
     if (m.status !== 'live') return;
     const c = a.clk || {}, num = (v, d) => Math.max(0, Math.min(600, Number.isFinite(+v) ? +v : d));
-    m.clk = { run: !!c.run, left: num(c.left, 30), full: num(c.full, 30), brk: !!c.brk, paused: !!c.paused,
+    m.clk = { run: !!c.run, left: num(c.left, 30), full: num(c.full, 30), brk: !!c.brk, paused: !!c.paused, pre: !!c.pre,
       ext: [0, 1].map(k => (Array.isArray(c.ext) && +c.ext[k] > 0 ? 1 : 0)), at: Date.now() };
     return;
   }

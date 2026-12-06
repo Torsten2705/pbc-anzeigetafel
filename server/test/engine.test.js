@@ -279,7 +279,7 @@ console.log('OK, ' + count + ' Turniere komplett durchgespielt (davon 12 mit 14.
   assert.ok(!m.clk);
   E.tableAction(t, { id: m.id, table: m.table, a: 'lag', k: 0 });
   E.tableAction(t, { id: m.id, table: m.table, a: 'clock', clk: { run: true, left: 9999, full: 30, ext: [1, 5], evil: 'x' } });
-  assert.deepStrictEqual(Object.keys(m.clk).sort(), ['at', 'brk', 'ext', 'full', 'left', 'paused', 'run']);
+  assert.deepStrictEqual(Object.keys(m.clk).sort(), ['at', 'brk', 'ext', 'full', 'left', 'paused', 'pre', 'run']);
   assert.strictEqual(m.clk.left, 600); assert.deepStrictEqual(m.clk.ext, [1, 1]); assert.ok(m.clk.run);
   const m2 = Object.values(off.matches).find(x => x.status === 'called');
   E.tableAction(off, { id: m2.id, table: m2.table, a: 'lag', k: 0 });

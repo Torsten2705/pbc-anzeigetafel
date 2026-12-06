@@ -137,6 +137,7 @@ select.txt{appearance:auto}select.txt option{color:#000}
 .fd i{width:calc(1.6*var(--u));height:calc(1.6*var(--u));border-radius:50%;border:calc(.2*var(--u)) solid rgba(255,90,80,.6)}
 .fd i.f{background:#ff5a50;border-color:#ff5a50}
 .warn{color:#ffb4ae;font-weight:700}
+.fouls button.fok{border-color:rgba(53,208,127,.6);background:rgba(53,208,127,.14);color:#9ff0c4}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.2*var(--u));text-align:center;min-width:0}
 .mid .vs{font:800 calc(2.2*var(--u)) var(--f-display);opacity:.5}
 .mid .k{font:600 calc(1.15*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.1em;opacity:.7}
@@ -409,8 +410,8 @@ function poolView(){
   const P=S.pool,threeFoul=S.game!=='8';
   const side=p=>{const t=tgt(p);const pips=t<=15?`<div class="pips">${Array.from({length:t},(_,i)=>`<i class="${i<P.score[p]?'f':''}"></i>`).join('')}</div>`:'';
     const brk=P.breaker===p?`<span class="badge">${ballHTML(0,'calc(2.3*var(--u))')}Anstoß</span>`:'';
-    const f=threeFoul?`<div class="fouls"><span>Fouls</span><button class="fd" data-a="pclr" data-p="${p}" aria-label="Fouls zurücksetzen">${[0,1,2].map(i=>`<i class="${i<P.fouls[p]?'f':''}"></i>`).join('')}</button><button data-a="pfoul" data-p="${p}">+ Foul</button>${P.fouls[p]===2?'<span class="warn">Verwarnung!</span>':''}</div>`:'';
-    const x=scOn()?`<button class="scx" data-a="scext" data-p="${p}" ${S.ck.ext[p]&&scLeft(S.ck)>0?'':'disabled'}>Verlängerung +${SC.EXT} s${S.ck.ext[p]?'':' (verbraucht)'}</button>`:'';
+    const f=threeFoul?`<div class="fouls"><span>Fouls</span><button class="fd" data-a="pclr" data-p="${p}" aria-label="Fouls zurücksetzen">${[0,1,2].map(i=>`<i class="${i<P.fouls[p]?'f':''}"></i>`).join('')}</button><button data-a="pfoul" data-p="${p}">+ Foul</button>${P.fouls[p]?`<button class="fok" data-a="pclr" data-p="${p}">✓ Korrekter Stoß</button>`:''}${P.fouls[p]===2?'<span class="warn">Verwarnung!</span>':''}</div>`:'';
+    const x=scOn()?`<button class="scx" data-a="scext" data-p="${p}" ${S.ck.ext[p]&&(!S.ck.run||scLeft(S.ck)>0)?'':'disabled'}>Verlängerung +${SC.EXT} s${S.ck.ext[p]?'':' (verbraucht)'}</button>`:'';
     return `<div class="side ${P.breaker===p?'on':''}">${brk}<span class="tag">${p?'Gast':'Heim'}</span>
       <input class="nm" id="m-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ändern">
       <div class="big">${P.score[p]}</div><div class="target">Ziel: ${t} Racks</div>${pips}${f}${x}
@@ -581,15 +582,19 @@ function scTick(){if(S.screen!=='match'||!scOn())return;const box=document.getEl
   if(i.out&&!scOutShown){scOutShown=true;render()}}
 let scOutShown=false;
 setInterval(scTick,200);
-const scStart=lim=>{S.ck={...S.ck,run:true,left:lim,full:lim,at:Date.now(),brk:false,paused:false};scLast=lim;scOutShown=false};
-const scIdle=()=>{if(S.ck)S.ck={...S.ck,run:false,left:SC.SHOT,full:SC.SHOT,brk:false,paused:false};scOutShown=false};
+const scStart=lim=>{S.ck={...S.ck,run:true,left:lim,full:lim,at:Date.now(),brk:false,paused:false,pre:false};scLast=lim;scOutShown=false};
+const scIdle=()=>{if(S.ck)S.ck={...S.ck,run:false,left:SC.SHOT,full:SC.SHOT,brk:false,paused:false,pre:false};scOutShown=false};
 const scRack=()=>{S.ck=scFresh();scOutShown=false};
 
 const A={
   clock(v){S.clock=v==='1'},
-  sctap(){if(!S.ck)return;scAudio();scStart(S.ck.brk?SC.BREAK:SC.SHOT)},
+  sctap(){if(!S.ck)return;scAudio();scStart(!S.ck.run&&S.ck.pre?S.ck.left:S.ck.brk?SC.BREAK:SC.SHOT)},
   scpause(){const c=S.ck;if(!c)return;if(c.run){if(scLeft(c)<=0)return;S.ck={...c,run:false,left:scLeft(c),paused:true}}else if(c.paused)S.ck={...c,run:true,at:Date.now(),paused:false}},
-  scext(v,p){const c=S.ck;if(!c||!c.ext[p]||scLeft(c)<=0)return;const e=c.ext.slice();e[p]--;const l=scLeft(c)+SC.EXT;S.ck={...c,ext:e,left:l,full:Math.max(c.full||SC.SHOT,l),at:Date.now()};toast(`<b>Verlängerung</b> für ${esc(S.names[p])}: +${SC.EXT} s.`)},
+  scext(v,p){const c=S.ck;if(!c||!c.ext[p]||(c.run&&scLeft(c)<=0))return;const e=c.ext.slice();e[p]--;
+    // Uhr steht (vor dem Stoß): Verlängerung gilt für den nächsten Stoß, der mit Grundzeit + 30 s startet
+    if(!c.run&&!c.paused){const l=(c.pre?c.left:(c.brk?SC.BREAK:SC.SHOT))+SC.EXT;S.ck={...c,ext:e,left:l,full:l,pre:true}}
+    else{const l=scLeft(c)+SC.EXT;S.ck={...c,ext:e,left:l,full:(c.full||SC.SHOT)+SC.EXT,at:Date.now()}}
+    toast(`<b>Verlängerung</b> für ${esc(S.names[p])}: +${SC.EXT} s.`)},
   scmute(){S.club.mute=!S.club.mute},
   more(v){const T=S.st,p=T.winner;if(!is141()||p==null)return;snap();const k=tkey(),n=+v;
     S.targets[k]=S.targets[k].map(x=>x+n);

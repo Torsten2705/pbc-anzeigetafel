@@ -153,6 +153,21 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 06.12.2026: Shot-Clock-Verlängerung und Fouls zurücksetzen (Meldung des Nutzers)
+
+- **Verlängerung** (Anzeigetafel und Tisch-Tablet): Im laufenden Stoß kamen +30 s schon immer auf
+  die Restzeit. Fehler war: Stand die Uhr (vor dem Stoß, z. B. nach einem Foul oder vor dem Break),
+  zeigte sie 30+30 = 60, beim Antippen wurde aber wieder auf 30 zurückgesetzt und die Verlängerung
+  war weg. Jetzt merkt sich die Uhr das (`pre:true`), der Stoß startet mit Grundzeit + 30 s.
+  Der Ring zeigt nach einer Verlängerung den Anteil an Grundzeit + 30 s statt wieder voll.
+  Server speichert `clk.pre` mit (Test angepasst).
+- **Fouls** (Anzeigetafel 9-/10-Ball): Neben „+ Foul“ erscheint bei Fouls „✓ Korrekter Stoß“
+  und setzt die Fouls in Folge auf 0 (vorher nur versteckt durch Antippen der Punkte).
+  Service Worker `pbc-tafel-14`. Anleitung-PBC-App angepasst (14 Seiten).
+- Tablet Tisch 5 (Android) meldete „falscher Schlüssel“: Ursache nicht geklärt. Hinweise an den
+  Nutzer: Großbuchstabe durch Autokorrektur, Samsung Internet vs. Chrome, WhatsApp-Browser;
+  Website-Daten von pbc.thor27.de in Chrome löschen, Link frisch aus „Tablets & Bildschirme“.
+
 ## Stand 06.12.2026: Neue Präsentation und Werbevideo
 
 - Neue Präsentation (31 Folien) als Slides-Artifact https://claude.ai/artifact/1LJxWRnD9yRJUTaDKAK2Rd
