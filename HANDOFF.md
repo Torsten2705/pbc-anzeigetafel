@@ -1,6 +1,6 @@
 # Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
 
-Stand: 04.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Stand: 06.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
 Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
 weitergehen kann.
 
@@ -52,7 +52,7 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
 | Design | Vereinsfarben aus dem Logo: Blau `#156EBA`, Weiß, dunkles Nachtblau `#071629`. Logo = Wappen mit Löwe und 8er-Kugel (aus Facebook-Screenshot ausgeschnitten, **nur ~130 px, unscharf** – Original fehlt noch). Schriften Saira Condensed (Zahlen/Überschriften) und Barlow (Text), lokal eingebunden. |
 | Anzeigetafel 8/9/10-Ball | Winnerbreak oder Wechselbreak umschaltbar, Race to je Spieler einstellbar, Namen direkt auf der Tafel änderbar. 9/10-Ball: 3 Fouls in Folge = Rack verloren, Warnung nach dem 2. (8-Ball ohne diese Regel). |
 | Anzeigetafel 14.1 | **Eingabe der Kugeln, die noch auf dem Tisch liegen** (nicht jede Kugel einzeln). Taste „1 · Neuaufbau“ schreibt gut und baut neu auf, Spieler spielt weiter. Höhere Zahl als „jetzt“ = Neuaufbau wurde vergessen, wird mitgerechnet. Fouls: −1, 3. Foul in Folge zusätzlich −15 und neu aufbauen, Break-Foul −2 (zählt nicht als Foul in Folge, Gegner wählt Tisch übernehmen oder neu eröffnen). |
-| Turniermodi | **Gruppen + K.-o.** und **Doppel-K.-o. bis zu den letzten 8, danach einfaches K.-o.** (ab 9 Spielern). Zusätzlich einfaches K.-o. |
+| Turniermodi | **Gruppen + K.-o.** (fehlende Plätze füllen die besten Dritten), **Doppel-K.-o. bis zu den letzten 8** (ab 9 Spielern), **Doppel-K.-o. bis zum Finale**, einfaches K.-o., **Sudden Death**. |
 | Ergebnisbestätigung | **Beide Spieler bestätigen am Tisch-Tablet** mit ihrem Namen. |
 | Spielernamen | kommen aus dem Turnierbaum bzw. aus der Online-Anmeldung. |
 | Server | **kleiner Mietserver** (Hetzner/netcup, ~5–7 €/Monat), Docker Compose + Caddy (automatisches HTTPS). |
@@ -94,7 +94,8 @@ stehen. Ob das schon eingeschaltet ist, war beim Schreiben nicht geprüft.
   das spielbereite Spiel mit der kleinsten Priorität, kein Spieler doppelt.
 - **Gruppentabelle:** Siege, bei genau zwei Punktgleichen direkter Vergleich,
   dann Rack-Differenz, dann gewonnene Racks. **Noch gegen die DBU-Sportordnung prüfen.**
-- **K.-o. nach Gruppen:** Kreuzspiele A1–B2, B1–A2 … bei 2 Weiterkommenden.
+- **K.-o. nach Gruppen:** Kreuzspiele A1–B2, B1–A2 …, wenn es genau aufgeht; sonst Setzliste nach Leistung,
+  aufgefüllt mit den besten Dritten (Abschnitt „Gruppen – mit den besten Dritten auffüllen“).
 
 ### Befehle
 
@@ -133,15 +134,15 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   7. (04.12.) **Shot Clock** für 9-/10-Ball auf Tafel, Tisch-App, Monitor und Stream (Abschnitt unten).
   8. (04.12.) **Neue Turnierleitung:** Startseite mit Kacheln, eigene PIN je Turnierleiter, Zugänge,
      helles Design, **TV-Seite `/tv`** (Abschnitt unten).
-- **Server-Update für Punkt 5–8 steht noch aus** (nächtlich 4:17 automatisch oder von Hand).
+- **Server-Update für Punkt 5–8 ist eingespielt** (04.12.2026, mit allem bis „beste Dritte“; vom Nutzer bestätigt).
   Danach in `/liga` prüfen: Häkchen „Team tritt zu dritt an“ sichtbar; auf der Tafel (SW `pbc-tafel-13`)
   bei 9-Ball „Shot Clock“ unter „Neues Spiel“, in der Leitung die Option beim neuen Turnier;
   `/leitung` zeigt die Startseite mit Kacheln, mit Admin-PIN unter „Zugänge“ die Personen anlegen; `/tv` am Fernseher.
 - Zum Zurückbauen der Kugel-Tasten: Commit `b392d24` gezielt zurücknehmen (Schalter `a4b81f9`
   hängt daran) – oder einfach überall „Zahlen“ einstellen.
 - Doku-Pflege (ständige Anweisung): Handbuch 14 Seiten (`node <scratchpad>/liga/manual.js`),
-  Präsentation PDF + Artifact (Version 37; Folie `tafel141` hat Bild-Asset `609d094d…`,
-  Folie `leitung` Asset `4b236405…` = deck-img/leitstand.png, Folie `monitore` Asset `9311ed19…` = tv-baum.png,
+  Präsentation PDF + Artifact (Version 39; Folie `tafel141` hat Bild-Asset `609d094d…`,
+  Folie `leitung` Asset `f3a397c4…` = deck-img/leitstand.png (dunkles Design), Folie `monitore` Asset `9311ed19…` = tv-baum.png,
   Folie `liga` erwähnt Winnerbreak und „zu dritt“), Anleitung Tablets (PDF mit Chromium `preferCSSPageSize`),
   Zugangsdaten-Vorlage (`python3 docs/vorlagen/zugangsdaten-pdf.py`),
   Kurzanleitung (`<scratchpad>/kids/pdf.js`, Bilder in `docs/vorlagen/tafel-bilder/`).
