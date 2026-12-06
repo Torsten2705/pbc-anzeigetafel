@@ -153,6 +153,17 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 06.12.2026: Fenster „Sicherungen“ ließ sich nicht schließen (Meldung des Nutzers)
+
+- Auf Tablet/Handy war das Fenster höher als der Bildschirm und nicht scrollbar, „Schließen“ unerreichbar.
+  Jetzt in `leitung.html` und `liga.html`: `.modal .box` mit `max-height: 100dvh − 32px` und eigenem
+  Scrollen, „✕ Schließen“ oben im Sicherungsfenster, Tipp auf den dunklen Hintergrund oder Escape
+  schließt jedes Fenster. In der Turnierleitung schließt sich das Fenster nach dem Zurückholen und
+  der Leitstand zeigt „Stand von … Uhr zurückgeholt.“ (Ligaseite: Liste bleibt offen mit Hinweis).
+- `snapshots.restore` sichert den jetzigen Stand nur noch, wenn er sich seit der letzten
+  Sicherung/dem letzten Zurückholen geändert hat (vorher erzwungen → mehrfaches Zurückholen füllte
+  die 10 Plätze mit gleichen Ständen). Test in `test/snapshots.test.js`.
+
 ## Stand 06.12.2026: „Später spielen (Spieler fehlt)“ im Leitstand
 
 - Wunsch des Nutzers: Spiel nach hinten stellen, wenn ein Spieler noch nicht da ist. „Vom Tisch

@@ -30,6 +30,10 @@ S.restore(state, t.id, old.ts);
 assert.ok(state.current.matches[m.id].st.inn[0] + state.current.matches[m.id].st.inn[1] < innBefore[0] + innBefore[1], 'älterer Stand ist zurück');
 assert.strictEqual(state.signups.length, 1, 'Anmeldungen bleiben unberührt');
 assert.strictEqual(S.list(state)[0].items.length, 10);
+// mehrmals hintereinander zurückholen ohne Änderung: keine doppelten Sicherungen
+const before = S.list(state)[0].items.map(i => i.ts).join();
+S.restore(state, t.id, old.ts); S.restore(state, t.id, old.ts);
+assert.strictEqual(S.list(state)[0].items.map(i => i.ts).join(), before, 'Zurückholen ohne Änderung legt keine neue Sicherung an');
 assert.throws(() => S.restore(state, t.id, '123'), /nicht gefunden/);
 assert.throws(() => S.restore(state, '../etc', Date.now()), /läuft nicht|nicht gefunden/);
 

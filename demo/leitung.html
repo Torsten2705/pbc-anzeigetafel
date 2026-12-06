@@ -27,7 +27,8 @@ textarea.in{min-height:340px;resize:vertical;line-height:1.5;font-weight:500}
 .links{display:grid;gap:8px}
 .links code{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;gap:10px;align-items:center;overflow-x:auto;white-space:nowrap}
 .modal{position:fixed;inset:0;background:rgba(3,8,16,.8);display:grid;place-items:center;z-index:50;padding:16px}
-.modal .box{width:min(460px,100%);display:grid;gap:14px}
+.modal .box{width:min(460px,100%);display:grid;gap:14px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.modal .xclose{justify-self:end;margin:-6px -6px -10px 0}
 .scorein{display:grid;grid-template-columns:1fr 90px;gap:8px 12px;align-items:center;font-weight:600}
 .scorein input{text-align:center;font:800 26px var(--f-display)}
 .queue .gm{grid-template-columns:minmax(0,13em) auto minmax(0,13em) 1fr}
@@ -565,7 +566,7 @@ async function backupsOpen(cid,note){bkCid=cid;
 function backupsShow(list,note){
   const c=list.find(x=>x.id===bkCid),items=c?c.items:[],was=c&&c.kind==='liga'?'diesen Spieltag':'dieses Turnier';
   const hm=ts=>new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr';
-  modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Sicherungen${c?' · '+esc(c.name):''}</div>
+  modal.innerHTML=`<div class="modal"><div class="box"><button class="btn ghost small xclose" data-act="close" aria-label="Schließen">✕ Schließen</button><div class="h2" style="font-size:22px">Sicherungen${c?' · '+esc(c.name):''}</div>
     <p class="meta" style="margin:0">Der Server sichert jede Minute den Stand, sobald sich etwas geändert hat. Die letzten 10 Stände bleiben. „Zurückholen“ betrifft nur ${was} – auch laufende Partien an den Tischen springen auf diesen Stand zurück. Der jetzige Stand wird vorher selbst gesichert.</p>
     ${note?`<div class="meta" style="color:var(--live);font-weight:700">${esc(note)}</div>`:''}
     <div class="list">${items.map((i,k)=>`<div class="li"><span class="who">${hm(i.ts)}${k===0?' <span class="meta">(neueste)</span>':''}</span><span class="sub">${i.info.done} von ${i.info.total} Spielen fertig${i.info.stand?' · '+esc(i.info.stand):''}</span><button class="btn ghost small" data-act="restore" data-ts="${i.ts}">Zurückholen</button></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Sicherung – die erste entsteht spätestens eine Minute nach der nächsten Änderung.</p>'}</div>
@@ -597,6 +598,7 @@ function resultForm(id){
 document.addEventListener('click',async e=>{
   // offenes ⋯-Menü schließt bei jedem Klick daneben
   if(menu&&!e.target.closest('.menu,[data-act="menu"]')){menu=0;render()}
+  if(e.target.classList&&e.target.classList.contains('modal')&&modal.contains(e.target)){modal.innerHTML='';render();return}
   const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-pinfor],[data-key],[data-pick]');if(!b)return;
   if(b.dataset.pick){const w={id:b.dataset.pick,name:b.dataset.nm,job:b.dataset.job};lastSet(w);return padOpen('turnier',w)}
   if(b.dataset.key)return padKey(b.dataset.key);
@@ -638,7 +640,7 @@ document.addEventListener('click',async e=>{
   if(a==='suTake'){const x=su.find(y=>y.id===b.dataset.sid);if(!x)return;form.players=x.entries.map(e=>e.name).join('\n');form.name=x.name;if((x.disc==='14.1')!==(form.disc==='14.1')){if(x.disc==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}form.disc=x.disc;form.mode=x.mode;PBC.store.set('form',JSON.stringify(form));view='neu';nmode='los';msg='';render();return}
   if(a==='backups')return backupsOpen(b.dataset.cid);
   if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
-    try{await PBC.send({t:'admin',pin,who:wid,a:'restore',id:bkCid,ts:+b.dataset.ts});backupsOpen(bkCid,'Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr zurückgeholt.')}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
+    try{await PBC.send({t:'admin',pin,who:wid,a:'restore',id:bkCid,ts:+b.dataset.ts});modal.innerHTML='';note='Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr zurückgeholt.';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
   if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,clock:form.clock==='1',mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance,fill:form.fill!=='0'},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
@@ -654,6 +656,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.dataset.zf){zf[e.target.dataset.zf]=e.target.value;return}if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
 // PIN-Fenster mit der Tastatur: Ziffern, Rücktaste, Enter, Esc
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pad&&modal.innerHTML){modal.innerHTML='';render()}});
 document.addEventListener('keydown',e=>{if(!pad)return;if(e.target.id==='keep'&&e.key!=='Escape')return;
   if(/^\d$/.test(e.key)){e.preventDefault();padKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();padKey('del')}else if(e.key==='Enter'){e.preventDefault();padKey('ok')}else if(e.key==='Escape')padClose()});
 document.addEventListener('change',e=>{if(e.target.id==='keep'&&pad)pad.keep=e.target.checked});

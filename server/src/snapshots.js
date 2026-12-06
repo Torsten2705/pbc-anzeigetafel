@@ -66,7 +66,7 @@ function create(dataDir) {
     if (!c) throw new Error('Dieses Turnier bzw. dieser Spieltag läuft nicht mehr.');
     const data = read(id, ts);
     if (data.id !== id) throw new Error('Sicherung passt nicht.');
-    write(c, true);
+    write(c); // nur wenn sich seit der letzten Sicherung bzw. dem letzten Zurückholen etwas geändert hat
     if (state.current && state.current.id === id) state.current = data;
     else state.liga.days[data.fid] = data;
     last.set(id, JSON.stringify(data));

@@ -13,7 +13,8 @@
 .in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .modal{position:fixed;inset:0;background:rgba(3,8,16,.8);display:grid;place-items:center;z-index:50;padding:16px}
-.modal .box{width:min(460px,100%);display:grid;gap:14px}
+.modal .box{width:min(460px,100%);display:grid;gap:14px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.modal .xclose{justify-self:end;margin:-6px -6px -10px 0}
 .scorein{display:grid;grid-template-columns:1fr 90px;gap:8px 12px;align-items:center;font-weight:600}
 .scorein input{text-align:center;font:800 26px var(--f-display)}
 .login{max-width:400px;margin:50px auto;display:grid;gap:14px}
@@ -245,7 +246,7 @@ async function backupsOpen(cid,note){bkCid=cid;
 function backupsShow(list,note){
   const c=list.find(x=>x.id===bkCid),items=c?c.items:[];
   const hm=ts=>new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr';
-  modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Sicherungen${c?' · '+esc(c.name):''}</div>
+  modal.innerHTML=`<div class="modal"><div class="box"><button class="btn ghost small xclose" data-act="close" aria-label="Schließen">✕ Schließen</button><div class="h2" style="font-size:22px">Sicherungen${c?' · '+esc(c.name):''}</div>
     <p class="meta" style="margin:0">Der Server sichert jede Minute den Stand, sobald sich etwas geändert hat. Die letzten 10 Stände bleiben. „Zurückholen“ betrifft nur diesen Spieltag – auch laufende Partien an den Tischen springen auf diesen Stand zurück. Der jetzige Stand wird vorher selbst gesichert.</p>
     ${note?`<div class="meta" style="color:var(--live);font-weight:700">${esc(note)}</div>`:''}
     <div class="list">${items.map((i,k)=>`<div class="li"><span class="who">${hm(i.ts)}${k===0?' <span class="meta">(neueste)</span>':''}</span><span class="sub">${i.info.done} von ${i.info.total} Spielen fertig${i.info.stand?' · '+esc(i.info.stand):''}</span><button class="btn ghost small" data-act="restore" data-ts="${i.ts}">Zurückholen</button></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Sicherung – die erste entsteht spätestens eine Minute nach der nächsten Änderung.</p>'}</div>
@@ -267,6 +268,7 @@ function render(){
 }
 
 document.addEventListener('click',async e=>{
+  if(e.target.classList&&e.target.classList.contains('modal')&&modal.contains(e.target)){modal.innerHTML='';render();return}
   // Spielerauswahl: Feld auf/zu, Name übernehmen, daneben tippen schließt
   const pf=e.target.closest('[data-pick]');
   if(pf){const[k,i,f]=pf.dataset.pick.split('|');pick=pick&&pick.key===k&&pick.i===+i&&pick.f===f?null:{key:k,i:+i,f};pkText='';render();if(pick){const x=$('#pk-in');if(x&&matchMedia('(pointer:fine)').matches)x.focus()}return}
@@ -301,6 +303,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='pk-in'){pkText=e.target.value;return}if(e.target.dataset.lu){const[k,i,f]=e.target.dataset.lu.split('|');lu[k][+i][f]=e.target.value;return}if(e.target.dataset.lfx){lfx[e.target.dataset.lfx]=e.target.value}});
 document.addEventListener('change',e=>{if(e.target.dataset.lshort){const[k,i]=e.target.dataset.lshort.split('|');luShort[k][+i]=e.target.checked;render();return}if(e.target.dataset.ltable)act('ligaTable',{id:e.target.dataset.ltable,table:+e.target.value})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pick&&modal.innerHTML){modal.innerHTML='';render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login('admin',e.target.value.trim())});
 // Ersatzspieler mit Enter übernehmen, Esc schließt die Spielerauswahl
 document.addEventListener('keydown',e=>{if(!pick)return;if(e.key==='Escape'){pick=null;render();return}if(e.key==='Enter'&&e.target.id==='pk-in'){e.preventDefault();const x=document.querySelector('[data-act="pkTake"]');if(x)x.click()}});
