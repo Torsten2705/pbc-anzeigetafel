@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurf Jahreswertung</title>
+<style>/*APPCSS*/</style>
+<style>
+.page{max-width:1000px}
+.box{display:grid;gap:12px;align-content:start}
+.draft{background:#ffb020;color:#111;font-weight:700;text-align:center;padding:6px 12px;font-size:14px}
+.draft button{margin-left:8px;border:1px solid #111;background:transparent;border-radius:999px;padding:3px 10px;font-weight:700;color:#111}
+.draft button[aria-pressed=true]{background:#111;color:#ffb020}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap}
+.tabs2 button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 16px;font-weight:700;color:inherit}
+.tabs2 button[aria-pressed=true]{background:#156eba;border-color:#156eba;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:6px 12px;font-weight:600;color:inherit}
+.chips button[aria-pressed=true]{background:#156eba;border-color:#156eba;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font:800 30px/1.05 var(--f-display)}
+.tile span{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.pl{cursor:pointer}
+tr.pl:hover td{background:rgba(255,255,255,.04)}
+tr.top td{font-weight:700}
+.rk{font:800 22px/1 var(--f-display);width:44px}
+.rk.g1{color:#ffd54a}.rk.g2{color:#d6dde6}.rk.g3{color:#e0a06a}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar i{display:block;height:8px;border-radius:4px;background:#5aa9ff;min-width:2px}
+.bar em{font-style:normal;min-width:36px;text-align:right;font-weight:800}
+.cut td{border-bottom:2px dashed #5aa9ff}
+.det td{background:rgba(0,0,0,.25);padding:10px 14px}
+.det table{font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.rules div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.rules b{display:block;font:800 24px/1 var(--f-display)}
+.rules span{color:var(--muted);font-size:13px}
+.chk{display:flex;gap:10px;align-items:flex-start;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:12px}
+.chk input{width:22px;height:22px;margin:2px 0 0}
+.in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600;color:inherit;font-family:inherit;font-size:16px}
+.note2{border-left:4px solid #ffb020;padding:8px 12px;background:rgba(255,176,32,.08);border-radius:6px;font-size:14px}
+@media (max-width:560px){.hide-s{display:none}.tiles{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr 1fr 1fr}.det td{padding:8px 6px}td,th{padding:8px 5px}}
+.page,.box{min-width:0}table{table-layout:auto}
+</style>
+</head>
+<body>
+<div class="draft">ENTWURF – noch nicht in der App · Namen erfunden · Ansicht:
+  <button data-show="stat" aria-pressed="true">Statistik-Seite</button><button data-show="neu" aria-pressed="false">Turnierleitung</button></div>
+<header class="topbar">
+  <span class="logo"><img src="/*LOGO*/" alt="PBC Gelnhausen"></span>
+  <h1>PBC Gelnhausen e.V.<small id="sub">Vereinsstatistik</small></h1>
+  <span class="sp"></span>
+</header>
+<main class="page" id="main"></main>
+<script>
+(function(){
+const main=document.getElementById('main');
+// ---- erfundene Beispieldaten ----
+const NAMES=['Anna Albrecht','Bernd Becker','Carla Conrad','David Dietz','Eva Engel','Frank Fuchs','Gina Gross','Hans Hahn','Ines Imhof','Jan Jäger','Klara Kühn','Lars Lenz','Mia Moser','Nils Nagel','Olga Ott','Paul Pohl','Rita Roth','Sven Seidel','Tina Thiel','Uwe Ulrich','Vera Vogt','Willi Wolf'];
+const TOUR=[['18.01.','Neujahrsturnier','9-Ball'],['15.02.','Winter-Cup','8-Ball'],['22.03.','Frühjahrsturnier','10-Ball'],['19.04.','Osterturnier','9-Ball'],['17.05.','14.1-Vereinsmeisterschaft','14.1'],['21.06.','Sommer-Open','9-Ball'],['19.07.','Grillturnier','8-Ball',false],['16.08.','Sommer-Cup','10-Ball'],['20.09.','Herbstturnier','9-Ball'],['18.10.','Oktober-Cup','8-Ball'],['15.11.','November-Turnier','9-Ball'],['06.12.','Nikolausturnier','9-Ball']];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const skill=NAMES.map((_,i)=>1.6-i*0.05+rnd()*0.5);
+const PLACE=[[1,30,'1.'],[2,24,'2.'],[4,18,'3.'],[8,12,'5.'],[16,6,'9.'],[999,0,'17.']];
+const TEIL=5;
+const placeOf=i=>PLACE.find(p=>i<p[0]);
+const YEARS={2026:[],2025:[]};
+for(const y of [2026,2025]){
+  TOUR.forEach(([d,n,disc,counts],ti)=>{
+    if(y===2025&&ti>9)return;
+    const who=NAMES.map((nm,i)=>({nm,i,go:rnd()<0.62})).filter(x=>x.go);
+    who.forEach(x=>x.s=skill[x.i]*(y===2025?1:1)+rnd()*2.6);
+    who.sort((a,b)=>b.s-a.s);
+    YEARS[y].push({date:d+y,name:n,disc,counts:counts!==false,n:who.length,res:who.map((x,k)=>{const p=placeOf(k);return {nm:x.nm,pl:p[2],pp:p[1],wins:Math.max(0,Math.round(4-k*0.4+rnd()*1.5))}})});
+  });
+}
+function table(y){
+  const T={};
+  for(const t of YEARS[y]){if(!t.counts)continue;
+    for(const r of t.res){const e=T[r.nm]=T[r.nm]||{nm:r.nm,pts:0,n:0,w:0,best:99,list:[]};
+      const p=TEIL+r.pp;e.pts+=p;e.n++;if(r.pl==='1.')e.w++;e.best=Math.min(e.best,parseInt(r.pl));e.list.push({t,pl:r.pl,teil:TEIL,pp:r.pp,p});}}
+  return Object.values(T).sort((a,b)=>b.pts-a.pts||b.w-a.w||a.best-b.best||a.nm.localeCompare(b.nm,'de'));
+}
+// ---- Zustand ----
+let show='stat',tab='jw',year=2026,open=null,all=false,counts=true;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function stat(){
+  const rows=table(year),max=rows[0]?rows[0].pts:1,list=all?rows:rows.slice(0,10);
+  const ts=YEARS[year],done=ts.filter(t=>t.counts).length;
+  const tabs=`<div class="tabs2"><button data-tab="jw" aria-pressed="${tab==='jw'}">Jahreswertung</button><button data-tab="meine" aria-pressed="${tab==='meine'}">Meine Spiele (mit Vereins-Code)</button></div>`;
+  if(tab==='meine')return tabs+`<section class="box"><div class="h2" style="font-size:22px">Meine Spiele</div><p class="meta" style="margin:0">Hier bleibt alles wie bisher: Vereins-Code eingeben, Spieler wählen, eigene Spiele und 14.1-Verlauf. Die Jahreswertung braucht dagegen keinen Code – Turnierergebnisse sind ohnehin öffentlich.</p></section>`;
+  return tabs+`
+  <section class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="h2">Jahreswertung ${year}</div>
+      <div class="chips">${[2026,2025].map(y=>`<button data-year="${y}" aria-pressed="${y===year}">${y}</button>`).join('')}</div>
+    </div>
+    <div class="tiles"><div class="tile"><b>${done}</b><span>Turniere gewertet</span></div><div class="tile"><b>${rows.length}</b><span>Spieler mit Punkten</span></div><div class="tile"><b>${esc(rows[0].nm.split(' ')[0])}</b><span>führt mit ${rows[0].pts} Punkten</span></div>${year===2026?'<div class="tile"><b>1</b><span>Turnier noch offen (Dezember)</span></div>':'<div class="tile"><b>Endstand</b><span>Jahr abgeschlossen</span></div>'}</div>
+    <table><thead><tr><th>Platz</th><th>Spieler</th><th class="r hide-s">Turniere</th><th class="r hide-s">Siege</th><th class="r hide-s">Bester Platz</th><th class="r">Punkte</th></tr></thead><tbody>
+    ${list.map((r,i)=>{const rank=i===0||rows[i-1].pts!==r.pts||rows[i-1].w!==r.w||rows[i-1].best!==r.best?i+1:'';
+      return `<tr class="pl ${i<10?'top':''} ${i===9&&all?'cut':''}" data-pl="${esc(r.nm)}"><td class="rk ${i<3?'g'+(i+1):''}">${rank}</td><td>${esc(r.nm)} <span class="meta">${open===r.nm?'▾':'▸'}</span></td><td class="r hide-s">${r.n}</td><td class="r hide-s">${r.w}</td><td class="r hide-s">${r.best}.</td><td class="r"><div class="bar"><i style="width:${Math.round(r.pts*90/max)}px"></i><em>${r.pts}</em></div></td></tr>
+      ${open===r.nm?`<tr class="det"><td colspan="6"><table><thead><tr><th>Datum</th><th>Turnier</th><th class="r">Platz</th><th class="r hide-s">Teilnahme</th><th class="r hide-s">Platzpunkte</th><th class="r">Summe</th></tr></thead><tbody>${r.list.map(x=>`<tr><td>${x.t.date}</td><td>${esc(x.t.name)} <span class="meta">· ${x.t.disc}</span></td><td class="r">${x.pl}</td><td class="r hide-s">${x.teil}</td><td class="r hide-s">${x.pp}</td><td class="r"><b>${x.p}</b></td></tr>`).join('')}</tbody></table></td></tr>`:''}`}).join('')}
+    </tbody></table>
+    <div><button class="btn ghost" data-a="all">${all?'Nur die besten 10 zeigen':`Alle ${rows.length} Spieler zeigen`}</button></div>
+    <p class="meta" style="margin:0">Tipp auf einen Namen zeigt, wie die Punkte zustande kommen. Bei Punktgleichheit zählen: mehr Turniersiege, dann der beste Einzelplatz.</p>
+  </section>
+  <section class="box">
+    <div class="h2" style="font-size:22px">So gibt es Punkte</div>
+    <div class="rules"><div><b>+${TEIL}</b><span>für jede Teilnahme</span></div><div><b>30</b><span>1. Platz</span></div><div><b>24</b><span>2. Platz</span></div><div><b>18</b><span>3./4. Platz</span></div><div><b>12</b><span>5.–8. Platz</span></div><div><b>6</b><span>9.–16. Platz</span></div></div>
+    <p class="meta" style="margin:0">Alle Vereinsturniere des Jahres zählen, Mitglieder und Gäste gleich. Turniere, die beim Anlegen als „zählt nicht“ markiert wurden (z. B. Spaßturniere), bleiben außen vor. Der Spieler wird am Namen erkannt – gleiche Schreibweise wichtig.</p>
+  </section>
+  <section class="box">
+    <div class="h2" style="font-size:22px">Turniere ${year}</div>
+    <table><thead><tr><th>Datum</th><th>Turnier</th><th class="r hide-s">Spieler</th><th>Sieger</th><th class="hide-s">Wertung</th></tr></thead><tbody>
+    ${ts.map(t=>`<tr><td>${t.date}</td><td>${esc(t.name)} <span class="meta">· ${t.disc}</span>${t.counts?'':' <span class="meta">(zählt nicht)</span>'}</td><td class="r hide-s">${t.n}</td><td>${esc(t.res[0].nm)}</td><td class="hide-s">${t.counts?'✓ zählt':'<span class="meta">zählt nicht</span>'}</td></tr>`).join('')}
+    </tbody></table>
+  </section>`;
+}
+function neu(){
+  return `<div class="note2">Ausschnitt aus „Neues Turnier“ in der Turnierleitung – nur das neue Häkchen, der Rest des Formulars bleibt wie heute.</div>
+  <section class="box">
+    <div class="h2" style="font-size:22px">Neues Turnier</div>
+    <label class="meta">Name</label><input class="in" value="Nikolausturnier">
+    <label class="chk"><input type="checkbox" data-a="counts" ${counts?'checked':''}><span><b>Zählt zur Jahreswertung</b><br><span class="meta">Teilnahme- und Platzpunkte gehen in die Jahresrangliste ein. Für Spaß- oder Gästeturniere abhaken.</span></span></label>
+    <p class="meta" style="margin:0">Auch nachträglich änderbar: im Archiv beim beendeten Turnier „Zählt zur Jahreswertung“ an- oder abschalten.</p>
+  </section>`;
+}
+function render(){
+  document.getElementById('sub').textContent=show==='stat'?'Vereinsstatistik':'Turnierleitung';
+  main.innerHTML=show==='stat'?stat():neu();
+  document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===show));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-show],[data-tab],[data-year],[data-a],tr[data-pl]');if(!b)return;
+  if(b.dataset.show)show=b.dataset.show;
+  else if(b.dataset.tab)tab=b.dataset.tab;
+  else if(b.dataset.year){year=+b.dataset.year;open=null}
+  else if(b.dataset.a==='all')all=!all;
+  else if(b.dataset.a==='counts'){counts=b.checked;return}
+  else if(b.dataset.pl)open=open===b.dataset.pl?null:b.dataset.pl;
+  render();
+});
+render();
+})();
+</script>
+</body>
+</html>

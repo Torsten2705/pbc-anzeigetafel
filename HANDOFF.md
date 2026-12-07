@@ -153,6 +153,22 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 07.12.2026: Idee Jahreswertung (Top 10 des Jahres) – NUR ENTWURF, wartet auf Vereinsentscheidung
+
+- Nutzer will erst im Verein klären, ob es das geben soll. **Nicht umsetzen, bis er Bescheid gibt.**
+- Klickbarer Entwurf: `docs/entwuerfe/Entwurf-Jahreswertung.html` (eigenständig, erfundene Namen);
+  Quelle ohne eingebettete Schrift/Logo: `docs/entwuerfe/jahreswertung-quelle.html`.
+- Vom Nutzer gewählt: Punkte = 5 je Teilnahme + Platzpunkte (1.: 30, 2.: 24, 3./4.: 18, 5.–8.: 12,
+  9.–16.: 6); alle Turniere zählen (kein Streichergebnis); Mitglieder und Gäste gleich; Anzeige nur
+  auf der Statistik-Seite als eigener Reiter „Jahreswertung“ (ohne Vereins-Code), Jahr wählbar, Top 10
+  plus „Alle zeigen“, Tipp auf Namen zeigt die Turniere. Gleichstand: mehr Turniersiege, dann bester
+  Einzelplatz, sonst geteilter Platz.
+- Turnierleitung: Häkchen „Zählt zur Jahreswertung“ beim Anlegen (Standard an), im Archiv änderbar.
+- Für die Umsetzung nötig: Endplatzierung je Turnier aus dem Archiv ableiten (gibt es noch nicht;
+  KO/Doppel-KO über die Runde des Ausscheidens, Gruppen + KO, Sudden Death über `t.out`), Spieler
+  über den Namen zuordnen. Bisherige Turniere wurden gelöscht, die Wertung beginnt mit dem nächsten.
+- Bei Umsetzung Anleitung (14 Seiten halten) und Präsentationen nachziehen.
+
 ## Stand 06.12.2026: Einstellungen der Anzeigetafel nur mit PIN, 14.1-Tasten beim Spiel aussuchen
 
 - Wunsch des Nutzers: Spieler sollen Logo, Name, Tisch, Farben nicht ändern können; Kugeln/Zahlen
