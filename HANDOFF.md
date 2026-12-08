@@ -165,8 +165,15 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Freilosen, jede Gruppe ≥ 2. `t.seated = true`. `buildDouble(…, preset)`, `buildGroups(…, preset)`.
   Client (`leitung.html`) rechnet `slotCount`/Gruppenzahl gleich; Stand in `PBC.store` „seat“,
   ändert sich Spielerliste/Modus/Gruppenzahl, wird neu vorgeschlagen. Tests in `engine.test.js`.
+- Nachtrag (Wunsch: Spieler selbst in den leeren Baum eintragen): Standard bei „Selbst setzen“ ist
+  **„Leer anfangen“** (`seatHow='empty'`): alle Plätze frei, Liste „Noch nicht gesetzt“ als Chips.
+  Freien Platz antippen → Name antippen → nächster freier Platz ist gewählt (`seatNext`: reichen die
+  übrigen Spieler nur noch für ganz leere Spiele, springt er dorthin → keine Doppel-Freilose).
+  Chip ohne Auswahl → nächster passender Platz bzw. kleinste Gruppe. Gruppen: „+ Spieler“ je Gruppe
+  (auch zum Verschieben, Gruppen dürfen ungleich groß sein). „… herausnehmen“ für den gewählten
+  Spieler. Start nur, wenn alle gesetzt sind; freie Plätze werden Freilose.
 - Entwurf: `docs/entwuerfe/Entwurf-Selbst-setzen.html`. Anleitung (14 S.), Präsentation (Folie
-  `t-auslosen`, Version 7) nachgezogen.
+  `t-auslosen`, Version 8) nachgezogen.
 
 ## Stand 08.12.2026: Zurückgestelltes Spiel „Wieder aufrufen“ (Wunsch des Nutzers)
 

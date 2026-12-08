@@ -65,6 +65,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .slot.bye{font-weight:500;color:var(--muted);font-style:italic;border-style:dashed}
 .slot.sel{background:var(--yel);color:#111;border-color:var(--yel)}
 .slot.hint{outline:2px dashed rgba(245,196,0,.6);outline-offset:1px}
+.slot.free{font-weight:600;color:var(--muted);border-style:dashed;background:transparent}
+.slot.free.sel{color:#111;background:var(--yel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--yel);background:rgba(245,196,0,.1);color:inherit;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer}
+.sgrp h4 small{font-weight:500;color:var(--muted)}
 .sgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .sgrp{background:rgba(0,0,0,.22);border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start}
 .sgrp h4{margin:0 0 2px;font-size:16px;text-transform:uppercase}
@@ -367,36 +372,74 @@ function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduc
 function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
 let nmode='los';
 // „Selbst setzen“: Startplätze der ersten Runde (Freilos = null) bzw. Gruppen. Passt die Spielerliste nicht mehr, neu vorschlagen.
-let seat=null,seatKey='',seatSel=null;
-try{const x=JSON.parse(PBC.store.get('seat')||'null');if(x){seat=x.seat;seatKey=x.key}}catch(e){}
+let seat=null,seatKey='',seatSel=null,seatHow='empty';
+try{const x=JSON.parse(PBC.store.get('seat')||'null');if(x){seat=x.seat;seatKey=x.key;seatHow=x.how||'empty'}}catch(e){}
 const seatPlayers=()=>[...new Set(form.players.split('\n').map(x=>x.trim()).filter(Boolean))];
 const pow2=k=>{let s=1;while(s<k)s*=2;return s};
 const seatG=n=>Math.max(1,Math.min(+form.groups,Math.floor(n/2)));
 const slotCount=n=>form.mode==='double'?Math.max(16,pow2(n)):form.mode==='double2'?Math.max(4,pow2(n)):pow2(n);
+const seatSave=()=>PBC.store.set('seat',JSON.stringify({key:seatKey,seat,how:seatHow}));
+const seatKeyNow=()=>{const pl=seatPlayers();return form.mode+'|'+seatG(pl.length)+'|'+(form.mode==='groups'?'':slotCount(pl.length))+'|'+pl.join('\n')};
 function seedOrder(size){let a=[1];while(a.length<size){const m=a.length*2,nx=[];for(const x of a)nx.push(x,m+1-x);a=nx}return a}
-function seatFill(how){const pl=seatPlayers(),n=pl.length;let src=pl.slice();
+// how: 'list' = wie eingetragen, 'mix' = zufällig, 'empty' = leerer Baum zum Selbst-Befüllen (bisher Gesetzte bleiben, wo es geht)
+function seatFill(how){const pl=seatPlayers(),n=pl.length,old=seat,oldMode=(seatKey||'').split('|')[0];let src=pl.slice();seatHow=how;
   if(how==='mix')for(let i=src.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[src[i],src[j]]=[src[j],src[i]]}
-  if(form.mode==='groups'){const G=seatG(n);seat=Array.from({length:G},()=>[]);src.forEach((p,i)=>{const r=Math.floor(i/G),c=i%G;seat[r%2?G-1-c:c].push(p)})}
-  else seat=seedOrder(slotCount(n)).map(x=>x<=n?src[x-1]:null);
-  seatKey=form.mode+'|'+seatG(n)+'|'+pl.join('\n');seatSel=null;PBC.store.set('seat',JSON.stringify({key:seatKey,seat}))}
-function seatCheck(){const pl=seatPlayers();if(form.mode+'|'+seatG(pl.length)+'|'+pl.join('\n')!==seatKey||!seat)seatFill('list')}
+  if(form.mode==='groups'){const G=seatG(n);seat=Array.from({length:G},()=>[]);
+    if(how==='empty'){if(old&&oldMode==='groups'&&Array.isArray(old[0]))old.slice(0,G).forEach((g,gi)=>g.forEach(p=>{if(pl.includes(p))seat[gi].push(p)}))}
+    else src.forEach((p,i)=>{const r=Math.floor(i/G),c=i%G;seat[r%2?G-1-c:c].push(p)})}
+  else{const size=slotCount(n);
+    if(how==='empty'){seat=Array(size).fill(null);if(old&&oldMode!=='groups'&&!Array.isArray(old[0]))old.forEach((p,i)=>{if(i<size&&p!=null&&pl.includes(p))seat[i]=p})}
+    else seat=seedOrder(size).map(x=>x<=n?src[x-1]:null)}
+  seatKey=seatKeyNow();seatSel=null;seatSave()}
+function seatCheck(){if(seatKeyNow()!==seatKey||!seat)seatFill(seatHow==='mix'?'list':seatHow)}
+const seatPlaced=()=>new Set(form.mode==='groups'?seat.flat():seat.filter(p=>p!=null));
+const seatOpen=()=>{const on=seatPlaced();return seatPlayers().filter(p=>!on.has(p))};
 const seatBad=()=>form.mode!=='groups'&&seat.some((p,i)=>i%2===0&&p==null&&seat[i+1]==null);
+// Nächster freier Platz nach i. Reichen die übrigen Spieler gerade noch für die ganz leeren Spiele,
+// nur noch solche nehmen – so entsteht kein Spiel mit zwei Freilosen.
+function seatNext(i){const left=seatOpen().length,both=j=>seat[j]==null&&seat[j^1]==null;
+  const emptyPairs=seat.filter((p,j)=>j%2===0&&both(j)).length,tight=left<=emptyPairs;
+  for(let k=1;k<=seat.length;k++){const j=(i+k+seat.length)%seat.length;if(seat[j]==null&&(!tight||both(j)))return j}return -1}
+// Spieler aus der Liste „Noch nicht gesetzt“ in den gewählten (sonst ersten freien) Platz bzw. die gewählte (sonst kleinste) Gruppe
+function seatPut(name){
+  if(form.mode==='groups'){let g=seatSel&&seatSel.endsWith('.+')?+seatSel.split('.')[0]:null;
+    if(g==null){g=0;seat.forEach((x,i)=>{if(x.length<seat[g].length)g=i})}
+    seat.forEach(x=>{const i=x.indexOf(name);if(i>=0)x.splice(i,1)});seat[g].push(name);if(!(seatSel&&seatSel.endsWith('.+')))seatSel=null}
+  else{let i=seatSel!=null?+seatSel:seatNext(-1);if(i<0)return;
+    seat[i]=name;const nx=seatOpen().length?seatNext(i):-1;seatSel=nx>=0?String(nx):null}
+  seatSave()}
+function seatClick(k){
+  if(seatSel==null||seatSel===k){seatSel=seatSel===k?null:k;return}
+  if(form.mode==='groups'){const [ga,ia]=seatSel.split('.'),[gb,ib]=k.split('.');
+    if(ia==='+'&&ib==='+'){seatSel=k;return}
+    if(ia==='+'||ib==='+'){const [g,i,to]=ia==='+'?[+gb,+ib,+ga]:[+ga,+ia,+gb];const p=seat[g].splice(i,1)[0];seat[to].push(p)}
+    else{const A=seat[+ga],B=seat[+gb];[A[+ia],B[+ib]]=[B[+ib],A[+ia]]}}
+  else{const i=+seatSel,j=+k;if(seat[i]==null&&seat[j]==null){seatSel=k;return}[seat[i],seat[j]]=[seat[j],seat[i]]}
+  seatSel=null;seatSave()}
+function seatOut(){if(seatSel==null)return;
+  if(form.mode==='groups'){const [g,i]=seatSel.split('.');if(i!=='+')seat[+g].splice(+i,1)}else seat[+seatSel]=null;
+  seatSel=null;seatSave()}
 function seatBox(){
   const n=playersCount();
   if(form.mode==='sudden')return '<p class="meta" style="margin:0">Bei Sudden Death lost die App bei jedem freien Tisch neu aus, hier gibt es nichts zu setzen.</p>';
   if(n<2||(form.mode==='double'&&n<9)||(form.mode==='double2'&&n<3)||(form.mode==='groups'&&n<4))return '<p class="meta" style="margin:0">Erst genug Spieler eintragen, dann erscheinen hier die Paarungen.</p>';
   seatCheck();
+  const open=seatOpen(),G=form.mode==='groups';
+  const selName=seatSel!=null&&!seatSel.endsWith('.+')?(G?(([g,i])=>seat[+g][+i])(seatSel.split('.')):seat[+seatSel]):null;
   const cls=k=>`${seatSel===k?'sel':''} ${seatSel!=null&&seatSel!==k?'hint':''}`;
-  let h=`<div class="tip"><b>So geht’s:</b> Tippe einen Namen an, dann einen zweiten – die beiden tauschen den Platz.${form.mode==='groups'?' So schiebst du Spieler zwischen den Gruppen hin und her.':' Auch ein Freilos lässt sich so verschieben: Wer neben „Freilos“ steht, ist direkt eine Runde weiter.'}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost small" data-act="seatList">Wie eingetragen</button><button class="btn ghost small" data-act="seatMix">Zufällig vorschlagen</button></div>`;
-  if(form.mode==='groups'){
-    h+=`<div class="sgroups">${seat.map((g,gi)=>`<div class="sgrp"><h4>Gruppe ${String.fromCharCode(65+gi)}</h4>${g.map((p,i)=>`<button class="slot ${cls(gi+'.'+i)}" data-seat="${gi}.${i}">${esc(p)}</button>`).join('')}</div>`).join('')}</div>
+  let h=`<div class="tip"><b>So geht’s:</b> ${open.length?(G?'Gruppe mit „+ Spieler“ wählen, dann unten die Namen antippen.':'Freien Platz antippen, dann unten den Namen – der nächste freie Platz ist gleich gewählt.')+' Gesetzte Namen tauschst du, indem du zwei nacheinander antippst.':'Tippe einen Namen an, dann einen zweiten – die beiden tauschen den Platz.'+(G?' Mit „+ Spieler“ schiebst du einen Spieler in eine andere Gruppe.':' Auch ein Freilos lässt sich so verschieben: Wer neben „Freilos“ steht, ist direkt eine Runde weiter.')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost small" data-act="seatEmpty">Leer anfangen</button><button class="btn ghost small" data-act="seatList">Wie eingetragen</button><button class="btn ghost small" data-act="seatMix">Zufällig vorschlagen</button>${selName?`<button class="btn ghost small" data-act="seatOut">„${esc(selName)}“ herausnehmen</button>`:''}</div>`;
+  if(open.length)h+=`<div class="field"><span class="lbl">Noch nicht gesetzt (${open.length})</span><div class="chips">${open.map(p=>`<button class="chip" data-seatpl="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`;
+  if(G){
+    h+=`<div class="sgroups">${seat.map((g,gi)=>`<div class="sgrp"><h4>Gruppe ${String.fromCharCode(65+gi)} <small>(${g.length})</small></h4>${g.map((p,i)=>`<button class="slot ${cls(gi+'.'+i)}" data-seat="${gi}.${i}">${esc(p)}</button>`).join('')}<button class="slot free ${cls(gi+'.+')}" data-seat="${gi}.+">+ Spieler</button></div>`).join('')}</div>
       <p class="meta" style="margin:0">In der Gruppe spielt jeder gegen jeden. Die Reihenfolge der Spiele legt die App fest.</p>`;
+    if(!open.length&&seat.some(g=>g.length<2))h+='<div class="err">Jede Gruppe braucht mindestens 2 Spieler.</div>';
   }else{
     const pairs=[];for(let i=0;i<seat.length;i+=2)pairs.push(i);
-    h+=`<div class="pairs">${pairs.map((i,k)=>`<div class="pair"><span class="no">Spiel ${k+1}</span>${[i,i+1].map(j=>`<button class="slot ${seat[j]==null?'bye':''} ${cls(String(j))}" data-seat="${j}">${seat[j]==null?'Freilos':esc(seat[j])}</button>`).join('<span class="vs">–</span>')}</div>`).join('')}</div>
-      <p class="meta" style="margin:0">${form.mode==='ko'?'Festgelegt wird die erste Runde. Danach treffen die Sieger von Spiel 1 und 2 aufeinander, von Spiel 3 und 4 usw. – so wie im Turnierbaum.':'Festgelegt wird die erste Runde der Gewinnerseite. Danach geht es wie gewohnt weiter, die Verliererseite füllt die App.'}</p>`;
-    if(seatBad())h+='<div class="err">Spiel ohne Spieler: Bitte die Freilose auf verschiedene Spiele verteilen.</div>';
+    const empty=j=>open.length?`<span class="plus">+ frei</span>`:'Freilos';
+    h+=`<div class="pairs">${pairs.map((i,k)=>`<div class="pair"><span class="no">Spiel ${k+1}</span>${[i,i+1].map(j=>`<button class="slot ${seat[j]==null?(open.length?'free':'bye'):''} ${cls(String(j))}" data-seat="${j}">${seat[j]==null?empty(j):esc(seat[j])}</button>`).join('<span class="vs">–</span>')}</div>`).join('')}</div>
+      <p class="meta" style="margin:0">${open.length?'Plätze, die beim Start frei bleiben, werden Freilose. ':''}${form.mode==='ko'?'Festgelegt wird die erste Runde. Danach treffen die Sieger von Spiel 1 und 2 aufeinander, von Spiel 3 und 4 usw. – so wie im Turnierbaum.':'Festgelegt wird die erste Runde der Gewinnerseite. Danach geht es wie gewohnt weiter, die Verliererseite füllt die App.'}</p>`;
+    if(!open.length&&seatBad())h+='<div class="err">Spiel ohne Spieler: Bitte die Freilose auf verschiedene Spiele verteilen.</div>';
   }
   return h;
 }
@@ -652,12 +695,9 @@ document.addEventListener('click',async e=>{
   // offenes ⋯-Menü schließt bei jedem Klick daneben
   if(menu&&!e.target.closest('.menu,[data-act="menu"]')){menu=0;render()}
   if(e.target.classList&&e.target.classList.contains('modal')&&modal.contains(e.target)){modal.innerHTML='';render();return}
-  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-pinfor],[data-key],[data-pick],[data-seat]');if(!b)return;
-  if(b.dataset.seat!=null){const k=b.dataset.seat;
-    if(seatSel==null)seatSel=k;else if(seatSel===k)seatSel=null;else{
-      const ref=x=>form.mode==='groups'?(([g,i])=>[seat[+g],+i])(x.split('.')):[seat,+x];
-      const [A,i]=ref(seatSel),[B,j]=ref(k);[A[i],B[j]]=[B[j],A[i]];seatSel=null;PBC.store.set('seat',JSON.stringify({key:seatKey,seat}))}
-    render();return}
+  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-pinfor],[data-key],[data-pick],[data-seat],[data-seatpl]');if(!b)return;
+  if(b.dataset.seat!=null){seatClick(b.dataset.seat);render();return}
+  if(b.dataset.seatpl!=null){seatPut(b.dataset.seatpl);render();return}
   if(b.dataset.pick){const w={id:b.dataset.pick,name:b.dataset.nm,job:b.dataset.job};lastSet(w);return padOpen('turnier',w)}
   if(b.dataset.key)return padKey(b.dataset.key);
   if(b.dataset.pinfor){const f=b.dataset.pinfor;if(f!=='turnier')return teamGo(f);if(authed){startForced=false;render();return}return turnierGo()}
@@ -700,8 +740,9 @@ document.addEventListener('click',async e=>{
   if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
     try{await PBC.send({t:'admin',pin,who:wid,a:'restore',id:bkCid,ts:+b.dataset.ts});modal.innerHTML='';note='Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr zurückgeholt.';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
-  if(a==='seatList'||a==='seatMix'){seatFill(a==='seatList'?'list':'mix');render();return}
-  if(a==='create'){const s=PBC.state,self=form.draw==='self'&&form.mode!=='sudden';if(self){seatCheck();if(seatBad()){msg='Ein Spiel hat zwei Freilose. Bitte die Freilose auf verschiedene Spiele verteilen.';render();return}}const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,clock:form.clock==='1',mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance,fill:form.fill!=='0'},players:form.players.split('\n'),seat:self?seat:undefined}});if(ok){view='turnier';sub='tische';render()}return}
+  if(a==='seatList'||a==='seatMix'||a==='seatEmpty'){if(a==='seatEmpty')seat=null;seatFill(a==='seatList'?'list':a==='seatMix'?'mix':'empty');render();return}
+  if(a==='seatOut'){seatOut();render();return}
+  if(a==='create'){const s=PBC.state,self=form.draw==='self'&&form.mode!=='sudden';if(self){seatCheck();const op=seatOpen();if(op.length){msg='Noch nicht gesetzt: '+op.join(', ')+'.';render();return}if(seatBad()){msg='Ein Spiel hat zwei Freilose. Bitte die Freilose auf verschiedene Spiele verteilen.';render();return}if(form.mode==='groups'&&seat.some(g=>g.length<2)){msg='Jede Gruppe braucht mindestens 2 Spieler.';render();return}}const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,clock:form.clock==='1',mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance,fill:form.fill!=='0'},players:form.players.split('\n'),seat:self?seat:undefined}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
   if(a==='end'){modal.innerHTML='';await admin('end');render();return}
   if(a==='close'){modal.innerHTML='';render();return}
