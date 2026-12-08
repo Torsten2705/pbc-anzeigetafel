@@ -55,6 +55,21 @@ body.dim{--c3:#18202d;--panel:#212b3b;--panel2:#2a3750;--line:#3a4a63;--fg:#f1f5
 .dim .champ{background:rgba(245,196,0,.12);border-color:var(--yel)}
 .dim .modal{background:rgba(4,8,14,.7)}.dim .modal .box{background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
+/* Neues Turnier → Selbst setzen: Paarungen bzw. Gruppen durch Antippen tauschen */
+.seat{display:grid;gap:10px}
+.pairs{display:grid;gap:8px}
+.pair{display:grid;grid-template-columns:64px 1fr auto 1fr;gap:8px;align-items:center;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 10px}
+.pair .no{font-weight:700;font-size:13px;color:var(--muted)}
+.pair .vs{color:var(--muted);font-weight:700}
+.slot{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;font-weight:700;text-align:left;color:inherit;min-height:44px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.bye{font-weight:500;color:var(--muted);font-style:italic;border-style:dashed}
+.slot.sel{background:var(--yel);color:#111;border-color:var(--yel)}
+.slot.hint{outline:2px dashed rgba(245,196,0,.6);outline-offset:1px}
+.sgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.sgrp{background:rgba(0,0,0,.22);border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start}
+.sgrp h4{margin:0 0 2px;font-size:16px;text-transform:uppercase}
+.tip{border-left:4px solid var(--yel);background:rgba(245,196,0,.08);border-radius:6px;padding:8px 12px;font-size:14px}
+@media(max-width:520px){.pair{grid-template-columns:1fr auto 1fr}.pair .no{grid-column:1/-1}}
 /* Kopfband: wer ist angemeldet */
 .whoami{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 6px 5px 14px;font-weight:600;font-size:14px;white-space:nowrap}
 .whoami button{border:0;background:#fff;color:var(--c1);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}
@@ -214,7 +229,7 @@ const qs=new URLSearchParams(location.search);
 let tableKey='',pin=PBC.store.get('pin')||'',wid=PBC.store.get('leitWho')||'admin',authed=false,me=null,view='turnier',sub='tische',msg='',note='';
 // Startseite erzwingen, wenn der Link einer Mannschaft geöffnet wurde (/leitung?team=g3)
 let startForced=qs.has('team'),pad=null,menu=0;
-const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',clock:'0',mode:'double',tables:6,groups:4,advance:2,fill:'1',lives:3,players:''};
+const form={name:'PBC Clubturnier',disc:'9',race:4,raceKo:5,brk:'alternate',clock:'0',mode:'double',tables:6,groups:4,advance:2,fill:'1',lives:3,players:'',draw:'los'};
 try{Object.assign(form,JSON.parse(PBC.store.get('form')||'{}'))}catch(e){}
 const isAdmin=()=>!!(me&&me.role==='admin');
 const stays=()=>{try{return !!localStorage.getItem('pbc-pin')}catch(e){return false}};
@@ -350,6 +365,40 @@ function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduc
 
 function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
 let nmode='los';
+// „Selbst setzen“: Startplätze der ersten Runde (Freilos = null) bzw. Gruppen. Passt die Spielerliste nicht mehr, neu vorschlagen.
+let seat=null,seatKey='',seatSel=null;
+try{const x=JSON.parse(PBC.store.get('seat')||'null');if(x){seat=x.seat;seatKey=x.key}}catch(e){}
+const seatPlayers=()=>[...new Set(form.players.split('\n').map(x=>x.trim()).filter(Boolean))];
+const pow2=k=>{let s=1;while(s<k)s*=2;return s};
+const seatG=n=>Math.max(1,Math.min(+form.groups,Math.floor(n/2)));
+const slotCount=n=>form.mode==='double'?Math.max(16,pow2(n)):form.mode==='double2'?Math.max(4,pow2(n)):pow2(n);
+function seedOrder(size){let a=[1];while(a.length<size){const m=a.length*2,nx=[];for(const x of a)nx.push(x,m+1-x);a=nx}return a}
+function seatFill(how){const pl=seatPlayers(),n=pl.length;let src=pl.slice();
+  if(how==='mix')for(let i=src.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[src[i],src[j]]=[src[j],src[i]]}
+  if(form.mode==='groups'){const G=seatG(n);seat=Array.from({length:G},()=>[]);src.forEach((p,i)=>{const r=Math.floor(i/G),c=i%G;seat[r%2?G-1-c:c].push(p)})}
+  else seat=seedOrder(slotCount(n)).map(x=>x<=n?src[x-1]:null);
+  seatKey=form.mode+'|'+seatG(n)+'|'+pl.join('\n');seatSel=null;PBC.store.set('seat',JSON.stringify({key:seatKey,seat}))}
+function seatCheck(){const pl=seatPlayers();if(form.mode+'|'+seatG(pl.length)+'|'+pl.join('\n')!==seatKey||!seat)seatFill('list')}
+const seatBad=()=>form.mode!=='groups'&&seat.some((p,i)=>i%2===0&&p==null&&seat[i+1]==null);
+function seatBox(){
+  const n=playersCount();
+  if(form.mode==='sudden')return '<p class="meta" style="margin:0">Bei Sudden Death lost die App bei jedem freien Tisch neu aus, hier gibt es nichts zu setzen.</p>';
+  if(n<2||(form.mode==='double'&&n<9)||(form.mode==='double2'&&n<3)||(form.mode==='groups'&&n<4))return '<p class="meta" style="margin:0">Erst genug Spieler eintragen, dann erscheinen hier die Paarungen.</p>';
+  seatCheck();
+  const cls=k=>`${seatSel===k?'sel':''} ${seatSel!=null&&seatSel!==k?'hint':''}`;
+  let h=`<div class="tip"><b>So geht’s:</b> Tippe einen Namen an, dann einen zweiten – die beiden tauschen den Platz.${form.mode==='groups'?' So schiebst du Spieler zwischen den Gruppen hin und her.':' Auch ein Freilos lässt sich so verschieben: Wer neben „Freilos“ steht, ist direkt eine Runde weiter.'}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost small" data-act="seatList">Wie eingetragen</button><button class="btn ghost small" data-act="seatMix">Zufällig vorschlagen</button></div>`;
+  if(form.mode==='groups'){
+    h+=`<div class="sgroups">${seat.map((g,gi)=>`<div class="sgrp"><h4>Gruppe ${String.fromCharCode(65+gi)}</h4>${g.map((p,i)=>`<button class="slot ${cls(gi+'.'+i)}" data-seat="${gi}.${i}">${esc(p)}</button>`).join('')}</div>`).join('')}</div>
+      <p class="meta" style="margin:0">In der Gruppe spielt jeder gegen jeden. Die Reihenfolge der Spiele legt die App fest.</p>`;
+  }else{
+    const pairs=[];for(let i=0;i<seat.length;i+=2)pairs.push(i);
+    h+=`<div class="pairs">${pairs.map((i,k)=>`<div class="pair"><span class="no">Spiel ${k+1}</span>${[i,i+1].map(j=>`<button class="slot ${seat[j]==null?'bye':''} ${cls(String(j))}" data-seat="${j}">${seat[j]==null?'Freilos':esc(seat[j])}</button>`).join('<span class="vs">–</span>')}</div>`).join('')}</div>
+      <p class="meta" style="margin:0">${form.mode==='ko'?'Festgelegt wird die erste Runde. Danach treffen die Sieger von Spiel 1 und 2 aufeinander, von Spiel 3 und 4 usw. – so wie im Turnierbaum.':'Festgelegt wird die erste Runde der Gewinnerseite. Danach geht es wie gewohnt weiter, die Verliererseite füllt die App.'}</p>`;
+    if(seatBad())h+='<div class="err">Spiel ohne Spieler: Bitte die Freilose auf verschiedene Spiele verteilen.</div>';
+  }
+  return h;
+}
 // Reiter „Neues Turnier“: oben wählen, ob ausgeschrieben (Online-Anmeldung) oder gleich ausgelost wird
 function newView(){
   const bar=`<div class="seg nmode" role="tablist" aria-label="Wie soll das Turnier starten?"><button data-act="nmode" data-val="aus" aria-pressed="${nmode==='aus'}">Ausschreiben<small>Online-Anmeldung, Spieler melden sich selbst an</small></button><button data-act="nmode" data-val="los" aria-pressed="${nmode==='los'}">Gleich auslosen<small>Spieler eintragen und Turnier starten</small></button></div>`;
@@ -360,7 +409,7 @@ function newDraw(){
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l,sm])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${String(form[key])===String(v)}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>`;
   const step=(key,min,max,inc=1)=>`<div class="step"><button data-step="${key}" data-d="${-inc}" data-min="${min}" data-max="${max}" aria-label="weniger">−</button><output>${form[key]}</output><button data-step="${key}" data-d="${inc}" data-min="${min}" data-max="${max}" aria-label="mehr">+</button></div>`;
   const s141=form.disc==='14.1',rl=s141?'Punkte':'Race to',rs=k=>s141?step(k,10,300,5):step(k,1,25);
-  const n=playersCount();
+  const n=playersCount(),self=form.draw==='self'&&form.mode!=='sudden';
   let hint='';
   if(form.mode==='double'&&n<9)hint='Doppel-K.-o. bis zu den letzten 8 braucht mindestens 9 Spieler.';
   if(form.mode==='sudden')hint=`Jeder hat ${form.lives} Leben, jede verlorene Partie kostet eins. Wird ein Tisch frei, lost die App zwei freie Spieler zusammen (wer weniger gespielt hat zuerst, möglichst neue Gegner), bis nur noch einer übrig ist.`+(n&&n<3?' Mindestens 3 Spieler.':'');
@@ -383,9 +432,11 @@ function newDraw(){
     <div class="box">
       <div class="field"><span class="lbl">Spieler (${n}) · ein Name pro Zeile</span><textarea class="in" id="f-players" data-f="players" spellcheck="false" placeholder="Vorname Nachname">${esc(form.players)}</textarea></div>
       ${hint?`<p class="meta" style="margin:0">${hint}</p>`:''}
+      ${form.mode==='sudden'?'':`<div class="field"><span class="lbl">Wer spielt gegen wen?</span>${seg('draw',[['los','Auslosen','die App lost zufällig'],['self','Selbst setzen',form.mode==='groups'?'Gruppen festlegen':'Paarungen festlegen']])}</div>`}
+      ${self?`<div class="seat" id="seat">${seatBox()}</div>`:''}
       ${msg?`<div class="err">${esc(msg)}</div>`:''}
-      ${running?`<p class="meta" style="margin:0">Es läuft noch „${esc(s.current.name)}“. Beim Auslosen wird es beendet und ins Archiv gelegt.</p>`:''}
-      <button class="btn light" data-act="create" style="font:800 22px var(--f-display);text-transform:uppercase;padding:14px">${running?'Trotzdem neu auslosen':'Auslosen & starten'}</button>
+      ${running?`<p class="meta" style="margin:0">Es läuft noch „${esc(s.current.name)}“. Beim ${self?'Starten':'Auslosen'} wird es beendet und ins Archiv gelegt.</p>`:''}
+      <button class="btn light" data-act="create" style="font:800 22px var(--f-display);text-transform:uppercase;padding:14px">${self?(running?'Trotzdem so starten':'So starten'):(running?'Trotzdem neu auslosen':'Auslosen & starten')}</button>
     </div></div>`;
 }
 
@@ -600,7 +651,12 @@ document.addEventListener('click',async e=>{
   // offenes ⋯-Menü schließt bei jedem Klick daneben
   if(menu&&!e.target.closest('.menu,[data-act="menu"]')){menu=0;render()}
   if(e.target.classList&&e.target.classList.contains('modal')&&modal.contains(e.target)){modal.innerHTML='';render();return}
-  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-pinfor],[data-key],[data-pick]');if(!b)return;
+  const b=e.target.closest('[data-act],[data-view],[data-sub],[data-set],[data-step],[data-copy],[data-suset],[data-pinfor],[data-key],[data-pick],[data-seat]');if(!b)return;
+  if(b.dataset.seat!=null){const k=b.dataset.seat;
+    if(seatSel==null)seatSel=k;else if(seatSel===k)seatSel=null;else{
+      const ref=x=>form.mode==='groups'?(([g,i])=>[seat[+g],+i])(x.split('.')):[seat,+x];
+      const [A,i]=ref(seatSel),[B,j]=ref(k);[A[i],B[j]]=[B[j],A[i]];seatSel=null;PBC.store.set('seat',JSON.stringify({key:seatKey,seat}))}
+    render();return}
   if(b.dataset.pick){const w={id:b.dataset.pick,name:b.dataset.nm,job:b.dataset.job};lastSet(w);return padOpen('turnier',w)}
   if(b.dataset.key)return padKey(b.dataset.key);
   if(b.dataset.pinfor){const f=b.dataset.pinfor;if(f!=='turnier')return teamGo(f);if(authed){startForced=false;render();return}return turnierGo()}
@@ -643,7 +699,8 @@ document.addEventListener('click',async e=>{
   if(a==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurückholen?';b.classList.add('bad');return}
     try{await PBC.send({t:'admin',pin,who:wid,a:'restore',id:bkCid,ts:+b.dataset.ts});modal.innerHTML='';note='Stand von '+new Date(+b.dataset.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr zurückgeholt.';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)+(b.dataset.tid?'&t='+encodeURIComponent(b.dataset.tid):'')),'_blank');
-  if(a==='create'){const s=PBC.state;const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,clock:form.clock==='1',mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance,fill:form.fill!=='0'},players:form.players.split('\n')}});if(ok){view='turnier';sub='tische';render()}return}
+  if(a==='seatList'||a==='seatMix'){seatFill(a==='seatList'?'list':'mix');render();return}
+  if(a==='create'){const s=PBC.state,self=form.draw==='self'&&form.mode!=='sudden';if(self){seatCheck();if(seatBad()){msg='Ein Spiel hat zwei Freilose. Bitte die Freilose auf verschiedene Spiele verteilen.';render();return}}const ok=await admin('create',{force:!!(s.current&&s.current.stage!=='done'),cfg:{name:form.name,disc:form.disc,race:form.race,raceKo:form.raceKo,brk:form.brk,clock:form.clock==='1',mode:form.mode,lives:form.lives,tables:form.tables,groupCfg:{groups:form.groups,advance:form.advance,fill:form.fill!=='0'},players:form.players.split('\n'),seat:self?seat:undefined}});if(ok){view='turnier';sub='tische';render()}return}
   if(a==='endAsk'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Turnier beenden?</div><p class="meta" style="margin:0">Das Turnier wird ins Archiv gelegt und bleibt auf der Ergebnisseite sichtbar. Laufende Spiele an den Tischen werden abgebrochen.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="end">Beenden</button></div></div></div>`;return}
   if(a==='end'){modal.innerHTML='';await admin('end');render();return}
   if(a==='close'){modal.innerHTML='';render();return}
@@ -656,7 +713,7 @@ document.addEventListener('click',async e=>{
   if(a==='recall')return admin('recall',{id:b.dataset.id});
   if(a==='block')return admin('block',{table:b.dataset.table});
 });
-document.addEventListener('input',e=>{if(e.target.dataset.zf){zf[e.target.dataset.zf]=e.target.value;return}if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`}}});
+document.addEventListener('input',e=>{if(e.target.dataset.zf){zf[e.target.dataset.zf]=e.target.value;return}if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`;const sb=$('#seat');if(sb){seatSel=null;sb.innerHTML=seatBox()}}}});
 // PIN-Fenster mit der Tastatur: Ziffern, Rücktaste, Enter, Esc
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pad&&modal.innerHTML){modal.innerHTML='';render()}});
 document.addEventListener('keydown',e=>{if(!pad)return;if(e.target.id==='keep'&&e.key!=='Escape')return;

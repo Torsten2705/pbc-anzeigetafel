@@ -310,3 +310,36 @@ console.log('OK, ' + count + ' Turniere komplett durchgespielt (davon 12 mit 14.
   assert.throws(() => E.tableAction(off, { id: m2.id, table: m2.table, a: 'clock', clk: {} }), /ausgeschaltet/);
   console.log('OK, Shot Clock: nur 9-/10-Ball, nur eingeschaltet, Stand bereinigt');
 }
+
+// Selbst setzen: Paarungen der ersten Runde bzw. Gruppen wie vorgegeben
+{
+  const P = players(6); // 8 Plätze, 2 Freilose
+  const seat = ['Spieler 6', 'Spieler 1', 'Spieler 2', null, 'Spieler 3', 'Spieler 5', null, 'Spieler 4'];
+  const t = E.create({ mode: 'ko', players: P, tables: 4, seat }, rnd);
+  assert.ok(t.seated);
+  const r1 = Object.values(t.matches).filter(m => m.label === 'Viertelfinale').sort((a, b) => a.idx - b.idx);
+  assert.deepStrictEqual(r1.map(m => m.p.map(x => (x === E.BYE ? null : x))), [['Spieler 6', 'Spieler 1'], ['Spieler 2', null], ['Spieler 3', 'Spieler 5'], [null, 'Spieler 4']]);
+  assert.ok(r1[1].bye && r1[3].bye);
+  play(t, rnd);
+  assert.throws(() => E.create({ mode: 'ko', players: P, seat: [null, null, ...P] }, rnd), /zwei Freilose/);
+  assert.throws(() => E.create({ mode: 'ko', players: P, seat: ['Spieler 1', 'Spieler 1', ...P.slice(1), null] }, rnd), /doppelt/);
+  assert.throws(() => E.create({ mode: 'ko', players: P, seat: P }, rnd), /passen nicht/);
+  assert.throws(() => E.create({ mode: 'ko', players: P, seat: ['X', ...P.slice(1), null, null] }, rnd), /nicht in der Spielerliste/);
+  // Doppel-K.-o. bis zum Finale und bis zu den letzten 8
+  for (const [mode, n] of [['double2', 5], ['double2', 8], ['double', 9], ['double', 12]]) {
+    const pl = players(n), size = E.slotCount(mode, n);
+    const s = Array(size).fill(null); pl.forEach((p, i) => { s[(i * 2) % size + Math.floor(i * 2 / size)] = p; });
+    const d = E.create({ mode, players: pl, tables: 6, race: 2, seat: s }, rnd);
+    const w1 = Object.values(d.matches).filter(m => m.label === 'Gewinnerrunde 1').sort((a, b) => a.idx - b.idx);
+    assert.deepStrictEqual(w1.map(m => m.p.map(x => (x === E.BYE ? null : x))).flat(), s);
+    play(d, rnd); assert.ok(pl.includes(d.champion));
+  }
+  // Gruppen
+  const G = E.create({ mode: 'groups', players: players(8), tables: 4, race: 2, groupCfg: { groups: 2, advance: 2 }, seat: [['Spieler 1', 'Spieler 2', 'Spieler 3'], ['Spieler 4', 'Spieler 5', 'Spieler 6', 'Spieler 7', 'Spieler 8']] }, rnd);
+  assert.deepStrictEqual(G.groups.map(g => g.players.length), [3, 5]);
+  assert.ok(G.groups[0].players.includes('Spieler 1') && !G.groups[0].players.includes('Spieler 4'));
+  play(G, rnd);
+  assert.throws(() => E.create({ mode: 'groups', players: players(6), groupCfg: { groups: 2 }, seat: [['Spieler 1'], ['Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6']] }, rnd), /mindestens 2/);
+  assert.throws(() => E.create({ mode: 'groups', players: players(6), groupCfg: { groups: 3 }, seat: [players(3), players(6).slice(3)] }, rnd), /Zahl der Gruppen/);
+  console.log('OK, Selbst setzen: K.-o., Doppel-K.-o. und Gruppen wie vorgegeben, Fehler bei Freilos-Paar und Doppelten');
+}

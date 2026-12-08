@@ -153,6 +153,21 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 08.12.2026: Paarungen „Selbst setzen“ (Wunsch des Nutzers, Entwurf freigegeben)
+
+- Neues Turnier → „Wer spielt gegen wen?“: **Auslosen** (wie bisher) oder **Selbst setzen**
+  (nicht bei Sudden Death). K.-o./Doppel-K.-o.: erste Runde als Paare (`slotCount`: K.-o. pow2,
+  Doppel-K.-o. letzte 8 mind. 16, bis zum Finale mind. 4 Plätze), Gruppen: Spieler je Gruppe.
+  Zwei Namen nacheinander antippen tauscht sie (auch Freilos). „Wie eingetragen“ = Liste in
+  Setzreihenfolge (Freilose wie bei der Auslosung), „Zufällig vorschlagen“ mischt.
+- Engine `create(cfg)` nimmt `cfg.seat` (Array mit Namen/null = Freilos bzw. Array von Gruppen),
+  `checkSeat` prüft: alle Spieler genau einmal, richtige Länge/Gruppenzahl, kein Spiel mit zwei
+  Freilosen, jede Gruppe ≥ 2. `t.seated = true`. `buildDouble(…, preset)`, `buildGroups(…, preset)`.
+  Client (`leitung.html`) rechnet `slotCount`/Gruppenzahl gleich; Stand in `PBC.store` „seat“,
+  ändert sich Spielerliste/Modus/Gruppenzahl, wird neu vorgeschlagen. Tests in `engine.test.js`.
+- Entwurf: `docs/entwuerfe/Entwurf-Selbst-setzen.html`. Anleitung (14 S.), Präsentation (Folie
+  `t-auslosen`, Version 7) nachgezogen.
+
 ## Stand 08.12.2026: Zurückgestelltes Spiel „Wieder aufrufen“ (Wunsch des Nutzers)
 
 - Engine `sooner`: löscht `lp/ls`, setzt `fr` (laufende Nummer `t.fseq`) → `qEff` = −1e9+fr, steht vor

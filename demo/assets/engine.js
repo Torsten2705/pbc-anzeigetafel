@@ -69,10 +69,10 @@ function seededEntries(seeds, size) {
 // full = true → bis zum Schluss: Sieger der Gewinnerrunde gegen Sieger der Verliererrunde im Finale.
 // Verliert der Spieler aus der Gewinnerrunde das Finale (erste Niederlage), gibt es ein Entscheidungsspiel.
 function buildDoubleTo8(t, players) { return buildDouble(t, players, false); }
-function buildDouble(t, players, full) {
+function buildDouble(t, players, full, preset) {
   const size = full ? Math.max(4, pow2(players.length)) : Math.max(16, pow2(players.length));
   const k = Math.log2(size);
-  const entries = seededEntries(players, size);
+  const entries = preset || seededEntries(players, size);
   let prio = 1;
   // Gewinnerrunde 1
   let wb = [];
@@ -151,10 +151,10 @@ function roundRobin(players) {
   return rounds;
 }
 
-function buildGroups(t, players) {
-  const G = Math.max(1, Math.min(t.groupCfg.groups, Math.floor(players.length / 2)));
-  t.groups = Array.from({ length: G }, (_, g) => ({ name: 'Gruppe ' + String.fromCharCode(65 + g), players: [] }));
-  players.forEach((p, i) => {
+function buildGroups(t, players, preset) {
+  const G = preset ? preset.length : Math.max(1, Math.min(t.groupCfg.groups, Math.floor(players.length / 2)));
+  t.groups = Array.from({ length: G }, (_, g) => ({ name: 'Gruppe ' + String.fromCharCode(65 + g), players: preset ? preset[g].slice() : [] }));
+  if (!preset) players.forEach((p, i) => {
     const row = Math.floor(i / G), col = i % G;
     t.groups[row % 2 ? G - 1 - col : col].players.push(p);
   });
@@ -389,6 +389,32 @@ function assignTables(t) {
   return called;
 }
 
+// Startplätze der ersten Runde (K.-o. und Doppel-K.-o.), immer paarweise: Platz 0 gegen 1, 2 gegen 3 …
+function slotCount(mode, n) {
+  return mode === 'double' ? Math.max(16, pow2(n)) : mode === 'double2' ? Math.max(4, pow2(n)) : pow2(n);
+}
+
+// „Selbst setzen“: vorgegebene Paarungen bzw. Gruppen prüfen. Freilos = null.
+function checkSeat(mode, players, seat, G) {
+  const all = new Set(players), seen = new Set();
+  const take = p => {
+    if (!all.has(p)) throw new Error(`„${p}“ steht nicht in der Spielerliste.`);
+    if (seen.has(p)) throw new Error(`„${p}“ ist doppelt gesetzt.`);
+    seen.add(p);
+  };
+  if (mode === 'groups') {
+    if (!Array.isArray(seat) || seat.length !== G || !seat.every(Array.isArray)) throw new Error('Die Gruppeneinteilung passt nicht zur Zahl der Gruppen. Bitte neu setzen.');
+    seat.forEach(g => g.forEach(take));
+    if (seat.some(g => g.length < 2)) throw new Error('Jede Gruppe braucht mindestens 2 Spieler.');
+  } else {
+    const size = slotCount(mode, players.length);
+    if (!Array.isArray(seat) || seat.length !== size) throw new Error('Die gesetzten Paarungen passen nicht zur Spielerliste. Bitte neu setzen.');
+    seat.forEach(p => { if (p != null) take(p); });
+    for (let i = 0; i < size; i += 2) if (seat[i] == null && seat[i + 1] == null) throw new Error(`Spiel ${i / 2 + 1} hat zwei Freilose. Bitte die Freilose auf verschiedene Spiele verteilen.`);
+  }
+  if (seen.size !== players.length) throw new Error('Nicht alle Spieler sind gesetzt. Bitte neu setzen.');
+}
+
 function create(cfg, rnd = Math.random) {
   const players = [...new Set((cfg.players || []).map(s => String(s).trim()).filter(Boolean))];
   const mode = cfg.mode || 'ko';
@@ -410,16 +436,25 @@ function create(cfg, rnd = Math.random) {
     players, matches: {}, seq: 0, stage: mode === 'groups' ? 'groups' : 'ko', champion: null,
     finalId: null, groups: [], blocked: [], createdAt: Date.now(), extraBusy: Array.isArray(cfg.extraBusy) ? cfg.extraBusy : [],
   };
+  // Selbst gesetzt: Startplätze bzw. Gruppen wie vorgegeben, sonst Auslosung
+  let seat = null;
+  if (cfg.seat && mode !== 'sudden') {
+    seat = mode === 'groups' ? cfg.seat.map(g => (g || []).map(s => String(s).trim()))
+      : cfg.seat.map(s => (s == null || String(s).trim() === '' ? null : String(s).trim()));
+    checkSeat(mode, players, seat, Math.max(1, Math.min(t.groupCfg.groups, Math.floor(players.length / 2))));
+    t.seated = true;
+  }
   const drawn = shuffle(players, rnd);
-  if (mode === 'ko') buildKo(t, seededEntries(drawn, pow2(drawn.length)), { prioBase: 1 });
-  else if (mode === 'double') buildDoubleTo8(t, drawn);
-  else if (mode === 'double2') buildDouble(t, drawn, true);
+  const entries = seat && mode !== 'groups' ? seat.map(p => (p == null ? BYE : p)) : null;
+  if (mode === 'ko') buildKo(t, entries || seededEntries(drawn, pow2(drawn.length)), { prioBase: 1 });
+  else if (mode === 'double') buildDouble(t, drawn, false, entries);
+  else if (mode === 'double2') buildDouble(t, drawn, true, entries);
   else if (mode === 'sudden') {
     t.players = drawn; t.stage = 'sudden'; t.raceKo = t.race;
     t.lives = Math.max(1, Math.min(9, +cfg.lives || 3));
     t.life = Object.fromEntries(drawn.map(p => [p, t.lives])); t.out = []; t.sdCount = 0;
   }
-  else buildGroups(t, drawn);
+  else buildGroups(t, drawn, seat);
   resolve(t);
   assignTables(t);
   return t;
@@ -585,6 +620,6 @@ function adminAction(t, a) {
   }
 }
 
-module.exports = { queueOrder, BYE, MULTI, alive, create, tableAction, adminAction, standings, qualify, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
+module.exports = { slotCount, queueOrder, BYE, MULTI, alive, create, tableAction, adminAction, standings, qualify, assignTables, resolve, seedOrder, roundRobin, ACTIVE, raceFor };
 
 window.PBC_ENGINE=module.exports;})();

@@ -234,8 +234,9 @@ sl('t-auslosen', 'Turnier · Schritt 4', 'Einstellen und auslosen',
           '<b>„Mit besten Dritten auffüllen“</b>: 6 direkt + 2 beste Dritte = Viertelfinale',
           'Race to 4, K.-o. Race to 5, Wechselbreak, <b>Shot Clock an</b>',
           'Die App zeigt darunter, was herauskommt',
+          '<b>Auslosen</b> oder <b>Selbst setzen</b>: Paarungen bzw. Gruppen von Hand festlegen',
           '<b>„Auslosen &amp; starten“</b>']),
-      'Andere Modi: Doppel-K.-o. bis zu den letzten 8, Doppel-K.-o. bis zum Finale, einfaches K.-o., Sudden Death. Auch 14.1 und Multiball sind möglich.')
+      'Andere Modi: Doppel-K.-o. bis zu den letzten 8, Doppel-K.-o. bis zum Finale, einfaches K.-o., Sudden Death. Auch 14.1 und Multiball sind möglich. Statt auszulosen kann die Turnierleitung die Paarungen oder Gruppen mit „Selbst setzen“ auch von Hand festlegen.')
 
 sl('t-leitstand', 'Turnier · Schritt 5', 'Sofort an allen 6 Tischen',
       img('leitstand-start', 'Leitstand: Tisch 1 bis 6 mit aufgerufenen Spielen, rechts 24 wartende Spiele', 1020, 650),
