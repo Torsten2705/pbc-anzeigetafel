@@ -153,6 +153,13 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 08.12.2026: 14.1-Knopf „Fehler / Safe“ heißt jetzt „Aufnahme beendet“ (Wunsch des Nutzers)
+
+- Tafel (+ Kopie `/index.html`, sw `pbc-tafel-17`) und Tisch-App. Bilder neu: Kurzanleitung `141.jpg`,
+  `deck-img/tafel-141.png` (Anleitung, alte Präsentation, Asset 8f47f678…), `deck2-img/tafel-141.jpg`
+  und `liga-tisch141.jpg` (neue Präsentation, Assets 29335a4d…/49b2f5f2…, in `pub.py` eingetragen).
+  Alle vier PDFs neu, beide Artifacts aktualisiert. Das Werbevideo zeigt noch „Fehler / Safe“ (nicht neu gerendert).
+
 ## Stand 08.12.2026: Overlay-Probe ohne Turnier
 
 - `/overlay?probe=1` zeigt eine erfundene Begegnung (Anna Beispiel – Ben Muster, Race to 5, Stand

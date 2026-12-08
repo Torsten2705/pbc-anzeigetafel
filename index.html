@@ -454,7 +454,7 @@ function straightView(){
       <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-v="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${S.ui.pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${S.club.keys==='nums'?n:kball(n)}${n===1?'<small>Neu&shy;aufbau</small>':''}</button>`}).join('')}</div>
       <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird automatisch neu aufgebaut, ${nm} spielt weiter.</span></div>
       <div class="ends">
-        <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${solo()?'neue Aufnahme':esc(S.names[1-a])+' ist dran'}</small></button>
+        <button class="act pri" data-a="miss">Aufnahme beendet<small>${pp?'+'+pp+', ':''}${solo()?'neue Aufnahme':esc(S.names[1-a])+' ist dran'}</small></button>
         <button class="act bad" data-a="foul">Foul −1<small>${pp?'+'+pp+' −1, ':''}${solo()?'neue Aufnahme':'Gegner dran'}</small></button>
         <button class="act bad" data-a="bfoul" ${T.bp?'':'disabled'}>Break-Foul −2<small>nur beim Eröffnungsstoß</small></button>
         <button class="act" data-a="undo" aria-label="Rückgängig">↶<small>Zurück</small></button>

@@ -85,7 +85,7 @@ sl('tafel-141', 'Zähltafel · 14.1 endlos', 'Nur antippen, wie viele Kugeln noc
       img('tafel-141', '14.1-Tafel: Mia gegen Tom, Ziel 100, Kugeln 1 bis 15 zum Antippen', 1000, 680),
       ul(['Nach jeder Aufnahme die Zahl der <b>Kugeln auf dem Tisch</b> antippen',
           '„1 · Neuaufbau“: Kugeln werden gutgeschrieben, es wird neu aufgebaut',
-          '<b>Fehler/Safe</b>, <b>Foul −1</b>, <b>Break-Foul −2</b>, 3. Foul in Folge −15',
+          '<b>Aufnahme beendet</b>, <b>Foul −1</b>, <b>Break-Foul −2</b>, 3. Foul in Folge −15',
           'Aufnahmen, Höchstserie und Schnitt rechnet die Tafel',
           'Ziel erreicht? Auf Wunsch weiterspielen']),
       'Bei 14.1 muss niemand rechnen. Wer vergisst, den Neuaufbau zu tippen, tippt einfach die neue Zahl, die Tafel rechnet den Neuaufbau mit.')

@@ -251,7 +251,7 @@ function straight(t,m,race){
       <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-n="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${numKeys()?n:kball(n)}${n===1?'<small>Neuaufbau</small>':''}</button>`}).join('')}</div>
       <div class="q"><span>2. Wie endet die Aufnahme von ${nm}?</span><span style="opacity:.7">Bei 1 Kugel wird sofort neu aufgebaut, ${nm} spielt weiter.</span></div>
       <div class="ends">
-        <button class="act pri" data-a="miss">Fehler / Safe<small>${pp?'+'+pp+', ':''}${on} ist dran</small></button>
+        <button class="act pri" data-a="miss">Aufnahme beendet<small>${pp?'+'+pp+', ':''}${on} ist dran</small></button>
         <button class="act bad" data-a="foul">Foul −1<small>${pp?'+'+pp+' −1, ':''}${T.fouls[a]===2?'3. Foul: zusätzlich −15':on+' ist dran'}</small></button>
         <button class="act bad" data-a="bfoul" ${T.bp&&pend==null?'':'disabled'}>Break-Foul −2<small>nur beim Eröffnungsstoß</small></button>
         <button class="act" data-a="undo" aria-label="Letzte Eingabe zurück">↶<small>Zurück</small></button>
