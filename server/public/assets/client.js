@@ -65,7 +65,8 @@ const PBC = (() => {
   };
   const name = p => (p === BYE ? 'Freilos' : p == null ? 'offen' : p);
   const matches = t => Object.values(t.matches);
-  const qEff = m => (m.lp != null ? m.lp : m.prio);
+  // fr: von der Turnierleitung wieder aufgerufen (steht vor allen wartenden Spielen)
+  const qEff = m => (m.fr != null ? -1e9 + m.fr : m.lp != null ? m.lp : m.prio);
   const queueOrder = (a, b) => qEff(a) - qEff(b) || (a.lp != null) - (b.lp != null) || (a.ls || 0) - (b.ls || 0) || a.idx - b.idx;
   const atTable = (t, nr) => matches(t).find(m => m.table === nr && ACTIVE.includes(m.status));
   const statusText = m => m.bye ? 'Freilos' : ({

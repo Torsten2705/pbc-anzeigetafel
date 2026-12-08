@@ -153,6 +153,15 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 08.12.2026: Zurückgestelltes Spiel „Wieder aufrufen“ (Wunsch des Nutzers)
+
+- Engine `sooner`: löscht `lp/ls`, setzt `fr` (laufende Nummer `t.fseq`) → `qEff` = −1e9+fr, steht vor
+  allen wartenden Spielen; `assignTables` ruft es auf, sobald Tisch und beide Spieler frei sind
+  (`fr` wird beim Aufrufen gelöscht). Leitstand „Als Nächstes“ zeigt die ersten 8 **und alle
+  zurückgestellten** Spiele mit Knopf „Wieder aufrufen“, danach Hinweis „als Nächstes“.
+  `qEff` in engine.js und client.js gleich halten. Test in `engine.test.js`. Anleitung (14 S.),
+  Präsentation (Folie `t-leitstand`, Version 6) nachgezogen.
+
 ## Stand 08.12.2026: 14.1-Taste „Regeln: Fouls“ (Wunsch des Nutzers: Fouls und Break-Fouls nach DBU/WPA)
 
 - Anzeigetafel (Mitte unter „Spieler am Tisch tauschen“, auch im Training) und Tisch-App: Fenster mit

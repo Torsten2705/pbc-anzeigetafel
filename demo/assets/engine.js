@@ -361,7 +361,8 @@ const MULTI = { multi: ['8', '9', '10'], multiL: ['9', '10'] };
 
 // Reihenfolge der Warteschlange: zurückgestellte Spiele (lp = Priorität beim Zurückstellen) stehen hinter allen,
 // die damals warteten, aber vor später entstehenden Runden
-const qEff = m => (m.lp != null ? m.lp : m.prio);
+// fr: von der Turnierleitung wieder aufgerufen (steht vor allen wartenden Spielen)
+const qEff = m => (m.fr != null ? -1e9 + m.fr : m.lp != null ? m.lp : m.prio);
 const queueOrder = (a, b) => qEff(a) - qEff(b) || (a.lp != null) - (b.lp != null) || (a.ls || 0) - (b.ls || 0) || a.idx - b.idx;
 function assignTables(t) {
   if (t.stage === 'done' || t.kind === 'liga') return [];
@@ -381,7 +382,7 @@ function assignTables(t) {
     if (usedTables.has(tb) || (t.blocked || []).includes(tb)) continue;
     const m = ready.find(x => x.status === 'ready' && !busy.has(x.p[0]) && !busy.has(x.p[1]));
     if (!m) break;
-    m.status = 'called'; m.table = tb; m.calledAt = Date.now(); delete m.lp; delete m.ls;
+    m.status = 'called'; m.table = tb; m.calledAt = Date.now(); delete m.lp; delete m.ls; delete m.fr;
     busy.add(m.p[0]); busy.add(m.p[1]);
     called.push(m.id);
   }
@@ -565,6 +566,11 @@ function adminAction(t, a) {
       Object.assign(m, { status: 'ready', table: null, score: [0, 0], rack: 1, breaker: null, confirm: [false, false], st: null, hist: [], clk: null });
       if (t.choices) m.disc = null;
       m.lp = Math.max(m.prio, ...wait.map(qEff)); t.lseq = (t.lseq || 0) + 1; m.ls = t.lseq;
+      assignTables(t); break;
+    }
+    case 'sooner': { // Zurückgestelltes Spiel wieder aufrufen: an die Spitze der Warteschlange
+      if (!m || m.status !== 'ready') throw new Error('Das Spiel wartet nicht.');
+      delete m.lp; delete m.ls; t.fseq = (t.fseq || 0) + 1; m.fr = t.fseq;
       assignTables(t); break;
     }
     case 'block': {

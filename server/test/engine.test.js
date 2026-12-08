@@ -126,6 +126,15 @@ for (const mode of ['ko', 'groups', 'double2']) {
   assert.ok(now && now !== m, mode + ': anderes Spiel am Tisch');
   const q = Object.values(t.matches).filter(x => x.status === 'ready').sort(E.queueOrder);
   if (waiting.length > 1) assert.strictEqual(q[q.length - 1], m, mode + ': hinten in der Warteschlange');
+  // Spieler ist da: wieder aufrufen → vorne in der Warteschlange, nächster freier Tisch
+  E.adminAction(t, { a: 'sooner', id: m.id });
+  assert.strictEqual(m.lp, undefined, mode + ': nicht mehr zurückgestellt');
+  const q2 = Object.values(t.matches).filter(x => x.status === 'ready').sort(E.queueOrder);
+  if (m.status === 'ready') assert.strictEqual(q2[0], m, mode + ': steht vorne');
+  const other = Object.values(t.matches).find(x => x.table === tb && E.ACTIVE.includes(x.status));
+  E.adminAction(t, { a: 'result', id: other.id, s0: 3, s1: 0 });
+  if (!other.p.some(p => m.p.includes(p))) assert.strictEqual(m.status, 'called', mode + ': kommt an den frei gewordenen Tisch');
+  assert.throws(() => E.adminAction(t, { a: 'sooner', id: other.id }), /wartet nicht/);
   play(t, rnd); count++;
   assert.strictEqual(m.status, 'done', mode + ': wird trotzdem gespielt');
 }

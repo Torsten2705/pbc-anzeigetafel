@@ -424,7 +424,9 @@ function tablesAdmin(t){
 }
 function nextList(t){
   const ms=PBC.matches(t).filter(m=>m.status==='ready').sort(PBC.queueOrder);
-  return `<div class="sbox"><div class="ttl">Als Nächstes${ms.length?' ('+ms.length+')':''}</div>${ms.slice(0,8).map(m=>`<div class="rw"><span>${esc(m.p[0])}</span><b>–</b><span>${esc(m.p[1])}</span><small><span>${esc(m.label)}${m.lp!=null?' · <em style="font-style:normal;font-weight:700;color:#f0b429">zurückgestellt</em>':''}</span><button data-act="resultForm" data-id="${m.id}">Ergebnis</button></small></div>`).join('')||'<p class="meta" style="margin:0">Keine wartenden Spiele.</p>'}${ms.length>8?`<p class="meta" style="margin:6px 0 0">… und ${ms.length-8} weitere</p>`:''}</div>`;
+  // die ersten 8 und alle zurückgestellten (die stehen sonst oft weiter hinten)
+  const show=ms.filter((m,i)=>i<8||m.lp!=null);
+  return `<div class="sbox"><div class="ttl">Als Nächstes${ms.length?' ('+ms.length+')':''}</div>${show.map(m=>`<div class="rw"><span>${esc(m.p[0])}</span><b>–</b><span>${esc(m.p[1])}</span><small><span>${esc(m.label)}${m.lp!=null?' · <em style="font-style:normal;font-weight:700;color:#f0b429">zurückgestellt</em>':m.fr!=null?' · <em style="font-style:normal;font-weight:700;color:#35d07f">als Nächstes</em>':''}</span>${m.lp!=null?`<button data-act="sooner" data-id="${m.id}">Wieder aufrufen</button>`:''}<button data-act="resultForm" data-id="${m.id}">Ergebnis</button></small></div>`).join('')||'<p class="meta" style="margin:0">Keine wartenden Spiele.</p>'}${ms.length>show.length?`<p class="meta" style="margin:6px 0 0">… und ${ms.length-show.length} weitere</p>`:''}</div>`;
 }
 function recentList(t){
   const ms=PBC.matches(t).filter(m=>m.status==='done'&&!m.bye).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,8);
@@ -650,6 +652,7 @@ document.addEventListener('click',async e=>{
   if(a==='saveStreams'){const links={};document.querySelectorAll('[data-yt]').forEach(i=>{links[i.dataset.yt]=i.value});return saveStreams(links)}
   if(a==='clearStreams'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich alle entfernen?';return}return saveStreams({})}
   if(a==='later')return admin('later',{id:b.dataset.id});
+  if(a==='sooner')return admin('sooner',{id:b.dataset.id});
   if(a==='recall')return admin('recall',{id:b.dataset.id});
   if(a==='block')return admin('block',{table:b.dataset.table});
 });
