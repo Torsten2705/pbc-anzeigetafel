@@ -18,7 +18,7 @@
 html,body{height:100%}
 body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .stage{height:100%;display:grid;place-items:center;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.screen{container-type:size;width:100vw;height:100vh;height:100dvh;position:relative;display:flex;flex-direction:column;overflow:hidden;
+.screen{container-type:size;width:100vw;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);position:relative;display:flex;flex-direction:column;overflow:hidden;
   background:radial-gradient(ellipse at 50% 0%, color-mix(in srgb,var(--c1) 45%,var(--c3)) 0%, var(--c3) 70%)}
 .bar{display:flex;align-items:center;gap:calc(1.4*var(--u));padding:calc(1.2*var(--u)) calc(1.8*var(--u));background:color-mix(in srgb,var(--c1) 80%,#000);border-bottom:calc(.3*var(--u)) solid var(--c2);flex:none}
 .bar .logo{width:calc(5.4*var(--u));height:calc(5.4*var(--u));flex:none}

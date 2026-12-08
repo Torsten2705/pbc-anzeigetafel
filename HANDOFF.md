@@ -153,6 +153,14 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 08.12.2026: Android-Navigationsleiste verdeckte unten Tasten (Foto des Nutzers)
+
+- Auf dem Android-Tablet zeichnet Chrome (mit `viewport-fit=cover`) unter die Navigationsleiste;
+  „Spiel starten“ und die untersten Knöpfe lagen dahinter. Anzeigetafel (`.stage .screen`) und
+  Tisch-App (`.screen`) halten jetzt oben/unten `env(safe-area-inset-*)` frei; die Einheit `--u`
+  rechnet mit der Resthöhe, alles wird etwas kleiner. Zusätzlich lassen sich die beiden Karten auf
+  „Neues Spiel“ notfalls scrollen. Service Worker `pbc-tafel-16`, Kopie `/index.html` nachgezogen.
+
 ## Stand 07.12.2026: Idee Jahreswertung (Top 10 des Jahres) – NUR ENTWURF, wartet auf Vereinsentscheidung
 
 - Nutzer will erst im Verein klären, ob es das geben soll. **Nicht umsetzen, bis er Bescheid gibt.**
