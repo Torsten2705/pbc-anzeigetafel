@@ -153,6 +153,12 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 08.12.2026: Overlay-Probe ohne Turnier
+
+- `/overlay?probe=1` zeigt eine erfundene Begegnung (Anna Beispiel – Ben Muster, Race to 5, Stand
+  zählt alle 8 s hoch, Shot Clock läuft), damit OBS ohne Turnier eingerichtet werden kann.
+  Freie Spiele an der Tafel erscheinen weiterhin nicht im Overlay.
+
 ## Stand 08.12.2026: Fernseher schnitt den Rand ab (Foto des Nutzers)
 
 - Der Vereins-TV (PEAQ, Browser mit eigener Leiste) zeigte `/tv` zu groß: links, rechts und unten

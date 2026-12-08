@@ -35,8 +35,14 @@ html,body{background:transparent!important;height:100%;overflow:hidden}
 (function(){
 const q=new URLSearchParams(location.search),nr=+(q.get('tisch')||1),ov=document.getElementById('ov');
 document.getElementById('wrap').className='wrap '+(q.get('pos')==='oben'?'oben':'unten');
-PBC.onState(s=>{
-  const f=PBC.findAt(s,nr),t=f&&f.t,m=f&&f.m;
+// ?probe=1: Beispiel-Begegnung zum Einrichten in OBS (ohne Turnier, erfundene Namen, Stand zählt hoch)
+const PROBE=q.get('probe')==='1';
+function probe(){const k=Math.floor(Date.now()/8000)%10,sc=[Math.min(5,Math.ceil(k/2)),Math.min(5,Math.floor(k/2))];
+  const at=Date.now()+PBC.skew()-(Date.now()%30000);
+  return {t:{name:'Probe-Turnier',disc:'9',race:5,raceKo:5,clock:true},m:{label:'Halbfinale',p:['Anna Beispiel','Ben Muster'],score:sc,status:'live',st:false,breaker:k%2,race:5,
+    clk:{run:true,left:30,at}}}}
+function show(s){
+  const f=PROBE?probe():PBC.findAt(s,nr),t=f&&f.t,m=f&&f.m;
   if(!m){ov.classList.add('off');return}
   const race=PBC.raceFor(t,m),showBrk=m.status==='live'&&!m.st;
   ov.innerHTML=`<div class="lab">${PBC.esc(t.name)} · ${PBC.esc(m.label)}${t.choices&&m.disc?' · '+PBC.esc(PBC.discName(m.disc)):''}</div>
@@ -45,12 +51,14 @@ PBC.onState(s=>{
     <div class="race">${t.disc==='14.1'?'Ziel':'Race to'}<b>${race}</b></div><div class="clk" id="clk"></div>
     <div class="sc">${m.score[1]}</div><div class="nm">${PBC.esc(m.p[1])}<span class="brk ${showBrk&&m.breaker===1?'on':''}"></span></div></div>`;
   ov.classList.remove('off');cur=t.clock?m:null;tick();
-});
+}
+let last=null;PBC.onState(s=>{last=s;show(s)});
 // Shot Clock mitlaufen lassen
 let cur=null;
 function tick(){const e=document.getElementById('clk');if(!e)return;const n=PBC.clockLeft(cur);
   e.className='clk'+(n==null?'':' on'+(n<=0?' o':n<=5?' c':n<=10?' w':''));e.textContent=n==null?'':n}
 setInterval(tick,250);
+if(PROBE){show(null);setInterval(()=>show(last),8000)}
 PBC.connect();
 })();
 </script>
