@@ -1,6 +1,6 @@
 # Handoff – PBC Gelnhausen: Anzeigetafel & Turnierbetrieb
 
-Stand: 06.12.2026. Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
+Stand: 08.12.2026 (abends). Dieses Dokument fasst Ziel, Entscheidungen, Aufbau und offene
 Punkte zusammen, damit die Arbeit jederzeit (auch in einer neuen Claude-Sitzung)
 weitergehen kann.
 
@@ -115,6 +115,39 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
+
+## Sitzungsende 08.12.2026 (abends) – HIER WEITERMACHEN
+
+- **Alles auf `main` gepusht** (letzter Commit „Selbst setzen: Spieler in den leeren Turnierbaum …“).
+  Auf den Server kommt es mit dem **automatischen Update in der Nacht zum 09.12.** (Cron 3:17 UTC,
+  Abschnitt „Automatische Updates“). Es wird übersprungen, solange ein Spiel `live`/`confirm` ist.
+  Danach Tablets (Tafel-Service-Worker `pbc-tafel-18`) und Fernseher einmal neu laden.
+- **Neu seit dem letzten Server-Stand (alles nur getestet hier, auf echten Geräten noch nicht bestätigt):**
+  1. Android-Navigationsleiste / Statusleiste verdeckten Tasten → Safe-Area-Abstand (Tafel, Tisch-App).
+  2. Fernseher: Rand (`/tv?rand=…`, Standard 3 %).
+  3. Overlay-Probe `overlay?probe=1` ohne Turnier.
+  4. 14.1: „Fehler / Safe“ heißt „Aufnahme beendet“; Taste „Regeln: Fouls“ (WPA/DBU).
+  5. Leitstand: zurückgestellte Spiele „Wieder aufrufen“.
+  6. Neues Turnier: **„Selbst setzen“** – Spieler in den leeren Turnierbaum bzw. leere Gruppen
+     eintragen (Standard „Leer anfangen“), alternativ „Wie eingetragen“ / „Zufällig vorschlagen“.
+- **Testturniere auf dem Server löschen:** Der Nutzer hält die Funktionen für fertig und will alle
+  Testturniere und Testspieler weg. Claude erreicht den Server nicht (kein Mac verbunden) – der
+  Nutzer führt am Mac das Werkzeug aus (Abschnitt „Werkzeug Turniere löschen“), ggf. mit
+  `--auch-anmeldungen`, wenn nur Test-Ausschreibungen da sind. Testspieler stecken nur in Turnieren
+  und Ausschreibungen, nicht in der Vereinsstatistik (`verein.json`). **Beim nächsten Mal nachfragen,
+  ob es erledigt ist.** Lokale Testdaten im scratchpad sind gelöscht.
+- **Wartet auf den Nutzer / Verein:**
+  - Rückmeldung nach dem Update: Leiste unten/oben auf den Android-Tablets, TV-Rand, Overlay-Probe in
+    OBS, neue Knöpfe. Warum die App-Symbole von allen Tablets verschwunden waren, ist ungeklärt
+    (Nutzer installiert neu; Verdacht: Browser räumt Startbildschirm-Verknüpfungen/Speicher auf).
+  - **Jahreswertung** (Top 10 des Jahres): nur Entwurf, erst nach Vereinsentscheidung bauen.
+  - Mailversand (Vorstand), Impressum (Vorstandsnamen, VR-Nummer), Logo in hoher Auflösung,
+    Aushang „Hier wird gefilmt“.
+- **Optional offen:** Bilder in Anleitungen/Präsentationen zeigen „Regeln: Fouls“ und das Formular
+  mit „Wer spielt gegen wen?“ noch nicht (nur im Text); Werbevideo zeigt noch „Fehler / Safe“;
+  Turnier-/Ligapartien in die Vereinsstatistik.
+- Doku-Stand: Anleitung 14 Seiten, Präsentation Tafel/Liga/Turnier Artifact Version 8
+  (Folien `t-auslosen`, `t-leitstand`, `tafel-141`, `liga-tisch` zuletzt geändert), Kurzanleitung 2 Seiten.
 
 ## Sitzungsende 03.12.2026 (abends) – Kurzüberblick
 - **Alles auf `main` gepusht**, der Nutzer hat danach das Server-Update von Hand angestoßen
