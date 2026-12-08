@@ -153,6 +153,13 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 08.12.2026: Fernseher schnitt den Rand ab (Foto des Nutzers)
+
+- Der Vereins-TV (PEAQ, Browser mit eigener Leiste) zeigte `/tv` zu groß: links, rechts und unten
+  abgeschnitten (Overscan des Fernsehers). `/tv` lässt jetzt rundum 3 % frei (`?rand=N`, 0–10,
+  wird im Gerät gemerkt; `?rand=0` aus). Empfehlung an den Nutzer: im TV-Menü Bildformat
+  „Just Scan“/„Pixelgenau“/„Bildschirmanpassung“, im Browser Vollbild.
+
 ## Stand 08.12.2026: Android-Navigationsleiste verdeckte unten Tasten (Foto des Nutzers)
 
 - Auf dem Android-Tablet zeichnet Chrome (mit `viewport-fit=cover`) unter die Navigationsleiste;
