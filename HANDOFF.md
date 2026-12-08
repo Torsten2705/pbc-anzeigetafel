@@ -153,6 +153,15 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   Logo in hoher Auflösung, Aushang „Hier wird gefilmt“, Mailversand wartet auf Vorstand,
   Turnier-/Ligapartien in die Statistik, Setzliste nur Merkposten).
 
+## Stand 08.12.2026: 14.1-Taste „Regeln: Fouls“ (Wunsch des Nutzers: Fouls und Break-Fouls nach DBU/WPA)
+
+- Anzeigetafel (Mitte unter „Spieler am Tisch tauschen“, auch im Training) und Tisch-App: Fenster mit
+  Eröffnungsstoß/Break-Foul (7.3, 7.10), Standardfouls −1 (7.9 mit 3.x), drei Fouls (7.11, 3.13).
+  Quelle: WPA Rules of Play 21.10.2026 (Text in `<scratchpad>/wpa/rules.txt`, die WPA-Seite war am
+  08.12. nicht erreichbar, billard-union.de aus der Umgebung gesperrt). DBU übernimmt WPA, HPBV-STO 1.7.4.
+  Texte in `R141` (in beiden Dateien gleich halten). sw `pbc-tafel-18`. Anleitung (14 S.) und
+  Kurzanleitung erwähnen die Taste; Bilder zeigen sie noch nicht.
+
 ## Stand 08.12.2026: 14.1-Knopf „Fehler / Safe“ heißt jetzt „Aufnahme beendet“ (Wunsch des Nutzers)
 
 - Tafel (+ Kopie `/index.html`, sw `pbc-tafel-17`) und Tisch-App. Bilder neu: Kurzanleitung `141.jpg`,

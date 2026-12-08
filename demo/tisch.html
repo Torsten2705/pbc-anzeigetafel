@@ -73,6 +73,14 @@ body{overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-sel
 .mid .k{font:600 calc(1.3*var(--u)) var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:calc(1*var(--u))}
 .mid .v{font:800 calc(4*var(--u))/1 var(--f-display)}
 .ov{position:absolute;inset:0;background:rgba(3,8,16,.9);display:flex;flex-direction:column;justify-content:center;gap:calc(2*var(--u));text-align:center;z-index:4;padding:calc(3*var(--u)) calc(5*var(--u))}
+.rules141{display:block;overflow-y:auto;text-align:left;background:rgba(4,10,20,.97);padding:calc(2*var(--u)) calc(4*var(--u))}
+.rules141 .rbox{max-width:calc(92*var(--u));margin:0 auto}
+.rules141 .x{position:sticky;top:0;float:right;font:700 calc(1.6*var(--u)) var(--f-body);padding:calc(.6*var(--u)) calc(1.4*var(--u));border-radius:calc(1*var(--u));border:calc(.15*var(--u)) solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+.rules141 h3{font:800 calc(3.6*var(--u))/1 var(--f-display);text-transform:uppercase;margin:0;color:var(--c2)}
+.rules141 h4{font:800 calc(2.1*var(--u))/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;margin:calc(1.6*var(--u)) 0 calc(.5*var(--u))}
+.rules141 ul{font:500 calc(1.55*var(--u))/1.38 var(--f-body);margin:0;padding-left:1.2em}
+.rules141 li{margin:calc(.3*var(--u)) 0}
+.rules141 .src{margin:calc(1.4*var(--u)) 0;font-size:calc(1.2*var(--u));opacity:.7}
 .ov h3{font:800 calc(6*var(--u))/1 var(--f-display);color:var(--c2);margin:0;text-transform:uppercase}
 .ov p{font:600 calc(2.8*var(--u)) var(--f-body);margin:0}
 .ov .hint{font:500 calc(1.9*var(--u)) var(--f-body);color:var(--muted)}
@@ -234,7 +242,29 @@ function ckAct(a,k){const c=ck;if(!c)return;
 // Ligaspieltag: Heim steht immer links bzw. zuerst, Gast rechts
 const club=(t,k)=>t&&t.kind==='liga'?`<div class="club">${k?'Gast':'Heim'} · ${PBC.esc(k?t.away:t.home)}</div>`:'';
 // 14.1: pend = angetippte Zahl „Kugeln jetzt auf dem Tisch“, wird mit dem Ende der Aufnahme gesendet
-let pend=null,pendFor=null,lagK=null; // lagK: Multiball – wer hat das Ausstoßen gewonnen (wählt dann die Disziplin)
+let pend=null,pendFor=null,lagK=null,rules141=false;
+// 14.1: wichtigste Foulregeln (WPA Rules of Play 21.10.2026, Abschnitte 3 und 7; DBU übernimmt die WPA-Regeln)
+const R141=[
+  ['Eröffnungsstoß (Break)',[
+    'Die Weiße liegt in der Hand im Kopffeld (hinter der Kopflinie).',
+    'Fällt keine angesagte Kugel, müssen nach dem Treffen des Dreiecks <b>die Weiße und zwei Objektkugeln eine Bande</b> berühren.',
+    'Sonst ist es ein <b>Break-Foul: −2 Punkte</b>. Der Gegner wählt: Tisch so übernehmen oder neu anstoßen lassen (bei jedem weiteren Fehler wieder −2).',
+    'Foul und Break-Foul im selben Stoß (z. B. Weiße versenkt und zu wenig Banden): es zählt nur das Break-Foul.',
+    'Break-Fouls zählen <b>nicht</b> zu den drei Fouls in Folge.']],
+  ['Fouls: je −1 Punkt, der Gegner ist dran',[
+    '<b>Weiße versenkt</b> oder vom Tisch: Der Gegner hat die Weiße in der Hand im Kopffeld.',
+    '<b>Keine Bande:</b> Fällt keine Kugel, muss nach dem Treffen einer Kugel die Weiße oder eine Objektkugel eine Bande berühren. Weiße trifft gar keine Kugel: auch Foul.',
+    'Kugel vom Tisch gespielt (sie wird wieder aufgesetzt).',
+    'Kugel berührt oder bewegt (Hand, Kleidung, Kreide, Queue).',
+    'Doppelstoß oder Schieben, Stoß während noch Kugeln rollen, kein Fuß am Boden.',
+    'Weiße in der Hand im Kopffeld: Sie muss vor der Kopflinie aufgelegt werden und zuerst über die Kopflinie laufen oder eine Kugel auf/unter der Kopflinie treffen.',
+    'Gespielt, obwohl man nicht dran war, oder Zeit überschritten.',
+    'Mehrere Fouls in einem Stoß: Es zählt nur das schwerste. Gelochte Kugeln bei einem Foul werden wieder aufgesetzt.']],
+  ['Drei Fouls in Folge',[
+    'Das dritte Foul ohne gültigen Stoß dazwischen kostet <b>−1 und zusätzlich −15</b> (zusammen −16).',
+    'Alle 15 Kugeln werden neu aufgebaut, der Spieler muss neu anstoßen wie beim Eröffnungsstoß.',
+    'Wer auf zwei Fouls steht, muss vor seinem Stoß darauf hingewiesen werden.']]];
+ // lagK: Multiball – wer hat das Ausstoßen gewonnen (wählt dann die Disziplin)
 const potted=(T,n)=>n<=T.table?T.table-n:(T.table-1)+(15-n);
 function straight(t,m,race){
   const T=m.st;
@@ -245,7 +275,7 @@ function straight(t,m,race){
       <div class="tgt">Ziel ${race} · noch ${Math.max(0,race-T.score[p])}</div>
       <div class="run">${a===p&&(T.run[p]||pp)?'Serie: '+(T.run[p]+pp)+(pp?' (+'+pp+' eingegeben)':''):'&nbsp;'}</div>
       <div class="stats"><div><b>${T.inn[p]}</b><span>Aufn.</span></div><div><b>${Math.max(T.high[p],a===p?T.run[p]+pp:0)}</b><span>HS</span></div><div><b>${avg}</b><span>Schnitt</span></div><div><b class="${T.fouls[p]?'f':''}">${T.fouls[p]}</b><span>Fouls i. F.</span></div></div></div>`};
-  let h=`<div class="m141">${side(0)}<div class="mid">${T.bp?'<span class="openbrk">Eröffnungsstoß</span>':''}<div class="k">${PBC.esc(m.label)}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div><div class="k">Stand</div><div class="v">${T.score[0]} : ${T.score[1]}</div><button class="sbtn" data-a="swap">Spieler am Tisch tauschen</button></div>${side(1)}</div>
+  let h=`<div class="m141">${side(0)}<div class="mid">${T.bp?'<span class="openbrk">Eröffnungsstoß</span>':''}<div class="k">${PBC.esc(m.label)}</div><div class="k">Auf dem Tisch</div><div class="v">${T.table}</div><div class="k">Stand</div><div class="v">${T.score[0]} : ${T.score[1]}</div><button class="sbtn" data-a="swap">Spieler am Tisch tauschen</button><button class="sbtn" data-a="rules">Regeln: Fouls</button></div>${side(1)}</div>
     <div class="entry">
       <div class="q"><span>1. Wie viele Kugeln liegen <u>jetzt</u> auf dem Tisch?</span><b>${pend==null?'noch nichts eingegeben':nm+': +'+pp+(pend>T.table?' (inkl. Neuaufbau)':'')}</b></div>
       <div class="counts">${Array.from({length:15},(_,i)=>{const n=i+1;return `<button data-a="pick" data-n="${n}" class="${n===T.table?'now':''} ${n>T.table?'over':''}" aria-pressed="${pend===n}" aria-label="${n} Kugeln${n===1?' (neu aufbauen)':''}">${numKeys()?n:kball(n)}${n===1?'<small>Neuaufbau</small>':''}</button>`}).join('')}</div>
@@ -263,6 +293,10 @@ function straight(t,m,race){
       <div class="hint">Aufnahmen ${T.inn[0]} : ${T.inn[1]} · Höchstserie ${T.high[0]} : ${T.high[1]}<br>Beide Spieler bestätigen das Ergebnis mit ihrem Namen.</div>
       <div class="two">${[0,1].map(k=>`<button class="big-btn ${m.confirm[k]?'done':''}" data-a="confirm" data-k="${k}" ${m.confirm[k]?'disabled':''}>${m.confirm[k]?'✓ ':''}${PBC.esc(m.p[k])}<small>${m.confirm[k]?'hat bestätigt':'bestätigt das Ergebnis'}</small></button>`).join('')}</div>
       <button class="fix" data-a="fix">Falsch? Letzte Eingabe zurücknehmen</button></div>`}
+  if(rules141)h+=`<div class="ov rules141"><div class="rbox"><button class="x" data-a="rules">✕ Schließen</button><h3>14.1: Fouls kurz erklärt</h3>
+    ${R141.map(([h2,li])=>`<h4>${h2}</h4><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}
+    <p class="src">Nach den WPA-Regeln (Stand 21.10.2026), Abschnitte 3 und 7. Die DBU spielt nach den WPA-Regeln, im HPBV gelten die DBU-Regeln (STO 1.7.4).</p>
+    <button class="x" data-a="rules" style="float:none;position:static">✕ Schließen</button></div></div>`;
   return h;
 }
 
@@ -279,7 +313,7 @@ function render(){
     body=`<div class="wait"><div><div class="big">${nr}</div><h3>${t&&!t.champion?'<span class="pulse"></span>':''}${PBC.esc(msg[0])}</h3><p>${PBC.esc(msg[1])}</p>${!t||t.champion?'<a class="btn light" href="../">Anzeigetafel öffnen</a>':''}</div></div>`;
   }else{
     const race=PBC.raceFor(t,m);
-    if(m.id!==pendFor){pend=null;lagK=null;pendFor=m.id}
+    if(m.id!==pendFor){pend=null;lagK=null;rules141=false;pendFor=m.id}
     if(m.status==='called'&&t.choices&&!m.disc){
       // Multiball: 1. Ausstoßen – wer gewinnt? 2. Der Sieger wählt die Disziplin und stößt an
       const pick=lagK!=null;
@@ -326,6 +360,7 @@ scr.addEventListener('click',e=>{
     pend=(n===m.st.table||pend===n)?null:n;render();return}
   if(['miss','foul'].includes(a)){const n=pend;pend=null;act(a,n==null?{}:{n});return}
   if(a==='undo'&&pend!=null){pend=null;render();return}
+  if(a==='rules'){rules141=!rules141;render();return}
   if(['cktap','ckpause','ckext','ckmute'].includes(a)){ckAct(a,+b.dataset.k);return}
   if(a==='rack'&&+b.dataset.d>0&&ck&&clockOn(found()&&found().t,cur())){ck=ckFresh();ckOutShown=false;act('rack',{k:+b.dataset.k,d:1}).then(ckSend);return}
   if(a==='lagWin'){lagK=+b.dataset.k;render();return}
