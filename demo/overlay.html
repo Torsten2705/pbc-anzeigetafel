@@ -36,7 +36,7 @@ html,body{background:transparent!important;height:100%;overflow:hidden}
 const q=new URLSearchParams(location.search),nr=+(q.get('tisch')||1),ov=document.getElementById('ov');
 document.getElementById('wrap').className='wrap '+(q.get('pos')==='oben'?'oben':'unten');
 // ?probe=1: Beispiel-Begegnung zum Einrichten in OBS (ohne Turnier, erfundene Namen, Stand zählt hoch)
-const PROBE=q.get('probe')==='1';
+const PROBE=[...q].some(([k,v])=>k.toLowerCase()==='probe'&&v!=='0');
 function probe(){const k=Math.floor(Date.now()/8000)%10,sc=[Math.min(5,Math.ceil(k/2)),Math.min(5,Math.floor(k/2))];
   const at=Date.now()+PBC.skew()-(Date.now()%30000);
   return {t:{name:'Probe-Turnier',disc:'9',race:5,raceKo:5,clock:true},m:{label:'Halbfinale',p:['Anna Beispiel','Ben Muster'],score:sc,status:'live',st:false,breaker:k%2,race:5,
