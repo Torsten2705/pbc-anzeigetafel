@@ -1,0 +1,8 @@
+# Nie ins Repository: Signierschlüssel, Passwörter, SDK-Pfad, Bau-Ergebnisse
+keystore.properties
+*.jks
+*.keystore
+local.properties
+.gradle/
+build/
+app/build/

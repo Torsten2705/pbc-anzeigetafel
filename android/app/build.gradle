@@ -1,0 +1,56 @@
+// Zwei Android-Apps für die Tisch-Tablets (Trusted Web Activity):
+//   „PBC Tafel“ öffnet https://pbc.thor27.de/tafel/, „PBC Tisch“ öffnet https://pbc.thor27.de/tisch
+// Beide laufen in Chrome und teilen sich dessen Speicher für pbc.thor27.de (Tischschlüssel, Tafel-Einstellungen).
+// Neue Funktionen kommen weiter über den Server, die APK muss dafür nicht neu gebaut werden.
+// Signieren: Datei keystore.properties (storeFile, storePassword, keyAlias, keyPassword) – liegt NUR beim Verein.
+plugins { id 'com.android.application' }
+
+def ks = new Properties()
+def ksFile = rootProject.file(System.getenv('PBC_KEYSTORE_PROPS') ?: 'keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'de.pbcgelnhausen.apps'
+    compileSdk 34
+    defaultConfig {
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [host: 'pbc.thor27.de']
+    }
+    signingConfigs {
+        verein {
+            if (ks.storeFile) {
+                storeFile file(ks.storeFile)
+                storePassword ks.storePassword
+                keyAlias ks.keyAlias
+                keyPassword ks.keyPassword
+            }
+        }
+    }
+    flavorDimensions 'app'
+    productFlavors {
+        tafel {
+            dimension 'app'
+            applicationId 'de.pbcgelnhausen.tafel'
+            manifestPlaceholders += [startUrl: 'https://pbc.thor27.de/tafel/', pathPrefix: '/tafel']
+        }
+        tisch {
+            dimension 'app'
+            applicationId 'de.pbcgelnhausen.tisch'
+            manifestPlaceholders += [startUrl: 'https://pbc.thor27.de/tisch', pathPrefix: '/tisch']
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks.storeFile) signingConfig signingConfigs.verein
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

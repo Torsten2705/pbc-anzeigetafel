@@ -101,9 +101,9 @@ const publicState = () => ({ now: Date.now(), current: state.current, archive: s
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.apk': 'application/vnd.android.package-archive',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/liga': 'liga.html', '/tv': 'tv.html', '/statistik': 'statistik.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/liga': 'liga.html', '/tv': 'tv.html', '/statistik': 'statistik.html', '/apps': 'apps.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
 
 // Impressum und Datenschutz: Vereinsdaten kommen aus der .env (nicht ins Repository)
 const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -8,7 +8,7 @@ const path = require('node:path');
 const SRV = path.join(__dirname, '..');
 const OUT = path.join(SRV, '..', 'demo');
 fs.rmSync(OUT, { recursive: true, force: true });
-fs.cpSync(path.join(SRV, 'public'), OUT, { recursive: true, filter: src => !src.includes(path.join('public', 'tafel')) });
+fs.cpSync(path.join(SRV, 'public'), OUT, { recursive: true, filter: src => !['tafel', 'apps', 'apps.html', '.well-known'].some(x => src.includes(path.join('public', x))) });
 
 const engine = fs.readFileSync(path.join(SRV, 'src', 'engine.js'), 'utf8');
 const signups = fs.readFileSync(path.join(SRV, 'src', 'signups.js'), 'utf8');

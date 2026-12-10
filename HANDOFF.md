@@ -116,6 +116,30 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Android-Apps „PBC Tisch“ und „PBC Tafel“ (APK, Wunsch des Nutzers)
+
+- Grund: Die Chrome-Verknüpfungen verschwanden von den Tablets. Jetzt echte APKs (Trusted Web Activity,
+  `com.google.androidbrowserhelper` 2.5.0), Projekt `android/` mit Flavors `tafel` (öffnet `/tafel/`,
+  `de.pbcgelnhausen.tafel`) und `tisch` (öffnet `/tisch`, `de.pbcgelnhausen.tisch`). Laufen in Chrome und
+  teilen dessen Speicher für pbc.thor27.de → vorhandener Tischschlüssel bleibt. Querformat, Vollbild,
+  Tisch-/Tafel-Links öffnen die passende App (autoVerify). Inhalte kommen weiter vom Server, APK nur neu
+  bauen bei Änderungen an Name/Icon/URL (dann `versionCode` erhöhen).
+- Verteilung ohne Store: `server/public/apps/pbc-tisch.apk` und `pbc-tafel.apk`, Seite **`/apps`**
+  (`apps.html`), Typ `.apk` im Server. `server/public/.well-known/assetlinks.json` mit SHA-256 des
+  Signierschlüssels (546A4E0D…2C4BDF) für beide Pakete – ohne die Datei zeigt die App oben eine Adressleiste.
+  build-demo.js lässt apps/, apps.html, .well-known weg.
+- **Signierschlüssel** `pbc-apps.jks` + `keystore.properties` (Passwort): NUR beim Nutzer (am 10.12. als
+  Datei übergeben, gehört zu den Zugangsdaten). Nie ins Repo (`android/.gitignore`). Ohne ihn keine Updates
+  der installierten Apps (anderer Schlüssel = Deinstallation nötig).
+- Bauen: Android SDK (platforms;android-34, build-tools;34.0.0; Lizenz vom Nutzer am 10.12. angenommen),
+  Hosts dl.google.com/maven.google.com in der Umgebung freigegeben. `android/local.properties` mit
+  `sdk.dir=…`, dann `PBC_KEYSTORE_PROPS=<pfad>/keystore.properties gradle assembleRelease` in `android/`
+  (Gradle 8.14, JDK 21). APKs aus `app/build/outputs/apk/<flavor>/release/` nach `server/public/apps/`.
+- iPhone/iPad: noch offen. App Store braucht Apple-Entwicklerkonto (99 €/Jahr) und Bau auf einem Mac mit
+  Xcode; bis dahin Startbildschirm-Verknüpfung in Safari. Google Play optional (25 €), APK reicht.
+- Anleitung Tablets (3 S.) neu: Teil 1 Apps über /apps installieren, Teil 2 Tisch-Link + Tafel-Tischnummer.
+  Anleitung (14 S.) und Zugangsdaten-Vorlage (Zeile /apps und Signierschlüssel) nachgezogen.
+
 ## Stand 10.12.2026: Tafel – Doppel (2 gegen 2) (Wunsch des Nutzers)
 
 - „Neues Spiel“ → **Spielform Einzel / Doppel** (nicht beim 14.1-Training allein). Im Doppel je Seite

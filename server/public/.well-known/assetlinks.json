@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "de.pbcgelnhausen.tafel", "sha256_cert_fingerprints": ["54:6A:4E:0D:03:16:87:1E:90:15:B4:B2:0E:1D:87:E9:6B:8A:C9:AC:F6:12:14:D7:55:95:B2:56:DE:2C:4B:DF"] }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "de.pbcgelnhausen.tisch", "sha256_cert_fingerprints": ["54:6A:4E:0D:03:16:87:1E:90:15:B4:B2:0E:1D:87:E9:6B:8A:C9:AC:F6:12:14:D7:55:95:B2:56:DE:2C:4B:DF"] }
+  }
+]

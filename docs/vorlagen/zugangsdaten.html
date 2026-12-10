@@ -90,6 +90,7 @@ code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
 <tr><td>Turnier-Anmeldung</td><td><a class="url" href="https://pbc.thor27.de/anmeldung">pbc.thor27.de/anmeldung</a></td><td class="z">frei, ohne Konto</td></tr>
 <tr><td>Livestreams aller Tische</td><td><a class="url" href="https://pbc.thor27.de/live">pbc.thor27.de/live</a> · ein Tisch: <code>/live#tisch3</code></td><td class="z">frei</td></tr>
 <tr><td>Vereinsstatistik</td><td><a class="url" href="https://pbc.thor27.de/statistik">pbc.thor27.de/statistik</a></td><td class="z">Vereins-Code (siehe 1.)</td></tr>
+<tr><td>Android-Apps für die Tablets (PBC Tisch, PBC Tafel)</td><td><a class="url" href="https://pbc.thor27.de/apps">pbc.thor27.de/apps</a></td><td class="z">frei · Signierschlüssel der Apps: siehe 5.</td></tr>
 <tr><td>Anzeigetafel (Training, freies Spiel)</td><td><a class="url" href="https://pbc.thor27.de/tafel/">pbc.thor27.de/tafel</a></td><td class="z">frei · Tisch-Tablets: Spielerliste von selbst, andere Geräte: Vereins-Code</td></tr>
 <tr><td>HPBV-Spielbericht, leer</td><td><a class="url" href="https://pbc.thor27.de/spielbericht">pbc.thor27.de/spielbericht</a></td><td class="z">frei</td></tr>
 <tr><td>14.1-Bogen, leer</td><td><a class="url" href="https://pbc.thor27.de/bogen141">pbc.thor27.de/bogen141</a></td><td class="z">frei · ausgefüllt über „14.1-Bogen“ in der Turnierleitung</td></tr>
@@ -129,6 +130,7 @@ code{font-family:'Saira Condensed',Arial;font-weight:800;font-size:10.5pt}
 <tr><td>Zugriff per SSH</td><td><code>ssh -i ~/.ssh/id_ed25519_pbc root@5.222.78.197</code></td><td class="z">Schlüssel nur auf dem Mac von<br><span class="f" data-f="ssh_wer"></span></td></tr>
 <tr><td>Update von Hand</td><td>Auf dem Server: <code>sudo /opt/pbc-anzeigetafel/server/auto-update.sh</code>. Automatisch jede Nacht um 4:17 Uhr.</td><td class="z">SSH (siehe oben)</td></tr>
 <tr><td>Domain und DNS</td><td><a class="url" href="https://dash.cloudflare.com/">dash.cloudflare.com</a> · nur A-Eintrag <code>pbc</code> → 5.222.78.197 (DNS only)</td><td class="z">Konto<br><span class="f" data-f="cloudflare"></span></td></tr>
+<tr><td>Signierschlüssel der Android-Apps</td><td>Datei <code>pbc-apps.jks</code> und <code>keystore.properties</code> (mit Passwort). Ohne sie lassen sich keine Updates der Apps bauen. Nicht ins Repository!</td><td class="z">Aufbewahrt bei<br><span class="f" data-f="apk_key"></span></td></tr>
 <tr><td>Quellcode</td><td><a class="url" href="https://github.com/Torsten2705/pbc-anzeigetafel">github.com/Torsten2705/pbc-anzeigetafel</a></td><td class="z">GitHub-Konto<br><span class="f" data-f="github"></span></td></tr>
 <tr><td>HPBV-Ligabetrieb</td><td><a class="url" href="https://hpbv-ligabetrieb.de/">hpbv-ligabetrieb.de</a></td><td class="z">Konto<br><span class="f" data-f="hpbv"></span></td></tr>
 </table>
