@@ -1,11 +1,11 @@
-// Erzeugt die App-Symbole „TM Scorer“ (Tafel, blau) und „TM Turnier“ (Tisch, weiß)
+// Erzeugt das App-Symbol „TM Scorer“ (blau)
 // als Android-Icons (adaptiv + klassisch) und als PNG für Download-Seite und Anleitungen.
 // Aufruf aus dem Repo-Hauptordner: node android/werkzeuge/symbole.js
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const R = path.resolve(__dirname, '../..');
 const font = fs.readFileSync(path.join(R, 'fonts/saira-condensed-latin-800-normal.woff2')).toString('base64');
-const APPS = { tafel: { bg: '#156EBA', fg: '#FFFFFF', png: 'tm-scorer.png' }, tisch: { bg: '#FFFFFF', fg: '#156EBA', png: 'tm-turnier.png' } };
+const APPS = { tafel: { bg: '#156EBA', fg: '#FFFFFF', png: 'tm-scorer.png' } };
 // Schriftzug im 512er-Raster; scale<1 rückt ihn für die adaptive Ebene in die sichere Mitte
 const mark = (fg, scale) => `<g transform="translate(256 256) scale(${scale}) translate(-256 -256)">
 <text x="256" y="300" text-anchor="middle" font-family="S" font-size="250" letter-spacing="-4" fill="${fg}">TM</text>

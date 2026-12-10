@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TM Turnier">
-<title>TM Turnier</title>
+<meta name="apple-mobile-web-app-title" content="TM Scorer">
+<title>TM Scorer</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/app.css?v=4a588dda">
@@ -300,17 +300,23 @@ function straight(t,m,race){
   return h;
 }
 
+let backAt=null,stay=false;
+const backLeft=()=>Math.max(0,Math.ceil((backAt-Date.now())/1000));
+setInterval(()=>{if(!backAt)return;if(backLeft()<=0){backAt=null;location.href='/tafel/';return}const e=document.getElementById('backn');if(e)e.textContent=backLeft()},1000);
 function bar(t){return `<div class="bar"><span class="logo"><img src="assets/logo.png" alt="PBC Gelnhausen"></span><div class="ttl">PBC Gelnhausen<small>${t?PBC.esc(t.name):'Kein Turnier aktiv'}</small></div><span class="sp"></span>${queue.length?`<span class="qbadge" title="Ohne WLAN gezählt, wird automatisch nachgeschickt">${online?'Wird übertragen':'Kein WLAN'} · ${queue.length} gespeichert</span>`:''}<span class="cdot ${online?'on':''}" title="${online?'verbunden':'keine Verbindung'}"></span>${nr?`<span class="tnum" data-a="change">Tisch ${nr}</span>`:''}</div>`}
 
 function render(){
   const s=vstate(),f=found(),liga=s?PBC.ligaDays(s):[];
   const t=f?f.t:(s&&s.current&&s.current.stage!=='done'?s.current:liga[0]?Object.assign({},liga[0]):s&&s.current);
-  if(!nr){scr.innerHTML=bar(t)+`<div class="body"><div class="wait"><div><h3>An welchem Tisch steht dieses Tablet?</h3><p>Die Auswahl wird gespeichert.</p><div class="pick">${Array.from({length:Math.max(6,t?t.tables:6)},(_,i)=>`<button data-nr="${i+1}">${i+1}</button>`).join('')}</div></div></div></div>`;return}
+  if(!nr){backAt=null;scr.innerHTML=bar(t)+`<div class="body"><div class="wait"><div><h3>An welchem Tisch steht dieses Tablet?</h3><p>Die Auswahl wird gespeichert.</p><div class="pick">${Array.from({length:Math.max(6,t?t.tables:6)},(_,i)=>`<button data-nr="${i+1}">${i+1}</button>`).join('')}</div></div></div></div>`;return}
   const m=cur();let body='';
-  if(!s){body='<div class="wait"><div><h3>Verbinde…</h3></div></div>'}
+  if(s&&m)backAt=null;
+  if(!s){backAt=null;body='<div class="wait"><div><h3>Verbinde…</h3></div></div>'}
   else if(!m){
     const msg=!t?['Kein Turnier aktiv','Für ein freies Spiel die Anzeigetafel öffnen.']:t.kind==='liga'?['Ligaspieltag: Tisch frei','Die nächste Partie kommt, sobald der Spielführer sie diesem Tisch zuteilt.']:t.champion?['Turnier beendet','Sieger: '+t.champion]:(t.blocked||[]).includes(nr)?['Tisch gesperrt','Die Turnierleitung hat diesen Tisch gesperrt.']:['Tisch frei','Das nächste Spiel kommt automatisch.'];
-    body=`<div class="wait"><div><div class="big">${nr}</div><h3>${t&&!t.champion?'<span class="pulse"></span>':''}${PBC.esc(msg[0])}</h3><p>${PBC.esc(msg[1])}</p>${!t||t.champion?'<a class="btn light" href="../">Anzeigetafel öffnen</a>':''}</div></div>`;
+    // Kein Turnier/Ligaspieltag mehr an diesem Tisch: nach 30 s von selbst zurück zur Tafel („Hier bleiben“ hält an)
+    const free=!t||!!t.champion;if(free&&!stay&&!PBC.demo){if(!backAt)backAt=Date.now()+30000}else backAt=null;
+    body=`<div class="wait"><div><div class="big">${nr}</div><h3>${t&&!t.champion?'<span class="pulse"></span>':''}${PBC.esc(msg[0])}</h3><p>${PBC.esc(msg[1])}</p>${backAt?`<p>Zurück zur Anzeigetafel in <b id="backn">${backLeft()}</b> s</p>`:''}${free?`<a class="btn light" href="../">Anzeigetafel öffnen</a>${backAt?' <button class="btn" data-a="stay">Hier bleiben</button>':''}`:''}</div></div>`;
   }else{
     const race=PBC.raceFor(t,m);
     if(m.id!==pendFor){pend=null;lagK=null;rules141=false;pendFor=m.id}
@@ -353,6 +359,7 @@ scr.addEventListener('click',e=>{
   const p=e.target.closest('[data-nr]');if(p){nr=+p.dataset.nr;PBC.store.set('tisch',nr);render();return}
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;
+  if(a==='stay'){stay=true;backAt=null;render();return}
   if(a==='change'){if(scr.dataset.chg){nr=0;delete scr.dataset.chg;render()}else{scr.dataset.chg=1;setTimeout(()=>delete scr.dataset.chg,1500)}return}
   // 14.1: Zahl antippen merkt sie vor; 1 = sofort gutschreiben und neu aufbauen; Aufnahme-Ende schickt die Zahl mit
   if(a==='pick'){const m=cur(),n=+b.dataset.n;if(!m||!m.st)return;
@@ -377,7 +384,7 @@ PBC.onState(()=>{
 PBC.connect();render();
 })();
 </script>
-<!-- App-Hinweis: Die Android-App (TM Scorer / TM Turnier) startet mit ?app=<Version>. Ist auf dem Server
+<!-- App-Hinweis: Die Android-App TM Scorer startet mit ?app=<Version>. Ist auf dem Server
      (apps/version.json) eine neuere APK, erscheint unten ein Hinweis mit Link zu /apps. -->
 <style>
 #appNeu{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;
@@ -402,7 +409,7 @@ PBC.connect();render();
       document.body.appendChild(d);
     }).catch(function(){});
   }catch(e){}
-})('tisch');
+})('tafel');
 </script>
 <div style="position:fixed;left:8px;bottom:8px;z-index:99;background:#ffb020;color:#111;font:700 12px/1.3 Barlow,system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)">DEMO · Daten nur auf diesem Gerät · <a href="index.html" style="color:#111">Start</a> · <a href="#" onclick="PBC_DEMO.reset();return false" style="color:#111">zurücksetzen</a></div>
 </body>

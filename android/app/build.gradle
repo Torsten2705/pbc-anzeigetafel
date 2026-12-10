@@ -1,13 +1,14 @@
-// Zwei Android-Apps für die Tisch-Tablets (Trusted Web Activity):
-//   „TM Scorer“ (Tafel) öffnet https://pbc.thor27.de/tafel/, „TM Turnier“ (Tisch) öffnet https://pbc.thor27.de/tisch
-// Beide laufen in Chrome und teilen sich dessen Speicher für pbc.thor27.de (Tischschlüssel, Tafel-Einstellungen).
+// Eine Android-App für die Tisch-Tablets (Trusted Web Activity): „TM Scorer“ startet in der Tafel
+// (https://pbc.thor27.de/tafel/) und wechselt von selbst zur Turnierseite /tisch, wenn dort ein Spiel aufgerufen wird.
+// Tisch- und Tafel-Links öffnen ebenfalls diese App. Läuft in Chrome und teilt dessen Speicher für pbc.thor27.de.
+// (Bis Version 3 gab es zusätzlich „TM Turnier“, de.pbcgelnhausen.tisch – entfällt.)
 // Neue Funktionen kommen weiter über den Server, die APK muss dafür nicht neu gebaut werden.
 // Signieren: Datei keystore.properties (storeFile, storePassword, keyAlias, keyPassword) – liegt NUR beim Verein.
 plugins { id 'com.android.application' }
 
 // App-Version. Beim Neubau hochzählen und danach server/public/apps/version.json auf dieselbe Zahl setzen,
 // dann zeigen ältere Apps den Hinweis „Neue App-Version verfügbar“. Die Start-Adresse trägt ?app=<Version>.
-def APP_VERSION = 3
+def APP_VERSION = 4
 
 def ks = new Properties()
 def ksFile = rootProject.file(System.getenv('PBC_KEYSTORE_PROPS') ?: 'keystore.properties')
@@ -38,12 +39,7 @@ android {
         tafel {
             dimension 'app'
             applicationId 'de.pbcgelnhausen.tafel'
-            manifestPlaceholders += [startUrl: "https://pbc.thor27.de/tafel/?app=${APP_VERSION}", pathPrefix: '/tafel']
-        }
-        tisch {
-            dimension 'app'
-            applicationId 'de.pbcgelnhausen.tisch'
-            manifestPlaceholders += [startUrl: "https://pbc.thor27.de/tisch?app=${APP_VERSION}", pathPrefix: '/tisch']
+            manifestPlaceholders += [startUrl: "https://pbc.thor27.de/tafel/?app=${APP_VERSION}"]
         }
     }
     buildTypes {

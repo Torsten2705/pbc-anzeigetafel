@@ -26,12 +26,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Tisch-Link bzw. Tafel-Link antippen öffnet gleich die passende App -->
+            <!-- Tisch-Link bzw. Tafel-Link antippen öffnet gleich die App -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="${host}" android:pathPrefix="${pathPrefix}" />
+                <data android:scheme="https" android:host="${host}" android:pathPrefix="/tafel" />
+                <data android:scheme="https" android:host="${host}" android:pathPrefix="/tisch" />
             </intent-filter>
         </activity>
     </application>

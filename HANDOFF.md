@@ -116,6 +116,23 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Eine App „TM Scorer“ mit automatischem Wechsel (Version 4.0, Wunsch des Nutzers)
+
+- Nur noch **eine** Android-App `de.pbcgelnhausen.tafel` „TM Scorer“ (Flavor `tisch` und „TM Turnier“ entfallen;
+  assetlinks.json behält den Eintrag für `de.pbcgelnhausen.tisch`, damit alte Installationen bis zum Löschen laufen).
+  Startet in `/tafel/?app=4`, öffnet Tafel- **und** Tisch-Links. APK jetzt `server/public/apps/tm-scorer.apk`,
+  `version.json` = 4 (alte TM-Turnier-Apps zeigen dadurch „Neue App-Version“ → /apps sagt: deinstallieren).
+  Der App-Hinweis in `tisch.html` nutzt jetzt ebenfalls den Schlüssel `tafel`.
+- **Tafel → Turnier** (Block „Automatischer Wechsel“ vor dem App-Hinweis in `tafel/index.html`): nur wenn
+  `pbc-tisch` gesetzt ist (Tisch-Link). Fragt alle 8 s `/api/stand`; Spiel mit Status called/live/confirm an
+  diesem Tisch (Turnier oder Ligaspieltag) → Tafel frei (`PBC_TAFEL_BUSY()` false: nicht im Spiel, Sieger fest
+  oder 0:0) sofort `/tisch`, sonst 15-s-Hinweis mit „Jetzt wechseln“/„Später“ (5 min je Spiel, sessionStorage).
+  Tafel-Stand wird vorher gespeichert. Ohne Internet: nichts.
+- **Turnier → Tafel** (`tisch.html`, `backAt`): kein Turnier/Ligaspieltag mehr bzw. Turnier beendet → nach 30 s
+  `/tafel/`, Knöpfe „Anzeigetafel öffnen“ und „Hier bleiben“. In der Demo aus. Turnierleitung unverändert.
+- Browsertest mit echtem Server: Wechsel sofort/15 s/„Später“, Gerät ohne Tischnummer bleibt, 30 s zurück,
+  „Hier bleiben“, Tafel-Stand bleibt. Service Worker `pbc-tafel-22`. Anleitungen nachgezogen.
+
 ## Stand 10.12.2026: Apps heißen jetzt „TM Scorer“ und „TM Turnier“ (Version 2.0, Wunsch des Nutzers)
 
 - Name vom Nutzer gewählt: **„TM Scorer“** = Tafel-App (Symbol blau), **„TM Turnier“** = Tisch-App (Symbol

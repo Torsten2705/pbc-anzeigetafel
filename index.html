@@ -758,11 +758,57 @@ let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navig
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 if(!S.ck)scRack();
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='unlock-pin'){e.preventDefault();unlockTry()}});
+// Für den automatischen Wechsel zum Turnier: Läuft auf der Tafel gerade ein Spiel? (frei = Einstellungen, Sieger steht fest oder noch 0:0)
+window.PBC_TAFEL_BUSY=()=>{if(S.screen!=='match'||curWinner()!=null)return false;const sc=is141()?S.st.score:isPk()?S.pk.racks.concat(S.pk.score):S.pool.score;return sc.some(x=>x>0)};
+window.PBC_TAFEL_SAVE=save;
 render();loadMembers();
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
-<!-- App-Hinweis: Die Android-App (TM Scorer / TM Turnier) startet mit ?app=<Version>. Ist auf dem Server
+<!-- Automatischer Wechsel zum Turnier: Ist dieses Tablet einem Tisch zugeordnet (pbc-tisch, gesetzt über den
+     Tisch-Link) und ruft die Turnierleitung oder der Spielführer dort ein Spiel auf, wechselt die Tafel zu /tisch.
+     Tafel frei → sofort. Tafel-Spiel läuft → 15 s Hinweis („Jetzt wechseln“ / „Später“ = 5 Minuten). -->
+<style>
+#zumTurnier{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;width:min(860px,calc(100vw - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;
+ background:#071629;color:#fff;border:3px solid #ffb020;border-radius:18px;padding:14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:600 16px/1.3 Barlow,system-ui,sans-serif}
+#zumTurnier .cd{font:800 52px/1 "Saira Condensed",sans-serif;color:#ffb020;min-width:64px;text-align:center}
+#zumTurnier b{display:block;font:800 24px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase}
+#zumTurnier span{opacity:.85}
+#zumTurnier .bb{display:grid;gap:8px}
+#zumTurnier button{font:700 16px Barlow,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:#ffb020;color:#071629;min-height:44px}
+#zumTurnier button+button{background:rgba(255,255,255,.16);color:#fff}
+@media(max-width:600px){#zumTurnier{grid-template-columns:auto minmax(0,1fr)}#zumTurnier .bb{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+</style>
+<script>
+(function(){
+  var nr=0;try{nr=+(localStorage.getItem('pbc-tisch')||0)}catch(e){}
+  if(!nr||!window.fetch)return; // Gerät ohne Tischnummer (z. B. Handy): kein Wechsel
+  var ACTIVE=['called','live','confirm'],timer=null,cd=0,box=null,later={};
+  try{later=JSON.parse(sessionStorage.getItem('pbc-zumTurnier-spaeter')||'{}')}catch(e){}
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function at(t){if(!t||!t.matches)return null;for(var k in t.matches){var m=t.matches[k];if(m.table===nr&&ACTIVE.indexOf(m.status)>=0)return m}return null}
+  function find(s){var m=s.current&&at(s.current);if(m)return {m:m,what:'Turnierspiel'};
+    var d=(s.liga&&s.liga.days)||{};for(var k in d){if(d[k].stage==='done')continue;m=at(d[k]);if(m)return {m:m,what:'Ligapartie'}}return null}
+  function go(){try{window.PBC_TAFEL_SAVE&&window.PBC_TAFEL_SAVE()}catch(e){}location.href='/tisch'}
+  function close(){clearInterval(timer);timer=null;if(box){box.remove();box=null}}
+  function ask(f){if(box)return;cd=15;box=document.createElement('div');box.id='zumTurnier';
+    box.innerHTML='<span class="cd">15</span><div><b>'+f.what+' an Tisch '+nr+'</b><span>'+esc(f.m.p&&f.m.p[0])+' gegen '+esc(f.m.p&&f.m.p[1])+'. Euer Stand auf der Tafel bleibt gespeichert.</span></div><div class="bb"><button data-z="go">Jetzt wechseln</button><button data-z="later">Später</button></div>';
+    box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+      if(b.dataset.z==='go')return go();
+      later[f.m.id]=Date.now()+5*60*1000;try{sessionStorage.setItem('pbc-zumTurnier-spaeter',JSON.stringify(later))}catch(e){}close()});
+    document.body.appendChild(box);
+    timer=setInterval(function(){cd--;if(cd<=0)return go();var c=box&&box.querySelector('.cd');if(c)c.textContent=cd},1000)}
+  function check(){if(document.visibilityState==='hidden')return;
+    fetch('/api/stand',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(s){
+      var f=s&&find(s);if(!f){close();return}
+      if(later[f.m.id]&&Date.now()<later[f.m.id])return;
+      var busy=false;try{busy=window.PBC_TAFEL_BUSY&&window.PBC_TAFEL_BUSY()}catch(e){}
+      if(!busy)return go();ask(f)}).catch(function(){}); // ohne Internet: nichts tun
+  }
+  setTimeout(check,1500);setInterval(check,8000);document.addEventListener('visibilitychange',check);
+})();
+</script>
+<!-- App-Hinweis: Die Android-App TM Scorer startet mit ?app=<Version>. Ist auf dem Server
      (apps/version.json) eine neuere APK, erscheint unten ein Hinweis mit Link zu /apps. -->
 <style>
 #appNeu{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;
