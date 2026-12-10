@@ -118,6 +118,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 
 ## Stand 10.12.2026: Namen eintippen mit Vorschlägen (Wunsch des Nutzers)
 
+- **„Neues Spiel“/„Neues Training“ nach Spielende** (Aktion `newGame`): Namen, Vereinsspieler-Auswahl,
+  Doppelpartner und Spielstand werden geleert, Erster Anstoß zurück auf Heim; Spielart und Race to bleiben.
+  Das Zahnrad mitten im Spiel (`goSetup`) lässt alles stehen. SW `pbc-tafel-26`.
+
 - Tafel-Einstellungen: statt Auswahlliste + Freitextfeld ein Feld je Spieler („Heim – Namen eintippen“).
   Nach den ersten Buchstaben erscheinen passende Vereinsspieler (Wortanfang von Vor-/Nachname zuerst,
   Umlaute egal, schon gewählte ausgeblendet, max. 6); Antippen übernimmt, grüner Haken = Vereinsspieler.
