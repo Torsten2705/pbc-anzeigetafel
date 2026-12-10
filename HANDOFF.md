@@ -116,6 +116,36 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## ZUR ENTSCHEIDUNG beim Nutzer (10.12.2026): App für andere Vereine (iPhone/iPad und Android)
+
+Ziel des Nutzers: Die **Offline-Tafel** („TM Scorer Offline“, neutral) auch **anderen Vereinen** zugänglich machen,
+auch auf Apple-Geräten. (Die Vereins-Tablets des PBC sind alle Android und laufen mit TM Scorer – darum geht es nicht.)
+Der Nutzer überlegt noch – **nichts davon ist begonnen.** Vor dem Start nachfragen, welcher Weg und auf wen das Konto läuft.
+
+**Mein Vorschlag (so dem Nutzer erklärt):**
+1. **Sofort, kostenlos: Web-Version der Offline-Tafel** unter eigener neutraler Adresse (z. B. `pbc.thor27.de/offline/tafel`),
+   Safari → „Zum Home-Bildschirm“, läuft danach ohne Internet (Service Worker). Kein Konto, keine Gebühr.
+   Grenze: gleiche Domain wie der Verein (Startseite von Hand erreichbar).
+2. **Richtig: in beide öffentlichen Stores** (für fremde Vereine am einfachsten: suchen, installieren, Updates automatisch).
+   - **Apple App Store:** Entwicklerkonto 99 €/Jahr, Bau/Upload auf dem Mac des Nutzers mit Xcode (ich bereite das
+     iOS-Projekt vor: WKWebView mit mitgelieferter Tafel wie `android-offline/`, er signiert/lädt hoch, TestFlight zum Testen),
+     App-Prüfung 1–3 Tage. Reine Web-Hüllen lehnt Apple oft ab (Richtlinie 4.2) – die Offline-Tafel steckt komplett in der
+     App, daher gute Chancen; den Online-TM-Scorer eher nicht.
+   - **Google Play:** 25 € einmalig. Neues **privates** Konto: nach meinem Stand erst 14 Tage geschlossener Test mit mind.
+     12 Testern (z. B. Vereinsmitglieder), dann öffentlich. Mit **Organisationskonto** entfällt das.
+   - APK über `/offline` kann daneben bleiben.
+3. **Vor dem Kontoanlegen klären:**
+   - **Name wird öffentlich:** Privates Konto → voller Name des Nutzers als Anbieter (Google teils auch Adresse).
+     Der Nutzer behandelt seinen Namen als privat → eher Konto auf **den Verein** (braucht kostenlose **D-U-N-S-Nummer**,
+     dauert Tage bis Wochen).
+   - **Datenschutzerklärung** für die App nötig (einfach: die Offline-App sammelt keine Daten) – schreibe ich.
+   - Store-Name besser **„TM Scorer – Billard Anzeigetafel“** (Suche).
+
+**Andere Apple-Wege (besprochen, für dieses Ziel weniger passend):** TestFlight (bis 10.000 per Link, Builds laufen nach
+90 Tagen ab), Ad-hoc (max. 100 registrierte Geräte/Jahr), „nicht gelistete App“ (im Store, nur per Link auffindbar, eigene
+Beantragung, gleiche Prüfung), EU-Alternativ-Stores/Web-Distribution (AltStore PAL u. a.; Web-Distribution mit Bedingungen,
+die ein Verein kaum erfüllt – Regeln ändern sich, vor einer Empfehlung aktuell nachlesen). Kein APK-artiges Installieren bei Apple.
+
 ## Stand 10.12.2026: App-Start mit leerer Tafel (Wunsch des Nutzers, Variante b)
 
 - Beim Laden der Tafel (nach dem Wiederherstellen aus localStorage): Ist **keine Partie mehr am Laufen**
@@ -953,6 +983,8 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
 
 ## Offene Punkte / nächste Schritte
 
+0. **App für andere Vereine (Apple/Google-Store, Web-Version):** Nutzer überlegt – siehe Abschnitt
+   „ZUR ENTSCHEIDUNG beim Nutzer (10.12.2026)“. Ebenfalls offen: Schutz der Vereinsstatistik (Empfehlung: Spieler-PIN).
 1. ~~Mietserver einrichten~~ **erledigt 02.12.2026:** live unter https://pbc.thor27.de
    (Hetzner, Caddy/HTTPS getestet). Offen: Vorstandsnamen und VR-Nummer im Impressum,
    Tablets einrichten, Probeturnier.
