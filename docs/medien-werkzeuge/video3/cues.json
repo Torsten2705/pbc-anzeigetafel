@@ -1,0 +1,268 @@
+{
+ "intro": [
+  [
+   0.1,
+   1.57,
+   "Hallo!"
+  ],
+  [
+   1.52,
+   7.19,
+   "Ich zeige dir ganz in Ruhe, wie die App T M Scorer funktioniert."
+  ]
+ ],
+ "oeffnen": [
+  [
+   0.1,
+   1.93,
+   "Schritt eins."
+  ],
+  [
+   1.88,
+   6.48,
+   "Tippe auf dem Tablet auf das blaue Symbol, T M Scorer."
+  ],
+  [
+   6.48,
+   10.64,
+   "Die App geht auf, und du siehst die Anzeigetafel."
+  ]
+ ],
+ "waehlen": [
+  [
+   0.1,
+   1.9,
+   "Schritt zwei."
+  ],
+  [
+   1.85,
+   5.68,
+   "Wähle euer Spiel, zum Beispiel Neun-Ball."
+  ],
+  [
+   5.68,
+   10.68,
+   "Dann tippst du auf das Feld Heim und suchst deinen Namen aus der Liste."
+  ],
+  [
+   10.68,
+   14.41,
+   "Bei Gast sucht dein Gegner seinen Namen aus."
+  ]
+ ],
+ "race": [
+  [
+   0.1,
+   1.9,
+   "Schritt drei."
+  ],
+  [
+   1.85,
+   5.3,
+   "Stell ein, bis wie viel ihr spielt."
+  ],
+  [
+   5.3,
+   11.26,
+   "Race to fünf heißt: Wer zuerst fünf Spiele gewinnt, hat gewonnen."
+  ],
+  [
+   11.26,
+   14.13,
+   "Dann tippst du auf Spiel starten."
+  ]
+ ],
+ "zaehlen": [
+  [
+   0.1,
+   1.83,
+   "Schritt vier."
+  ],
+  [
+   1.78,
+   7.07,
+   "Hast du ein Spiel gewonnen, tippst du unter deinem Namen auf Rack gewonnen."
+  ],
+  [
+   7.07,
+   9.52,
+   "Die Zahl wird größer."
+  ],
+  [
+   9.52,
+   11.12,
+   "Vertippt?"
+  ],
+  [
+   11.12,
+   12.94,
+   "Kein Problem."
+  ],
+  [
+   12.94,
+   18.23,
+   "Oben rechts auf den runden Pfeil, und der letzte Tipp ist weg."
+  ]
+ ],
+ "sieg": [
+  [
+   0.1,
+   4.16,
+   "Wer zuerst am Ziel ist, hat gewonnen."
+  ],
+  [
+   4.11,
+   7.16,
+   "Das Ergebnis wird gespeichert."
+  ],
+  [
+   7.16,
+   10.25,
+   "Mit Neues Spiel geht es weiter."
+  ]
+ ],
+ "turnier": [
+  [
+   0.1,
+   3.06,
+   "Im Turnier musst du nichts suchen."
+  ],
+  [
+   3.01,
+   8.58,
+   "Ruft die Turnierleitung dein Spiel auf, wechselt das Tablet von selbst."
+  ],
+  [
+   8.58,
+   13.27,
+   "Zuerst tippst du an, wer das Ausstoßen gewonnen hat."
+  ],
+  [
+   13.27,
+   15.72,
+   "Dann zählt ihr wie immer."
+  ],
+  [
+   15.72,
+   20.89,
+   "Am Ende bestätigen beide Spieler das Ergebnis mit ihrem Namen."
+  ],
+  [
+   20.89,
+   22.45,
+   "Fertig!"
+  ]
+ ],
+ "liga": [
+  [
+   0.1,
+   3.51,
+   "Beim Ligaspieltag ist es genauso."
+  ],
+  [
+   3.46,
+   9.17,
+   "Der Spielführer gibt euch einen Tisch, und das Tablet zeigt eure Partie."
+  ]
+ ],
+ "anmelden": [
+  [
+   0.1,
+   3.59,
+   "Zum Turnier anmelden geht mit dem Handy."
+  ],
+  [
+   3.54,
+   10.55,
+   "Öffne die Seite p b c punkt thor siebenundzwanzig punkt d e Schrägstrich Anmeldung."
+  ],
+  [
+   10.55,
+   13.46,
+   "Tippe beim Turnier auf Anmelden."
+  ],
+  [
+   13.46,
+   19.95,
+   "Schreib deinen Namen und deine Telefonnummer hinein, und tippe auf Verbindlich anmelden."
+  ]
+ ],
+ "live": [
+  [
+   0.1,
+   7.89,
+   "Alle Ergebnisse siehst du live unter p b c punkt thor siebenundzwanzig punkt d e, auch von zu Hause."
+  ]
+ ],
+ "hilfe": [
+  [
+   0.1,
+   2.94,
+   "Und wenn mal etwas nicht klappt?"
+  ],
+  [
+   2.89,
+   7.38,
+   "Ist oben der Punkt rot, ist das Internet weg."
+  ],
+  [
+   7.38,
+   11.99,
+   "Einfach weiterzählen, alles wird später nachgeschickt."
+  ],
+  [
+   11.99,
+   16.93,
+   "Sieht etwas komisch aus, schließ die App und öffne sie neu."
+  ],
+  [
+   16.93,
+   20.6,
+   "Und sonst hilft dir die Turnierleitung gern."
+  ]
+ ],
+ "updates": [
+  [
+   0.1,
+   4.29,
+   "Neue Funktionen kommen ganz von selbst in die App."
+  ],
+  [
+   4.24,
+   6.76,
+   "Du musst dafür nichts tun."
+  ],
+  [
+   6.76,
+   10.72,
+   "Nur ab und zu gibt es eine ganz neue Version."
+  ],
+  [
+   10.72,
+   15.05,
+   "Dann steht unten: Neue App-Version verfügbar."
+  ],
+  [
+   15.05,
+   19.23,
+   "Tippe auf Jetzt holen, und dann auf Installieren."
+  ],
+  [
+   19.23,
+   23.05,
+   "Keine Sorge, dabei geht nichts verloren."
+  ]
+ ],
+ "outro": [
+  [
+   0.1,
+   2.51,
+   "Jetzt bist du bereit."
+  ],
+  [
+   2.46,
+   5.03,
+   "Viel Spaß beim Spielen!"
+  ]
+ ]
+}

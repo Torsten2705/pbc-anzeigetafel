@@ -1,0 +1,100 @@
+{
+ "T": 215.5,
+ "scenes": [
+  {
+   "id": "intro",
+   "a": 0,
+   "b": 11.5
+  },
+  {
+   "id": "oeffnen",
+   "a": 11.5,
+   "b": 24.5
+  },
+  {
+   "id": "waehlen",
+   "a": 24.5,
+   "b": 41.0
+  },
+  {
+   "id": "race",
+   "a": 41.0,
+   "b": 57.0
+  },
+  {
+   "id": "zaehlen",
+   "a": 57.0,
+   "b": 77.5
+  },
+  {
+   "id": "sieg",
+   "a": 77.5,
+   "b": 90.0
+  },
+  {
+   "id": "turnier",
+   "a": 90.0,
+   "b": 114.5
+  },
+  {
+   "id": "liga",
+   "a": 114.5,
+   "b": 125.5
+  },
+  {
+   "id": "anmelden",
+   "a": 125.5,
+   "b": 148.0
+  },
+  {
+   "id": "live",
+   "a": 148.0,
+   "b": 158.0
+  },
+  {
+   "id": "hilfe",
+   "a": 158.0,
+   "b": 180.5
+  },
+  {
+   "id": "updates",
+   "a": 180.5,
+   "b": 205.5
+  },
+  {
+   "id": "outro",
+   "a": 205.5,
+   "b": 215.5
+  }
+ ],
+ "clean": [
+  [
+   "T M ",
+   "TM "
+  ],
+  [
+   "Neun-Ball",
+   "9-Ball"
+  ],
+  [
+   "Race to fünf",
+   "Race to 5"
+  ],
+  [
+   "fünf Spiele",
+   "5 Spiele"
+  ],
+  [
+   "P B C",
+   "PBC"
+  ],
+  [
+   "p b c punkt thor siebenundzwanzig punkt d e Schrägstrich Anmeldung",
+   "pbc.thor27.de/anmeldung"
+  ],
+  [
+   "p b c punkt thor siebenundzwanzig punkt d e",
+   "pbc.thor27.de"
+  ]
+ ]
+}

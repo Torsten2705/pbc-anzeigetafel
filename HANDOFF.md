@@ -116,6 +116,16 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Anleitungsvideo für Spieler (Wunsch des Nutzers)
+
+- „TM Scorer – So geht's“, 3:36 Min., für Spieler von 5 bis 80: App öffnen, Spiel und Namen, Race to,
+  Zählen/Rückgängig, Gewonnen, Turnier (Ausstoßen, Bestätigen), Ligaspieltag, Anmelden
+  (**pbc.thor27.de/anmeldung**), Spielstände live (**pbc.thor27.de**; Streams/Facebook bewusst nicht erwähnt),
+  Hilfe, Updates (kommen meist von selbst, ab und zu „Neue App-Version verfügbar“ → neu installieren).
+- Finger zeigt jeden Tipp, Goldrahmen, große eingebrannte Untertitel, Tanja −4 %, ruhige Musik.
+- Datei `TM-Scorer-Anleitung.mp4` nur beim Nutzer. Werkzeuge `docs/medien-werkzeuge/video3/` (LIESMICH.md).
+  Entwurf/Artifact: https://claude.ai/artifact/Xvabbtf5P2GqF9gy8ziKkU
+
 ## Stand 10.12.2026: Neues Werbevideo „TM Scorer“ (Wunsch des Nutzers)
 
 - 1:37 Min., 1920×1080, 30 fps: Intro mit Anstoß und Wappen-Druckwelle, Aufhänger, Tafel, automatischer

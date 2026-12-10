@@ -1,0 +1,191 @@
+1
+00:00:03,100 --> 00:00:04,470
+Hallo!
+
+2
+00:00:04,520 --> 00:00:10,490
+Ich zeige dir ganz in Ruhe, wie die App TM Scorer funktioniert.
+
+3
+00:00:12,400 --> 00:00:14,130
+Schritt eins.
+
+4
+00:00:14,180 --> 00:00:18,730
+Tippe auf dem Tablet auf das blaue Symbol, TM Scorer.
+
+5
+00:00:18,780 --> 00:00:23,240
+Die App geht auf, und du siehst die Anzeigetafel.
+
+6
+00:00:25,400 --> 00:00:27,100
+Schritt zwei.
+
+7
+00:00:27,150 --> 00:00:30,930
+Wähle euer Spiel, zum Beispiel 9-Ball.
+
+8
+00:00:30,980 --> 00:00:35,930
+Dann tippst du auf das Feld Heim und suchst deinen Namen aus der Liste.
+
+9
+00:00:35,980 --> 00:00:40,010
+Bei Gast sucht dein Gegner seinen Namen aus.
+
+10
+00:00:41,900 --> 00:00:43,600
+Schritt drei.
+
+11
+00:00:43,650 --> 00:00:47,049
+Stell ein, bis wie viel ihr spielt.
+
+12
+00:00:47,099 --> 00:00:53,009
+Race to 5 heißt: Wer zuerst 5 Spiele gewinnt, hat gewonnen.
+
+13
+00:00:53,059 --> 00:00:56,230
+Dann tippst du auf Spiel starten.
+
+14
+00:00:57,900 --> 00:00:59,530
+Schritt vier.
+
+15
+00:00:59,580 --> 00:01:04,820
+Hast du ein Spiel gewonnen, tippst du unter deinem Namen auf Rack gewonnen.
+
+16
+00:01:04,870 --> 00:01:07,270
+Die Zahl wird größer.
+
+17
+00:01:07,320 --> 00:01:08,870
+Vertippt?
+
+18
+00:01:08,920 --> 00:01:10,690
+Kein Problem.
+
+19
+00:01:10,740 --> 00:01:16,330
+Oben rechts auf den runden Pfeil, und der letzte Tipp ist weg.
+
+20
+00:01:18,399 --> 00:01:22,360
+Wer zuerst am Ziel ist, hat gewonnen.
+
+21
+00:01:22,410 --> 00:01:25,410
+Das Ergebnis wird gespeichert.
+
+22
+00:01:25,460 --> 00:01:28,850
+Mit Neues Spiel geht es weiter.
+
+23
+00:01:30,899 --> 00:01:33,760
+Im Turnier musst du nichts suchen.
+
+24
+00:01:33,810 --> 00:01:39,330
+Ruft die Turnierleitung dein Spiel auf, wechselt das Tablet von selbst.
+
+25
+00:01:39,380 --> 00:01:44,020
+Zuerst tippst du an, wer das Ausstoßen gewonnen hat.
+
+26
+00:01:44,070 --> 00:01:46,470
+Dann zählt ihr wie immer.
+
+27
+00:01:46,520 --> 00:01:51,640
+Am Ende bestätigen beide Spieler das Ergebnis mit ihrem Namen.
+
+28
+00:01:51,690 --> 00:01:53,550
+Fertig!
+
+29
+00:01:55,399 --> 00:01:58,709
+Beim Ligaspieltag ist es genauso.
+
+30
+00:01:58,759 --> 00:02:04,770
+Der Spielführer gibt euch einen Tisch, und das Tablet zeigt eure Partie.
+
+31
+00:02:06,399 --> 00:02:09,790
+Zum Turnier anmelden geht mit dem Handy.
+
+32
+00:02:09,840 --> 00:02:16,800
+Öffne die Seite pbc.thor27.de/anmeldung.
+
+33
+00:02:16,850 --> 00:02:19,710
+Tippe beim Turnier auf Anmelden.
+
+34
+00:02:19,760 --> 00:02:26,550
+Schreib deinen Namen und deine Telefonnummer hinein, und tippe auf Verbindlich anmelden.
+
+35
+00:02:28,900 --> 00:02:36,990
+Alle Ergebnisse siehst du live unter pbc.thor27.de, auch von zu Hause.
+
+36
+00:02:38,900 --> 00:02:41,640
+Und wenn mal etwas nicht klappt?
+
+37
+00:02:41,690 --> 00:02:46,130
+Ist oben der Punkt rot, ist das Internet weg.
+
+38
+00:02:46,180 --> 00:02:50,740
+Einfach weiterzählen, alles wird später nachgeschickt.
+
+39
+00:02:50,790 --> 00:02:55,680
+Sieht etwas komisch aus, schließ die App und öffne sie neu.
+
+40
+00:02:55,730 --> 00:02:59,700
+Und sonst hilft dir die Turnierleitung gern.
+
+41
+00:03:01,400 --> 00:03:05,490
+Neue Funktionen kommen ganz von selbst in die App.
+
+42
+00:03:05,540 --> 00:03:08,010
+Du musst dafür nichts tun.
+
+43
+00:03:08,060 --> 00:03:11,970
+Nur ab und zu gibt es eine ganz neue Version.
+
+44
+00:03:12,020 --> 00:03:16,300
+Dann steht unten: Neue App-Version verfügbar.
+
+45
+00:03:16,350 --> 00:03:20,480
+Tippe auf Jetzt holen, und dann auf Installieren.
+
+46
+00:03:20,530 --> 00:03:24,650
+Keine Sorge, dabei geht nichts verloren.
+
+47
+00:03:26,400 --> 00:03:28,710
+Jetzt bist du bereit.
+
+48
+00:03:28,760 --> 00:03:31,630
+Viel Spaß beim Spielen!
