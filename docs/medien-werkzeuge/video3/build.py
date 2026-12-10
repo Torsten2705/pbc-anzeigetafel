@@ -6,7 +6,7 @@ def clean(s):
     return s
 for k in cues:
     for c in cues[k]: c[2]=clean(c[2])
-D=[('intro',11.5,'Begrüßung'),('oeffnen',13,'1 · App öffnen'),('waehlen',16.5,'2 · Spiel und Namen'),('race',16,'3 · Bis wie viel?'),('zaehlen',20.5,'4 · Zählen'),('sieg',12.5,'5 · Gewonnen'),('turnier',24.5,'Im Turnier'),('liga',11,'Ligaspieltag'),('anmelden',22.5,'Anmelden'),('live',10,'Spielstände live'),('hilfe',22.5,'Wenn etwas nicht klappt'),('updates',25,'Updates'),('outro',10,'Schluss')]
+D=[('intro',11.5,'Begrüßung'),('oeffnen',13,'1 · App öffnen'),('waehlen',22,'2 · Spiel und Namen'),('race',16,'3 · Bis wie viel?'),('zaehlen',20.5,'4 · Zählen'),('sieg',12.5,'5 · Gewonnen'),('turnier',24.5,'Im Turnier'),('liga',11,'Ligaspieltag'),('anmelden',22.5,'Anmelden'),('live',10,'Spielstände live'),('hilfe',22.5,'Wenn etwas nicht klappt'),('updates',25,'Updates'),('outro',10,'Schluss')]
 sc=[];a=0
 for k,d,n in D: sc.append({'id':k,'a':round(a,2),'b':round(a+d,2),'n':n,'vo':clean(vo[k])});a+=d
 T=round(a,2)

@@ -67,7 +67,7 @@ sl('tafel-start', 'Zähltafel · Schritt für Schritt', 'Ein Spiel in 30 Sekunde
       img('tafel-setup', 'Tafel: Spiel auswählen, Namen Anna und Ben, Race to 3, Wechselbreak, Spiel starten', 1000, 680),
       ol(['Auf das Symbol <b>„TM Scorer“</b> tippen',
           'Spiel wählen: 8-, 9-, 10-Ball, 14.1, One Pocket oder Bank Pool',
-          '<b>Namen</b> aus der Vereinsliste wählen oder einen Gast eintippen',
+          '<b>Namen</b> eintippen: nach den ersten Buchstaben den Vorschlag antippen (grüner Haken), einen Gast ganz eintippen',
           '<b>Race to</b> wählen, Winner- oder Wechselbreak',
           '<b>SPIEL STARTEN</b> tippen']),
       'Alles Wichtige ist auf einer Seite. Die Schnellwahl stellt das Race to für beide Spieler gleich ein. Wer zuerst anstößt, wird angetippt oder ausgestoßen.')

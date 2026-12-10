@@ -119,6 +119,7 @@ for k, ts_ in TAPS.items():
 for s in TL['scenes'][1:]: put(fx, whoosh(.6), s['a'] - .3, .45)
 for k in ['oeffnen', 'waehlen', 'race', 'zaehlen', 'sieg', 'turnier', 'liga', 'anmelden', 'live', 'hilfe', 'updates']: put(fx, thud(), A(k) + .15, .4)
 # Tippen von Text (Tastenklicks)
+for s in [9.7, 10.3, 18.05, 18.35]: put(fx, click(3200, .03, .45), A('waehlen') + s)
 for a0, b0 in [(5.0, 8.0), (15.0, 16.6), (17.0, 18.6)]:
     for i in range(int((b0 - a0) / .12)): put(fx, click(3000 + rng.random() * 1500, .03, .35), A('anmelden') + a0 + i * .12 + rng.random() * .03)
 put(fx, impact(.7), .8); put(fx, shimmer(), 1.4, .8)

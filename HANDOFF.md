@@ -121,8 +121,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Tafel-Einstellungen: statt Auswahlliste + Freitextfeld ein Feld je Spieler („Heim – Namen eintippen“).
   Nach den ersten Buchstaben erscheinen passende Vereinsspieler (Wortanfang von Vor-/Nachname zuerst,
   Umlaute egal, schon gewählte ausgeblendet, max. 6); Antippen übernimmt, grüner Haken = Vereinsspieler.
-  Sonst „Kein Vereinsspieler – der Name wird so übernommen“. Auch für den Doppelpartner. SW `pbc-tafel-24`.
-- Noch offen: Anleitungsvideo Schritt 2 und Kurzanleitung Tafel auf das Eintippen umstellen.
+  Sonst „Kein Vereinsspieler – der Name wird so übernommen“. Auch für den Doppelpartner. Haken verschwindet
+  sofort beim Umtippen. SW `pbc-tafel-25`.
+- Nachgezogen: Anleitungsvideo Schritt 2 (jetzt 3:41), Kurzanleitung Tafel (neues Bild `tafel-bilder/namen.jpg`),
+  Handbuch (Vereinsstatistik), Präsentation Tafel/Liga/Turnier (Folie tafel-start, Artifact Version 11).
 
 ## Stand 10.12.2026: Anleitungsvideo für Spieler (Wunsch des Nutzers)
 

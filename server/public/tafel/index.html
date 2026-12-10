@@ -733,7 +733,9 @@ const A={
 el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);track();render();save()});
 // Vorschläge: Vereinsspieler, deren Vor- oder Nachname mit den getippten Buchstaben beginnt (sonst: die sie enthalten)
 const fold=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
-function sug(t){const box=document.getElementById('sug-'+t.dataset.ac);if(!box)return;const q=fold(t.value.trim());
+function sug(t){const box=document.getElementById('sug-'+t.dataset.ac);if(!box)return;
+  {const two=+t.dataset.ac>1,i=+t.dataset.ac%2,mid=two?S.mid2[i]:S.mid[i];if(!mid){t.classList.remove('isMem');const ok=t.parentNode.querySelector('.acOk');if(ok)ok.remove()}}
+const q=fold(t.value.trim());
   if(!q||!S.members.length){box.innerHTML='';box.classList.remove('on');return}
   const taken=new Set([...S.mid,...S.mid2].filter(Boolean));
   const sc=m=>{const n=fold(m.name);if(n.startsWith(q))return 0;if(n.split(/[\s-]+/).some(w=>w.startsWith(q)))return 1;return n.includes(q)?2:9};

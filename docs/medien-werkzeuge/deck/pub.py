@@ -13,7 +13,7 @@ M = {
  'monitor-ov.jpg': 'e100f85441a4e8fb11eeb0810fe03cb4', 'pub-gruppen.jpg': 'f7830039c85b6ad4535db6956dfaaa9d',
  'startseite.jpg': 'c3d4c953904029d824615f83f64f50c8', 'statistik.jpg': '50102c43b0e833ea3848fc3b1b825c13',
  'tafel-141.jpg': '29335a4da7dbb058a6c3fdd2351665e1', 'tafel-ende.jpg': '08daf78a9580fe20edd2c21a441726bd',
- 'tafel-offline.jpg': 'c9a66898cceda23d1725e190b55a86f1', 'tafel-setup.jpg': 'b310f0152741d1beb71150f4861c1aab',
+ 'tafel-offline.jpg': 'c9a66898cceda23d1725e190b55a86f1', 'tafel-setup.jpg': 'fa0cb59f117c6e59a2435ca538a77e43',
  'tafel-spiel.jpg': 'eca1d41d83377360e29387e71df83d9b', 'tisch-bestaetigen.jpg': '663644cae10c4dd209a5b47b763cf27e',
  'tisch-offline.jpg': '690fed6c85edb68b9c85ce85184f8817', 'tisch-online.jpg': '30cb1fb9b86042ab3f9f4507eb40257f',
  'tisch-start.jpg': '5c283b549e091c7e7ac1caf1f7b64362', 'tv-ende.jpg': 'bdf987b35b780c9a1ee91578351763e6',

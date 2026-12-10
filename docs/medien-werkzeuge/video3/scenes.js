@@ -38,13 +38,16 @@ function setup(o){let h=bar('PBC Gelnhausen e.V.','Tisch 3 · Neues Spiel')+txt(
   ['8-Ball','9-Ball','10-Ball','14.1','One Pocket','Bank Pool'].forEach((g,i)=>{const x=30+(i%3)*190,y=150+Math.floor(i/3)*150,on=o.game===i;
     h+=`<div style="left:${x}px;top:${y}px;width:175px;height:135px;border-radius:16px;background:rgba(255,255,255,${on?.2:.07});border:${on?4:2}px solid ${on?'#fff':'rgba(255,255,255,.15)'}"></div>`+ball([8,9,1,1,6,3][i],54,x+87,y+48)+txt(g,x+87,y+88,28,{al:'center',tf:'translateX(-50%)'})});
   h+=txt('Anstoß-Regel',30,470,24,{f:"'Barlow',sans-serif",wt:700,ls:.12,op:.7})+`<div style="left:30px;top:505px;width:555px;height:80px;border-radius:16px;background:rgba(255,255,255,.07)"></div><div style="left:300px;top:511px;width:280px;height:68px;border-radius:12px;background:#fff"></div>`+txt('Winnerbreak',165,528,30,{al:'center',tf:'translateX(-50%)'})+txt('Wechselbreak',440,528,30,{al:'center',tf:'translateX(-50%)',c:'#071629'});
-  const fld=(lbl,y,v)=>txt(lbl,640,y,24,{f:"'Barlow',sans-serif",wt:700,ls:.12,op:.7})+`<div style="left:640px;top:${y+30}px;width:520px;height:80px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25)"></div>`+txt(v||lbl,665,y+52,36,{f:"'Barlow',sans-serif",wt:700,up:false,op:v?1:.5});
-  h+=fld('Heim',120,o.heim)+fld('Gast',250,o.gast);
+  const fld=(lbl,y,v,ty,act)=>{const mem=!!v,shown=v||ty||'';return txt(lbl,640,y,24,{f:"'Barlow',sans-serif",wt:700,ls:.12,op:.7})+`<div style="left:640px;top:${y+30}px;width:520px;height:80px;border-radius:14px;background:rgba(0,0,0,.3);border:${act||mem?3:2}px solid ${mem?'#2ecc71':act?'#6fb2ff':'rgba(255,255,255,.25)'}"></div>`+
+    txt(shown||lbl+' – Namen eintippen',665,y+52,36,{f:"'Barlow',sans-serif",wt:600,up:false,op:shown?1:.45})+(act&&!mem?`<div style="left:${668+shown.length*19}px;top:${y+50}px;width:3px;height:42px;background:#fff"></div>`:'')+(mem?txt('✓',1120,y+50,40,{c:'#2ecc71',f:"Arial"}):'')};
+  h+=fld('Heim',120,o.heim,o.tyH,o.act==='heim')+fld('Gast',250,o.gast,o.tyG,o.act==='gast');
   h+=txt('Race to',640,390,24,{f:"'Barlow',sans-serif",wt:700,ls:.12,op:.7})+btn(640,420,90,90,'−',{bg:'rgba(255,255,255,.12)',s:50})+txt(o.race,900,428,76,{al:'center',tf:'translateX(-50%)'})+btn(1070,420,90,90,'+',{bg:'rgba(255,255,255,.12)',s:50});
   [3,5,7,9,11,13].forEach((n,i)=>{const on=o.race===n;h+=`<div style="left:${640+i*88}px;top:530px;width:76px;height:60px;border-radius:30px;background:${on?'#ffb020':'rgba(255,255,255,.1)'}"></div>`+txt(n,678+i*88,542,34,{al:'center',tf:'translateX(-50%)',c:on?'#071629':'#fff'})});
   h+=btn(640,615,520,92,'Spiel starten',{bg:'#fff',c:'#071629',s:46,press:o.press||0});
-  if(o.list){const top=o.list==='heim'?232:362,p=o.listP??1;h+=`<div style="left:640px;top:${top}px;width:520px;height:${NAMES.length*70}px;border-radius:14px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:${p};transform:translateY(${(1-eo(p))*-20}px)"></div>`;
-    NAMES.forEach((n,i)=>{const on=o.pick===i;h+=(on?`<div style="left:640px;top:${top+i*70}px;width:520px;height:70px;background:#dbe9f8;opacity:${p}"></div>`:'')+txt(n,670,top+i*70+18,34,{c:'#0b1f3a',f:"'Barlow',sans-serif",wt:on?700:500,up:false,op:p})})}
+  if(o.list){const top=o.list==='heim'?240:370,p=o.listP??1,L=o.items,q=o.q.length;h+=`<div style="left:640px;top:${top}px;width:520px;height:${L.length*72}px;border-radius:14px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:${p};transform:translateY(${(1-eo(p))*-20}px)"></div>`;
+    L.forEach((n,i)=>{const on=o.pick===i,k=n.toLowerCase().split(' ').reduce((a,w,j,ws)=>a>=0?a:w.startsWith(o.q.toLowerCase())?ws.slice(0,j).join(' ').length+(j?1:0):-1,-1),x0=670;
+      const html=n.slice(0,k)+'<b style="position:static;color:#156eba;font-weight:800">'+n.slice(k,k+q)+'</b>'+n.slice(k+q);
+      h+=(on?`<div style="left:640px;top:${top+i*72}px;width:520px;height:72px;background:#dbe9f8;opacity:${p}"></div>`:'')+txt(html,x0,top+i*72+19,34,{c:'#0b1f3a',f:"'Barlow',sans-serif",wt:500,up:false,op:p,st:'white-space:nowrap'})})}
   return h}
 function tboard(sc,o={}){let h=bar('PBC Gelnhausen e.V.','Tisch 3 · 9-Ball · Race to 5')+`<div style="left:1090px;top:16px;width:64px;height:64px;border-radius:14px;background:rgba(255,255,255,.18)"></div>`+txt('↶',1122,14,52,{al:'center',tf:'translateX(-50%)',f:"Arial",wt:700});
   [0,1].forEach(k=>{const x=40+k*640,n=['Anna','Ben'][k],pop=(o.pop||[0,0])[k];
@@ -85,12 +88,18 @@ S.oeffnen=t=>{let h=bg(t)+step(1,'App öffnen',t);
   const [fx,fy]=SP(905,375);h+=glowI(830,300,150,150,t,cue('oeffnen',1)+.3,5.5,34)+finger(t,[[5.6,fx,fy,1]],[3.8,6.2]);
   return {h}};
 S.waehlen=t=>{let h=bg(t)+step(2,'Spiel und Namen',t);
-  const o={game:t>4.2?1:null,race:7,heim:t>9.6?'Anna Albrecht':'',gast:t>14.0?'Ben Becker':''};
-  if(t>7.5&&t<9.9){o.list='heim';o.listP=seg(t,7.5,7.9)*(1-seg(t,9.7,9.9));o.pick=t>9.4?0:null}
-  if(t>12.4&&t<14.3){o.list='gast';o.listP=seg(t,12.4,12.8)*(1-seg(t,14.1,14.3));o.pick=t>13.8?1:null}
+  const typed=(w,a,b)=>w.slice(0,Math.round(w.length*seg(t,a,b)));
+  const o={game:t>4.2?1:null,race:7,heim:t>15.2?'Anna Albrecht':'',gast:t>19.8?'Ben Becker':''};
+  if(t>8.0&&t<=15.2){o.act='heim';o.tyH=typed('An',9.4,10.6)}
+  if(t>17.4&&t<=19.8){o.act='gast';o.tyG=typed('Be',17.9,18.5)}
+  if(t>11.0&&t<15.45){o.list='heim';o.q='An';o.items=['Andreas Weber','Anna Albrecht','Mia Anders'];o.listP=seg(t,11.0,11.4)*(1-seg(t,15.25,15.45));o.pick=t>15.0?1:null}
+  if(t>18.7&&t<20.05){o.list='gast';o.q='Be';o.items=['Ben Becker','Tom Berger'];o.listP=seg(t,18.7,19.0)*(1-seg(t,19.85,20.05));o.pick=t>19.6?0:null}
   h+=tablet(TB.x,TB.y,TB.w,setup(o));
-  h+=glowI(220,150,175,135,t,cue('waehlen',1),4.4)+glowI(640,150,520,80,t,cue('waehlen',2),7.6)+glowI(640,280,520,80,t,cue('waehlen',3),12.5);
-  h+=finger(t,[[4.2,...SP(307,217),1],[7.4,...SP(900,190),1],[9.6,...SP(900,267),1],[12.3,...SP(900,320),1],[14.0,...SP(900,467),1]],[2.6,15]);
+  h+=glowI(220,150,175,135,t,cue('waehlen',1),4.4)+glowI(640,150,520,80,t,cue('waehlen',2),8.1)+glowI(640,312,520,72,t,cue('waehlen',3)+.3,15.1,0);
+  // Tastatur-Hinweis: Buchstaben fliegen ins Feld
+  for(const [ch,at] of [['A',9.4],['n',10.0]]){const p=seg(t,at-.5,at);if(p>0&&p<1){const [x,y]=SP(680+(ch==='n'?20:0),190);h+=txt(ch,lerp(x+40,x,eo(p)),lerp(y+260,y,eo(p))-20,90,{c:'#ffb020',up:false,op:1-p*.6})}}
+  for(const [ch,at] of [['B',17.9],['e',18.5]]){const p=seg(t,at-.5,at);if(p>0&&p<1){const [x,y]=SP(680+(ch==='e'?20:0),320);h+=txt(ch,lerp(x+40,x,eo(p)),lerp(y+260,y,eo(p))-20,90,{c:'#ffb020',up:false,op:1-p*.6})}}
+  h+=finger(t,[[4.2,...SP(307,217),1],[8.0,...SP(900,190),1],[9.4,...SP(1180,560),0],[15.2,...SP(900,276),1],[17.4,...SP(900,320),1],[18.6,...SP(1180,640),0],[19.8,...SP(900,406),1]],[2.6,20.6]);
   return {h}};
 S.race=t=>{let h=bg(t)+step(3,'Bis wie viel?',t);
   const race=t>4.5?5:7,go=seg(t,13.0,13.25)*(1-seg(t,13.25,13.6));

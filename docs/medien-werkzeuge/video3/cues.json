@@ -41,13 +41,23 @@
   ],
   [
    5.68,
-   10.68,
-   "Dann tippst du auf das Feld Heim und suchst deinen Namen aus der Liste."
+   11.51,
+   "Dann tippst du auf das Feld Heim und schreibst die ersten Buchstaben deines Namens."
   ],
   [
-   10.68,
-   14.41,
-   "Bei Gast sucht dein Gegner seinen Namen aus."
+   11.51,
+   14.23,
+   "Darunter erscheint dein Name."
+  ],
+  [
+   14.23,
+   16.32,
+   "Den tippst du an."
+  ],
+  [
+   16.32,
+   19.57,
+   "Bei Gast macht dein Gegner das Gleiche."
   ]
  ],
  "race": [
