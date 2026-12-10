@@ -116,6 +116,14 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Namen eintippen mit Vorschlägen (Wunsch des Nutzers)
+
+- Tafel-Einstellungen: statt Auswahlliste + Freitextfeld ein Feld je Spieler („Heim – Namen eintippen“).
+  Nach den ersten Buchstaben erscheinen passende Vereinsspieler (Wortanfang von Vor-/Nachname zuerst,
+  Umlaute egal, schon gewählte ausgeblendet, max. 6); Antippen übernimmt, grüner Haken = Vereinsspieler.
+  Sonst „Kein Vereinsspieler – der Name wird so übernommen“. Auch für den Doppelpartner. SW `pbc-tafel-24`.
+- Noch offen: Anleitungsvideo Schritt 2 und Kurzanleitung Tafel auf das Eintippen umstellen.
+
 ## Stand 10.12.2026: Anleitungsvideo für Spieler (Wunsch des Nutzers)
 
 - „TM Scorer – So geht's“, 3:36 Min., für Spieler von 5 bis 80: App öffnen, Spiel und Namen, Race to,
@@ -138,7 +146,7 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 ## Stand 10.12.2026: Wappen ohne weißen Rand (Wunsch des Nutzers)
 
 - In allen Kopfzeilen (app.css, Tafel, Tisch, Monitor, TV) nur noch Schatten unter dem Wappen, kein
-  zusätzlicher weißer Rand mehr; das Wappen hat seinen eigenen dünnen hellen Rand. Service Worker `pbc-tafel-23`.
+  zusätzlicher weißer Rand mehr; das Wappen hat seinen eigenen dünnen hellen Rand. Service Worker `pbc-tafel-23` (jetzt `pbc-tafel-24`).
 
 ## Stand 10.12.2026: Eine App „TM Scorer“ mit automatischem Wechsel (Version 4.0, Wunsch des Nutzers)
 

@@ -105,6 +105,13 @@ header.page p{margin:.4em 0 0;color:var(--muted);max-width:68ch}
 .memhint{margin-top:calc(.8*var(--u));width:100%;text-align:left;font:inherit;font-size:calc(1.3*var(--u));color:inherit;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.35);border-radius:calc(.8*var(--u));padding:calc(.7*var(--u)) calc(1*var(--u));cursor:pointer}
 .memhint.bad{border-color:#ffb020;color:#ffd27a}
 select.txt{appearance:auto}select.txt option{color:#000}
+.ac{position:relative}.ac .txt.isMem{border-color:#2ecc71;padding-right:calc(4*var(--u))}
+.acOk{position:absolute;right:calc(1.2*var(--u));top:50%;transform:translateY(-50%);color:#2ecc71;font:800 calc(2*var(--u)) var(--f-body);pointer-events:none}
+.sug{display:none;position:absolute;left:0;right:0;top:calc(100% + .4*var(--u));z-index:30;background:#fff;color:#0b1f3a;border-radius:calc(1*var(--u));box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) rgba(0,0,0,.5);overflow:hidden}
+.sug.on{display:block}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:500 calc(2*var(--u)) var(--f-body);padding:calc(1.1*var(--u)) calc(1.4*var(--u));border-top:1px solid #e3e9f1;cursor:pointer;min-height:44px}
+.sug button:first-child{border-top:0}.sug button:hover,.sug button:focus{background:#dbe9f8}.sug b{font-weight:800;color:#156eba}
+.sug p{margin:0;padding:calc(1.1*var(--u)) calc(1.4*var(--u));font:600 calc(1.6*var(--u)) var(--f-body);color:#50627a}
 .vs-ok{color:#7be3a3;opacity:1;font-weight:600}.vs-no{color:#ffd27a;opacity:1}
 .train{display:flex;flex-direction:column;gap:calc(.9*var(--u))}
 .train .stats{display:grid;grid-template-columns:1fr 1fr;gap:calc(.6*var(--u))}
@@ -395,12 +402,13 @@ function memHint(){
 function setupView(){
   const k=tkey();const pres=is141()?[50,75,100,125,150]:isPk()?[1,2,3,4,5,7]:[3,5,7,9,11,13];
   const games=[['8','8-Ball'],['9','9-Ball'],['10','10-Ball'],['14.1','14.1 endlos'],['op','One Pocket'],['bank','Bank Pool']].map(([g,l])=>`<button class="game" data-a="game" data-v="${g}" aria-pressed="${S.game===g}">${g==='op'?pocketSVG():g==='bank'?bankSVG():g==='14.1'?rackSVG('15'):rackSVG(g)}<b>${l}</b></button>`).join('');
-  const memSel=(p,two)=>{const mid=two?S.mid2:S.mid;return S.members.length?`<select class="txt" id="setup-mem${two?'2':''}-${p}" data-mem${two?'2':''}="${p}" aria-label="Vereinsspieler wählen"><option value="">— Vereinsspieler wählen (oder unten anderen Namen) —</option>${S.members.map(m=>`<option value="${esc(m.id)}" ${mid[p]===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''};
+  // Namen eintippen: schon nach den ersten Buchstaben erscheinen passende Vereinsspieler zum Antippen
   const picked=p=>S.members.length&&S.mid[p]&&memName(S.mid[p])===S.names[p];
   const picked2=p=>S.members.length&&S.mid2[p]&&memName(S.mid2[p])===S.names2[p];
-  const pl=(solo()?[0]:[0,1]).map(p=>`<div class="pl"><span class="tag">${solo()?'Spieler':(p?'Gast':'Heim')+(dbl()?' · Doppel':'')}</span>${memSel(p)}
-    ${picked(p)?'':`<input class="txt" id="setup-name-${p}" data-name="${p}" value="${esc(S.names[p])}" aria-label="Name ${p?'Gast':'Heim'}"${dbl()?' placeholder="1. Spieler"':''}>`}
-    ${dbl()?`<span class="lbl" style="margin-top:calc(.3*var(--u))">Partner</span>${memSel(p,1)}${picked2(p)?'':`<input class="txt" id="setup-name2-${p}" data-name2="${p}" value="${esc(S.names2[p])}" placeholder="2. Spieler" aria-label="Partner ${p?'Gast':'Heim'}">`}`:''}
+  const nameField=(p,two)=>{const nm=two?S.names2[p]:S.names[p],ok=two?picked2(p):picked(p),def=!two&&nm===(p?'Gast':'Heim');
+    return `<div class="ac"><input class="txt${ok?' isMem':''}" id="setup-name${two?'2':''}-${p}" data-name${two?'2':''}="${p}" data-ac="${p+(two?2:0)}" value="${def?'':esc(nm)}" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${two?'2. Spieler':dbl()?'1. Spieler':(solo()?'Spieler':p?'Gast':'Heim')} – Namen eintippen" aria-label="Name ${two?'Partner ':''}${p?'Gast':'Heim'}">${ok?'<span class="acOk" aria-hidden="true">✓</span>':''}<div class="sug" id="sug-${p+(two?2:0)}" role="listbox"></div></div>`};
+    const pl=(solo()?[0]:[0,1]).map(p=>`<div class="pl"><span class="tag">${solo()?'Spieler':(p?'Gast':'Heim')+(dbl()?' · Doppel':'')}</span>${nameField(p)}
+    ${dbl()?`<span class="lbl" style="margin-top:calc(.3*var(--u))">Partner</span>${nameField(p,1)}`:''}
     <span class="lbl" style="margin-top:calc(.4*var(--u))">${is141()?'Punkteziel':isPk()?'Race to (Racks)':'Race to'}</span>
     <div class="step"><button data-a="tdec" data-p="${p}" aria-label="weniger">−</button><output>${S.targets[k][p]}</output><button data-a="tinc" data-p="${p}" aria-label="mehr">+</button></div></div>`).join('');
   const same=S.targets[k][0]===S.targets[k][1]?S.targets[k][0]:null;
@@ -718,15 +726,30 @@ const A={
   bfTake(){S.st.active=1-S.st.active;S.st.bp=false;S.ui.toast=null},bfRe(){S.st.table=15;S.st.bp=true;S.ui.toast=null},
   swapactive(){snap();S.st.active=1-S.st.active},
   pal(v){if(!unlocked)return;Object.assign(S.club,{c1:PALETTES[v].c1,c2:PALETTES[v].c2,c3:PALETTES[v].c3})},
-  nologo(){if(unlocked)S.club.logo=null}
+  nologo(){if(unlocked)S.club.logo=null},
+  pick(v,p){const two=p>1,i=p%2,m=S.members.find(x=>x.id===v);if(!m)return;if(two){S.mid2[i]=m.id;S.names2[i]=m.name}else{S.mid[i]=m.id;S.names[i]=m.name}}
 };
 
 el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);track();render();save()});
+// Vorschläge: Vereinsspieler, deren Vor- oder Nachname mit den getippten Buchstaben beginnt (sonst: die sie enthalten)
+const fold=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+function sug(t){const box=document.getElementById('sug-'+t.dataset.ac);if(!box)return;const q=fold(t.value.trim());
+  if(!q||!S.members.length){box.innerHTML='';box.classList.remove('on');return}
+  const taken=new Set([...S.mid,...S.mid2].filter(Boolean));
+  const sc=m=>{const n=fold(m.name);if(n.startsWith(q))return 0;if(n.split(/[\s-]+/).some(w=>w.startsWith(q)))return 1;return n.includes(q)?2:9};
+  const hit=S.members.map(m=>[sc(m),m]).filter(x=>x[0]<9&&!taken.has(x[1].id)).sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name,'de')).slice(0,6);
+  const mark=n=>{const f=fold(n);let k=-1;const ws=[0];for(let j=0;j<f.length;j++)if(/[\s-]/.test(f[j]))ws.push(j+1);for(const w of ws)if(f.startsWith(q,w)){k=w;break}if(k<0)k=f.indexOf(q);
+    return k<0?esc(n):esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+q.length))+'</b>'+esc(n.slice(k+q.length))};
+  box.innerHTML=hit.length?hit.map(([,m])=>`<button type="button" role="option" data-a="pick" data-v="${esc(m.id)}" data-p="${t.dataset.ac}">${mark(m.name)}</button>`).join(''):'<p>Kein Vereinsspieler – der Name wird so übernommen.</p>';
+  box.classList.add('on')}
+// Antippen eines Vorschlags darf das Feld nicht vorher verlassen (sonst wird neu gezeichnet und der Vorschlag ist weg)
+el.addEventListener('mousedown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
+el.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.ac!=null)setTimeout(()=>{const b=document.getElementById('sug-'+t.dataset.ac);if(b&&document.activeElement!==t){b.innerHTML='';b.classList.remove('on')}},150)});
 el.addEventListener('input',e=>{const t=e.target;
   // Namen tippen: nicht bei jedem Tastendruck neu zeichnen (sonst kommt beim Löschen sofort wieder „Gast“ hinein);
   // ein leeres Feld wird erst beim Verlassen wieder zu „Heim“/„Gast“
-  if(t.dataset.name!=null){const i=+t.dataset.name;S.names[i]=t.value.trim()?t.value:(i?'Gast':'Heim');if(S.mid[i]&&memName(S.mid[i])!==S.names[i])S.mid[i]=null;save();return}
-  if(t.dataset.name2!=null){const i=+t.dataset.name2;S.names2[i]=t.value;if(S.mid2[i]&&memName(S.mid2[i])!==S.names2[i])S.mid2[i]=null;save();return}
+  if(t.dataset.name!=null){const i=+t.dataset.name;S.names[i]=t.value.trim()?t.value:(i?'Gast':'Heim');if(S.mid[i]&&memName(S.mid[i])!==S.names[i])S.mid[i]=null;sug(t);save();return}
+  if(t.dataset.name2!=null){const i=+t.dataset.name2;S.names2[i]=t.value;if(S.mid2[i]&&memName(S.mid2[i])!==S.names2[i])S.mid2[i]=null;sug(t);save();return}
   if(t.dataset.vc){if(!unlocked)return;S.club.vc=t.value.trim().toUpperCase();save();return}
   if(t.dataset.club){if(!unlocked)return;S.club[t.dataset.club]=t.value;render();save();return}
   if(t.dataset.color){if(!unlocked)return;S.club[t.dataset.color]=t.value;el.style.setProperty('--'+t.dataset.color,t.value);save()}});

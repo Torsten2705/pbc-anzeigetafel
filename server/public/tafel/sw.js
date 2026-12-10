@@ -1,6 +1,6 @@
 // Offline-Cache: Die Tafel laeuft nach dem ersten Aufruf auch ohne Netz.
 // Bei jeder Aenderung an den Dateien VERSION hochzaehlen.
-const VERSION = 'pbc-tafel-23';
+const VERSION = 'pbc-tafel-24';
 const FILES = [
   './', 'index.html', 'logo.png', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
