@@ -409,7 +409,7 @@ function setupView(){
   const picked=p=>S.members.length&&S.mid[p]&&memName(S.mid[p])===S.names[p];
   const picked2=p=>S.members.length&&S.mid2[p]&&memName(S.mid2[p])===S.names2[p];
   const nameField=(p,two)=>{const nm=two?S.names2[p]:S.names[p],ok=two?picked2(p):picked(p),def=!two&&nm===(p?'Gast':'Heim');
-    return `<div class="ac"><input class="txt${ok?' isMem':''}" id="setup-name${two?'2':''}-${p}" data-name${two?'2':''}="${p}" data-ac="${p+(two?2:0)}" value="${def?'':esc(nm)}" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${two?'2. Spieler':dbl()?'1. Spieler':(solo()?'Spieler':p?'Gast':'Heim')} – Namen eintippen" aria-label="Name ${two?'Partner ':''}${p?'Gast':'Heim'}">${ok?'<span class="acOk" aria-hidden="true">✓</span>':''}<div class="sug" id="sug-${p+(two?2:0)}" role="listbox"></div></div>`};
+    return `<div class="ac"><input class="txt${ok?' isMem':''}" id="setup-name${two?'2':''}-${p}" data-name${two?'2':''}="${p}" data-ac="${p+(two?2:0)}" value="${def?'':esc(nm)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="${two?'2. Spieler':dbl()?'1. Spieler':(solo()?'Spieler':p?'Gast':'Heim')} – Namen eintippen" aria-label="Name ${two?'Partner ':''}${p?'Gast':'Heim'}">${ok?'<span class="acOk" aria-hidden="true">✓</span>':''}<div class="sug" id="sug-${p+(two?2:0)}" role="listbox"></div></div>`};
     const pl=(solo()?[0]:[0,1]).map(p=>`<div class="pl"><span class="tag">${solo()?'Spieler':(p?'Gast':'Heim')+(dbl()?' · Doppel':'')}</span>${nameField(p)}
     ${dbl()?`<span class="lbl" style="margin-top:calc(.3*var(--u))">Partner</span>${nameField(p,1)}`:''}
     <span class="lbl" style="margin-top:calc(.4*var(--u))">${is141()?'Punkteziel':isPk()?'Race to (Racks)':'Race to'}</span>
@@ -566,8 +566,8 @@ function kball(n){const c=KCOL[n>8?n-8:n],st=n>8;
   +`<circle cx="50" cy="50" r="21" fill="#f8f6ee"/><text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${n>9?22:26}" fill="#111">${n}</text>`
   +`<circle cx="50" cy="50" r="46" fill="url(#kbs${n})"/><ellipse cx="34" cy="24" rx="11" ry="6.5" fill="#fff" opacity=".8" transform="rotate(-35 34 24)"/></svg>`}
 function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk.racks:S.pool.score,rs=recState();
-  if(solo()){const T=S.st;return `<div class="win"><div><h2>Ziel erreicht</h2><p>${esc(tn(0))}: ${T.score[0]} Punkte in ${T.inn[0]} Aufnahmen · Schnitt ${(T.score[0]/Math.max(1,T.inn[0])).toFixed(2).replace('.',',')} · Höchstserie ${T.high[0]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="newGame">Neues Training</button>${moreHTML(0)}</div></div>`}
-  return `<div class="win"><div><h2>${esc(tn(w))} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="newGame">Neues Spiel</button>${moreHTML(w)}</div></div>`}
+  if(solo()){const T=S.st;return `<div class="win"><div><h2>Ziel erreicht</h2><p>${esc(tn(0))}: ${T.score[0]} Punkte in ${T.inn[0]} Aufnahmen · Schnitt ${(T.score[0]/Math.max(1,T.inn[0])).toFixed(2).replace('.',',')} · Höchstserie ${T.high[0]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="rematch">Nochmal</button><button data-a="newGame">Neues Training</button>${moreHTML(0)}</div></div>`}
+  return `<div class="win"><div><h2>${esc(tn(w))} gewinnt</h2><p>${gameLabel()} · ${sc[0]} : ${sc[1]}</p>${rs?`<p class="saved">${rs}</p>`:''}<button data-a="undo">Letzten Punkt zurück</button><button data-a="rematch">Revanche</button><button data-a="newGame">Neues Spiel</button>${moreHTML(w)}</div></div>`}
 
 // Einstellungen: Vereins-Code und 14.1-Tasten für alle; Name, Tisch, Logo und Farben nur mit Admin- oder Turnierleiter-PIN
 // Ohne Server (GitHub Pages, Datei) gibt es nichts zu prüfen: dort bleiben die Einstellungen offen
@@ -617,6 +617,7 @@ function render(){
   let t='';if(S.ui.toast){t=`<div class="toast" role="status"><div>${S.ui.toast.t}</div>${S.ui.toast.buttons?`<div class="tb">${S.ui.toast.buttons.map(b=>`<button data-a="${b[0]}">${esc(b[1])}</button>`).join('')}</div>`:''}</div>`}
   el.innerHTML=bar()+v+t;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();if(sel!=null&&n.setSelectionRange)try{n.setSelectionRange(sel,sel)}catch(e){}}}
+  if(S.screen==='setup')nameHints();
   const cur=S.screen==='setup'?'setup':S.screen==='settings'?'settings':(is141()?'straight':'pool');
   document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===cur));
 }
@@ -701,6 +702,9 @@ const A={
   pkswap(){snap();S.pk.pockets.reverse()},
   pkactive(){snap();S.pk.active=1-S.pk.active},
   rules(){S.ui.rules=!S.ui.rules},
+  // Revanche (Wunsch des Nutzers): gleiche Spieler und Einstellungen, neues Spiel ab 0:0. Anstoß hat der andere
+  // als beim letzten Spiel (bei „Ausstoßen“ wird wieder ausgestoßen).
+  rematch(){if(S.first!==2)S.first=S.first?0:1;newMatch();scRack();S.screen='match'},
   start(){if(!dblOk()){toast('<b>Doppel:</b> Bitte auf jeder Seite beide Spieler wählen oder eintragen (vier verschiedene Namen).');return}newMatch();scRack();S.screen='match'},
   dbl(v){S.dbl=v==='1'},
   undo,
@@ -732,7 +736,7 @@ const A={
   swapactive(){snap();S.st.active=1-S.st.active},
   pal(v){if(!unlocked)return;Object.assign(S.club,{c1:PALETTES[v].c1,c2:PALETTES[v].c2,c3:PALETTES[v].c3})},
   nologo(){if(unlocked)S.club.logo=null},
-  pick(v,p){const two=p>1,i=p%2,m=S.members.find(x=>x.id===v);if(!m)return;if(two){S.mid2[i]=m.id;S.names2[i]=m.name}else{S.mid[i]=m.id;S.names[i]=m.name}}
+  pick(v,p){const two=p>1,i=p%2,m=S.members.find(x=>x.id===v);if(!m)return;if(two){S.mid2[i]=m.id;S.names2[i]=m.name}else{S.mid[i]=m.id;S.names[i]=m.name};const id='setup-name'+(two?'2':'')+'-'+i;setTimeout(()=>nameNext(id),0)}
 };
 
 el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);track();render();save()});
@@ -802,6 +806,17 @@ let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navig
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 if(!S.ck)scRack();
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='unlock-pin'){e.preventDefault();unlockTry()}});
+// Namen (Wunsch des Nutzers): Nach dem Namen geht es zum nächsten leeren Namensfeld; ist keins mehr leer,
+// verschwindet die Bildschirmtastatur von selbst. Auslöser: Vorschlag antippen oder Enter/„Weiter“ auf der Tastatur.
+function nameNext(id){const fs=[...el.querySelectorAll('input[data-ac]')],i=fs.findIndex(f=>f.id===id);
+  const nx=fs.slice(i+1).concat(fs.slice(0,Math.max(0,i))).find(f=>!f.value.trim());
+  if(nx){nx.focus()}else{const a=document.activeElement;if(a&&a.blur)a.blur()}
+  nameHints()}
+// Enter-Taste der Bildschirmtastatur: „Weiter“, beim letzten noch leeren Feld „Fertig“
+function nameHints(){const fs=[...el.querySelectorAll('input[data-ac]')];if(!fs.length)return;
+  fs.forEach(f=>f.setAttribute('enterkeyhint',fs.filter(g=>g!==f&&!g.value.trim()).length?'next':'done'))}
+el.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.ac!=null)nameHints()});
+el.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||t.dataset.ac==null)return;e.preventDefault();nameNext(t.id)});
 // Für den automatischen Wechsel zum Turnier: Läuft auf der Tafel gerade ein Spiel? (frei = Einstellungen, Sieger steht fest oder noch 0:0)
 window.PBC_TAFEL_BUSY=()=>{if(S.screen!=='match'||curWinner()!=null)return false;const sc=is141()?S.st.score:isPk()?S.pk.racks.concat(S.pk.score):S.pool.score;return sc.some(x=>x>0)};
 window.PBC_TAFEL_SAVE=save;

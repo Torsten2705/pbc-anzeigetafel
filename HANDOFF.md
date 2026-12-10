@@ -146,6 +146,16 @@ Der Nutzer überlegt noch – **nichts davon ist begonnen.** Vor dem Start nachf
 Beantragung, gleiche Prüfung), EU-Alternativ-Stores/Web-Distribution (AltStore PAL u. a.; Web-Distribution mit Bedingungen,
 die ein Verein kaum erfüllt – Regeln ändern sich, vor einer Empfehlung aktuell nachlesen). Kein APK-artiges Installieren bei Apple.
 
+## Stand 10.12.2026: Revanche und Tastatur weg nach dem letzten Namen (Foto des Nutzers)
+
+- Siegerbild der Tafel: neuer Knopf **„Revanche“** (bei 14.1-Training „Nochmal“) zwischen „Letzten Punkt zurück“ und
+  „Neues Spiel“: gleiche Spieler (auch Vereinsspieler-Auswahl, Doppel) und Einstellungen, sofort 0:0 im Spiel.
+  Erster Anstoß wechselt zum anderen (`S.first` 0↔1; „Ausstoßen“ bleibt). „Neues Spiel“ leert weiterhin die Namen.
+- Namensfelder: Vorschlag antippen oder Enter („Weiter“/„Fertig“ über `enterkeyhint`) springt ins nächste **leere**
+  Namensfeld; ist keins mehr leer, `blur()` → Bildschirmtastatur verschwindet (`nameNext`, `nameHints`).
+- Kurzanleitung Schritt 7 (neues Bild `ende.jpg` mit drei Knöpfen), Handbuch, Präsentation (Notiz, Artifact v14).
+  Offline-App neu gebaut (`APP_VERSION 3`). SW `pbc-tafel-30`. Browsertest, nicht am Gerät.
+
 ## Stand 10.12.2026: App-Start mit leerer Tafel (Wunsch des Nutzers, Variante b)
 
 - Beim Laden der Tafel (nach dem Wiederherstellen aus localStorage): Ist **keine Partie mehr am Laufen**

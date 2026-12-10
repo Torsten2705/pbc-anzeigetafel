@@ -79,7 +79,7 @@ sl('tafel-zaehlen', 'Zähltafel · 8-, 9- und 10-Ball', 'Große Zahlen, ein Tipp
           'Fouls in Folge zählen, Warnung vor dem 3. Foul (9/10-Ball)',
           'Auf Wunsch mit <b>Shot Clock</b>',
           'Vertippt? Der runde Pfeil oben nimmt den letzten Tipp zurück']),
-      'Die Tafel füllt jeden Bildschirm. Am Ende erscheint der Sieger groß, „Neues Spiel“ startet die nächste Partie mit denselben Einstellungen.')
+      'Die Tafel füllt jeden Bildschirm. Am Ende erscheint der Sieger groß, „Revanche“ startet sofort die nächste Partie mit denselben Spielern, „Neues Spiel“ mit leeren Namen.')
 
 sl('tafel-141', 'Zähltafel · 14.1 endlos', 'Nur antippen, wie viele Kugeln noch liegen',
       img('tafel-141', '14.1-Tafel: Mia gegen Tom, Ziel 100, Kugeln 1 bis 15 zum Antippen', 1000, 680),
