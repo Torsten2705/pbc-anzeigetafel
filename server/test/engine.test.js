@@ -343,3 +343,26 @@ console.log('OK, ' + count + ' Turniere komplett durchgespielt (davon 12 mit 14.
   assert.throws(() => E.create({ mode: 'groups', players: players(6), groupCfg: { groups: 3 }, seat: [players(3), players(6).slice(3)] }, rnd), /Zahl der Gruppen/);
   console.log('OK, Selbst setzen: K.-o., Doppel-K.-o. und Gruppen wie vorgegeben, Fehler bei Freilos-Paar und Doppelten');
 }
+
+// Doppel-K.-o. bis zu den letzten 8: Im Viertelfinale keine Wiederholung eines früheren Spiels, wenn es sich vermeiden lässt
+{
+  let tourn = 0, vermieden = 0;
+  for (let r = 0; r < 300; r++) {
+    const n = 9 + Math.floor(rnd() * 24);
+    const t = play(E.create({ mode: 'double', players: players(n), tables: 6, race: 2 }, rnd), rnd);
+    const qf = t.qf.map(id => t.matches[id]);
+    assert.ok(t.qfPaired && qf.every(m => m.label === 'Viertelfinale'));
+    const before = Object.values(t.matches).filter(m => !m.bye && m.stage !== 'K');
+    const met = (a, b) => before.some(m => m.p.includes(a) && m.p.includes(b));
+    const W = qf.map(m => m.p[0]), L = qf.map(m => m.p[1]);
+    const reps = qf.filter(m => met(m.p[0], m.p[1])).length;
+    // kleinste mögliche Zahl an Wiederholungen über alle 24 Zuordnungen
+    let min = 9;
+    const perm = (a, k = 0) => { if (k === 4) { min = Math.min(min, a.reduce((s, j, i) => s + (met(W[i], L[j]) ? 1 : 0), 0)); return; }
+      for (let i = k; i < 4; i++) { [a[k], a[i]] = [a[i], a[k]]; perm(a, k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
+    perm([0, 1, 2, 3]);
+    assert.strictEqual(reps, min, 'Viertelfinale: unnötige Wiederholung');
+    tourn++; if (min === 0) vermieden++;
+  }
+  console.log(`OK, Viertelfinale ohne Wiederholung: ${vermieden} von ${tourn} Turnieren ganz ohne, sonst so wenige wie möglich`);
+}

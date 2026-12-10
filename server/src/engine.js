@@ -39,7 +39,7 @@ function newMatch(t, m) {
 
 // Einfacher K.-o.-Baum aus einer Liste von Startplätzen (Spielername, BYE oder Quelle {m,r}).
 function buildKo(t, entries, { stage = 'K', prioBase = 1000, labelPrefix = '' } = {}) {
-  let cur = [];
+  let cur = [], first;
   for (let i = 0; i < entries.length; i += 2) {
     const id = newMatch(t, { stage, label: labelPrefix + koRoundName(entries.length), prio: prioBase, idx: i / 2 });
     [entries[i], entries[i + 1]].forEach((e, k) => {
@@ -47,6 +47,7 @@ function buildKo(t, entries, { stage = 'K', prioBase = 1000, labelPrefix = '' } 
     });
     cur.push(id);
   }
+  first = cur.slice();
   let round = 1;
   while (cur.length > 1) {
     const next = [];
@@ -58,6 +59,7 @@ function buildKo(t, entries, { stage = 'K', prioBase = 1000, labelPrefix = '' } 
     cur = next; round++;
   }
   t.finalId = cur[0];
+  return first;
 }
 
 function seededEntries(seeds, size) {
@@ -130,7 +132,37 @@ function buildDouble(t, players, full, preset) {
   // Letzte 8: je ein Spieler aus der Gewinnerrunde gegen einen aus der Verliererrunde
   const ko = [];
   for (let i = 0; i < 4; i++) ko.push({ m: wb[i], r: 'W' }, { m: lb[3 - i], r: 'W' });
-  buildKo(t, ko, { prioBase: 100 });
+  // Viertelfinale erst paaren, wenn alle 8 feststehen: keine Wiederholung eines früheren Spiels (siehe pairQf)
+  t.qf = buildKo(t, ko, { prioBase: 100 });
+}
+
+// Haben a und b in diesem Turnier schon gegeneinander gespielt?
+const met = (t, a, b) => a !== BYE && b !== BYE && Object.values(t.matches).some(m => m.status === 'done' && !m.bye && m.p.includes(a) && m.p.includes(b));
+// Viertelfinale (Doppel-K.-o. bis zu den letzten 8): Die 4 aus der Gewinnerrunde bekommen je einen aus der
+// Verliererrunde. Unter allen 24 Zuordnungen die mit den wenigsten Wiederholungen, bei Gleichstand die
+// geplante (bzw. die mit den wenigsten Änderungen). Rein aus dem Zustand berechnet, also überall gleich.
+function pairQf(t) {
+  if (!t.qf || t.qfPaired) return false;
+  const Q = t.qf.map(id => t.matches[id]);
+  if (Q.some(m => m.p[0] != null || m.p[1] != null)) { t.qfPaired = true; return false; } // schon gefüllt (alter Stand)
+  const src = Q.map(m => m.src.slice());
+  if (!src.flat().every(s => t.matches[s.m].status === 'done')) return false;
+  const who = s => { const f = t.matches[s.m]; return s.r === 'W' ? f.p[f.winner] : f.p[1 - f.winner]; };
+  const W = src.map(x => x[0]), L = src.map(x => x[1]);
+  let best = null;
+  const perm = (arr, k = 0) => {
+    if (k === arr.length) {
+      const rep = arr.reduce((n, j, i) => n + (met(t, who(W[i]), who(L[j])) ? 1 : 0), 0);
+      const moved = arr.reduce((n, j, i) => n + (j !== i ? 1 : 0), 0);
+      if (!best || rep < best.rep || (rep === best.rep && moved < best.moved)) best = { rep, moved, arr: arr.slice() };
+      return;
+    }
+    for (let i = k; i < arr.length; i++) { [arr[k], arr[i]] = [arr[i], arr[k]]; perm(arr, k + 1); [arr[k], arr[i]] = [arr[i], arr[k]]; }
+  };
+  perm([0, 1, 2, 3]);
+  Q.forEach((m, i) => { m.src = [W[i], L[best.arr[i]]]; });
+  t.qfPaired = true;
+  return true;
 }
 
 // Gruppen: Jeder gegen jeden (Rundenplan nach dem Kreisverfahren)
@@ -265,8 +297,10 @@ function resolve(t) {
   let changed = true;
   while (changed) {
     changed = false;
+    if (pairQf(t)) changed = true;
     for (const m of Object.values(t.matches)) {
       if (m.status !== 'pending') continue;
+      if (t.qf && !t.qfPaired && t.qf.includes(m.id)) continue; // Viertelfinale wartet, bis alle 8 feststehen
       if (m.resetOf) { // Doppel-K.-o. bis zum Schluss: nur nötig, wenn der Spieler aus der Gewinnerrunde das Finale verliert
         const f = t.matches[m.resetOf];
         if (f.status !== 'done') continue;

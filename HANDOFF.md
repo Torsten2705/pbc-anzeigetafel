@@ -116,6 +116,15 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Viertelfinale ohne Wiederholung (Wunsch des Nutzers)
+
+- Doppel-K.-o. bis zu den letzten 8: Das Viertelfinale wird erst gepaart, wenn alle 8 feststehen (`pairQf` in
+  engine.js, `t.qf`/`t.qfPaired`). Je ein Spieler der Gewinnerrunde gegen einen der Verliererrunde; unter allen
+  24 Zuordnungen die mit den wenigsten Wiederholungen früherer Spiele, bei Gleichstand die geplante. Rein aus dem
+  Zustand berechnet (Tablets ohne WLAN rechnen gleich). Alte, schon gefüllte Turniere bleiben unverändert.
+- Test: 300 zufällige Turniere (9–32 Spieler), nie eine vermeidbare Wiederholung. Gruppen → K.-o.: erste
+  K.-o.-Runde vermeidet weiter Spieler derselben Gruppe (wie bisher).
+
 ## Stand 10.12.2026: Namen eintippen mit Vorschlägen (Wunsch des Nutzers)
 
 - **„Neues Spiel“/„Neues Training“ nach Spielende** (Aktion `newGame`): Namen, Vereinsspieler-Auswahl,
