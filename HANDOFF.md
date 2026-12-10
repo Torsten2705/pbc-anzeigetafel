@@ -122,8 +122,11 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   engine.js, `t.qf`/`t.qfPaired`). Je ein Spieler der Gewinnerrunde gegen einen der Verliererrunde; unter allen
   24 Zuordnungen die mit den wenigsten Wiederholungen früherer Spiele, bei Gleichstand die geplante. Rein aus dem
   Zustand berechnet (Tablets ohne WLAN rechnen gleich). Alte, schon gefüllte Turniere bleiben unverändert.
-- Test: 300 zufällige Turniere (9–32 Spieler), nie eine vermeidbare Wiederholung. Gruppen → K.-o.: erste
-  K.-o.-Runde vermeidet weiter Spieler derselben Gruppe (wie bisher).
+- Test: 300 zufällige Turniere (9–32 Spieler), nie eine vermeidbare Wiederholung.
+- **Gruppen → K.-o.** (`pairQfAny`, `t.qfAny`): Das Viertelfinale (egal ob 1., 2. oder 3. K.-o.-Runde) wird gepaart,
+  sobald alle 8 feststehen: niemand gegen einen früheren Gegner (Gruppe oder K.-o.); unter allen 2520 Aufteilungen
+  die mit den wenigsten Wiederholungen, dann den wenigsten Änderungen am geplanten Baum (Kreuzspiele bleiben, wenn
+  möglich). Freilose bleiben an ihrem Platz. Test mit 200 Gruppenturnieren.
 
 ## Stand 10.12.2026: Namen eintippen mit Vorschlägen (Wunsch des Nutzers)
 

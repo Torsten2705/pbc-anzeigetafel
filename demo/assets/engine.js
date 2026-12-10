@@ -144,6 +144,7 @@ const met = (t, a, b) => a !== BYE && b !== BYE && Object.values(t.matches).some
 // geplante (bzw. die mit den wenigsten Änderungen). Rein aus dem Zustand berechnet, also überall gleich.
 function pairQf(t) {
   if (!t.qf || t.qfPaired) return false;
+  if (t.qfAny) return pairQfAny(t);
   const Q = t.qf.map(id => t.matches[id]);
   if (Q.some(m => m.p[0] != null || m.p[1] != null)) { t.qfPaired = true; return false; } // schon gefüllt (alter Stand)
   const src = Q.map(m => m.src.slice());
@@ -162,6 +163,46 @@ function pairQf(t) {
   };
   perm([0, 1, 2, 3]);
   Q.forEach((m, i) => { m.src = [W[i], L[best.arr[i]]]; });
+  t.qfPaired = true;
+  return true;
+}
+
+// Viertelfinale nach Gruppen: Sobald alle 8 feststehen, so paaren, dass niemand auf einen früheren Gegner
+// (z. B. aus der eigenen Gruppe) trifft. Unter allen Aufteilungen die mit den wenigsten Wiederholungen,
+// dann die mit den wenigsten Änderungen am geplanten Baum. Freilose bleiben, wo sie sind.
+function pairQfAny(t) {
+  const Q = t.qf.map(id => t.matches[id]);
+  const E = [];
+  for (const m of Q) for (const k of [0, 1]) {
+    if (m.p[k] != null) E.push({ name: m.p[k], fixed: true });
+    else if (m.src[k]) {
+      const f = t.matches[m.src[k].m];
+      if (f.status !== 'done') return false;
+      E.push({ name: m.src[k].r === 'W' ? f.p[f.winner] : f.p[1 - f.winner], src: m.src[k] });
+    } else return false;
+  }
+  const n = E.length, M = E.map(a => E.map(b => met(t, a.name, b.name)));
+  let best = null;
+  const cur = [], used = new Array(n).fill(false);
+  const go = () => {
+    if (cur.length === n) {
+      let rep = 0, moved = 0;
+      for (let s = 0; s < n; s += 2) rep += M[cur[s]][cur[s + 1]] ? 1 : 0;
+      for (let s = 0; s < n; s++) { if ((cur[s] >> 1) !== (s >> 1)) moved += E[cur[s]].name === BYE ? 99 : 1; }
+      if (!best || rep < best.rep || (rep === best.rep && moved < best.moved)) best = { rep, moved, arr: cur.slice() };
+      return;
+    }
+    for (let i = 0; i < n; i++) {
+      if (used[i]) continue;
+      if (cur.length % 2 === 1 && i < cur[cur.length - 1]) continue; // Paar (a,b) = (b,a): nur einmal prüfen
+      used[i] = true; cur.push(i); go(); cur.pop(); used[i] = false;
+    }
+  };
+  go();
+  Q.forEach((m, i) => [0, 1].forEach(k => {
+    const e = E[best.arr[2 * i + k]];
+    if (e.src) { m.src[k] = e.src; m.p[k] = null; } else { m.src[k] = null; m.p[k] = e.name; }
+  }));
   t.qfPaired = true;
   return true;
 }
@@ -290,6 +331,9 @@ function startKoAfterGroups(t) {
     seeds = list.map(x => x.name);
   }
   buildKo(t, seededEntries(seeds, size), { prioBase: 1000 });
+  // Viertelfinale: niemand gegen einen früheren Gegner (siehe pairQfAny)
+  const qf = Object.values(t.matches).filter(m => m.stage === 'K' && m.label === 'Viertelfinale').sort((a, b) => a.idx - b.idx);
+  if (qf.length === 4) { t.qf = qf.map(m => m.id); t.qfAny = true; t.qfPaired = false; }
   t.stage = 'ko';
 }
 

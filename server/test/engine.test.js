@@ -366,3 +366,26 @@ console.log('OK, ' + count + ' Turniere komplett durchgespielt (davon 12 mit 14.
   }
   console.log(`OK, Viertelfinale ohne Wiederholung: ${vermieden} von ${tourn} Turnieren ganz ohne, sonst so wenige wie möglich`);
 }
+
+// Gruppen → K.-o.: Auch hier im Viertelfinale niemand gegen einen früheren Gegner (z. B. aus der eigenen Gruppe)
+{
+  let tourn = 0, ohne = 0;
+  const cfgs = [[8, 2, 4], [6, 2, 4, 1], [4, 2, 5], [4, 4, 5], [8, 2, 5], [4, 3, 6, 1], [2, 4, 5]];
+  for (let r = 0; r < 200; r++) {
+    const [G, adv, per, fill] = cfgs[r % cfgs.length];
+    const t = play(E.create({ mode: 'groups', players: players(G * per), tables: 8, race: 2, raceKo: 2, groupCfg: { groups: G, advance: adv, fill: !!fill } }, rnd), rnd);
+    const qf = Object.values(t.matches).filter(m => m.label === 'Viertelfinale' && !m.bye);
+    if (!t.qf) continue;
+    const before = Object.values(t.matches).filter(m => !m.bye && m.label !== 'Viertelfinale' && m.status === 'done' && (m.stage === 'G' || m.prio < t.matches[t.qf[0]].prio));
+    const met = (a, b) => before.some(m => m.p.includes(a) && m.p.includes(b));
+    const reps = qf.filter(m => met(m.p[0], m.p[1])).length;
+    const N = t.qf.flatMap(id => t.matches[id].p);
+    let min = 9; const used = [], cur = [];
+    const go = () => { if (cur.length === N.length) { let s = 0; for (let i = 0; i < cur.length; i += 2) s += met(N[cur[i]], N[cur[i + 1]]) ? 1 : 0; min = Math.min(min, s); return; }
+      for (let i = 0; i < N.length; i++) { if (used[i] || (cur.length % 2 && i < cur[cur.length - 1])) continue; used[i] = 1; cur.push(i); go(); cur.pop(); used[i] = 0; } };
+    go();
+    assert.strictEqual(reps, min, 'Gruppen: unnötige Wiederholung im Viertelfinale');
+    tourn++; if (reps === 0) ohne++;
+  }
+  console.log(`OK, Gruppen: Viertelfinale ohne Wiederholung in ${ohne} von ${tourn} Turnieren, sonst so wenige wie möglich`);
+}
