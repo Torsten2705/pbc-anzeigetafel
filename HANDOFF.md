@@ -116,6 +116,17 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Tafel – Doppel (2 gegen 2) (Wunsch des Nutzers)
+
+- „Neues Spiel“ → **Spielform Einzel / Doppel** (nicht beim 14.1-Training allein). Im Doppel je Seite
+  Spieler + **Partner** (Vereinsliste oder Name). Start nur mit vier verschiedenen Namen (`dblOk`),
+  sonst Hinweis. Anzeige überall „A / B“ über `tn(p)`; Namensfelder auf der Tafel im Doppel nur lesbar.
+  Zustand `S.dbl`, `S.names2`, `S.mid2` (gespeichert). **Doppel zählen nicht für die Vereinsstatistik**
+  (Entscheidung des Nutzers; `counts()` → false). Service Worker `pbc-tafel-19`, Root-`index.html` kopiert.
+  Anleitung (14 S.) nachgezogen; Kurzanleitung bewusst unverändert.
+- CueScore (`cuescore.com`) ist seit 09.12. in der Umgebung freigegeben (Teilnehmerliste Hausturnier 11.12.
+  gelesen, Namen nur im Chat, nirgends gespeichert).
+
 ## Sitzungsende 08.12.2026 (abends) – HIER WEITERMACHEN
 
 - **Alles auf `main` gepusht** (letzter Commit „Selbst setzen: Spieler in den leeren Turnierbaum …“).
