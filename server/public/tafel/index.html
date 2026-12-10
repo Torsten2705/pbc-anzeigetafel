@@ -795,6 +795,9 @@ document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click'
 function save(){try{localStorage.setItem('pbc-anzeigetafel',JSON.stringify({club:S.club,names:S.names,game:S.game,breakMode:S.breakMode,first:S.first,targets:S.targets,bankSize:S.bankSize,screen:S.screen,pool:S.pool,st:S.st,pk:S.pk,mid:S.mid,solo:S.solo,rec:S.rec,clock:S.clock,ck:S.ck,dbl:S.dbl,names2:S.names2,mid2:S.mid2}))}catch(e){}}
 newMatch();S.ui.toast=null;
 try{const o=JSON.parse(localStorage.getItem('pbc-anzeigetafel')||'null');if(o){['names','game','breakMode','first','targets','bankSize','screen','pool','st','pk','mid','solo','rec','clock','ck','dbl','names2','mid2'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});S.targets.pkt=S.targets.pkt||[3,3];Object.assign(S.club,o.club||{})}}catch(e){}
+// App-Start (Wunsch des Nutzers): immer leere Namen und 0:0 – außer eine Partie läuft noch (Spielbildschirm, kein Sieger),
+// dann geht sie weiter. Spielart, Race to, Anstoß-Regel, Shot-Clock und Vereinsdaten bleiben.
+try{if(!(S.screen==='match'&&curWinner()==null)){S.names=['Heim','Gast'];S.names2=['',''];S.mid=[null,null];S.mid2=[null,null];S.first=0;newMatch();S.screen='setup'}}catch(e){}
 let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 if(!S.ck)scRack();

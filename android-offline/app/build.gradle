@@ -5,7 +5,7 @@
 // Signieren: wie die Online-App mit keystore.properties (liegt NUR beim Verein).
 plugins { id 'com.android.application' }
 
-def APP_VERSION = 1
+def APP_VERSION = 2
 
 def ks = new Properties()
 def ksFile = rootProject.file(System.getenv('PBC_KEYSTORE_PROPS') ?: 'keystore.properties')

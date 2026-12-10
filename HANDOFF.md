@@ -116,6 +116,13 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: App-Start mit leerer Tafel (Wunsch des Nutzers, Variante b)
+
+- Beim Laden der Tafel (nach dem Wiederherstellen aus localStorage): Ist **keine Partie mehr am Laufen**
+  (nicht im Spielbildschirm oder Sieger fest), werden Namen (auch Doppel), Vereinsspieler-Auswahl, erster Anstoß und
+  Spielstand geleert, Bildschirm „Spiel wählen“. Eine laufende Partie geht nach dem Neustart weiter. Spielart, Race to,
+  Anstoß-Regel, Shot-Clock und Vereinsdaten bleiben. Gilt auch für die Offline-App (jetzt `APP_VERSION 2`). SW `pbc-tafel-29`.
+
 ## Stand 10.12.2026: Namensvorschläge nicht mehr unter der Tastatur (Foto des Nutzers)
 
 - Auf dem Tablet lag die Bildschirmtastatur über der Vorschlagsliste. `sugPlace()` in `tafel/index.html` misst über
