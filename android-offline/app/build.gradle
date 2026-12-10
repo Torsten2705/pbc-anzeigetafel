@@ -1,0 +1,52 @@
+// „TM Scorer Offline“: die Anzeigetafel komplett in der App, ganz ohne Internet und ohne Server.
+// Die Tafel (server/public/tafel) wird beim Bauen in die App kopiert und als Datei geöffnet
+// (file://, dort läuft sie ohne PIN und ohne Vereinsstatistik). Die App hat keine Internet-Berechtigung.
+// Ändert sich die Tafel, muss diese APK neu gebaut werden (APP_VERSION hochzählen), sonst bleibt der alte Stand.
+// Signieren: wie die Online-App mit keystore.properties (liegt NUR beim Verein).
+plugins { id 'com.android.application' }
+
+def APP_VERSION = 1
+
+def ks = new Properties()
+def ksFile = rootProject.file(System.getenv('PBC_KEYSTORE_PROPS') ?: 'keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+def tafelAssets = layout.buildDirectory.dir('generated/tafel')
+def tafelKopie = tasks.register('tafelKopieren', Sync) {
+    from(rootProject.file('../server/public/tafel')) {
+        include 'index.html', 'fonts/**'   // kein Vereinslogo, keine Vereinssymbole
+        into 'tafel'
+    }
+    into tafelAssets
+}
+
+android {
+    namespace 'de.pbcgelnhausen.offline'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'de.pbcgelnhausen.tafel.offline'
+        minSdk 24
+        targetSdk 34
+        versionCode APP_VERSION
+        versionName "${APP_VERSION}.0"
+    }
+    sourceSets { main { assets.srcDirs += tafelAssets } }
+    signingConfigs {
+        verein {
+            if (ks.storeFile) {
+                storeFile file(ks.storeFile)
+                storePassword ks.storePassword
+                keyAlias ks.keyAlias
+                keyPassword ks.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks.storeFile) signingConfig signingConfigs.verein
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+tasks.named('preBuild') { dependsOn tafelKopie }

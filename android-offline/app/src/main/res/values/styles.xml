@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tafel" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/nacht</item>
+        <item name="android:statusBarColor">@color/nacht</item>
+        <item name="android:navigationBarColor">@color/nacht</item>
+    </style>
+    <color name="nacht">#071629</color>
+</resources>

@@ -276,16 +276,19 @@ body{background:#071629;overflow:hidden;touch-action:manipulation;-webkit-user-s
 (function(){
 const COL={1:'#f2c200',2:'#1d4fb8',3:'#d32020',4:'#5b2a86',5:'#f07a00',6:'#0f7a3c',7:'#7a1f1f',8:'#111111'};
 const ballHTML=(n,s,extra='')=>{if(n===0)return `<span class="ball cue ${extra}" style="--s:${s}"></span>`;const c=COL[n>8?n-8:n];return `<span class="ball ${n>8?'stripe':''} ${extra}" data-n="${n}" style="--col:${c};--s:${s}"></span>`};
+// Offline-App (APK „TM Scorer Offline“, Datei in der App): neutral, ohne Vereinsname, Logo, Tisch und Namen,
+// ohne Vereins-Code und Statistik.
+const OFFLINE=location.protocol==='file:';if(OFFLINE)document.title='Anzeigetafel';
 const PALETTES=[
-  {n:'PBC Blau / Weiß',c1:'#156eba',c2:'#ffffff',c3:'#071629'},
-  {n:'PBC Blau / Tuchblau',c1:'#156eba',c2:'#00a2d9',c3:'#06121f'},
-  {n:'PBC Hell (Tuch)',c1:'#0f5ea3',c2:'#ffffff',c3:'#0a3f6e'},
+  {n:(OFFLINE?'':'PBC ')+'Blau / Weiß',c1:'#156eba',c2:'#ffffff',c3:'#071629'},
+  {n:(OFFLINE?'':'PBC ')+'Blau / Tuchblau',c1:'#156eba',c2:'#00a2d9',c3:'#06121f'},
+  {n:(OFFLINE?'':'PBC ')+'Hell (Tuch)',c1:'#0f5ea3',c2:'#ffffff',c3:'#0a3f6e'},
   {n:'Grün / Gold',c1:'#0b5d3b',c2:'#e8b931',c3:'#0e1613'},
   {n:'Blau / Weiß',c1:'#1747a6',c2:'#f2f4f8',c3:'#0b1020'},
   {n:'Schwarz / Gelb',c1:'#2a2a2a',c2:'#ffd400',c3:'#0b0b0b'}];
 
 const S={
-  club:{name:'PBC Gelnhausen e.V.',sub:'Tisch 1',logo:'logo.png',c1:'#156eba',c2:'#ffffff',c3:'#071629'},
+  club:{name:OFFLINE?'':'PBC Gelnhausen e.V.',sub:OFFLINE?'':'Tisch 1',logo:OFFLINE?'':'logo.png',c1:'#156eba',c2:'#ffffff',c3:'#071629'},
   names:['Heim','Gast'],game:'9',breakMode:'alternate',first:0,
   targets:{pool:[7,7],straight:[100,100],pkt:[3,3]},bankSize:'15',
   screen:'setup',
@@ -374,7 +377,7 @@ function rackSVG(kind){
     if(num)out+=`<circle cx="${x}" cy="${y}" r="2.8" fill="#f7f5ee"/>`}});
   return `<svg viewBox="0 0 100 ${H+2}" aria-hidden="true">${out}</svg>`;
 }
-const logoHTML=()=>S.club.logo?`<span class="logo"><img src="${S.club.logo}" alt="Vereinslogo"></span>`:`<span class="logo" aria-label="Logo-Platzhalter">${esc(initials(S.club.name))}</span>`;
+const logoHTML=()=>!S.club.logo&&!S.club.name?'':S.club.logo?`<span class="logo"><img src="${S.club.logo}" alt="Vereinslogo"></span>`:`<span class="logo" aria-label="Logo-Platzhalter">${esc(initials(S.club.name))}</span>`;
 function initials(n){return n.split(/\s+|-/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase()||'BC'}
 const gameLabel=()=>is141()?'14.1 endlos':S.game==='op'?'One Pocket':S.game==='bank'?'Bank Pool'+(S.bankSize==='9'?' (9 Kugeln)':''):S.game+'-Ball';
 const icon={gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
@@ -571,8 +574,8 @@ function winHTML(w){if(w==null)return '';const sc=is141()?S.st.score:isPk()?S.pk
 const NOSRV=/github\.io$/.test(location.hostname)||location.protocol==='file:';
 let unlocked=NOSRV,unlockMsg='',unlockBusy=false;
 function settingsView(){
-  const pub=`<span class="lbl">Vereins-Code für die Vereinsstatistik</span><input class="txt" id="club-vc" data-vc="1" value="${esc(S.club.vc||'')}" placeholder="z. B. K7M2QX" autocomplete="off" style="text-transform:uppercase">
-      <p class="note">${vAuth()?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen'+(tabKey()?' (über den Tischschlüssel dieses Tablets, kein Code nötig).':'.')):'Nur an Geräten ohne Tisch-Link nötig: Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p>
+  const pub=(OFFLINE?'':`<span class="lbl">Vereins-Code für die Vereinsstatistik</span><input class="txt" id="club-vc" data-vc="1" value="${esc(S.club.vc||'')}" placeholder="z. B. K7M2QX" autocomplete="off" style="text-transform:uppercase">
+      <p class="note">${vAuth()?(vcMsg?esc(vcMsg):S.members.length+' Vereinsspieler geladen'+(tabKey()?' (über den Tischschlüssel dieses Tablets, kein Code nötig).':'.')):'Nur an Geräten ohne Tisch-Link nötig: Mit dem Code wählt man die Spieler aus der Vereinsliste, und die Ergebnisse gehen in die Statistik. Den Code gibt es unter /verein.'}${SQ.length?' '+SQ.length+' Ergebnis(se) warten auf Übertragung.':''}</p>`)+`
       <span class="lbl">14.1: Tasten „Wie viele Kugeln liegen noch?“</span>
       <div class="seg"><button data-a="keys" data-v="balls" aria-pressed="${S.club.keys!=='nums'}">Kugeln<small>bunte Billardkugeln</small></button><button data-a="keys" data-v="nums" aria-pressed="${S.club.keys==='nums'}">Zahlen<small>nur die Zahl</small></button></div>
       <p class="note">Gilt für dieses Tablet, auch für die Tisch-App im Turnier.</p>`;

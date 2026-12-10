@@ -116,6 +116,20 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Offline-App „TM Scorer Offline“ (Wunsch des Nutzers)
+
+- Eigene APK nur mit der Anzeigetafel, **ganz ohne Internet** und ohne Tisch: Projekt `android-offline/`
+  (Paket `de.pbcgelnhausen.tafel.offline`, WebView, **keine** Internet-Berechtigung, Vollbild, quer, Bildschirm bleibt an,
+  Zurück-Taste schickt nur in den Hintergrund, Logo-Auswahl über die Galerie). Beim Bauen kopiert Gradle
+  `server/public/tafel/index.html` + `fonts/` nach `assets/tafel/` (kein Logo, keine Vereinssymbole) und öffnet sie als file://.
+- Tafel erkennt das über `OFFLINE` (file://): **neutral** (Wunsch des Nutzers: keine Namen, sonst nichts) – kein Vereinsname,
+  kein Tisch, kein Logo, Farbvorschläge ohne „PBC“, kein Vereins-Code/Statistik, Einstellungen ohne PIN (wie NOSRV).
+- Symbol grün mit „TM / OFFLINE“ (`android/werkzeuge/symbole.js`). Gleicher Signierschlüssel wie TM Scorer.
+- Bauen: in `android-offline/` wie bei `android/` (`local.properties`, `PBC_KEYSTORE_PROPS=… gradle assembleRelease`),
+  APK nach `server/public/apps/tm-scorer-offline.apk`. Auf `/apps` nur eine Kachel. **Keine Doku dafür** (Wunsch des Nutzers).
+- Tafel-Änderungen kommen dort NICHT automatisch an: bei Bedarf `APP_VERSION` in `android-offline/app/build.gradle`
+  erhöhen, neu bauen, APK ersetzen. Getestet nur im Browser (file://), noch nicht auf einem echten Gerät.
+
 ## Stand 10.12.2026: Viertelfinale ohne Wiederholung (Wunsch des Nutzers)
 
 - Doppel-K.-o. bis zu den letzten 8: Das Viertelfinale wird erst gepaart, wenn alle 8 feststehen (`pairQf` in
