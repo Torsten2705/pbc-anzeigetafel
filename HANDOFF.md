@@ -145,6 +145,15 @@ Der Nutzer überlegt noch – **nichts davon ist begonnen.** Vor dem Start nachf
 Beantragung, gleiche Prüfung), EU-Alternativ-Stores/Web-Distribution (AltStore PAL u. a.; Web-Distribution mit Bedingungen,
 die ein Verein kaum erfüllt – Regeln ändern sich, vor einer Empfehlung aktuell nachlesen). Kein APK-artiges Installieren bei Apple.
 
+## Stand 10.12.2026: FEHLER behoben – 14.1-Kugeltasten der Tafel taten nichts (Meldung des Nutzers)
+
+- Ursache: Mit „Namen eintippen“ (Commit 0d12503) kam eine zweite Aktion `pick` (Namensvorschlag) ins Objekt `A` der
+  Tafel und überschrieb die 14.1-Aktion `pick` (Kugel „liegen noch“). Die Kugel-/Zahlentasten markierten nichts mehr.
+  Betroffen nur die **Tafel** (Training/Freundschaftsspiel), nicht das Turnier-/Liga-Tablet (`tisch.html`, eigene Logik).
+- Behoben: Namensvorschlag heißt jetzt `pickName`. Neuer Test `server/test/seiten.test.js` (in `npm test`) prüft, dass
+  im Aktions-Objekt der Seiten kein Name doppelt vorkommt (schlägt mit dem alten Stand nachweislich an).
+  Browsertest: Kugel 10 + „Fehler“ → 5 Punkte, Namensvorschläge gehen weiter. Offline-App neu (`APP_VERSION 4`). SW `pbc-tafel-33`.
+
 ## Stand 10.12.2026: Neues Wappen aus dem Logopaket des Nutzers
 
 - Der Nutzer hat ein **Logopaket** geschickt (Nachzeichnung vom 20.09.2026: SVG/PDF/EPS als echte Vektoren, Raster

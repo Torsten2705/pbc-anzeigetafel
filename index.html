@@ -736,7 +736,7 @@ const A={
   swapactive(){snap();S.st.active=1-S.st.active},
   pal(v){if(!unlocked)return;Object.assign(S.club,{c1:PALETTES[v].c1,c2:PALETTES[v].c2,c3:PALETTES[v].c3})},
   nologo(){if(unlocked)S.club.logo=null},
-  pick(v,p){const two=p>1,i=p%2,m=S.members.find(x=>x.id===v);if(!m)return;if(two){S.mid2[i]=m.id;S.names2[i]=m.name}else{S.mid[i]=m.id;S.names[i]=m.name};const id='setup-name'+(two?'2':'')+'-'+i;setTimeout(()=>nameNext(id),0)}
+  pickName(v,p){const two=p>1,i=p%2,m=S.members.find(x=>x.id===v);if(!m)return;if(two){S.mid2[i]=m.id;S.names2[i]=m.name}else{S.mid[i]=m.id;S.names[i]=m.name};const id='setup-name'+(two?'2':'')+'-'+i;setTimeout(()=>nameNext(id),0)}
 };
 
 el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!el.contains(b))return;const f=A[b.dataset.a];if(!f)return;f(b.dataset.v,b.dataset.p!=null?+b.dataset.p:undefined);track();render();save()});
@@ -751,7 +751,7 @@ const q=fold(t.value.trim());
   const hit=S.members.map(m=>[sc(m),m]).filter(x=>x[0]<9&&!taken.has(x[1].id)).sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name,'de')).slice(0,6);
   const mark=n=>{const f=fold(n);let k=-1;const ws=[0];for(let j=0;j<f.length;j++)if(/[\s-]/.test(f[j]))ws.push(j+1);for(const w of ws)if(f.startsWith(q,w)){k=w;break}if(k<0)k=f.indexOf(q);
     return k<0?esc(n):esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+q.length))+'</b>'+esc(n.slice(k+q.length))};
-  box.innerHTML=hit.length?hit.map(([,m])=>`<button type="button" role="option" data-a="pick" data-v="${esc(m.id)}" data-p="${t.dataset.ac}">${mark(m.name)}</button>`).join(''):'<p>Kein Vereinsspieler – der Name wird so übernommen.</p>';
+  box.innerHTML=hit.length?hit.map(([,m])=>`<button type="button" role="option" data-a="pickName" data-v="${esc(m.id)}" data-p="${t.dataset.ac}">${mark(m.name)}</button>`).join(''):'<p>Kein Vereinsspieler – der Name wird so übernommen.</p>';
   box.classList.add('on');sugPlace(t,box)}
 // Vorschläge dorthin, wo Platz ist: Die Bildschirmtastatur verdeckt unten oft die Liste (Foto des Nutzers).
 // visualViewport = der sichtbare Teil ohne Tastatur. Unten zu wenig Platz und oben mehr → Liste nach oben aufklappen.
