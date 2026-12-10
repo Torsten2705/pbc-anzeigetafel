@@ -108,7 +108,7 @@ select.txt{appearance:auto}select.txt option{color:#000}
 .ac{position:relative}.ac .txt.isMem{border-color:#2ecc71;padding-right:calc(4*var(--u))}
 .acOk{position:absolute;right:calc(1.2*var(--u));top:50%;transform:translateY(-50%);color:#2ecc71;font:800 calc(2*var(--u)) var(--f-body);pointer-events:none}
 .sug{display:none;position:absolute;left:0;right:0;top:calc(100% + .4*var(--u));z-index:30;background:#fff;color:#0b1f3a;border-radius:calc(1*var(--u));box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) rgba(0,0,0,.5);overflow:hidden}
-.sug.on{display:block}
+.sug.on{display:block}.sug.up{top:auto;bottom:calc(100% + .4*var(--u));box-shadow:0 calc(-1*var(--u)) calc(3*var(--u)) rgba(0,0,0,.5)}
 .sug button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:500 calc(2*var(--u)) var(--f-body);padding:calc(1.1*var(--u)) calc(1.4*var(--u));border-top:1px solid #e3e9f1;cursor:pointer;min-height:44px}
 .sug button:first-child{border-top:0}.sug button:hover,.sug button:focus{background:#dbe9f8}.sug b{font-weight:800;color:#156eba}
 .sug p{margin:0;padding:calc(1.1*var(--u)) calc(1.4*var(--u));font:600 calc(1.6*var(--u)) var(--f-body);color:#50627a}
@@ -748,7 +748,18 @@ const q=fold(t.value.trim());
   const mark=n=>{const f=fold(n);let k=-1;const ws=[0];for(let j=0;j<f.length;j++)if(/[\s-]/.test(f[j]))ws.push(j+1);for(const w of ws)if(f.startsWith(q,w)){k=w;break}if(k<0)k=f.indexOf(q);
     return k<0?esc(n):esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+q.length))+'</b>'+esc(n.slice(k+q.length))};
   box.innerHTML=hit.length?hit.map(([,m])=>`<button type="button" role="option" data-a="pick" data-v="${esc(m.id)}" data-p="${t.dataset.ac}">${mark(m.name)}</button>`).join(''):'<p>Kein Vereinsspieler – der Name wird so übernommen.</p>';
-  box.classList.add('on')}
+  box.classList.add('on');sugPlace(t,box)}
+// Vorschläge dorthin, wo Platz ist: Die Bildschirmtastatur verdeckt unten oft die Liste (Foto des Nutzers).
+// visualViewport = der sichtbare Teil ohne Tastatur. Unten zu wenig Platz und oben mehr → Liste nach oben aufklappen.
+function sugPlace(t,box){if(!box.classList.contains('on'))return;
+  const v=window.visualViewport,top=v?v.offsetTop:0,bot=v?v.offsetTop+v.height:innerHeight,r=t.getBoundingClientRect(),g=6;
+  // fest am Bildschirm (position:fixed), damit Karte und Scrollbereich die Liste nicht abschneiden
+  Object.assign(box.style,{position:'fixed',left:r.left+'px',width:r.width+'px',right:'auto',maxHeight:'',overflowY:'auto',zIndex:60});
+  const h=box.scrollHeight,below=bot-r.bottom-g-4,above=r.top-top-g-4,up=h>below&&above>below;
+  box.classList.toggle('up',up);
+  if(up)Object.assign(box.style,{top:'auto',bottom:(innerHeight-r.top+g)+'px'});else Object.assign(box.style,{top:(r.bottom+g)+'px',bottom:'auto'});
+  box.style.maxHeight=Math.max(80,up?above:below)+'px'}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const t=document.activeElement;if(t&&t.dataset&&t.dataset.ac!=null){const b=document.getElementById('sug-'+t.dataset.ac);if(b)sugPlace(t,b)}});
 // Antippen eines Vorschlags darf das Feld nicht vorher verlassen (sonst wird neu gezeichnet und der Vorschlag ist weg)
 el.addEventListener('mousedown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
 el.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.ac!=null)setTimeout(()=>{const b=document.getElementById('sug-'+t.dataset.ac);if(b&&document.activeElement!==t){b.innerHTML='';b.classList.remove('on')}},150)});

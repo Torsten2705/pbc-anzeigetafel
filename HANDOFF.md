@@ -116,6 +116,13 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Namensvorschläge nicht mehr unter der Tastatur (Foto des Nutzers)
+
+- Auf dem Tablet lag die Bildschirmtastatur über der Vorschlagsliste. `sugPlace()` in `tafel/index.html` misst über
+  `visualViewport` den sichtbaren Bereich: Ist unten zu wenig Platz und oben mehr, klappt die Liste **nach oben** auf
+  (Klasse `.up`). Die Liste ist dabei `position:fixed` (sonst schnitt die Karte sie ab), Höhe begrenzt, scrollbar; bei
+  Größenänderung (Tastatur kommt/geht) wird neu gesetzt. Browsertest mit simulierter Tastatur, nicht am Gerät. SW `pbc-tafel-28`.
+
 ## Stand 10.12.2026: Offline-App „TM Scorer Offline“ (Wunsch des Nutzers)
 
 - Eigene APK nur mit der Anzeigetafel, **ganz ohne Internet** und ohne Tisch: Projekt `android-offline/`
