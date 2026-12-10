@@ -127,6 +127,14 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   (`pbc-tisch.apk`, `pbc-tafel.apk`) unverändert. Seite `/apps`, Webseiten-Titel (Startbildschirm iPhone),
   Anleitungen, Zugangsdaten-Vorlage und Präsentation nachgezogen. Service Worker `pbc-tafel-20`.
 - Die Web-Oberfläche selbst trägt weiter das Vereinswappen.
+- **Hinweis „Neue App-Version verfügbar“ (Version 3.0, Wunsch des Nutzers):** `android/app/build.gradle` hat
+  `APP_VERSION` (= versionCode); die Start-Adresse der App trägt `?app=<Version>`. `tisch.html` und
+  `tafel/index.html` (Block „App-Hinweis“ vor `</body>`) merken sich die Zahl in localStorage
+  (`pbc-app-tisch`/`pbc-app-tafel`, ältere Apps ohne Parameter über `document.referrer` android-app:// → 2),
+  entfernen den Parameter aus der Adresse und vergleichen mit **`server/public/apps/version.json`**. Ist dort
+  die Zahl größer: Leiste unten mit „Jetzt holen“ (→ /apps) und ✕ (bis morgen aus). Im normalen Browser nie.
+  **Ablauf bei neuer APK:** APP_VERSION erhöhen, bauen, APKs nach `server/public/apps/`, `version.json` auf
+  dieselbe Zahl, committen. Service Worker `pbc-tafel-21`.
 
 ## Stand 10.12.2026: Android-Apps „PBC Tisch“ und „PBC Tafel“ (APK, Wunsch des Nutzers)
 

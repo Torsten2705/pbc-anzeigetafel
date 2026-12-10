@@ -5,6 +5,10 @@
 // Signieren: Datei keystore.properties (storeFile, storePassword, keyAlias, keyPassword) – liegt NUR beim Verein.
 plugins { id 'com.android.application' }
 
+// App-Version. Beim Neubau hochzählen und danach server/public/apps/version.json auf dieselbe Zahl setzen,
+// dann zeigen ältere Apps den Hinweis „Neue App-Version verfügbar“. Die Start-Adresse trägt ?app=<Version>.
+def APP_VERSION = 3
+
 def ks = new Properties()
 def ksFile = rootProject.file(System.getenv('PBC_KEYSTORE_PROPS') ?: 'keystore.properties')
 if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
@@ -15,8 +19,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName '2.0'
+        versionCode APP_VERSION
+        versionName "${APP_VERSION}.0"
         manifestPlaceholders = [host: 'pbc.thor27.de']
     }
     signingConfigs {
@@ -34,12 +38,12 @@ android {
         tafel {
             dimension 'app'
             applicationId 'de.pbcgelnhausen.tafel'
-            manifestPlaceholders += [startUrl: 'https://pbc.thor27.de/tafel/', pathPrefix: '/tafel']
+            manifestPlaceholders += [startUrl: "https://pbc.thor27.de/tafel/?app=${APP_VERSION}", pathPrefix: '/tafel']
         }
         tisch {
             dimension 'app'
             applicationId 'de.pbcgelnhausen.tisch'
-            manifestPlaceholders += [startUrl: 'https://pbc.thor27.de/tisch', pathPrefix: '/tisch']
+            manifestPlaceholders += [startUrl: "https://pbc.thor27.de/tisch?app=${APP_VERSION}", pathPrefix: '/tisch']
         }
     }
     buildTypes {
