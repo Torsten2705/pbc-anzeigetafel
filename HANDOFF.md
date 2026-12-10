@@ -116,6 +116,18 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Apps heißen jetzt „TM Scorer“ und „TM Turnier“ (Version 2.0, Wunsch des Nutzers)
+
+- Name vom Nutzer gewählt: **„TM Scorer“** = Tafel-App (Symbol blau), **„TM Turnier“** = Tisch-App (Symbol
+  weiß). „TM“ sind die Initialen des Nutzers (nicht ™). Symbol: Schriftzug „TM“, goldener Strich, „SCORER“.
+- Symbole erzeugt `node android/werkzeuge/symbole.js` (adaptive Icons + klassische PNGs je Flavor unter
+  `android/app/src/<flavor>/res/`, dazu `server/public/apps/tm-scorer.png` und `tm-turnier.png`).
+- `versionCode 2` / `versionName 2.0`, gleicher Schlüssel, gleiche Paketnamen → wird über Version 1.0
+  („PBC Tisch“/„PBC Tafel“) installiert, Tischschlüssel und Einstellungen bleiben. Dateinamen der APKs
+  (`pbc-tisch.apk`, `pbc-tafel.apk`) unverändert. Seite `/apps`, Webseiten-Titel (Startbildschirm iPhone),
+  Anleitungen, Zugangsdaten-Vorlage und Präsentation nachgezogen. Service Worker `pbc-tafel-20`.
+- Die Web-Oberfläche selbst trägt weiter das Vereinswappen.
+
 ## Stand 10.12.2026: Android-Apps „PBC Tisch“ und „PBC Tafel“ (APK, Wunsch des Nutzers)
 
 - Grund: Die Chrome-Verknüpfungen verschwanden von den Tablets. Jetzt echte APKs (Trusted Web Activity,

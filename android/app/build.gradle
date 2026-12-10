@@ -1,5 +1,5 @@
 // Zwei Android-Apps für die Tisch-Tablets (Trusted Web Activity):
-//   „PBC Tafel“ öffnet https://pbc.thor27.de/tafel/, „PBC Tisch“ öffnet https://pbc.thor27.de/tisch
+//   „TM Scorer“ (Tafel) öffnet https://pbc.thor27.de/tafel/, „TM Turnier“ (Tisch) öffnet https://pbc.thor27.de/tisch
 // Beide laufen in Chrome und teilen sich dessen Speicher für pbc.thor27.de (Tischschlüssel, Tafel-Einstellungen).
 // Neue Funktionen kommen weiter über den Server, die APK muss dafür nicht neu gebaut werden.
 // Signieren: Datei keystore.properties (storeFile, storePassword, keyAlias, keyPassword) – liegt NUR beim Verein.
@@ -15,8 +15,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '2.0'
         manifestPlaceholders = [host: 'pbc.thor27.de']
     }
     signingConfigs {

@@ -65,7 +65,7 @@ chap('k-tafel', '1', 'Die Zähltafel', 'Für jedes Spiel im Vereinsheim: Trainin
 
 sl('tafel-start', 'Zähltafel · Schritt für Schritt', 'Ein Spiel in 30 Sekunden starten',
       img('tafel-setup', 'Tafel: Spiel auswählen, Namen Anna und Ben, Race to 3, Wechselbreak, Spiel starten', 1000, 680),
-      ol(['Auf das Wappen <b>„PBC Tafel“</b> tippen',
+      ol(['Auf das Symbol <b>„TM Scorer“</b> tippen',
           'Spiel wählen: 8-, 9-, 10-Ball, 14.1, One Pocket oder Bank Pool',
           '<b>Namen</b> aus der Vereinsliste wählen oder einen Gast eintippen',
           '<b>Race to</b> wählen, Winner- oder Wechselbreak',
