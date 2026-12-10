@@ -8,7 +8,7 @@ const font = fs.readFileSync(path.join(R, 'fonts/saira-condensed-latin-800-norma
 const APPS = {
   tafel: { bg: '#156EBA', fg: '#FFFFFF', png: 'tm-scorer.png', res: 'android/app/src/tafel/res', word: 'SCORER' },
   // Offline-App (eigenes Projekt android-offline/): grün wie das Tuch, Schriftzug OFFLINE
-  offline: { bg: '#0B5D3B', fg: '#FFFFFF', png: 'tm-scorer-offline.png', res: 'android-offline/app/src/main/res', word: 'OFFLINE' } };
+  offline: { bg: '#0B5D3B', fg: '#FFFFFF', png: '../offline/symbol.png', res: 'android-offline/app/src/main/res', word: 'OFFLINE' } };
 // Schriftzug im 512er-Raster; scale<1 rückt ihn für die adaptive Ebene in die sichere Mitte
 const mark = (fg, scale, word = 'SCORER') => `<g transform="translate(256 256) scale(${scale}) translate(-256 -256)">
 <text x="256" y="300" text-anchor="middle" font-family="S" font-size="250" letter-spacing="-4" fill="${fg}">TM</text>

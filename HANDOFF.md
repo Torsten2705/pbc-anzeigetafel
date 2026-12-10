@@ -140,7 +140,10 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
   kein Tisch, kein Logo, Farbvorschläge ohne „PBC“, kein Vereins-Code/Statistik, Einstellungen ohne PIN (wie NOSRV).
 - Symbol grün mit „TM / OFFLINE“ (`android/werkzeuge/symbole.js`). Gleicher Signierschlüssel wie TM Scorer.
 - Bauen: in `android-offline/` wie bei `android/` (`local.properties`, `PBC_KEYSTORE_PROPS=… gradle assembleRelease`),
-  APK nach `server/public/apps/tm-scorer-offline.apk`. Auf `/apps` nur eine Kachel. **Keine Doku dafür** (Wunsch des Nutzers).
+  APK nach `server/public/offline/tm-scorer-offline.apk`. **Keine Doku dafür** (Wunsch des Nutzers).
+- **Eigener Ablageort** (Wunsch des Nutzers, damit Empfänger nicht auf die Vollversion kommen): neutrale Seite
+  **`/offline`** (`server/public/offline/index.html`, ohne Vereinsname, ohne Links, noindex), nirgends verlinkt,
+  **nicht** auf `/apps`. Symbol `offline/symbol.png`. build-demo lässt `offline/` weg.
 - Tafel-Änderungen kommen dort NICHT automatisch an: bei Bedarf `APP_VERSION` in `android-offline/app/build.gradle`
   erhöhen, neu bauen, APK ersetzen. Getestet nur im Browser (file://), noch nicht auf einem echten Gerät.
 
