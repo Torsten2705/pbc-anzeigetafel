@@ -116,6 +116,15 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Neues Werbevideo „TM Scorer“ (Wunsch des Nutzers)
+
+- 1:37 Min., 1920×1080, 30 fps: Intro mit Anstoß und Wappen-Druckwelle, Aufhänger, Tafel, automatischer
+  Wechsel, Turnierbaum, Liga, Live, Statistik, Schluss. Stimme **Tanja** (de-DE-TanjaNeural, vom Nutzer aus
+  sechs Hörproben gewählt), selbst erzeugte Musik und Effekte, Untertitelspur, Lautheit −14 LUFS.
+- Datei `TM-Scorer-Werbevideo.mp4` (29 MB) nur beim Nutzer, nicht im Repo. Neu bauen mit
+  `docs/medien-werkzeuge/video2/` (Anleitung `LIESMICH.md`, ca. 10 Minuten). Entwurf/Artifact:
+  https://claude.ai/artifact/GM1Hzuu5WU1vjmS69SHP9y. Das alte 7-Minuten-Video (`video/`) bleibt als Werkzeug.
+
 ## Stand 10.12.2026: Wappen ohne weißen Rand (Wunsch des Nutzers)
 
 - In allen Kopfzeilen (app.css, Tafel, Tisch, Monitor, TV) nur noch Schatten unter dem Wappen, kein
