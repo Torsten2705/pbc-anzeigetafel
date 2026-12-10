@@ -116,6 +116,11 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 10.12.2026: Wappen ohne weißen Rand (Wunsch des Nutzers)
+
+- In allen Kopfzeilen (app.css, Tafel, Tisch, Monitor, TV) nur noch Schatten unter dem Wappen, kein
+  zusätzlicher weißer Rand mehr; das Wappen hat seinen eigenen dünnen hellen Rand. Service Worker `pbc-tafel-23`.
+
 ## Stand 10.12.2026: Eine App „TM Scorer“ mit automatischem Wechsel (Version 4.0, Wunsch des Nutzers)
 
 - Nur noch **eine** Android-App `de.pbcgelnhausen.tafel` „TM Scorer“ (Flavor `tisch` und „TM Turnier“ entfallen;

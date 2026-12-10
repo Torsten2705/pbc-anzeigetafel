@@ -24,7 +24,7 @@ button{cursor:pointer}
 
 .topbar{display:flex;align-items:center;gap:14px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--c1) 82%,#000);border-bottom:3px solid var(--c2);position:sticky;top:0;z-index:20}
 .topbar .logo{width:50px;height:50px;flex:none}
-.topbar .logo img{filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.topbar .logo img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .topbar .logo img{width:100%;height:100%;object-fit:contain;display:block}
 .topbar h1{font:800 22px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;margin:0}
 .topbar h1 small{display:block;font:500 13px var(--f-body);text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px}
