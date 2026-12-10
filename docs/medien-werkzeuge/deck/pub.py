@@ -9,7 +9,7 @@ M = {
  'leit-neu.jpg': '3d60046aa58d0d8e683fe5f21ea906c1', 'leitstand-start.jpg': '3a3bd3973928ad2ad90b2e44026cfdf2',
  'liga-aufstellung.jpg': '3c262c60fde273b3d185d2eb8e9b8b39', 'liga-bogen141.jpg': '3d078487ad2c1f73da05fe06ef7465e4',
  'liga-durchgang2.jpg': '7b75cf879a9c7b71c9c16ec14e9a5e5b', 'liga-spielbericht.jpg': '8f4468ce1305894419cb7aa20c35a337',
- 'liga-tisch141.jpg': '49b2f5f2ea630271eea4bf31dc393ded', 'logo.png': 'a56c051c8ce5462cd5193ae3ce704d62',
+ 'liga-tisch141.jpg': '49b2f5f2ea630271eea4bf31dc393ded', 'logo.png': 'e60bba00b71c255a841eca49ab7704d8',
  'monitor-ov.jpg': 'e100f85441a4e8fb11eeb0810fe03cb4', 'pub-gruppen.jpg': 'f7830039c85b6ad4535db6956dfaaa9d',
  'startseite.jpg': 'c3d4c953904029d824615f83f64f50c8', 'statistik.jpg': '50102c43b0e833ea3848fc3b1b825c13',
  'tafel-141.jpg': '29335a4da7dbb058a6c3fdd2351665e1', 'tafel-ende.jpg': '08daf78a9580fe20edd2c21a441726bd',

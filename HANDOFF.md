@@ -155,6 +155,13 @@ die ein Verein kaum erfüllt – Regeln ändern sich, vor einer Empfehlung aktue
   `logo.png` 768 px (Hauptordner, `server/public/assets/`, `server/public/tafel/`) und die Symbole
   `icon-512/192`, `apple-touch-icon` (weißer Grund, Wappen 86 %) in `icons/`, `assets/`, `tafel/icons/`.
   Dateinamen unverändert → keine Seite musste geändert werden. SW `pbc-tafel-31`.
+- **3D-Wappen (Wunsch des Nutzers, Variante „C · leicht nach rechts“):** `logo.png` hat jetzt eine eingerechnete Prägung
+  (Licht oben links) und ist perspektivisch leicht nach rechts geneigt (20°, rechte Seite nach hinten, NICHT gedreht).
+  Erzeugt mit `python3 -I docs/wappen/wappen-3d.py <transparente 6000-px-PNG aus dem Logopaket> <ziel.png>`.
+  Dazu kräftigerer Schatten per CSS in allen Kopfzeilen (`app.css`, Tafel, `tisch.html`, `monitor.html`, `tv.html`):
+  `drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 6px 7px rgba(0,0,0,.45))`.
+  Symbole (Startbildschirm/Browser) bleiben flach und gerade. Präsentationen: Assets `e60bba00…` (v16) und `9dd1092f…` (v47).
+  SW `pbc-tafel-32`.
 - Nachgezogen: Handbuch (14), Anleitung Tablets (3), Kurzanleitung (2), Zugangsdaten (4), beide Präsentationen
   (PDF + Artifacts: Tafel/Liga/Turnier v15 mit Asset `a56c051c…`, Vorstand v46 mit Asset `72160fe2…`).
   **Nicht** erneuert: ältere Bildschirmfotos in Anleitungen/Präsentation und die Videos (zeigen klein noch das alte Wappen).
