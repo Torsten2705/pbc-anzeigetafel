@@ -32,7 +32,6 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Präsentation für den Vorstand (16 Folien, Stand 04.12.2026) | https://claude.ai/artifact/3KPhh4h8p66x75by28k1ws |
 | Entwurf neue Turnierleitung (04.12.2026, **eingebaut**): Startseite mit Kacheln, eigene PIN je Turnierleiter, Zugänge, TV-Seite `/tv` | https://claude.ai/artifact/SjwqSkvN6DD9NDMT8J7Sbt |
 | Alter Entwurf Ligaspieltag (Claude-Artifact, nur Referenz) | https://claude.ai/artifact/7vGVHv3sEjgJePyxrtTDbj |
-| Alter Entwurf Ligaspieltag (GitHub Pages, nur Referenz) | https://torsten2705.github.io/pbc-anzeigetafel/entwuerfe/ligaspieltag.html |
 | Präsentation als PDF | `docs/PBC-Turnier-App-Praesentation.pdf` |
 | **Präsentation Tafel, Ligaspieltag, Turnier** (31 Folien, 06.12.2026: Tafel mit/ohne Internet, Ligaspieltag mit Spielbericht und 14.1-Bogen, Turnier am simulierten Nikolaus-Cup) | https://claude.ai/artifact/1LJxWRnD9yRJUTaDKAK2Rd, PDF `docs/PBC-App-Tafel-Liga-Turnier.pdf`, Werkzeuge `docs/medien-werkzeuge/` |
 | **Werbevideo „Die PBC-App“** (7 Min., Stimme de-AT-IngridNeural, eigene Musik, Untertitel) | Datei beim Nutzer (62 MB, nicht im Repo), Bau mit `docs/medien-werkzeuge/video/` |
@@ -145,6 +144,23 @@ Der Nutzer überlegt noch – **nichts davon ist begonnen.** Vor dem Start nachf
 90 Tagen ab), Ad-hoc (max. 100 registrierte Geräte/Jahr), „nicht gelistete App“ (im Store, nur per Link auffindbar, eigene
 Beantragung, gleiche Prüfung), EU-Alternativ-Stores/Web-Distribution (AltStore PAL u. a.; Web-Distribution mit Bedingungen,
 die ein Verein kaum erfüllt – Regeln ändern sich, vor einer Empfehlung aktuell nachlesen). Kein APK-artiges Installieren bei Apple.
+
+## Stand 10.12.2026: Neues Wappen aus dem Logopaket des Nutzers
+
+- Der Nutzer hat ein **Logopaket** geschickt (Nachzeichnung vom 20.09.2026: SVG/PDF/EPS als echte Vektoren, Raster
+  6000 px; laut BITTE_LESEN mit KI-Bildwerkzeug rekonstruiert, Details und Blau #217CAA nur angenähert).
+  Im Repo nur die Master-Vektoren `docs/wappen/PBC_Gelnhausen.svg` und `.pdf`; das ganze Paket (PSD 144 MB, BMP 108 MB)
+  bleibt beim Nutzer.
+- Daraus erzeugt (aus der transparenten 6000-px-PNG, auf das Wappen zugeschnitten, quadratisch):
+  `logo.png` 768 px (Hauptordner, `server/public/assets/`, `server/public/tafel/`) und die Symbole
+  `icon-512/192`, `apple-touch-icon` (weißer Grund, Wappen 86 %) in `icons/`, `assets/`, `tafel/icons/`.
+  Dateinamen unverändert → keine Seite musste geändert werden. SW `pbc-tafel-31`.
+- Nachgezogen: Handbuch (14), Anleitung Tablets (3), Kurzanleitung (2), Zugangsdaten (4), beide Präsentationen
+  (PDF + Artifacts: Tafel/Liga/Turnier v15 mit Asset `a56c051c…`, Vorstand v46 mit Asset `72160fe2…`).
+  **Nicht** erneuert: ältere Bildschirmfotos in Anleitungen/Präsentation und die Videos (zeigen klein noch das alte Wappen).
+- Aufgeräumt: `entwuerfe/` (alter Ligaspieltag-Entwurf) und ungenutzte Testbilder `server/public/grp-*.png` gelöscht.
+  Offen beim Nutzer: Wird die GitHub-Pages-Kopie im Hauptordner (index.html, sw.js, icons, fonts, Dockerfile, nginx.conf,
+  docker-compose.yml) noch gebraucht? Bis dahin weiter pflegen.
 
 ## Stand 10.12.2026: Revanche und Tastatur weg nach dem letzten Namen (Foto des Nutzers)
 
@@ -998,7 +1014,7 @@ Mailversand. **Entschieden:** Anmeldung ohne Konto.
 1. ~~Mietserver einrichten~~ **erledigt 02.12.2026:** live unter https://pbc.thor27.de
    (Hetzner, Caddy/HTTPS getestet). Offen: Vorstandsnamen und VR-Nummer im Impressum,
    Tablets einrichten, Probeturnier.
-2. **Logo in voller Auflösung** (PNG/SVG) vom Verein besorgen und
+2. ~~Logo in voller Auflösung~~ **erledigt 10.12.2026** (Logopaket vom Nutzer, siehe „Neues Wappen“). Früher:
    `logo.png`, `icons/*`, `server/public/assets/*`, `server/public/tafel/*` ersetzen.
 3. ~~Regeln gegen Originaltexte prüfen~~ **erledigt 03.12.2026** (WPA 21.10.2026, HPBV-STO,
    Sportprogramm; siehe Abschnitt „Regeln geprüft, Mannschaft zu dritt“). Liga jetzt Winnerbreak.
