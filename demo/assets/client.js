@@ -214,6 +214,8 @@ const PBC = (() => {
   function link(path) {
     if (!window.PBC_DEMO) return location.origin + path;
     const [p, q] = path.split('?');
+    const lg = p.match(/^\/liga\/(\w+)$/); // eigene Ligaseite je Mannschaft: /liga/2 → liga.html?m=2
+    if (lg) return new URL('liga.html?m=' + lg[1] + (q ? '&' + q : ''), location.href).href;
     const map = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/liga': 'liga.html', '/tv': 'tv.html', '/tafel/': '../' };
     return new URL((map[p] || p.replace(/^\//, '')) + (q ? '?' + q : ''), location.href).href;
   }
@@ -239,19 +241,18 @@ const PBC = (() => {
 
 // Zurück zur Turnierleitung (PC im Vereinsheim): Wer von /leitung kommt, findet auf jeder Seite
 // „← Leitung“. Mit Kopfleiste steht der Knopf dort, sonst (Bögen, Spielbericht) unten rechts und blendet
-// sich aus, solange die Maus ruht. /liga zeigt ihn immer. Nie auf Tisch-Tablets, OBS-Overlay, TV, Monitoren und der öffentlichen Anmeldung.
+// sich aus, solange die Maus ruht. Nie auf den Ligaseiten, Tisch-Tablets, OBS-Overlay, TV, Monitoren und der öffentlichen Anmeldung.
 (function () {
   const p = location.pathname, is = n => new RegExp('/' + n + '(\\.html)?$').test(p);
   let url = '';
   try {
     if (is('leitung')) { sessionStorage.setItem('pbc-leitUrl', location.origin + location.pathname); return; }
-    if (['tisch', 'overlay', 'tv', 'monitor', 'anmeldung'].some(is)) return;
+    if (['tisch', 'overlay', 'tv', 'monitor', 'anmeldung', 'liga'].some(is) || /\/liga\/\w+$/.test(p)) return; // Ligaseiten gehören nicht zur Leitung
     url = sessionStorage.getItem('pbc-leitUrl') || '';
     const ref = document.referrer ? new URL(document.referrer) : null;
     if (!url && ref && ref.origin === location.origin && /\/leitung(\.html)?$/.test(ref.pathname)) url = ref.origin + ref.pathname;
     if (url) sessionStorage.setItem('pbc-leitUrl', url);
   } catch { /* privat */ }
-  if (!url && is('liga')) url = PBC.link('/leitung');
   if (!url) return;
   const put = () => {
     const st = document.createElement('style');

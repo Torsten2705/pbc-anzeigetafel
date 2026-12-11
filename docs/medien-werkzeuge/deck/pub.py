@@ -7,7 +7,7 @@ M = {
  'anmelden-form.jpg': 'b4db95bc058290052a2b689db1922fa8', 'anmeldung.jpg': '33d08aeda0bfeb206fcf5559a25804e2',
  'handy-ko.jpg': '81852d2ca0044e5a9d502d57c2517322', 'leit-anmeldungen.jpg': '230bb346ac1688588fa7118829cf6b43',
  'leit-neu.jpg': '3d60046aa58d0d8e683fe5f21ea906c1', 'leitstand-start.jpg': '3a3bd3973928ad2ad90b2e44026cfdf2',
- 'liga-aufstellung.jpg': '3c262c60fde273b3d185d2eb8e9b8b39', 'liga-bogen141.jpg': '3d078487ad2c1f73da05fe06ef7465e4',
+ 'liga-aufstellung.jpg': '3c262c60fde273b3d185d2eb8e9b8b39', 'liga-login.jpg': '96915040e90d8b5af8d94f2c11ae7a19', 'liga-verdeckt.jpg': 'ca77cac0a7cfbdbb3b09b0cbc2830263', 'liga-bogen141.jpg': '3d078487ad2c1f73da05fe06ef7465e4',
  'liga-durchgang2.jpg': '7b75cf879a9c7b71c9c16ec14e9a5e5b', 'liga-spielbericht.jpg': '8f4468ce1305894419cb7aa20c35a337',
  'liga-tisch141.jpg': '49b2f5f2ea630271eea4bf31dc393ded', 'logo.png': 'e60bba00b71c255a841eca49ab7704d8',
  'monitor-ov.jpg': 'e100f85441a4e8fb11eeb0810fe03cb4', 'pub-gruppen.jpg': 'f7830039c85b6ad4535db6956dfaaa9d',

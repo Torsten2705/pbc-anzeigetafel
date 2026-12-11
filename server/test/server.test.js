@@ -163,7 +163,17 @@ const client = () => new Promise(res => {
     await rej(lead.send({ t: 'liga', who: B, pin: own, a: 'ligaAuth' }), /Falsche PIN/);
     assert.strictEqual((await lead.send({ t: 'liga', who: B, pin: np[B], a: 'ligaAuth' })).must, true);
     await lead.send({ t: 'liga', who: A, pin: pins[A], a: 'ligaReset', fid: fA.id });
-    assert.strictEqual((await fetch('http://localhost:3911/liga')).status, 200); }
+    assert.strictEqual((await fetch('http://localhost:3911/liga')).status, 200);
+    assert.strictEqual((await fetch('http://localhost:3911/liga/2')).status, 200);
+    assert.strictEqual((await fetch('http://localhost:3911/liga/admin')).status, 200);
+    // Verdeckte Heim-Aufstellung erscheint nicht im öffentlichen Stand
+    const fH = (await (await fetch('http://localhost:3911/api/stand')).json()).liga.fixtures.find(x => x.team === A && !x.result);
+    await lead.send({ t: 'liga', who: A, pin: pins[A], a: 'ligaStart', fid: fH.id });
+    const rh = await lead.send({ t: 'liga', who: A, pin: pins[A], a: 'ligaLineupHome', fid: fH.id, round: 1, rows: ['Geheim Eins', 'Geheim Zwei', 'Geheim Drei', 'Geheim Vier'].map((home, i) => ({ home, table: i + 1 })) });
+    assert.strictEqual(rh.t, "ok", JSON.stringify(rh));
+    const pub = await (await fetch('http://localhost:3911/api/stand')).text();
+    assert.ok(pub.includes('"hidden"') && !pub.includes('Geheim'), 'Heimnamen verdeckt');
+    await lead.send({ t: 'liga', who: A, pin: pins[A], a: 'ligaReset', fid: fH.id }); }
   // Turnierleitung: Name + eigene PIN, nur Turniere; Zugänge verwaltet nur der Admin
   { const rej = async (pr, re) => { const r = await pr; assert.strictEqual(r.t, 'err', JSON.stringify(r)); assert.match(r.msg, re); };
     let r = await lead.send({ t: 'admin', pin: '4711', a: 'staffAdd', name: 'Sportwart Test', role: 'Sportwart' });

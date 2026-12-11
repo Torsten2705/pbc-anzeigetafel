@@ -2,12 +2,14 @@ const {chromium}=require('playwright');const U='file:///home/user/pbc-anzeigetaf
 const hide=p=>p.evaluate(()=>{for(const e of document.querySelectorAll('body *'))if(/^DEMO/.test(e.textContent)&&getComputedStyle(e).position==='fixed')e.style.display='none'});
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1400,height:900},deviceScaleFactor:2});const p=await ctx.newPage();
  const errs=[];ctx.on('page',x=>x.on('pageerror',e=>errs.push(e.message)));p.on('pageerror',e=>errs.push(e.message));
- await p.goto(U+'liga.html');await p.waitForTimeout(700);await hide(p);await p.screenshot({path:IMG+'liga-login.png'});
+ await p.goto(U+'liga.html?m=admin');await p.waitForTimeout(700);await hide(p);await p.screenshot({path:IMG+'liga-login.png'});
  await p.fill('#pin','1234');await p.click('[data-act="login"]');await p.waitForTimeout(600);await hide(p);
  await p.screenshot({path:IMG+'liga-plan.png'});
  await p.click('[data-act="ligaStart"]');await p.waitForTimeout(600);
- const pick=async(round)=>{for(let i=0;i<4;i++){for(const [s,off] of [['home',0],['away',1]]){await p.click(`[data-pick$="|${i}|${s}"]`);await p.waitForTimeout(120);
-   const n=await p.$$('.pkl .nm:not([disabled])');await n[(i+off+round*2)%n.length].click();await p.waitForTimeout(80)}}};
+ // Aufstellung: erst Heim (verdeckt speichern), dann Gast; lineup() klickt danach „aufdecken“
+ const pickSide=async(round,s,off)=>{for(let i=0;i<4;i++){await p.click(`[data-pick$="|${i}|${s}"]`);await p.waitForTimeout(120);
+   const n=await p.$$('.pkl .nm:not([disabled])');await n[(i+off+round*2)%n.length].click();await p.waitForTimeout(80)}};
+ const pick=async(round)=>{await pickSide(round,'home',0);await p.click('[data-act="ligaLineupHome"]');await p.waitForTimeout(600);await pickSide(round,'away',1)};
  await pick(0);await p.mouse.move(5,5);await hide(p);await p.screenshot({path:IMG+'liga-aufgestellt.png'});
  await p.click('[data-act="ligaLineup"]');await p.waitForTimeout(700);await hide(p);await p.screenshot({path:IMG+'liga-tag1.png'});
  const fid=await p.evaluate(()=>Object.keys(PBC.state.liga.days).find(k=>PBC.state.liga.days[k].stage!=='done'));

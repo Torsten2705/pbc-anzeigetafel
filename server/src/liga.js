@@ -99,6 +99,56 @@ function lineup(L, fid, round, rows, short) {
   update(d);
 }
 
+// Verdeckte Aufstellung (Wunsch des Vereins): Heim stellt zuerst auf, die Namen bleiben auf dem Server
+// (d.hidden) und gehen an niemanden, bis der Gast seine Spieler eingetragen hat. Dann wird beides
+// zusammen als normale Aufstellung übernommen (lineup).
+function lineupHome(L, fid, round, rows, short) {
+  const d = dayOf(L, fid);
+  if (!d) throw new Error('Spieltag nicht gestartet.');
+  round = +round === 2 ? 2 : 1;
+  const ms = list(d);
+  if (round === 2 && ms.slice(0, 4).some(m => m.status !== 'done')) throw new Error('Der 2. Durchgang wird erst aufgestellt, wenn der 1. fertig ist.');
+  const part = ms.filter(m => m.round === round);
+  if (part.some(m => m.status !== 'open' && !m.forfeit)) throw new Error(`Der ${round}. Durchgang ist schon aufgestellt.`);
+  if (d.hidden && d.hidden.round === round) throw new Error('Die Heimmannschaft hat schon aufgestellt.');
+  if (!Array.isArray(rows) || rows.length !== 4) throw new Error('Bitte alle 4 Partien aufstellen.');
+  if (Array.isArray(short) && short[0] && !(d.short || [])[0]) setShort(d, 0, false);
+  const errs = [], taken = ms.filter(m => m.round !== round && m.p[0]).map(m => [norm(m.p[0]), m.disc, m.idx]);
+  rows.forEach((r, k) => {
+    const m = part[k];
+    if (m.forfeit || isStruck(d, m)) return;
+    const h = clean(r.home, 40), tb = +r.table, n = norm(h);
+    if (!h) errs.push(`Partie ${m.idx + 1}: bitte den Heimspieler eintragen.`);
+    if (!(tb >= 1 && tb <= d.tables)) errs.push(`Partie ${m.idx + 1}: bitte einen Tisch 1–${d.tables} wählen.`);
+    const clash = n && taken.find(x => x[0] === n && x[1] === m.disc);
+    if (clash) errs.push(`${h} hat ${discName(m.disc)} schon in Partie ${clash[2] + 1} gespielt.`);
+    if (n) taken.push([n, m.disc, m.idx]);
+  });
+  if (errs.length) throw new Error(errs.join(' '));
+  d.hidden = { round, at: Date.now(), rows: rows.map((r, k) => ({ home: clean(r.home, 40), table: +r.table || part[k].idx % 4 + 1 })) };
+  update(d);
+}
+// Gast stellt auf: Heimnamen aus d.hidden dazunehmen, dann alles aufdecken
+function lineupGuest(L, fid, round, rows, short) {
+  const d = dayOf(L, fid);
+  if (!d) throw new Error('Spieltag nicht gestartet.');
+  round = +round === 2 ? 2 : 1;
+  const h = d.hidden;
+  if (!h || h.round !== round) throw new Error('Zuerst stellt die Heimmannschaft auf.');
+  if (!Array.isArray(rows) || rows.length !== 4) throw new Error('Bitte alle 4 Partien aufstellen.');
+  const all = rows.map((r, k) => ({ home: h.rows[k].home, away: r.away, table: h.rows[k].table }));
+  lineup(L, fid, round, all, [false, !!(Array.isArray(short) && short[1])]);
+  delete d.hidden;
+}
+// Für alle Seiten, Fernseher und Tablets: verdeckte Heimnamen entfernen (nur Durchgang und Tische bleiben)
+function publicView(L) {
+  const days = L && L.days || {};
+  if (!Object.values(days).some(d => d.hidden)) return L;
+  const out = {};
+  Object.entries(days).forEach(([k, d]) => { out[k] = d.hidden ? Object.assign({}, d, { hidden: { round: d.hidden.round, tables: d.hidden.rows.map(r => r.table) } }) : d; });
+  return Object.assign({}, L, { days: out });
+}
+
 // --- Mannschaft nur zu dritt (STO HPBV 2.2.8 (2)/(3), 2.2.13.1, Sportprogramm Pool 1.3 f) ---
 // Kreis- bis Verbandsliga: In Hin- und Rückrunde wird die jeweils letzte Partie gestrichen und für die
 // Mannschaft mit vier Spielern als spiellos gewonnen gewertet. Treten beide zu dritt an, bekommt jede
@@ -201,7 +251,9 @@ function finishDay(L, d) {
 function admin(state, msg) {
   const L = state.liga, a = msg.a;
   if (a === 'ligaStart') start(L, msg.fid);
-  else if (a === 'ligaLineup') { const d = dayOf(L, msg.fid); lineup(L, msg.fid, msg.round, msg.rows, msg.short); if (d) finishDay(L, d); }
+  else if (a === 'ligaLineupHome') lineupHome(L, msg.fid, msg.round, msg.rows, msg.short);
+  else if (a === 'ligaLineup') { const d = dayOf(L, msg.fid); lineupGuest(L, msg.fid, msg.round, msg.rows, msg.short); if (d) finishDay(L, d); }
+  else if (a === 'ligaLineupHomeReset') { const d = dayOf(L, msg.fid); if (d && d.hidden) { delete d.hidden; update(d); } }
   else if (a === 'ligaShort') { // Mannschaft tritt nur mit drei Spielern an (z. B. 4. Spieler nicht erschienen)
     const d = dayOf(L, msg.fid);
     if (!d) throw new Error('Spieltag nicht gestartet.');
@@ -245,4 +297,4 @@ function table(state, msg) {
   return true;
 }
 
-module.exports = { passNr, setShort, applyShort, isStruck, sync, admin, table, allowed, teamOf, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };
+module.exports = { publicView, lineupHome, lineupGuest, passNr, setShort, applyShort, isStruck, sync, admin, table, allowed, teamOf, busyTables, DISC, ZIEL, init, start, lineup, assign, totals, update, findMatch, activeDays, addFixture, reset, list, discName };

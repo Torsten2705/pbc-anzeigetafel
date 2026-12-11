@@ -82,7 +82,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 /* Startseite */
 .hello h2{font:800 clamp(30px,4vw,42px)/1.05 var(--f-display);text-transform:uppercase;margin:0}
 .hello p{color:var(--muted);max-width:62ch;margin:6px 0 0}
-.home{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,2fr);gap:20px;align-items:stretch}
+.home{display:grid;grid-template-columns:minmax(0,560px);gap:20px;align-items:stretch}
 @media (max-width:900px){.home{grid-template-columns:minmax(0,1fr)}}
 .tile{text-align:left;border-radius:18px;padding:22px;background:var(--panel);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:8px;transition:transform .12s,border-color .12s;color:var(--fg)}
 .tile:hover,.tile:focus-visible{border-color:var(--c1);transform:translateY(-2px)}
@@ -277,10 +277,9 @@ function startView(){
   const s=PBC.state,t=s.current;
   let tl='Turniere anlegen und leiten, Anmeldungen, Tische und Tablets.';
   if(t&&t.stage!=='done'){const ms=PBC.matches(t).filter(m=>!m.bye);tl=`Läuft gerade: <b>${esc(t.name)}</b> · ${ms.filter(m=>m.status==='done').length} von ${ms.length} Spielen fertig`}
-  return `<div class="hello"><h2>Hallo! Wohin möchtest du?</h2><p>Spielführer tippen auf ihre Mannschaft und geben ihre PIN ein. Die Turniere leiten nur freigeschaltete Personen mit eigener PIN.</p></div>
+  return `<div class="hello"><h2>Hallo! Wohin möchtest du?</h2><p>Die Turniere leiten nur freigeschaltete Personen mit eigener PIN.</p></div>
   <div class="home"><button class="tile tur" data-pinfor="turnier"><div><span class="k">Turnierleitung</span><h3>Turniere</h3><p>${tl}</p></div><span class="go">${authed?'Weiter als '+esc(me.name)+' →':'Mit PIN anmelden →'}</span></button>
-    <div><div class="secthead"><h3>Ligamannschaften</h3><p>Spielführer: Spieltage eintragen</p></div>
-    <div class="teams">${teams().map(tm=>`<button class="tile team" data-pinfor="${esc(tm.id)}">${ball(tm.id,tm)}<span class="t"><b>${esc(tm.name)}</b><span>${esc(tm.liga||'')}</span>${teamInfo(tm)}</span></button>`).join('')||'<p class="meta">Noch keine Mannschaften eingetragen.</p>'}</div></div></div>
+  </div>
   <div class="minor"><a href="${esc(PBC.link('/'))}">Ergebnisse live</a><a href="${esc(PBC.link('/tv'))}">Fernseher (TV-Ansicht)</a><a href="${esc(PBC.link('/monitor'))}">Monitore</a><a href="${esc(PBC.link('/tafel/'))}">Anzeigetafel</a></div>`;
 }
 // ---------- PIN-Fenster ----------
@@ -348,13 +347,14 @@ async function padSubmit(){
     const r=await PBC.send({t:'liga',who:pad.for,pin:v,a:'ligaAuth'});
     if(r.must)return neuStart(v,'Willkommen! Die Start-PIN gilt nur fürs erste Mal. Wähle jetzt die eigene PIN der Mannschaft.');
     if(pad.wantNew&&r.role!=='admin')return neuStart(v,'Jetzt die neue PIN wählen.');
-    PBC.store.keep('ligaPin',v,pad.keep);PBC.store.keep('ligaWho',r.role==='admin'?'admin':pad.for,pad.keep);PBC.store.set('ligaTeam',pad.for);location.href=PBC.link('/liga');
+    PBC.store.keep('ligaPin',v,pad.keep);PBC.store.keep('ligaWho',r.role==='admin'?'admin':pad.for,pad.keep);PBC.store.set('ligaTeam',pad.for);location.href=PBC.link(r.role==='admin'?'/liga/admin':'/liga/'+pad.for.replace(/^g/,''));
   }catch(e){if(!pad)return;pad.busy=false;pad.v='';pad.err=e.message;if(pad.mode==='neu2'){pad.mode='neu1'}padDraw()}
 }
 // Mannschaft: ist auf dem Gerät schon die passende PIN gespeichert, direkt weiter
 async function teamGo(id,wantNew){
   const p=PBC.store.get('ligaPin'),w=PBC.store.get('ligaWho');
-  if(p&&(w===id||w==='admin')&&!wantNew){try{const r=await PBC.send({t:'liga',who:w,pin:p,a:'ligaAuth'});if(!r.must){PBC.store.set('ligaTeam',id);location.href=PBC.link('/liga');return}}catch(e){}}
+  // Ligaspieltage haben eigene Seiten je Mannschaft (/liga/1 …); alte Links ?team=g2 führen dorthin
+  if(!wantNew){location.replace(PBC.link('/liga/'+String(id).replace(/^g/,'')));return}
   if(p&&w===id&&wantNew){padOpen(id,null,{change:true});return neuStart(p,'Neue PIN für die Mannschaft wählen. Die alte gilt danach nicht mehr.')}
   padOpen(id,null,{wantNew:!!wantNew});
 }
@@ -365,7 +365,7 @@ function ligaBadge(){const ds=Object.values((PBC.state.liga&&PBC.state.liga.days
 function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduce((n,x)=>n+(x.accepting?x.entries.length:0),0);
   const live=t&&!t.champion?PBC.matches(t).filter(m=>PBC.ACTIVE.includes(m.status)).length:0;
   const items=[['turnier',t?'Leitstand':'Kein Turnier',live?live+' live':'',1],['anmeldung','Anmeldungen',open?String(open):''],['neu','Neues Turnier',''],['geraete','Tablets & Bildschirme','']];
-  if(isAdmin())items.push(['zugaenge','Zugänge',''],['liga','Ligaspieltage ↗',ligaBadge(),1]);
+  if(isAdmin())items.push(['zugaenge','Zugänge','']);
   return `<nav class="nav" aria-label="Bereiche">${items.map(([k,l,b,on])=>`<button data-view="${k}" aria-pressed="${view===k}">${l}${b?`<span class="badge ${on?'on':''}">${b}</span>`:''}</button>`).join('')}</nav>`}
 
 function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
@@ -567,7 +567,7 @@ function zugView(){
   const pt=p=>p?`${zgShow?esc(p):'••••••'} <span class="meta" style="font-size:12px;font-family:inherit;letter-spacing:0">Start-PIN</span>`:'<span class="tag">selbst gewählt</span>';
   const rows=zg.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.role||'')}</td><td class="mono">${pt(x.own?null:x.pin)}</td><td><span class="tag ${x.on?'':'off'}">${x.on?'aktiv':'gesperrt'}</span></td><td class="meta" style="font-size:14px">${ago(x.last)}</td>
     <td class="act"><button class="btn ghost small" data-act="zgToggle" data-id="${x.id}">${x.on?'Sperren':'Freischalten'}</button><button class="btn ghost small" data-act="zgPin" data-id="${x.id}">Neue PIN</button><button class="btn bad small" data-act="zgDel" data-id="${x.id}">Entfernen</button></td></tr>`).join('');
-  const trows=teams().map(tm=>{const url=PBC.link('/leitung?team='+encodeURIComponent(tm.id));return `<tr><td><span style="display:flex;gap:10px;align-items:center">${ball(tm.id,tm,30).replace('<i>','<i style="width:16px;height:16px;font-size:11px">')}<span><b>${esc(tm.name)}</b><br><span class="meta" style="font-size:13px">${esc(tm.liga||'')}</span></span></span></td><td class="mono">${pt(zgPins&&zgPins[tm.id])}</td>
+  const trows=teams().map(tm=>{const url=PBC.link('/liga/'+tm.id.replace(/^g/,''));return `<tr><td><span style="display:flex;gap:10px;align-items:center">${ball(tm.id,tm,30).replace('<i>','<i style="width:16px;height:16px;font-size:11px">')}<span><b>${esc(tm.name)}</b><br><span class="meta" style="font-size:13px">${esc(tm.liga||'')}</span></span></span></td><td class="mono">${pt(zgPins&&zgPins[tm.id])}</td>
     <td class="act"><button class="btn ghost small" data-copy="${esc(url)}">Link kopieren</button><button class="btn ghost small" data-act="zgTeamPin" data-team="${esc(tm.id)}">Neue PIN</button></td></tr>`}).join('');
   return `<div class="lshead"><div class="tt"><div class="h2">Zugänge</div><div class="meta">Wer darf was? Du vergibst eine Start-PIN. Bei der ersten Anmeldung wählt jede Person (und jede Mannschaft) ihre eigene PIN, die nur sie kennt. „Neue PIN“ hilft, wenn jemand seine PIN vergessen hat.</div></div>
       <div class="hacts"><button class="btn ghost small" data-act="zgShow">${zgShow?'PINs verbergen':'PINs anzeigen'}</button></div></div>
@@ -700,7 +700,6 @@ document.addEventListener('click',async e=>{
   if(b.dataset.pick){const w={id:b.dataset.pick,name:b.dataset.nm,job:b.dataset.job};lastSet(w);return padOpen('turnier',w)}
   if(b.dataset.key)return padKey(b.dataset.key);
   if(b.dataset.pinfor){const f=b.dataset.pinfor;if(f!=='turnier')return teamGo(f);if(authed){startForced=false;render();return}return turnierGo()}
-  if(b.dataset.view==='liga'){PBC.store.keep('ligaPin',pin,stays());PBC.store.keep('ligaWho','admin',stays());location.href=PBC.link('/liga');return}
   if(b.dataset.view){view=b.dataset.view;msg='';note='';menu=0;if(view==='anmeldung'){su=null;ob=null}if(view==='zugaenge'){zg=null;zgMsg=''}render();window.scrollTo(0,0);return}
   if(b.dataset.sub){sub=b.dataset.sub;render();return}
   if(b.dataset.set){const k=b.dataset.set;

@@ -138,22 +138,22 @@ slide('liga-ablauf', head('Ligaspieltag', 'So läuft ein Heimspieltag') +
       '</div><p class="hub">8 Partien in 2 Durchgängen: 14.1 · 8-Ball · 9-Ball · 10-Ball, dann 14.1 · 8-Ball · 10-Ball · 9-Ball</p>',
       'Die folgenden Bilder stammen aus einem simulierten Spieltag PBC Gelnhausen 2 gegen 1. PBC Gießen 1986 1 in der Verbandsliga. Die Spielernamen sind erfunden.')
 
-sl('liga-start', 'Ligaspieltag · Schritt 1', 'Anmelden und Spieltag starten',
-      img('startseite', 'Startseite: Turniere und die 5 Ligamannschaften mit dem nächsten Heimspiel', 1000, 660),
-      ol(['Auf dem PC im Vereinsheim <b>pbc.thor27.de/leitung</b> öffnen',
-          'Die eigene <b>Mannschaft</b> antippen, z. B. „PBC Gelnhausen 2“',
-          'Eigene <b>PIN</b> eingeben',
+sl('liga-start', 'Ligaspieltag · Schritt 1', 'Eigene Seite je Mannschaft',
+      img('liga-login', 'Eigene Seite der 2. Mannschaft: nur der Name der Mannschaft und das Feld für ihre PIN', 1000, 600),
+      ol(['Jede Mannschaft hat ihren <b>eigenen Link</b>: <b>pbc.thor27.de/liga/1</b> bis <b>/liga/5</b>',
+          'Dort öffnet nur die <b>PIN dieser Mannschaft</b>',
+          'Man sieht nur den <b>eigenen Spielplan</b>',
           'Beim heutigen Heimspiel <b>„Spieltag starten“</b> tippen']),
-      'Alle 44 Heimspiele der Saison kommen aus VeVeTo. Jede Mannschaft hat eine eigene PIN und sieht nur ihre eigenen Spieltage. Der Vorstand sieht mit der Admin-PIN alle.')
+      'Die Ligaspieltage sind von der Turnierleitung getrennt: Auf pbc.thor27.de/leitung gibt es keine Mannschaften mehr. Die Nummer im Link ist die Mannschaft, also haben auch die 3. und 4. Mannschaft in derselben Landesliga getrennte Seiten. Der Vorstand sieht auf /liga/admin mit der Admin-PIN alle Mannschaften und vergibt die Start-PINs. Alle 44 Heimspiele der Saison kommen aus VeVeTo.')
 
-sl('liga-aufstellung', 'Ligaspieltag · Schritt 2', 'Aufstellen: Namen nur antippen',
-      img('liga-aufstellung', 'Aufstellung: aufgeklappte Liste mit Spielern aus dem Mannschaftspass und Feld für Ersatzspieler', 1000, 660),
-      ul(['Feld antippen: Es klappt eine Liste aus dem <b>Mannschaftspass (VeVeTo)</b> auf, für uns und für den Gegner',
-          'Namen antippen, fertig',
-          '<b>Ersatzspieler</b> unten ins leere Feld schreiben, OK',
-          'Wer die Disziplin heute schon gespielt hat, ist ausgegraut',
-          'Tisch wählen, <b>„Aufstellung übernehmen“</b>']),
-      'Die App holt Namen und Passnummern beider Mannschaften aus dem öffentlichen Mannschaftspass. Die Passnummern stehen später im Spielbericht. Fehlt ein Spieler, kreuzt man „tritt zu dritt an“ an, dann werden Partie 4 und 8 nach der Sportordnung gestrichen.')
+sl('liga-aufstellung', 'Ligaspieltag · Schritt 2', 'Aufstellen: Heim verdeckt, dann Gast',
+      img('liga-verdeckt', 'Aufstellung Schritt 2: Heimspieler als gelbe Punkte verdeckt, rechts klappt die Liste der Gastspieler aus dem Mannschaftspass auf', 1000, 660),
+      ul(['<b>Heim zuerst:</b> Spieler aus dem <b>Mannschaftspass</b> antippen, Tisch wählen, <b>verdeckt speichern</b>',
+          'Die Heimnamen sind jetzt <b>●●●●●●</b>, überall',
+          '<b>Dann der Gast:</b> trägt seine 4 Spieler ein',
+          'Erst dann <b>aufdecken</b>: alle sehen beide Seiten, die Partien gehen an die Tische',
+          'In beiden Durchgängen gleich']),
+      'So kann sich der Gast nicht nach unserer Aufstellung richten. Die verdeckten Namen schickt der Server an niemanden, auch nicht an Fernseher, Monitore oder Tablets. Heim neu aufstellen geht nur mit der PIN der Mannschaft. Ersatzspieler trägt man unten in der Liste ein. Wer die Disziplin heute schon gespielt hat, ist ausgegraut. Fehlt ein Spieler, kreuzt man „tritt zu dritt an“ an, dann werden Partie 4 und 8 nach der Sportordnung gestrichen.')
 
 sl('liga-tisch', 'Ligaspieltag · Schritt 3', 'Am Tablet: Heim immer links',
       img('liga-tisch141', 'Tablet an Tisch 1 im 14.1: Emil Nolte, Heim, 47 gegen Finn Lorenz, Gast, 30', 1000, 660),
@@ -301,8 +301,8 @@ slide('links', head('Zum Mitnehmen', 'Die wichtigsten Adressen') +
       '<table class="dark-table" style="font-size:30px">'
       '<tr><th style="width:42%">Adresse</th><th>Wofür</th></tr>'
       '<tr><td>pbc.thor27.de/tafel</td><td>Zähltafel an jedem Tablet</td></tr>'
-      '<tr><td>pbc.thor27.de/leitung</td><td>Turnierleitung und Spielführer (mit PIN)</td></tr>'
-      '<tr><td>pbc.thor27.de/liga</td><td>Ligaspieltage</td></tr>'
+      '<tr><td>pbc.thor27.de/leitung</td><td>Turnierleitung (mit PIN)</td></tr>'
+      '<tr><td>pbc.thor27.de/liga/1 … /5</td><td>Ligaspieltage, eigener Link je Mannschaft</td></tr>'
       '<tr><td>pbc.thor27.de/anmeldung</td><td>Online-Anmeldung zu Turnieren</td></tr>'
       '<tr><td>pbc.thor27.de</td><td>Ergebnisse live</td></tr>'
       '<tr><td>pbc.thor27.de/tv · /monitor</td><td>Fernseher und Monitore im Vereinsheim</td></tr>'

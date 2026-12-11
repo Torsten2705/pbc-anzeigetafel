@@ -7,7 +7,7 @@
 <title>PBC Ligaspieltage</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=3c459737">
+<link rel="stylesheet" href="assets/app.css?v=fce68b4b">
 <style>
 .page{max-width:1400px;display:grid;gap:18px}
 .in{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600}
@@ -35,6 +35,8 @@ table.all td{padding:7px 8px;border-top:1px solid var(--line)}
 table.all td.r,table.all th.r{text-align:right}
 .pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;border:1px solid var(--line)}
 .pill.live{color:var(--live);border-color:var(--live)}.pill.called,.pill.confirm{color:var(--warn);border-color:var(--warn)}
+.hid{font-family:ui-monospace,monospace;color:var(--warn);letter-spacing:2px}
+.lock{display:inline-block;background:#ffb02022;color:var(--warn);border:1px solid #ffb02066;border-radius:99px;padding:0 9px;font-size:12px;font-weight:700}
 .scroll{overflow-x:auto}
 .scroll table.all{min-width:760px}
 .pin{font:800 26px/1 var(--f-display);letter-spacing:.12em;color:var(--c2)}
@@ -68,14 +70,19 @@ table.all td.r,table.all th.r{text-align:right}
 <main class="page" id="main"></main>
 <div id="modal"></div>
 
-<script src="assets/demo.js?v=3c459737"></script>
-<script src="assets/client.js?v=3c459737"></script>
+<script src="assets/demo.js?v=fce68b4b"></script>
+<script src="assets/client.js?v=fce68b4b"></script>
 <script>
 (function(){
 // Ligaspieltage für die Spielführer: jede Mannschaft hat eine eigene PIN und sieht nur ihre Spieltage.
 // Mit der Admin-PIN (Turnierleitung) sieht man alle Mannschaften und verwaltet die Spielführer-PINs.
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),esc=PBC.esc;
 let pin=PBC.store.get('ligaPin')||'',wid=PBC.store.get('ligaWho')||'',who=null,msg='',lTeam=PBC.store.get('ligaTeam')||'alle',lSel=null,pins=null,autoOpen=false;
+// Jede Mannschaft hat ihre eigene Adresse /liga/1 … /liga/5, der Admin (Vorstand) /liga/admin.
+// In der Demo (GitHub Pages) steht das als liga.html?m=2 bzw. ?m=admin in der Adresse.
+const PAGE=(()=>{const m=location.pathname.match(/\/liga\/(\w+)\/?$/),q=new URLSearchParams(location.search).get('m');const v=(m&&m[1])||q||'';return v==='admin'?'admin':/^\d+$/.test(v)?'g'+v:''})();
+const pageLink=w=>PBC.link(w==='admin'?'/liga/admin':'/liga/'+String(w).replace(/^g/,''));
+if(wid&&wid!==PAGE){if(!PAGE&&wid){location.replace(pageLink(wid))}pin='';wid=''}
 const lu={},luShort={},lfx={team:'',date:'',away:''};
 let pick=null,pkText=''; // offene Spielerauswahl {key,i,f}, Text im Feld „Ersatzspieler“
 const L=()=>PBC.state.liga||{teams:[],fixtures:[],days:{}};
@@ -88,11 +95,13 @@ const lms=d=>Object.values(d.matches).sort((a,b)=>a.idx-b.idx);
 const zielTxt=m=>m.disc==='14.1'?`auf ${m.race} Bälle`:`Race to ${m.race}`;
 const teamOfDay=d=>((L().fixtures||[]).find(f=>f.id===d.fid)||{}).team;
 const visible=team=>admin()?(lTeam==='alle'||team===lTeam):team===myTeam();
-PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!who)login(wid,pin,true)});
+PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.textContent=on?'verbunden':'keine Verbindung';if(on&&pin&&!who&&PAGE)login(PAGE,pin,true)});
 
 // Anmelden mit Mannschaft (oder 'admin') und PIN. Gilt noch die Start-PIN, wählt der Spielführer
 // auf der Startseite zuerst eine eigene PIN (/leitung?team=…&neu=1).
-async function login(w,p,silent){try{const r=await PBC.send({t:'liga',who:w,pin:p,a:'ligaAuth'});
+async function login(w,p,silent){try{if(!p)throw new Error('Bitte PIN eingeben.');const r=await PBC.send({t:'liga',who:w,pin:p,a:'ligaAuth'});
+  // Auf der Seite einer Mannschaft gilt nur deren PIN, auf /liga/admin nur die Admin-PIN
+  if(w==='admin'?r.role!=='admin':(r.role!=='team'||r.team!==w))throw new Error(w==='admin'?'Das ist nicht die Admin-PIN.':'Falsche PIN für diese Mannschaft.');
   if(r.must){location.href=PBC.link('/leitung?team='+encodeURIComponent(w)+'&neu=1');return}
   who=r;pin=p;wid=w;PBC.store.put('ligaPin',p);PBC.store.put('ligaWho',w);msg='';autoOpen=true;if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
 function logout(){who=null;pin='';wid='';pins=null;lSel=null;PBC.store.del('ligaPin');PBC.store.del('ligaWho');render()}
@@ -100,13 +109,17 @@ async function act(a,extra={}){try{const r=await PBC.send(Object.assign({t:'liga
 async function loadPins(){const r=await act('ligaPins');if(r){pins=r.pins;render()}}
 
 // Spielführer melden sich über ihre Mannschaft an (PIN-Feld auf der Startseite), der Admin hier mit der Admin-PIN
-function loginView(){return `<div class="box login"><div class="h2">Anmelden</div>
-  <p class="meta" style="margin:0">Spielführer: Mannschaft antippen und eure PIN eingeben. Ihr seht dann nur eure Spieltage.</p>
-  <div style="display:grid;gap:8px">${(L().teams||[]).map(t=>`<a class="btn ghost" style="text-decoration:none;text-align:left" href="${esc(PBC.link('/leitung?team='+encodeURIComponent(t.id)))}"><b>${esc(t.name)}</b> <span class="meta" style="font-size:13px">${esc(t.liga||'')}</span></a>`).join('')}</div>
-  <div class="lbl" style="margin-top:8px">Admin (Vorstand)</div>
-  <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Admin-PIN" style="font-size:22px;text-align:center">
-  ${PBC.demo?'<p class="meta" style="margin:0">Demo: Admin-PIN <b>1234</b></p>':''}
-  ${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Als Admin anmelden</button></div>`}
+// Ohne eigene Adresse: keine Liste der Mannschaften, nur der Hinweis auf den eigenen Link
+function loginView(){
+  if(!PAGE)return `<div class="box login"><div class="h2">Eigene Adresse nutzen</div>
+  <p class="meta" style="margin:0">Jede Mannschaft hat ihre eigene Seite für die Ligaspieltage. Den Link bekommt ihr vom Vorstand.</p></div>`;
+  const t=tn(PAGE),ad=PAGE==='admin';
+  if(!ad&&!t.id)return `<div class="box login"><div class="h2">Seite nicht gefunden</div><p class="meta" style="margin:0">Diese Mannschaft gibt es nicht. Bitte den Link prüfen.</p></div>`;
+  return `<div class="box login"><div class="h2">${ad?'Alle Mannschaften':esc(t.name)}</div>
+  <p class="meta" style="margin:0">${ad?'Admin (Vorstand): mit der Admin-PIN anmelden.':esc(t.liga||'')+' · Spielführer-PIN eingeben. Ihr seht dann nur eure Spieltage.'}</p>
+  <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="${ad?'Admin-PIN':'PIN der Mannschaft'}" style="font-size:22px;text-align:center">
+  ${PBC.demo?`<p class="meta" style="margin:0">Demo: ${ad?'Admin-PIN <b>1234</b>':'PIN <b>'+(1000+(+PAGE.slice(1)))+'</b>'}</p>`:''}
+  ${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button></div>`}
 
 function whoBar(){
   const t=tn(myTeam());
@@ -133,7 +146,7 @@ function planView(){
     ${msg?`<div class="err">${esc(msg)}</div>`:''}
     ${todayView(fx)}
     ${admin()?pinsView():''}
-    ${run.length?`<div class="box" style="display:grid;gap:8px"><div class="lbl">Läuft gerade</div>${run.map(x=>{const t=ltot(x);return `<div class="li"><span class="who">${esc(x.home)}<b>${t.pkt[0]}:${t.pkt[1]}</b>${esc(x.away)}</span><button class="btn light small" data-act="ligaOpen" data-fid="${x.fid}">Öffnen</button><span class="sub">${esc(x.liga)} · ${x.stage==='lineup'?`Aufstellung ${x.round===1&&lms(x)[0].status==='open'?'1.':'2.'} Durchgang fehlt`:`${t.done} von 8 Partien beendet`}</span></div>`}).join('')}</div>`:''}
+    ${run.length?`<div class="box" style="display:grid;gap:8px"><div class="lbl">Läuft gerade</div>${run.map(x=>{const t=ltot(x);return `<div class="li"><span class="who">${esc(x.home)}<b>${t.pkt[0]}:${t.pkt[1]}</b>${esc(x.away)}</span><button class="btn light small" data-act="ligaOpen" data-fid="${x.fid}">Öffnen</button><span class="sub">${esc(x.liga)} · ${x.stage==='lineup'?`Aufstellung ${x.round===1&&lms(x)[0].status==='open'?'1.':'2.'} Durchgang: ${x.hidden?'Gast fehlt (Heim verdeckt)':'Heim stellt auf'}`:`${t.done} von 8 Partien beendet`}</span></div>`}).join('')}</div>`:''}
     <div class="box" style="display:grid;gap:12px">${admin()?`<div class="tabs">${[['alle','Alle'],...teams.map(t=>[t.id,t.name.replace('PBC Gelnhausen ','Gelnhausen ')+' · '+t.klasse])].map(([k,l])=>`<button data-lteam="${k}" aria-pressed="${lTeam===k}">${esc(l)}</button>`).join('')}</div>`:'<div class="lbl">Spielplan (Heimspiele)</div>'}
     <div class="scroll"><table class="all"><thead><tr><th>Datum</th><th>ST</th><th>Liga</th><th>Begegnung</th><th class="r">Ergebnis</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="meta">Keine Begegnungen.</td></tr>'}</tbody></table></div></div>
     <div class="box" style="display:grid;gap:10px"><div class="lbl">Begegnung nachtragen (z. B. Verlegung oder Pokal)</div>
@@ -159,7 +172,9 @@ function occupancy(ownFid){
   const cur=PBC.state.current;
   if(cur&&cur.stage!=='done')Object.values(cur.matches||{}).forEach(m=>{if(PBC.ACTIVE.includes(m.status))add(m.table,'Turnier')});
   Object.values(L().days||{}).filter(x=>x.stage!=='done').forEach(x=>{const own=x.fid===ownFid,nm=own?'eigene Partie':shortName(tn(teamOfDay(x)).name||x.home);
-    lms(x).forEach(m=>{if(PBC.ACTIVE.includes(m.status))add(m.table,nm);else if(m.status==='ready'&&!own)add(m.want,nm,true)})});
+    lms(x).forEach(m=>{if(PBC.ACTIVE.includes(m.status))add(m.table,nm);else if(m.status==='ready'&&!own)add(m.want,nm,true)});
+    // verdeckt aufgestellt (Gast fehlt noch): Tische sind schon vorgemerkt
+    if(x.hidden&&!own)(x.hidden.tables||[]).forEach(t=>add(t,nm,true))});
   return occ;
 }
 const tLabel=(occ,k)=>{const o=occ[k];if(!o)return `Tisch ${k} · frei`;const a=o.find(x=>!x.wait);return a?`Tisch ${k} · belegt (${a.who})`:`Tisch ${k} · vorgemerkt (${o[0].who})`};
@@ -198,16 +213,23 @@ function dayView(d){
     // Vorschlag: zuerst freie Tische
     const r=lu[key]=lu[key]||part.map((m,i)=>({home:'',away:'',table:String(free.length?free[i%free.length]:i+1)}));
     const sh=luShort[key]=luShort[key]||[!!(d.short||[])[0],!!(d.short||[])[1]],anyShort=sh[0]||sh[1];
-    const shortBox=d.klasse==='OL'?'':`<div class="short"><span class="lbl" style="margin:0">Nur drei Spieler da?</span>${[0,1].map(k=>`<label><input type="checkbox" data-lshort="${key}|${k}" ${sh[k]?'checked':''} ${(d.short||[])[k]?'disabled':''}> ${k?'Gast':'Heim'} · ${esc(k?d.away:d.home)} tritt zu dritt an</label>`).join('')}<span class="meta">Dann wird in beiden Durchgängen die letzte Partie gestrichen und spiellos für die Mannschaft mit vier Spielern gewertet (STO 2.2.8). Sind beide zu dritt, bekommt jede Mannschaft eine der beiden Partien.</span></div>`;
-    form=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Aufstellung ${needRound}. Durchgang</div>
-      <p class="meta" style="margin:0">Spieler antippen (aus dem Mannschaftspass in VeVeTo, Ersatzspieler unten in der Liste eintragen) und für jede Partie einen Tisch wählen. <b>Links Heim (${esc(d.home)}), rechts Gast (${esc(d.away)}).</b> Haben zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist. Niemand darf am Spieltag dieselbe Disziplin zweimal spielen.${needRound===2?' Ihr dürft die Spieler neu verteilen.':''}</p>
-      ${occText(occ)}${shortBox}
+    // Verdeckt: erst Heim (Namen bleiben auf dem Server), dann Gast, erst danach sieht man beide Seiten
+    const hid=d.hidden&&d.hidden.round===needRound?d.hidden:null,side=hid?1:0,col=side?'away':'home';
+    if(hid)r.forEach((x,i)=>{x.table=String(hid.tables[i]||x.table)});
+    const shortBox=d.klasse==='OL'?'':`<div class="short"><span class="lbl" style="margin:0">Nur drei Spieler da?</span>${[side].map(k=>`<label><input type="checkbox" data-lshort="${key}|${k}" ${sh[k]?'checked':''} ${(d.short||[])[k]?'disabled':''}> ${k?'Gast':'Heim'} · ${esc(k?d.away:d.home)} tritt zu dritt an</label>`).join('')}<span class="meta">Dann wird in beiden Durchgängen die letzte Partie gestrichen und spiellos für die Mannschaft mit vier Spielern gewertet (STO 2.2.8). Sind beide zu dritt, bekommt jede Mannschaft eine der beiden Partien.</span></div>`;
+    const HID='<span class="hid" aria-label="verdeckt">●●●●●●</span>';
+    form=`<div class="box" style="display:grid;gap:12px"><div class="h2" style="font-size:22px">Aufstellung ${needRound}. Durchgang · Schritt ${side+1} von 2</div>
+      ${side?`<p class="meta" style="margin:0"><b>Jetzt der Gast (${esc(d.away)}).</b> Die Heimmannschaft hat aufgestellt, ihre Namen bleiben verdeckt <span class="lock">verdeckt</span>, bis alle Gastspieler eingetragen sind. Dann sehen alle beide Seiten.</p>`
+        :`<p class="meta" style="margin:0"><b>Die Heimmannschaft (${esc(d.home)}) stellt zuerst auf.</b> Spieler antippen (aus dem Mannschaftspass in VeVeTo, Ersatzspieler unten in der Liste eintragen) und für jede Partie einen Tisch wählen. Nach dem Speichern sind die Namen verdeckt, auch hier, bis der Gast aufgestellt hat. Dann das Gerät dem Gast-Spielführer geben.</p>`}
+      <p class="meta" style="margin:0">Haben zwei Partien denselben Tisch, startet die zweite, sobald der Tisch frei ist. Niemand darf am Spieltag dieselbe Disziplin zweimal spielen.${needRound===2?' Ihr dürft die Spieler neu verteilen.':''}</p>
+      ${side?'':occText(occ)}${shortBox}
       <div class="scroll"><table class="all"><thead><tr><th>Partie</th><th>Heim · ${esc(d.home)}</th><th>Gast · ${esc(d.away)}</th><th>Tisch</th></tr></thead><tbody>
       ${part.map((m,i)=>m.forfeit||(anyShort&&(m.idx===3||m.idx===7))?`<tr><td><b>${esc(m.label)}</b></td><td colspan="3" class="meta"><b>Gestrichen</b> – ${esc(shortText(d,m,sh))}</td></tr>`:`<tr><td><b>${esc(m.label)}</b><div class="meta">${zielTxt(m)}</div></td>
-        <td>${pickField(d,key,i,'home',r,part)}</td>
-        <td>${pickField(d,key,i,'away',r,part)}</td>
-        <td><select class="in" id="lu-${i}-table" data-lu="${key}|${i}|table">${tOptions(d,occ,r[i].table)}</select></td></tr>`).join('')}
-      </tbody></table></div><div style="display:flex;justify-content:flex-end"><button class="btn light" data-act="ligaLineup" data-fid="${d.fid}" data-round="${needRound}">Aufstellung übernehmen · Partien an die Tische</button></div></div>`;
+        <td>${side?HID:pickField(d,key,i,'home',r,part)}</td>
+        <td>${side?pickField(d,key,i,'away',r,part):'<span class="meta">kommt danach</span>'}</td>
+        <td>${side?'Tisch '+esc(r[i].table):`<select class="in" id="lu-${i}-table" data-lu="${key}|${i}|table">${tOptions(d,occ,r[i].table)}</select>`}</td></tr>`).join('')}
+      </tbody></table></div><div style="display:flex;justify-content:${side?'space-between':'flex-end'};gap:8px;flex-wrap:wrap">${side?`<button class="btn ghost" data-act="homeReset" data-fid="${d.fid}">Heim neu aufstellen (PIN)</button><button class="btn light" data-act="ligaLineup" data-fid="${d.fid}" data-round="${needRound}">Gast speichern · aufdecken und an die Tische</button>`
+        :`<button class="btn light" data-act="ligaLineupHome" data-fid="${d.fid}" data-round="${needRound}">Heim-Aufstellung verdeckt speichern</button>`}</div></div>`;
   }
   const occAll=occupancy(d.fid);
   const shortBtns=d.klasse==='OL'||d.stage==='done'?'':[0,1].filter(k=>!(d.short||[])[k]).map(k=>`<button class="btn ghost small" data-act="ligaShort" data-fid="${d.fid}" data-side="${k}">${k?'Gast':'Heim'} nur zu dritt</button>`).join(' ');
@@ -279,13 +301,19 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act],[data-lteam]');if(!b)return;
   if(b.dataset.lteam){lTeam=b.dataset.lteam;PBC.store.set('ligaTeam',lTeam);render();return}
   const a=b.dataset.act;
-  if(a==='login')return login('admin',$('#pin').value.trim());
+  if(a==='login')return login(PAGE,$('#pin').value.trim());
   if(a==='logout')return logout();
   if(a==='ligaStart'){if(await act('ligaStart',{fid:b.dataset.fid})){lSel=b.dataset.fid;render()}return}
   if(a==='ligaOpen'){lSel=b.dataset.fid;msg='';render();return}
   if(a==='ligaBack'){lSel=null;msg='';render();return}
   if(a==='ligaPrint')return window.open(PBC.link('/spielbericht?fid='+encodeURIComponent(lSel)),'_blank');
   if(a==='bogen141')return window.open(PBC.link('/bogen141?id='+encodeURIComponent(b.dataset.id)),'_blank');
+  if(a==='ligaLineupHome'){const key=b.dataset.fid+'-'+b.dataset.round;if(await act('ligaLineupHome',{fid:b.dataset.fid,round:+b.dataset.round,rows:lu[key],short:luShort[key]})){lu[key].forEach(x=>{x.home=''});pick=null;render()}return}
+  // Heim neu aufstellen: nur mit erneuter PIN (sonst könnte der Gast die verdeckte Aufstellung verwerfen)
+  if(a==='homeReset'){modal.innerHTML=`<div class="modal"><div class="box"><div class="h2" style="font-size:22px">Heim neu aufstellen</div><p class="meta" style="margin:0">Die verdeckte Heim-Aufstellung wird gelöscht, die Namen werden nicht gezeigt. Bitte die PIN der Mannschaft eingeben.</p>
+    <input class="in" id="hpin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="font-size:22px;text-align:center"><div id="merr"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn bad" data-act="homeResetGo" data-fid="${esc(b.dataset.fid)}">Löschen und neu aufstellen</button></div></div></div>`;const x=$('#hpin');if(x)x.focus();return}
+  if(a==='homeResetGo'){const v=$('#hpin').value.trim();try{if(v!==pin)throw new Error('Falsche PIN.');await PBC.send({t:'liga',who:wid,pin:v,a:'ligaLineupHomeReset',fid:b.dataset.fid});modal.innerHTML='';msg='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='ligaLineup'){const key=b.dataset.fid+'-'+b.dataset.round;if(await act('ligaLineup',{fid:b.dataset.fid,round:+b.dataset.round,rows:lu[key],short:luShort[key]})){delete lu[key];delete luShort[key];render()}return}
   if(a==='ligaShort'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Letzte Partie beider Durchgänge wird gestrichen';b.classList.add('bad');return}return act('ligaShort',{fid:b.dataset.fid,side:+b.dataset.side})}
   if(a==='ligaReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Alle Ergebnisse dieses Spieltags gehen verloren';return}if(await act('ligaReset',{fid:b.dataset.fid})){lSel=null;render()}return}
@@ -305,7 +333,8 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{if(e.target.id==='pk-in'){pkText=e.target.value;return}if(e.target.dataset.lu){const[k,i,f]=e.target.dataset.lu.split('|');lu[k][+i][f]=e.target.value;return}if(e.target.dataset.lfx){lfx[e.target.dataset.lfx]=e.target.value}});
 document.addEventListener('change',e=>{if(e.target.dataset.lshort){const[k,i]=e.target.dataset.lshort.split('|');luShort[k][+i]=e.target.checked;render();return}if(e.target.dataset.ltable)act('ligaTable',{id:e.target.dataset.ltable,table:+e.target.value})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pick&&modal.innerHTML){modal.innerHTML='';render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login('admin',e.target.value.trim())});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')login(PAGE,e.target.value.trim())});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='hpin'){const x=document.querySelector('[data-act="homeResetGo"]');if(x)x.click()}});
 // Ersatzspieler mit Enter übernehmen, Esc schließt die Spielerauswahl
 document.addEventListener('keydown',e=>{if(!pick)return;if(e.key==='Escape'){pick=null;render();return}if(e.key==='Enter'&&e.target.id==='pk-in'){e.preventDefault();const x=document.querySelector('[data-act="pkTake"]');if(x)x.click()}});
 PBC.onState(()=>{if(!modal.innerHTML)render()});

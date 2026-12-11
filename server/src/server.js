@@ -95,7 +95,7 @@ function save() {
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { saveNow(); snapshots.tick(state); verein.saveNow(); } catch (e) { console.error(e.message); } process.exit(0); });
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
-const publicState = () => ({ now: Date.now(), current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: state.liga, tableKeyRequired: !!TABLE_KEY });
+const publicState = () => ({ now: Date.now(), current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: LG.publicView(state.liga), tableKeyRequired: !!TABLE_KEY });
 
 // ---------- HTTP ----------
 const TYPES = {
@@ -103,7 +103,7 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.apk': 'application/vnd.android.package-archive',
 };
-const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/liga': 'liga.html', '/tv': 'tv.html', '/statistik': 'statistik.html', '/apps': 'apps.html', '/offline': 'offline/index.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
+const ROUTES = { '/': 'index.html', '/leitung': 'leitung.html', '/tisch': 'tisch.html', '/overlay': 'overlay.html', '/tafel': 'tafel/index.html', '/anmeldung': 'anmeldung.html', '/monitor': 'monitor.html', '/live': 'live.html', '/spielbericht': 'spielbericht.html', '/bogen141': 'bogen141.html', '/verein': 'verein.html', '/liga': 'liga.html', '/liga/admin': 'liga.html', '/liga/1': 'liga.html', '/liga/2': 'liga.html', '/liga/3': 'liga.html', '/liga/4': 'liga.html', '/liga/5': 'liga.html', '/liga/6': 'liga.html', '/liga/7': 'liga.html', '/liga/8': 'liga.html', '/liga/9': 'liga.html', '/tv': 'tv.html', '/statistik': 'statistik.html', '/apps': 'apps.html', '/offline': 'offline/index.html', '/impressum': 'impressum.html', '/datenschutz': 'impressum.html' };
 
 // Impressum und Datenschutz: Vereinsdaten kommen aus der .env (nicht ins Repository)
 const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

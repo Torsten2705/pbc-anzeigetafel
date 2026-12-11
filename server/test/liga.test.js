@@ -137,3 +137,31 @@ console.log('OK, Ligaspieltag komplett durchgespielt:', t.pkt.join(':'), 'Punkte
   void d4;
   console.log('OK, Mannschaft zu dritt: gestrichen/spiellos, beide zu dritt 1:1, 4. Spieler fehlt, Oberliga gesperrt');
 }
+
+// Verdeckte Aufstellung: Heim zuerst, Namen gehen an niemanden, bis der Gast eingetragen hat
+{
+  const st = {}, L2 = LG.init(st);
+  const f = L2.fixtures.find(x => x.team === 'g3' && !x.result), d = LG.start(L2, f.id);
+  const home = ['Anna A', 'Ben B', 'Carla C', 'David D'].map((h, i) => ({ home: h, table: i + 1 }));
+  assert.throws(() => LG.admin(st, { a: 'ligaLineup', fid: f.id, round: 1, rows: home.map((r, i) => ({ away: 'G' + i })) }), /Zuerst stellt die Heimmannschaft auf/);
+  assert.throws(() => LG.admin(st, { a: 'ligaLineupHome', fid: f.id, round: 1, rows: home.map((r, i) => (i ? r : { home: '', table: 1 })) }), /Heimspieler/);
+  LG.admin(st, { a: 'ligaLineupHome', fid: f.id, round: 1, rows: home });
+  assert.throws(() => LG.admin(st, { a: 'ligaLineupHome', fid: f.id, round: 1, rows: home }), /schon aufgestellt/);
+  const pub = JSON.stringify(LG.publicView(L2));
+  assert.ok(!/Anna A|Ben B|Carla C|David D/.test(pub), 'Heimnamen nicht öffentlich');
+  assert.deepStrictEqual(LG.publicView(L2).days[f.id].hidden, { round: 1, tables: [1, 2, 3, 4] });
+  assert.ok(L2.days[f.id].hidden.rows[0].home === 'Anna A', 'auf dem Server gespeichert');
+  // Gast fehlt noch ein Name → Fehler, nichts aufgedeckt
+  assert.throws(() => LG.admin(st, { a: 'ligaLineup', fid: f.id, round: 1, rows: [{ away: 'G1' }, { away: 'G2' }, { away: 'G3' }, { away: '' }] }), /beide Spieler/);
+  assert.ok(L2.days[f.id].hidden, 'bleibt verdeckt');
+  // Heim neu aufstellen löscht die verdeckte Aufstellung
+  LG.admin(st, { a: 'ligaLineupHomeReset', fid: f.id });
+  assert.ok(!L2.days[f.id].hidden);
+  LG.admin(st, { a: 'ligaLineupHome', fid: f.id, round: 1, rows: home });
+  LG.admin(st, { a: 'ligaLineup', fid: f.id, round: 1, rows: [{ away: 'G1', table: 6 }, { away: 'G2' }, { away: 'G3' }, { away: 'G4' }] });
+  assert.ok(!L2.days[f.id].hidden);
+  assert.deepStrictEqual(LG.list(d).slice(0, 4).map(m => m.p), [['Anna A', 'G1'], ['Ben B', 'G2'], ['Carla C', 'G3'], ['David D', 'G4']]);
+  assert.deepStrictEqual(LG.list(d).slice(0, 4).map(m => m.want), [1, 2, 3, 4], 'Tische vom Heim');
+  assert.strictEqual(LG.publicView(L2), L2, 'nichts mehr verdeckt');
+  console.log('OK, verdeckte Aufstellung: Heim zuerst, Namen erst nach dem Gast sichtbar');
+}

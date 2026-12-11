@@ -39,7 +39,7 @@ Der Verein hat **6 Tische mit je einem Tablet**. Gespielt wird nach den
 | Tafel-Kurzanleitung für Mitglieder (2 Seiten, „für 4-Jährige“: Bilder mit rotem Rahmen, mit/ohne Statistik, ohne Internet, 14.1) | `docs/Anleitung-Tafel-kurz.pdf`, Quelle `docs/vorlagen/anleitung-tafel-kurz.html` + Bilder `docs/vorlagen/tafel-bilder/` (Testnamen Anna/Ben/Mia/Tom). PDF mit Chromium `preferCSSPageSize`. Bei sichtbaren Änderungen an der Tafel mit nachziehen. |
 | Spielbericht HPBV (leere Vorlage, A4) | `docs/Spielbericht-HPBV-Vorlage.pdf`, online `/spielbericht` |
 | Spielbericht 14.1-Endlos (Original-HPBV-Bogen mit Logo) | `docs/Spielbericht-14.1-HPBV-Vorlage.pdf`, online `/bogen141`, ausgefüllt `/bogen141?id=<Partie>&t=<Turnier>` |
-| Ligaspieltage für Spielführer (eigene PIN je Mannschaft) | https://pbc.thor27.de/liga |
+| Ligaspieltage: eigene Seite je Mannschaft (nur deren PIN), Vorstand auf /liga/admin | https://pbc.thor27.de/liga/1 … /liga/5, https://pbc.thor27.de/liga/admin |
 | Anleitung Tablets (3 Seiten, zum Ausdrucken) | `docs/Anleitung-Tablets.pdf` (Quelle `docs/vorlagen/anleitung-tablets.html`) |
 | Links und Zugangsdaten (3 Seiten, ausfüllbare Felder für PIN, Tischschlüssel, Vereins-Code, Konten) | `docs/Links-und-Zugangsdaten-PBC.pdf` (Quelle `docs/vorlagen/zugangsdaten.html`, Bau `python3 docs/vorlagen/zugangsdaten-pdf.py`). **Nur die leere Vorlage ins Repo**, ausgefüllt bleibt sie beim Nutzer (`*ausgefuellt*.pdf` ist in .gitignore). Neue Seiten/Links der App dort nachtragen. |
 
@@ -114,6 +114,35 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
+
+## Stand 11.12.2026: Ligaseiten je Mannschaft, Heim-Aufstellung verdeckt (Wunsch des Nutzers, „dringend“)
+Nutzer: „jede Mannschaft nur ihren Spielplan sieht und auch nur diesen durch ihre eigene Pin öffnen kann … aus der
+Seite der Leitung rausnehmen … die ersten vier Namen (Heim trägt zuerst ein) durch Sternchen ausgeblendet, erst
+sichtbar, wenn die Gegner auch eingetragen haben“. Entwurf (Artifact GTHiTus4JG7278H4Gdm7qz) bestätigt:
+Admin auf /liga/admin, Verdecken in **beiden Durchgängen**, Adresse = Mannschaftsnummer (3. und 4. in derselben
+Landesliga haben getrennte Seiten).
+- **Adressen:** `/liga/1` … `/liga/5` (= g1…g5) und `/liga/admin` (ROUTES in server.js, /liga/1–9 vorbereitet).
+  Demo: `liga.html?m=2` bzw. `?m=admin` (`PBC.link('/liga/2')` macht das). Auf einer Mannschaftsseite gilt nur
+  deren PIN (auch die Admin-PIN wird dort abgelehnt), auf /liga/admin nur die Admin-PIN. `/liga` ohne Nummer zeigt
+  keine Mannschaften, nur „Eigene Adresse nutzen“ (mit gespeicherter Anmeldung → Weiterleitung zur eigenen Seite).
+- **Leitung:** Startseite nur noch die Kachel „Turniere“, Admin-Menü ohne „Ligaspieltage ↗“, „← Leitung“ erscheint
+  auf den Ligaseiten nicht mehr. Alte Links `/leitung?team=g2` leiten auf `/liga/2`; `?team=…&neu=1` (Start-PIN
+  tauschen / „PIN ändern“) läuft weiter über das PIN-Feld der Leitung und springt danach auf die eigene Ligaseite.
+  „Zugänge“ → „Link kopieren“ gibt jetzt `/liga/N`.
+- **Verdeckte Aufstellung** (`lineupHome/lineupGuest/publicView` in liga.js): Aktion `ligaLineupHome` speichert
+  Heimnamen + Tische in `d.hidden` (nur auf dem Server); `ligaLineup` (Gast) geht nur, wenn `d.hidden` für den
+  Durchgang da ist, nimmt Heimnamen/Tische daraus, prüft alles wie bisher und deckt auf. `ligaLineupHomeReset`
+  (in liga.html nur nach erneuter PIN-Eingabe) verwirft die verdeckte Heim-Aufstellung ohne sie zu zeigen.
+  `publicView` entfernt die Namen aus dem öffentlichen Stand (WebSocket, /api/stand, Demo) → Fernseher, Monitore,
+  Live-Seite, Tablets und die Ligaseite selbst zeigen ●●●●●●. Verdeckt vorgemerkte Tische zählen in der
+  Tischauswahl anderer Mannschaften als „vorgemerkt“.
+- Tests: liga.test.js (Ablauf, Fehler, Reset, publicView), server.test.js (/liga/2, /liga/admin, /api/stand ohne
+  Namen). Browser-Test gegen Testserver bestanden (fremde PIN abgelehnt, nur eigener Spielplan, verdeckt → aufgedeckt).
+- Doku: Handbuch Kap. 4/5 (14 Seiten, neues Bild `deck-img/liga-verdeckt.png`), Zugangsdaten (Links /liga/1…5 und
+  /liga/admin), Vorstand-Präsentation v48 (Folien liga, leitung), Präsentation Tafel/Liga/Turnier v17 (Folien
+  liga-start mit Bild liga-login, liga-aufstellung mit Bild liga-verdeckt, links). sim/g-liga.js auf den neuen
+  Ablauf umgestellt.
+- **Nach dem Deploy den Spielführern ihre neuen Links geben** (pbc.thor27.de/liga/1 … /5); PINs bleiben gleich.
 
 ## ZUR ENTSCHEIDUNG beim Nutzer (10.12.2026): App für andere Vereine (iPhone/iPad und Android)
 
