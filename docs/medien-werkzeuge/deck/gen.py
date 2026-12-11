@@ -250,7 +250,7 @@ sl('t-leitstand', 'Turnier · Schritt 5', 'Sofort an allen 6 Tischen',
 
 sl('t-kasse', 'Turnier · Kasse', 'Startgeld, Preisgeld, Jackpot',
       img('kasse', 'Kasse: 13 von 14 haben bezahlt, Preisgeld 169 Euro, 69, 50, 25, 25, Jackpot heute 326 Euro, 6 Spieler werden gezogen', 1020, 650),
-      ul(['Wer bezahlt hat, wird <b>abgehakt</b>',
+      ul(['Erst kassieren: abhaken, dann kommen nur die <b>Bezahlten</b> ins Turnier',
           'Von 15 € gehen <b>2 €</b> in den Jackpot, der Rest wird <b>voll ausgespielt</b>: 40 / 30 / 15 / 15 %',
           'Je volle <b>50 €</b> Jackpot wird ein Spieler gezogen, Versuch <b>9-Ball an–aus</b>',
           'Geknackt? Nächstes Turnier ab <b>50 €</b> (vom Verein), sonst wächst er weiter',

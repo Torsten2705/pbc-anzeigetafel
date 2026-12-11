@@ -25,6 +25,27 @@ function kasse(t) {
   if (!t.kasse) t.kasse = { fee: DEFAULT_FEE, jp: DEFAULT_JP, paid: {}, round: true, draw: null };
   return t.kasse;
 }
+// Vor dem Turnier (noch nicht ausgelost): eigene Kassenliste auf dem Server, wird beim Auslosen übernommen
+function next(state) {
+  if (!state.kasseNext) state.kasseNext = { fee: DEFAULT_FEE, jp: DEFAULT_JP, paid: {}, round: true, draw: null, names: [] };
+  state.kasseNext.names = state.kasseNext.names || [];
+  return state.kasseNext;
+}
+// Ziel der Kasse: laufendes Turnier, sonst die Liste für das nächste Turnier (pre)
+function target(state) {
+  if (state.current) return { t: state.current, pre: false };
+  const k = next(state);
+  return { t: { players: k.names, kasse: k }, pre: true };
+}
+// Beim Auslosen: Häkchen und Startgeld ins neue Turnier übernehmen
+function attach(state, t) {
+  const k = state.kasseNext;
+  if (!k || !t) return;
+  const paid = {};
+  (t.players || []).forEach(p => { if (k.paid[p]) paid[p] = true; });
+  t.kasse = { fee: k.fee, jp: k.jp, paid, round: k.round, draw: null };
+  delete state.kasseNext;
+}
 const people = t => (t.players || []).filter(p => p && p !== '__FREILOS__');
 const paidList = t => people(t).filter(p => kasse(t).paid[p]);
 
@@ -47,8 +68,8 @@ function calc(state, t) {
     before, total, draws: Math.floor(total / STEP), step: STEP, restart: RESTART };
 }
 function view(state) {
-  const t = state.current, jp = jackpot(state);
-  return { t: 'kasse', jackpot: { amount: jp.amount, log: jp.log.slice(0, 30) }, kasse: t ? kasse(t) : null, calc: t ? calc(state, t) : null, players: t ? people(t) : [] };
+  const { t, pre } = target(state), jp = jackpot(state);
+  return { t: 'kasse', pre, done: !pre && !!(t.champion || t.stage === 'done'), name: pre ? '' : t.name, jackpot: { amount: jp.amount, log: jp.log.slice(0, 30) }, kasse: kasse(t), calc: calc(state, t), players: people(t) };
 }
 
 function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -66,10 +87,23 @@ function action(state, msg, boss, rnd = Math.random) {
     jp.amount = v;
     return view(state);
   }
-  const t = state.current;
-  if (!t) throw new Error('Kein Turnier aktiv.');
+  const { t, pre } = target(state);
   const k = kasse(t);
-  if (a === 'kasseFee') {
+  if (pre && /^kasse(Draw|DrawReset|Result|ResultUndo)$/.test(a)) throw new Error('Den Jackpot erst auslosen, wenn das Turnier ausgelost ist.');
+  if (a === 'kasseNames') {
+    if (!pre) throw new Error('Das Turnier ist schon ausgelost. Spieler kommen über „Neues Turnier“ dazu.');
+    const add = (Array.isArray(msg.names) ? msg.names : []).map(x => clean(x, 80)).filter(x => x && x !== '__FREILOS__');
+    const list = msg.replace ? [] : k.names.slice();
+    for (const n of add) if (!list.some(x => x.toLowerCase() === n.toLowerCase())) list.push(n);
+    if (list.length > 128) throw new Error('Höchstens 128 Spieler.');
+    k.names.splice(0, k.names.length, ...list);
+    Object.keys(k.paid).forEach(n => { if (!list.includes(n)) delete k.paid[n]; });
+  } else if (a === 'kasseNameDel') {
+    if (!pre) throw new Error('Das Turnier ist schon ausgelost.');
+    const n = clean(msg.name, 80), i = k.names.indexOf(n);
+    if (i >= 0) k.names.splice(i, 1);
+    delete k.paid[n];
+  } else if (a === 'kasseFee') {
     if (k.draw) throw new Error('Nach der Jackpot-Auslosung lässt sich das Startgeld nicht mehr ändern.');
     k.fee = euro(msg.fee); k.jp = Math.min(euro(msg.jp), k.fee);
   } else if (a === 'kasseRound') {
@@ -115,4 +149,4 @@ function action(state, msg, boss, rnd = Math.random) {
 // Für den öffentlichen Stand: Kasse (wer bezahlt hat) entfernen
 const publicTournament = t => { if (!t || !t.kasse) return t; const c = Object.assign({}, t); delete c.kasse; return c; };
 
-module.exports = { action, view, calc, prizes, publicTournament, jackpot, PCT, STEP, RESTART, START };
+module.exports = { action, view, attach, calc, prizes, publicTournament, jackpot, PCT, STEP, RESTART, START };

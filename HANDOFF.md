@@ -122,6 +122,12 @@ Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 - Regeln des Vereins: Startgeld **15 €**, davon **2 €** je zahlendem Spieler in den Jackpot (beides änderbar bis zur
   Auslosung). Der Rest wird **voll ausgespielt: 40 / 30 / 15 / 15 %** (Platz 1, 2, 3, 3), ganze Euro, Cent-Rest an Platz 1.
   Es zählen nur abgehakte (bezahlte) Spieler, Freilos nie.
+- **Ablauf (Korrektur des Nutzers):** erst kassieren, dann auslosen. Ohne laufendes Turnier führt die Kasse eine
+  eigene Liste `state.kasseNext` (`names`, `paid`, `fee`, `jp`, `round`): Namen eintragen, aus einer Anmeldung oder aus
+  „Neues Turnier“ holen, abhaken, ✕ streicht. „Bezahlte ins Turnier übernehmen“ schreibt nur die Abgehakten in das
+  Formular „Neues Turnier“. Beim Auslosen (`create`) übernimmt `KA.attach` Häkchen und Startgeld ins Turnier.
+  Solange ein (auch fertiges) Turnier nicht beendet ist, zeigt die Kasse dieses Turnier (Hinweis „Turnier beenden“).
+  Aktionen dazu: `kasseNames`, `kasseNameDel`; Knöpfe `kaAdd`, `kaDel`, `kaFromSu`, `kaFromForm`, `kaToForm`.
 - Jackpot: je volle **50 €** wird ein zahlender Spieler gezogen; Jackpot-Spiel ist immer **9-Ball an–aus**.
   Ergebnis „hat geknackt“ (Gewinner) oder „Nicht geknackt“, mit Rückgängig. Geknackt → nächster Jackpot **50 €**
   (die ersten 50 € gibt immer der Verein), sonst der ganze Betrag. Start beim Einführen: **300 €**.

@@ -85,4 +85,37 @@ assert.throws(() => act('kasseGibtsNicht'), /Unbekannte Aktion/);
 // Öffentlich ohne Kasse
 const pub = KA.publicTournament(state.current);
 assert.ok(!('kasse' in pub) && 'kasse' in state.current);
+// Vor dem Turnier: Liste führen, abhaken, beim Auslosen übernehmen
+const s2 = { jackpot: { amount: 120, log: [] } };
+const pre = (a, x = {}) => KA.action(s2, Object.assign({ a }, x), false, () => 0.3);
+v = pre('kasse');
+assert.strictEqual(v.pre, true);
+assert.strictEqual(v.players.length, 0);
+v = pre('kasseNames', { names: ['Anna Probe', 'Ben Test', ' anna probe ', '__FREILOS__', 'Carla Muster'] });
+assert.deepStrictEqual(v.players, ['Anna Probe', 'Ben Test', 'Carla Muster'], 'doppelt und Freilos raus');
+pre('kasseNames', { names: ['Dirk Beispiel'] });
+pre('kassePaid', { name: 'Anna Probe', paid: true });
+pre('kassePaid', { name: 'Dirk Beispiel', paid: true });
+pre('kassePaid', { name: 'Carla Muster', paid: true });
+v = pre('kasseNameDel', { name: 'Carla Muster' });
+assert.strictEqual(v.calc.n, 2, 'gestrichen = nicht mehr bezahlt');
+assert.strictEqual(v.calc.total, 124, 'Vorschau Jackpot');
+assert.throws(() => pre('kasseDraw'), /wenn das Turnier ausgelost ist/);
+assert.throws(() => pre('kassePaid', { name: 'Fremder', paid: true }), /gibt es im Turnier nicht/);
+pre('kasseFee', { fee: 20, jp: 2 });
+// Auslosen mit den Bezahlten (+ einem Nachzügler ohne Häkchen)
+s2.current = { id: 't9', name: 'Neu', players: ['Anna Probe', 'Dirk Beispiel', 'Eva Demo'] };
+KA.attach(s2, s2.current);
+assert.ok(!s2.kasseNext, 'Liste verbraucht');
+v = pre('kasse');
+assert.strictEqual(v.pre, false);
+assert.deepStrictEqual(v.kasse.paid, { 'Anna Probe': true, 'Dirk Beispiel': true });
+assert.strictEqual(v.kasse.fee, 20);
+assert.strictEqual(v.calc.pool, 36);
+assert.throws(() => pre('kasseNames', { names: ['X Y'] }), /schon ausgelost/);
+// Turnier ohne Kassenliste vorher: Standard 15/2
+const s3 = { current: { id: 'x', players: ['A B'] } };
+KA.attach(s3, s3.current);
+assert.strictEqual(KA.action(s3, { a: 'kasse' }, false).kasse.fee, 15);
+
 console.log('OK, Kasse: Preisgeld, Jackpot, Auslosung, geknackt/nicht geknackt, Rückgängig.');

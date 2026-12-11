@@ -359,6 +359,7 @@ function handle(msg, ip) {
       const t = E.create(Object.assign({}, msg.cfg || {}, { extraBusy: LG.busyTables(state) }));
       if (state.current) state.archive.unshift(state.current);
       state.current = t;
+      KA.attach(state, t);
     } else if (a === 'end') {
       if (state.current) { state.archive.unshift(state.current); state.current = null; }
     } else if (a === 'deleteArchive') {

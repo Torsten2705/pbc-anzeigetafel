@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=0a055d2a">
+<link rel="stylesheet" href="assets/app.css?v=2734bc6e">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -140,6 +140,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .kat .num{text-align:right;white-space:nowrap}
 .kat .sum td{border-bottom:2px solid var(--fg);font-weight:700}
 @media(max-width:760px){.zcols{grid-template-columns:minmax(0,1fr)}}
+.kasrc{display:grid;gap:8px;margin-bottom:12px}
+.kaadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.kadel{margin-left:auto;flex:none;color:var(--muted);font-weight:700;padding:0 4px;border-radius:6px}
+.kadel:hover{color:var(--bad)}
+.katurn{display:grid;gap:6px;margin-top:14px}
 /* Reiter statt Seitenleiste */
 .nav{display:flex;gap:2px;border-bottom:1.5px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .nav button{border:0;background:none;padding:12px 16px 10px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:flex;gap:8px;align-items:center}
@@ -242,8 +247,8 @@ table.zg td.act .btn{margin-left:4px}
 <div id="modal"></div>
 <div id="pinv"></div>
 
-<script src="assets/demo.js?v=0a055d2a"></script>
-<script src="assets/client.js?v=0a055d2a"></script>
+<script src="assets/demo.js?v=2734bc6e"></script>
+<script src="assets/client.js?v=2734bc6e"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),pinv=$('#pinv'),esc=PBC.esc;
@@ -645,22 +650,29 @@ function kasseView(){
       <div class="kaform"><label class="field"><span class="lbl">Neuer Stand (€)</span><input class="in" id="ka-amount" data-kaf="amount" type="number" min="0" step="1" inputmode="decimal" value="${esc(kaF.amount??jp.amount)}"></label><button class="btn ghost" data-act="kaJpSet">Setzen</button></div></div>`:'';
   const head=`<div class="lshead"><div class="tt"><div class="h2">Kasse</div><div class="meta">Startgeld abhaken, Preisgeld ausrechnen, Jackpot auslosen. Nur hier in der Leitung sichtbar, nicht für Zuschauer.</div></div><div class="kajp"><span>Jackpot</span><b>${eur(jp.amount)}</b></div></div>${kaMsg?`<div class="err">${esc(kaMsg)}</div>`:''}`;
   const rules=`<p class="meta" style="margin:0">Jackpot-Spiel: <b>9-Ball an–aus</b> (vom Anstoß an ausspielen). Wird er geknackt, beginnt der nächste Jackpot wieder mit 50 € – die gibt der Verein dazu.</p>`;
-  if(!k)return `${head}<div class="sbox" style="display:grid;gap:8px"><div class="ttl" style="margin:0">Kein Turnier aktiv</div><p class="meta" style="margin:0">Sobald ein Turnier läuft, stehen hier die Spieler zum Abhaken.</p>${rules}</div>${adm}<div class="sbox"><div class="ttl">Jackpot-Verlauf</div>${kaLog(jp.log)}</div>`;
-  const d=k.draw,all=ka.players.length&&c.n===ka.players.length;
-  const pl=ka.players.map(p=>`<button class="kap" data-act="kaPaid" data-name="${esc(p)}" aria-pressed="${!!k.paid[p]}"><i aria-hidden="true">${k.paid[p]?'✓':''}</i><span>${esc(p)}</span></button>`).join('');
+  const d=k.draw,all=ka.players.length&&c.n===ka.players.length,pre=ka.pre;
+  // Vor dem Turnier: Liste füllen (Anmeldung, „Neues Turnier“ oder von Hand), abhaken, Bezahlte ins Turnier übernehmen
+  const fromForm=seatPlayers().filter(n=>!ka.players.some(x=>x.toLowerCase()===n.toLowerCase()));
+  const fromSu=(PBC.state.signups||[]).filter(x=>x.entries.length);
+  const src=pre?`<div class="kasrc"><div class="kaadd"><input class="in" id="ka-add" data-kaf="add" value="${esc(kaF.add||'')}" placeholder="Name eintragen (kommt dazu)" autocomplete="off"><button class="btn light" data-act="kaAdd">Dazu</button></div>
+      <div class="hacts">${fromSu.map(x=>`<button class="btn ghost small" data-act="kaFromSu" data-sid="${esc(x.id)}">Aus Anmeldung „${esc(x.name)}“ (${x.entries.length})</button>`).join('')}${fromForm.length?`<button class="btn ghost small" data-act="kaFromForm">Aus „Neues Turnier“ (${fromForm.length})</button>`:''}</div></div>`:'';
+  const toT=pre?`<div class="katurn"><button class="btn" data-act="kaToForm" ${c.n?'':'disabled'}>${c.n} Bezahlte ins Turnier übernehmen</button><span class="meta">Nur Spieler mit Häkchen kommen in „Neues Turnier“. Dort dann auslosen, die Häkchen wandern mit.</span></div>`:'';
+  const hint=pre?`<p class="note" style="margin:0 0 14px">Vor dem Turnier: Spieler eintragen, wer bezahlt hat abhaken, dann <b>„Bezahlte ins Turnier übernehmen“</b>.</p>`:ka.done?`<p class="note" style="margin:0 0 14px">Das Turnier „${esc(ka.name)}“ ist fertig. Für das nächste Turnier im Leitstand <b>„Turnier beenden“</b>, dann hier die neue Liste führen.</p>`:'';
+  const pl=ka.players.map(p=>`<button class="kap" data-act="kaPaid" data-name="${esc(p)}" aria-pressed="${!!k.paid[p]}"><i aria-hidden="true">${k.paid[p]?'✓':''}</i><span>${esc(p)}</span>${pre?`<b class="kadel" data-act="kaDel" data-name="${esc(p)}" title="Von der Liste nehmen" aria-label="${esc(p)} von der Liste nehmen">✕</b>`:''}</button>`).join('');
   const places=['1. Platz','2. Platz','3. Platz','3. Platz'].map((l,i)=>`<tr><td>${l}</td><td class="meta">${c.pct[i]} %</td><td class="num"><b>${eur(c.prizes[i])}</b></td></tr>`).join('');
   let jbox;
-  if(!d)jbox=`<p class="meta" style="margin:0">${c.draws?`Je volle ${c.step} € wird ein Spieler gezogen: <b>${c.draws} Spieler</b>. Gezogen wird unter den Spielern mit Häkchen.`:`Unter ${c.step} € wird niemand gezogen.`}</p>
+  if(pre)jbox=`<p class="meta" style="margin:0">${c.draws?`Je volle ${c.step} € wird ein Spieler gezogen, nach jetzigem Stand <b>${c.draws} Spieler</b>.`:`Unter ${c.step} € wird niemand gezogen.`} Ausgelost wird, sobald das Turnier läuft.</p>`;
+  else if(!d)jbox=`<p class="meta" style="margin:0">${c.draws?`Je volle ${c.step} € wird ein Spieler gezogen: <b>${c.draws} Spieler</b>. Gezogen wird unter den Spielern mit Häkchen.`:`Unter ${c.step} € wird niemand gezogen.`}</p>
       <div><button class="btn light" data-act="kaDraw" ${c.draws&&c.n?'':'disabled'}>Jackpot-Spieler auslosen</button></div>`;
   else if(!d.result)jbox=`<p class="meta" style="margin:0">Ausgelost um ${hhmm(d.at)} Uhr bei ${eur(d.total)}. Jeder Gezogene hat einen Versuch 9-Ball an–aus. Danach eintragen, wer ihn geknackt hat:</p>
       <div class="list">${d.names.map((n,i)=>`<div class="li"><span class="who">${i+1}. ${esc(n)}</span><button class="btn ghost small" data-act="kaResult" data-cracked="1" data-name="${esc(n)}">hat geknackt</button></div>`).join('')}</div>
       <div class="hacts"><button class="btn light small" data-act="kaResult" data-cracked="0">Nicht geknackt</button><button class="btn ghost small" data-act="kaDrawReset">Neu auslosen</button></div>`;
   else jbox=`<p style="margin:0;font-weight:700">${d.result==='cracked'?`🎉 Geknackt von ${esc(d.winner)}: ${eur(d.total)}. Das nächste Turnier beginnt mit ${eur(c.restart)} vom Verein.`:`Nicht geknackt. Das nächste Turnier beginnt mit ${eur(d.total)}.`}</p>
       <p class="meta" style="margin:0">Gezogen waren: ${d.names.map(esc).join(', ')}</p><div><button class="btn ghost small" data-act="kaResultUndo">Rückgängig</button></div>`;
-  return `${head}<div class="zcols">
-    <div class="sbox"><div class="secthead"><div class="ttl" style="margin:0">Startgeld · ${c.n} von ${c.players} bezahlt</div><button class="btn ghost small" data-act="kaAllPaid" data-paid="${all?0:1}">${all?'Alle Häkchen weg':'Alle bezahlt'}</button></div>
+  return `${head}${hint}<div class="zcols">
+    <div class="sbox"><div class="secthead"><div class="ttl" style="margin:0">${pre?'Nächstes Turnier':'Startgeld'} · ${c.n} von ${c.players} bezahlt</div><button class="btn ghost small" data-act="kaAllPaid" data-paid="${all?0:1}">${all?'Alle Häkchen weg':'Alle bezahlt'}</button></div>
       <div class="kaform"><label class="field"><span class="lbl">Startgeld (€)</span><input class="in" id="ka-fee" data-kaf="fee" type="number" min="0" step="1" inputmode="decimal" value="${esc(kaF.fee??k.fee)}" ${d?'disabled':''}></label><label class="field"><span class="lbl">davon Jackpot (€)</span><input class="in" id="ka-jp" data-kaf="jp" type="number" min="0" step="1" inputmode="decimal" value="${esc(kaF.jp??k.jp)}" ${d?'disabled':''}></label>${d?'':'<button class="btn ghost" data-act="kaFee">Übernehmen</button>'}</div>
-      <div class="kalist">${pl||'<p class="meta">Keine Spieler im Turnier.</p>'}</div></div>
+      ${src}<div class="kalist">${pl||`<p class="meta">${pre?'Noch keine Spieler. Namen eintragen oder aus der Anmeldung übernehmen.':'Keine Spieler im Turnier.'}</p>`}</div>${toT}</div>
     <div style="display:grid;gap:22px">
       <div class="sbox"><div class="ttl">Preisgeld</div><table class="kat">
         <tr><td>Startgeld</td><td class="meta">${c.n} × ${eur(c.fee)}</td><td class="num">${eur(c.income)}</td></tr>
@@ -668,7 +680,7 @@ function kasseView(){
         <tr class="sum"><td>Preisgeld (voll ausgespielt)</td><td></td><td class="num"><b>${eur(c.pool)}</b></td></tr>${places}</table>
         <label class="keep" style="margin-top:10px"><input type="checkbox" data-act="kaRound" ${k.round?'checked':''}> auf ganze Euro (Rest an Platz 1)</label></div>
       <div class="sbox" style="display:grid;gap:10px"><div class="ttl" style="margin:0">Jackpot</div><table class="kat">
-        <tr><td>Stand vor dem Turnier</td><td class="num">${eur(c.before)}</td></tr><tr><td>heute dazu</td><td class="num">+ ${eur(d?d.add:c.toJp)}</td></tr><tr class="sum"><td>Jackpot heute</td><td class="num"><b>${eur(c.total)}</b></td></tr></table>${rules}${jbox}</div>
+        <tr><td>Stand vor dem Turnier</td><td class="num">${eur(c.before)}</td></tr><tr><td>${pre?'dazu (bisher bezahlt)':'heute dazu'}</td><td class="num">+ ${eur(d?d.add:c.toJp)}</td></tr><tr class="sum"><td>Jackpot heute</td><td class="num"><b>${eur(c.total)}</b></td></tr></table>${rules}${jbox}</div>
     </div></div>${adm}<div class="sbox"><div class="ttl">Jackpot-Verlauf</div>${kaLog(jp.log)}</div>`;
 }
 
@@ -806,6 +818,11 @@ document.addEventListener('click',async e=>{
   if(a==='saveResult'){try{await PBC.send({t:'admin',pin,who:wid,a:'result',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='saveStreams'){const links={};document.querySelectorAll('[data-yt]').forEach(i=>{links[i.dataset.yt]=i.value});return saveStreams(links)}
   if(a==='clearStreams'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich alle entfernen?';return}return saveStreams({})}
+  if(a==='kaDel'){e.stopPropagation();if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Weg?';return}return kaAct('kasseNameDel',{name:b.dataset.name})}
+  if(a==='kaAdd'){const i=$('#ka-add');if(!i.value.trim()){i.focus();return}const v=i.value;kaF.add='';if(await kaAct('kasseNames',{names:[v]})){const j=$('#ka-add');if(j)j.focus()}else{kaF.add=v;render()}return}
+  if(a==='kaFromForm')return kaAct('kasseNames',{names:seatPlayers()});
+  if(a==='kaFromSu'){const x=(PBC.state.signups||[]).find(y=>y.id===b.dataset.sid);if(x)return kaAct('kasseNames',{names:x.entries.map(e=>e.name)});return}
+  if(a==='kaToForm'){const pd=ka.players.filter(p=>ka.kasse.paid[p]);if(!pd.length)return;form.players=pd.join('\n');PBC.store.set('form',JSON.stringify(form));seat=null;view='neu';nmode='los';msg='';note=pd.length+' bezahlte Spieler übernommen. Jetzt Disziplin und Modus wählen und auslosen.';render();window.scrollTo(0,0);return}
   if(a==='kaPaid')return kaAct('kassePaid',{name:b.dataset.name,paid:b.getAttribute('aria-pressed')!=='true'});
   if(a==='kaAllPaid')return kaAct('kasseAllPaid',{paid:b.dataset.paid==='1'});
   if(a==='kaFee'){const f=$('#ka-fee'),j=$('#ka-jp');if(await kaAct('kasseFee',{fee:f.value,jp:j.value})){delete kaF.fee;delete kaF.jp;render()}return}
@@ -823,6 +840,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{if(e.target.dataset.kaf){kaF[e.target.dataset.kaf]=e.target.value;return}if(e.target.dataset.zf){zf[e.target.dataset.zf]=e.target.value;return}if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`;const sb=$('#seat');if(sb){seatSel=null;sb.innerHTML=seatBox()}}}});
 // PIN-Fenster mit der Tastatur: Ziffern, Rücktaste, Enter, Esc
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pad&&modal.innerHTML){modal.innerHTML='';render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ka-add'){e.preventDefault();const b=document.querySelector('[data-act="kaAdd"]');if(b)b.click()}});
 document.addEventListener('keydown',e=>{if(!pad)return;if(e.target.id==='keep'&&e.key!=='Escape')return;
   if(/^\d$/.test(e.key)){e.preventDefault();padKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();padKey('del')}else if(e.key==='Enter'){e.preventDefault();padKey('ok')}else if(e.key==='Escape')padClose()});
 document.addEventListener('change',e=>{if(e.target.id==='keep'&&pad)pad.keep=e.target.checked});

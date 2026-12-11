@@ -88,7 +88,7 @@ function handle(m){
     if(a==='streams'){state.streams=ST.set(m.links);emit();return{t:'ok'}}
     if(String(a).startsWith('liga')){LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}
     if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}
-    if(a==='create'){if(state.current&&state.current.stage!=='done'&&!m.force)throw new Error('Es läuft noch ein Turnier.');const t=E.create(Object.assign({},m.cfg||{},{extraBusy:LG.busyTables(state)}));if(state.current)state.archive.unshift(state.current);state.current=t}
+    if(a==='create'){if(state.current&&state.current.stage!=='done'&&!m.force)throw new Error('Es läuft noch ein Turnier.');const t=E.create(Object.assign({},m.cfg||{},{extraBusy:LG.busyTables(state)}));if(state.current)state.archive.unshift(state.current);state.current=t;KA.attach(state,t)}
     else if(a==='end'){if(state.current){state.archive.unshift(state.current);state.current=null}}
     else{if(!state.current)throw new Error('Kein Turnier aktiv.');E.adminAction(state.current,m)}
     LG.sync(state);state.archive=state.archive.slice(0,20);emit();return{t:'ok'}}
