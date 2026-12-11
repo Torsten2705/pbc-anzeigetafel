@@ -115,6 +115,29 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 11.12.2026: Livestream – OBS-Paket für 3 Tische (Wunsch des Nutzers)
+- Ausstattung laut Nutzer: **Windows-Rechner** im Vereinsheim, **3 Logitech-Kameras über den Tischen, per USB am
+  Rechner** (Modell und Prozessor/RAM noch nicht genannt). Drucker im Vereinsheim: HP OfficeJet (vermutlich 6950),
+  druckt per WLAN/AirPrint/Mopria ohne Treiber (dem Nutzer erklärt).
+- YouTube-Kanal: legt der Nutzer mit dem Vereins-Google-Konto an (Livestreaming-Freischaltung bis 24 h),
+  je Tisch ein wiederverwendbarer Streamschlüssel „Tisch 1–3“. **Schlüssel nie ins Repo oder in den Chat.**
+- **`stream/obs-paket/`**: `einrichten.ps1` (PowerShell 5.1/7, UTF-8 mit BOM) legt in `%APPDATA%\obs-studio\basic`
+  je Tisch Profil `Tisch N` (YouTube RTMPS, 720p30 3000 kbit/s bzw. `-Aufloesung 1080` 5000 kbit/s, Encoder
+  automatisch nach Grafikchip qsv/nvenc/amd/x264, Reconnect) und Szenensammlung `Tisch N` (dshow-Kamera MJPEG,
+  Browserquelle `/overlay?tisch=N` 1920×1080) an und fragt die Schlüssel verdeckt ab (leer = alten behalten,
+  vorhandene Szenen bleiben, damit die Kamerawahl erhalten bleibt). `Streams-starten.bat [Anzahl]` startet je
+  Tisch `obs64.exe --multi --disable-shutdown-check --profile/--collection "Tisch N" --startstreaming` (8 s Abstand),
+  `Streams-beenden.bat` schließt alle. `LIESMICH.txt` = Schritt-für-Schritt (YouTube, Einrichtung, Kamera zuordnen,
+  Probelauf, Turniertag).
+- Geprüft hier mit OBS 30.0.2 (Linux, Xvfb) und pwsh 7: Profil und Szene werden geladen (Ausgabe 1280×720,
+  beide Quellen in der Szene; dshow/Browser gibt es unter Linux nicht), `--startstreaming` startet x264 und
+  verbindet zu `rtmps://a.rtmps.youtube.com:443/live2`. **Nicht getestet unter Windows.**
+- YouTube: Für mehrere gleichzeitige Streams am Turniertag je Tisch einen Stream planen (Schlüssel „Tisch N“,
+  automatisch starten/beenden) und die Links in der Leitung eintragen. **Idee/offen:** Das könnte der Server über die
+  YouTube-API selbst erledigen („Streams vorbereiten“ legt 3 Broadcasts an und trägt die Links ein; braucht ein
+  Google-Cloud-Projekt mit OAuth für den Vereinskanal). Nutzer noch nicht gefragt.
+- Doku: Handbuch Kap. 7 (OBS-Paket), Vorstand-Präsentation v49 (Folie monitore).
+
 ## Stand 11.12.2026: Ligaseiten je Mannschaft, Heim-Aufstellung verdeckt (Wunsch des Nutzers, „dringend“)
 Nutzer: „jede Mannschaft nur ihren Spielplan sieht und auch nur diesen durch ihre eigene Pin öffnen kann … aus der
 Seite der Leitung rausnehmen … die ersten vier Namen (Heim trägt zuerst ein) durch Sternchen ausgeblendet, erst

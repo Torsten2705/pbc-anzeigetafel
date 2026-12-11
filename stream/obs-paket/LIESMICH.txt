@@ -1,0 +1,85 @@
+﻿PBC GELNHAUSEN · LIVESTREAM DER TISCHE MIT OBS (WINDOWS)
+=========================================================
+
+Was das Paket macht
+-------------------
+Je Tisch läuft ein eigenes OBS-Fenster: Kamera über dem Tisch + Spielstand-Einblendung
+aus der PBC-App (pbc.thor27.de/overlay?tisch=N), gesendet an YouTube.
+Dateien:
+  einrichten.ps1        legt in OBS die Profile und Szenen „Tisch 1“ bis „Tisch 3“ an
+  Streams-starten.bat   startet alle Tische auf einmal (sendet sofort)
+  Streams-beenden.bat   beendet alle Streams
+
+WICHTIG: Die YouTube-Streamschlüssel sind wie Passwörter. Nicht weitergeben, nicht
+in Mails oder Chats schreiben. Sie stehen nur in den OBS-Einstellungen auf diesem Rechner.
+
+
+A. EINMALIG: YOUTUBE
+--------------------
+1. Kanal „PBC Gelnhausen“ mit dem Google-Konto des Vereins anlegen.
+2. youtube.com/features → Livestreaming aktivieren (Telefonnummer). Dauert bis zu 24 Stunden.
+3. YouTube Studio → „Live“ (oben rechts „Erstellen“ → „Livestream starten“)
+   → bei „Streamschlüssel“ → „Neuen Streamschlüssel erstellen“:
+   „Tisch 1“, „Tisch 2“, „Tisch 3“, je 30 fps, Typ „Variabel“ bzw. automatisch.
+   Den Schlüssel jeweils mit „Kopieren“ holen, wenn das Skript danach fragt (Schritt B3).
+
+
+B. EINMALIG: OBS AUF DEM VEREINSRECHNER
+---------------------------------------
+1. OBS Studio von https://obsproject.com installieren.
+   OBS einmal starten, den Assistenten („Auto-Konfiguration“) mit „Nein“ schließen, OBS beenden.
+2. Diesen Ordner nach C:\PBC-Stream kopieren.
+3. Rechtsklick auf „einrichten.ps1“ → „Mit PowerShell ausführen“.
+   Für jeden Tisch den Streamschlüssel einfügen (Rechtsklick fügt ein; man sieht nichts, das ist richtig).
+   Klappt der Rechtsklick nicht, in PowerShell eingeben:
+      powershell -ExecutionPolicy Bypass -File C:\PBC-Stream\einrichten.ps1
+4. Kamera je Tisch zuordnen (nur einmal nötig):
+   - OBS normal starten.
+   - Menü „Profil“ → „Tisch 1“, Menü „Szenensammlung“ → „Tisch 1“.
+   - Unten bei „Quellen“ doppelt auf „Kamera Tisch 1“ tippen, bei „Gerät“ die Kamera wählen.
+     Alle drei Logitech heißen gleich: Hand vor die Kamera halten und im Vorschaubild
+     schauen, welche es ist. Mit „OK“ bestätigen.
+   - Dasselbe für Tisch 2 und Tisch 3. OBS beenden.
+5. Verknüpfungen „Streams-starten.bat“ und „Streams-beenden.bat“ auf den Desktop legen
+   (Rechtsklick → „Senden an“ → „Desktop“).
+
+
+C. PROBELAUF (einmal, am besten ohne Publikum)
+---------------------------------------------
+1. In YouTube Studio je Tisch einen Stream planen (siehe D1), Sichtbarkeit „Nicht gelistet“.
+2. „Streams-starten.bat“ doppelklicken. Drei OBS-Fenster gehen auf und senden.
+3. Prüfen:
+   - In YouTube Studio kommt bei jedem Stream das Bild an.
+   - Unten in jedem OBS-Fenster: grünes Quadrat, keine „Ausgelassene Frames“ in Rot.
+   - Erscheint „Kodierung überlastet“ oder ruckelt es: einrichten.ps1 so starten:
+        powershell -ExecutionPolicy Bypass -File C:\PBC-Stream\einrichten.ps1 -Encoder x264
+     oder umgekehrt, falls schon x264 lief, „-Encoder qsv“ (Intel) bzw. „-Encoder nvenc“ (Nvidia).
+   - Startet ein Stream gar nicht (Fehlermeldung zum Encoder): einrichten.ps1 mit -Encoder x264.
+   - Bleibt eine Kamera schwarz: USB-Buchse direkt am Rechner nehmen (kein Verteiler),
+     notfalls eine USB-Steckkarte (siehe Einkaufsliste).
+4. „Streams-beenden.bat“ doppelklicken.
+
+
+D. AM TURNIER- ODER LIGATAG
+---------------------------
+1. Vorher in YouTube Studio je Tisch einen Stream planen:
+   „Erstellen“ → „Livestream starten“ → „Verwalten“ → „Stream planen“.
+   Titel z. B. „Herbstturnier 2026 · Tisch 1“, „Nicht speziell für Kinder“,
+   Streamschlüssel „Tisch 1“, unter „Weitere Einstellungen“: „Automatisch starten“ und
+   „Automatisch beenden“ einschalten. Für Tisch 2 und 3 genauso (oder den ersten kopieren).
+2. Die Links der drei geplanten Streams in der PBC-App eintragen:
+   pbc.thor27.de/leitung → „Tablets & Bildschirme“ → „YouTube-Livestreams“.
+   Dann zeigt pbc.thor27.de/live alle Tische mit Spielstand.
+3. „Streams-starten.bat“ doppelklicken. Fertig. Den Spielstand blendet die App selbst ein.
+4. Am Ende „Streams-beenden.bat“.
+
+Datenschutz: Aushang im Vereinsheim und Hinweis in der Ausschreibung, dass gestreamt wird.
+Bei Minderjährigen nur mit Zustimmung der Eltern.
+
+
+Weitere Optionen von einrichten.ps1
+-----------------------------------
+  -Tische 2           nur zwei Tische
+  -Aufloesung 1080    Full HD (braucht ca. 6 Mbit/s Upload je Tisch statt ca. 3,5)
+  -Encoder x264|qsv|nvenc|amd   Encoder fest wählen (Standard: automatisch nach Grafikchip)
+  -SzenenNeu          Szenen neu anlegen (Kamera danach neu zuordnen)
