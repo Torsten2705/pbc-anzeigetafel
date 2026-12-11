@@ -144,7 +144,7 @@ sl('liga-start', 'Ligaspieltag · Schritt 1', 'Eigene Seite je Mannschaft',
           'Dort öffnet nur die <b>PIN dieser Mannschaft</b>',
           'Man sieht nur den <b>eigenen Spielplan</b>',
           'Beim heutigen Heimspiel <b>„Spieltag starten“</b> tippen']),
-      'Die Ligaspieltage sind von der Turnierleitung getrennt: Auf pbc.thor27.de/leitung gibt es keine Mannschaften mehr. Die Nummer im Link ist die Mannschaft, also haben auch die 3. und 4. Mannschaft in derselben Landesliga getrennte Seiten. Der Vorstand sieht auf /liga/admin mit der Admin-PIN alle Mannschaften und vergibt die Start-PINs. Alle 44 Heimspiele der Saison kommen aus VeVeTo.')
+      'Die Ligaspieltage sind von der Turnierleitung getrennt: Auf pbc.thor27.de/leitung gibt es keine Mannschaften mehr. Die Nummer im Link ist die Mannschaft, also haben auch die 3. und 4. Mannschaft in derselben Landesliga getrennte Seiten. Der Vorstand sieht auf /liga/admin mit der Admin-PIN alle Mannschaften und vergibt die Start-PINs; der Sportwart kommt mit seiner eigenen PIN dazu, wenn er unter „Zugänge“ das Liga-Recht hat. Alle 44 Heimspiele der Saison kommen aus VeVeTo.')
 
 sl('liga-aufstellung', 'Ligaspieltag · Schritt 2', 'Aufstellen: Heim verdeckt, dann Gast',
       img('liga-verdeckt', 'Aufstellung Schritt 2: Heimspieler als gelbe Punkte verdeckt, rechts klappt die Liste der Gastspieler aus dem Mannschaftspass auf', 1000, 660),

@@ -115,6 +115,19 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 11.12.2026: Sportwart – Turniere und Ligaspieltage aller Mannschaften (Wunsch des Nutzers)
+
+- Personen der Turnierleitung (Zugänge) haben jetzt ein Recht **„Liga“** (`staff.js` Feld `liga`, Admin-Aktion
+  `staffLiga`, Knopf „Liga: ja/nein“ in Zugänge, Tag „+ Ligaspieltage“). Damit darf z. B. der Sportwart neben den
+  Turnieren die Spieltage **aller Mannschaften** leiten und ändern.
+- Anmeldung: in der Leitung erscheint oben „Ligaspieltage ↗“ (Knopf `toLiga`, legt PIN nur für die Sitzung ab) →
+  `/liga/admin`. Dort gilt Admin-PIN **oder** die eigene (selbst gewählte) PIN einer Person mit Liga-Recht
+  (`ligaWho` → Rolle `sport`). Mit Personen-ID (`s…`) wird gezielt geprüft.
+- Rolle `sport` auf der Ligaseite: wie Admin für alle Spieltage (`admin()`), aber **keine Spielführer-PINs**
+  (`boss()`/`ligaPins` nur Admin) und keine eigene PIN-Änderung dort (in der Leitung ändern).
+- Zugänge, Vereinsliste und Jackpot-Korrektur bleiben beim Admin. Demo: Erika Beispiel (200100) hat Liga-Recht.
+- Server-Test deckt ab: ohne Recht abgelehnt, mit Recht Spieltage für g1 und g4, keine PINs, Recht wieder weg.
+
 ## Stand 11.12.2026: Turnierkasse mit Jackpot (Wunsch des Nutzers)
 
 - Reiter **„Kasse“** in der Leitung (`server/public/leitung.html`, `kasseView`), Logik in `server/src/kasse.js`,

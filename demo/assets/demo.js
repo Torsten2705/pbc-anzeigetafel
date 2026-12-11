@@ -481,7 +481,7 @@ function demoPass(force){const L=state.liga;L.pass=L.pass||{};Object.values(L.da
 function handle(m){
   // Turnierleitung: Name + PIN. Admin 1234, Demo-Person Erika Beispiel mit eigener PIN 200100.
   // Neu angelegte Personen bekommen eine Start-PIN und wählen bei der ersten Anmeldung eine eigene.
-  state.demoStaff=state.demoStaff||[{id:'d1',name:'Erika Beispiel',role:'Sportwart',pin:'200100',own:true,on:true,last:0}];
+  state.demoStaff=state.demoStaff||[{id:'d1',name:'Erika Beispiel',role:'Sportwart',pin:'200100',own:true,on:true,liga:true,last:0}];
   state.demoStaff.forEach(x=>{if(x.pin==='2001'){x.pin='200100';x.own=true}});
   const weak=p=>{if(!/^[0-9]{6}$/.test(p))return 'Die PIN muss genau 6 Ziffern haben.';const d=[...p].map(Number),st=d.slice(1).map((x,i)=>(x-d[i]+10)%10);
     if(new Set(d).size===1||st.every(s=>s===1)||st.every(s=>s===9)||p.slice(0,2).repeat(3)===p||p.slice(0,3).repeat(2)===p)return 'Diese PIN ist zu leicht zu erraten. Bitte eine andere.';return ''};
@@ -492,7 +492,7 @@ function handle(m){
   const MUST='Bitte zuerst eine eigene PIN wählen.';
   const pin=()=>{const w=who();if(w.must)throw new Error(MUST);if(w.role!=='admin'&&/^(staff|verein|liga)/.test(String(m.a||'')))throw new Error('Das darf nur der Admin (Vorstand).');return w};
   const staffPub=()=>state.demoStaff.map(x=>Object.assign({},x,{pin:x.own?null:x.pin}));
-  if(m.t==='auth'){const w=who();if(w.x){w.x.last=Date.now();emit()}return{t:'auth',ok:true,role:w.role,id:w.id,name:w.name,job:w.job,must:!!w.must}}
+  if(m.t==='auth'){const w=who();if(w.x){w.x.last=Date.now();emit()}return{t:'auth',ok:true,role:w.role,id:w.id,name:w.name,job:w.job,must:!!w.must,liga:w.role==='admin'||!!(w.x&&w.x.liga)}}
   if(m.t==='leitNames')return{t:'leitNames',list:state.demoStaff.filter(x=>x.on).map(x=>({id:x.id,name:x.name,role:x.role}))};
   if(m.t==='pinSet'){const neu=String(m.neu||''),e=weak(neu);
     if(m.kind==='liga'){const P=ligaPins(),t=String(m.who||'');if(t==='admin'||!P[t]||P[t]!==String(m.pin||''))throw new Error('Falsche PIN.');if(e)throw new Error(e);if(neu===P[t])throw new Error('Bitte eine andere PIN als die Start-PIN wählen.');state.demoPins[t]=neu;state.demoOwn[t]=true;emit();return{t:'ok'}}
@@ -501,7 +501,7 @@ function handle(m){
   if(m.t==='admin'&&String(m.a).startsWith('staff')){pin();const S=state.demoStaff,g=()=>{const x=S.find(s=>s.id===m.id);if(!x)throw new Error('Person nicht gefunden.');return x};
     const start=()=>String(300000+Math.floor(Math.random()*600000));
     if(m.a==='staffAdd'){const n=String(m.name||'').trim();if(!n)throw new Error('Bitte einen Namen eingeben.');S.push({id:'d'+Date.now(),name:n,role:String(m.role||''),pin:start(),own:false,on:true,last:0})}
-    else if(m.a==='staffToggle'){const x=g();x.on=!x.on}else if(m.a==='staffPin'){const x=g();x.pin=start();x.own=false}else if(m.a==='staffDel'){g();state.demoStaff=S.filter(s=>s.id!==m.id)}
+    else if(m.a==='staffToggle'){const x=g();x.on=!x.on}else if(m.a==='staffLiga'){const x=g();x.liga=!x.liga}else if(m.a==='staffPin'){const x=g();x.pin=start();x.own=false}else if(m.a==='staffDel'){g();state.demoStaff=S.filter(s=>s.id!==m.id)}
     emit();return{t:'staff',list:staffPub()}}
   const mail=(to,t)=>{const x=Object.assign({to},t);MAIL.outbox.unshift(Object.assign({at:Date.now(),status:'Demo: nicht versendet'},x));return x};
   if(m.t==='signup'){const r=SU.register(state.signups,m);emit();return{t:'signedUp',sid:r.sid,eid:r.eid,code:r.code,name:r.entry.name,demoMail:r.entry.email?mail(r.entry.email,MAIL.templates.signedUp(r.entry.name,r.tournament,r.code)):null}}
@@ -521,10 +521,11 @@ function handle(m){
     else{if(!state.current)throw new Error('Kein Turnier aktiv.');E.adminAction(state.current,m)}
     LG.sync(state);state.archive=state.archive.slice(0,20);emit();return{t:'ok'}}
   if(m.t==='liga'){const pins=ligaPins(),p=String(m.pin||''),w=String(m.who||'admin');
-    const who=w==='admin'?(p===PIN?{role:'admin'}:null):(pins[w]&&pins[w]===p?{role:'team',team:w,must:!state.demoOwn[w]}:null);
+    const sp=state.demoStaff.find(s=>s.on&&s.own&&s.liga&&s.pin===p);
+    const who=w==='admin'?(p===PIN?{role:'admin'}:sp?{role:'sport',name:sp.name,job:sp.role}:null):(pins[w]&&pins[w]===p?{role:'team',team:w,must:!state.demoOwn[w]}:null);
     if(!who)throw new Error(w==='admin'?'Falsche PIN. In der Demo: Admin-PIN 1234.':'Falsche PIN. In der Demo: Spielführer 1001 bis 1005 (der Reihe nach).');
-    const a=m.a,ok=x=>who.role==='admin'||LG.allowed(state,who.team,x);
-    if(a==='ligaAuth')return{t:'ligaAuth',role:who.role,team:who.team||null,must:!!who.must};
+    const a=m.a,ok=x=>who.role==='admin'||who.role==='sport'||LG.allowed(state,who.team,x);
+    if(a==='ligaAuth')return{t:'ligaAuth',role:who.role,team:who.team||null,must:!!who.must,name:who.name||'',job:who.job||''};
     if(who.must)throw new Error(MUST);
     if(a==='ligaPins'||a==='ligaPinNew'){if(who.role!=='admin')throw new Error('Nur mit der Admin-PIN.');
       if(a==='ligaPinNew'){const t=String(m.team||'');state.demoPins[t]=String(300000+Math.floor(Math.random()*600000));state.demoOwn[t]=false;emit()}

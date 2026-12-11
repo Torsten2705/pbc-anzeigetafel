@@ -225,11 +225,18 @@ const ADMIN = { role: 'admin', id: 'admin', name: 'Admin', job: 'Vorstand' };
 const leitWho = (ip, pin, who) => pinCheck(ip, pin, p => {
   if (!who || who === 'admin') return CAPT.same(p, ADMIN_PIN) ? ADMIN : null;
   const x = staff.check(String(who), p);
-  return x ? { role: 'staff', id: x.id, name: x.name, job: x.role, must: x.must } : null;
+  return x ? { role: 'staff', id: x.id, name: x.name, job: x.role, must: x.must, liga: x.liga } : null;
 });
-// Ligaseite: Admin-PIN (alle Mannschaften) oder PIN der gewählten Mannschaft (nur diese)
+// Ligaseite: Admin-PIN (alle Mannschaften), Turnierleitung mit Liga-Recht (Sportwart: alle Mannschaften,
+// eigene PIN, über /liga/admin) oder PIN der gewählten Mannschaft (nur diese)
 const ligaWho = (ip, pin, who) => pinCheck(ip, pin, p => {
   if (CAPT.same(p, ADMIN_PIN)) return { role: 'admin' };
+  const w = String(who || '');
+  if (!w || w === 'admin' || /^s[0-9a-f]{8}$/.test(w)) {
+    // auf /liga/admin genügt die eigene PIN; mit Personen-ID (Sprung aus der Turnierleitung) wird sie geprüft
+    const s = !w || w === 'admin' ? staff.any(p, true) : staff.check(w, p);
+    return s && (s.liga !== false) && !s.must ? { role: 'sport', id: s.id, name: s.name, job: s.role } : null;
+  }
   const x = who && who !== 'admin' ? captains.check(String(who), p) : null;
   return x ? { role: 'team', team: x.team, must: x.must } : null;
 });
@@ -239,8 +246,9 @@ const MUST = 'Bitte zuerst eine eigene PIN wählen.';
 function ligaMsg(msg, ip) {
   captains.ensure(state.liga.teams);
   const who = ligaWho(ip, msg.pin, msg.who), a = msg.a, admin = who.role === 'admin';
-  const mine = x => admin || LG.allowed(state, who.team, x);
-  if (a === 'ligaAuth') return { t: 'ligaAuth', role: who.role, team: who.team || null, must: !!who.must };
+  const mine = x => admin || who.role === 'sport' || LG.allowed(state, who.team, x);
+  if (who.role === 'sport') staff.touch(who.id);
+  if (a === 'ligaAuth') return { t: 'ligaAuth', role: who.role, team: who.team || null, must: !!who.must, name: who.name || '', job: who.job || '' };
   if (who.must) throw new Error(MUST);
   if (a === 'ligaPins' || a === 'ligaPinNew') {
     if (!admin) throw new Error('Nur mit der Admin-PIN.');
@@ -267,7 +275,7 @@ function handle(msg, ip) {
   if (msg.t === 'auth') {
     const who = leitWho(ip, msg.pin, msg.who);
     if (who.role === 'staff') staff.touch(who.id);
-    return { t: 'auth', ok: true, tableKey: who.must ? '' : TABLE_KEY, role: who.role, id: who.id, name: who.name, job: who.job, must: !!who.must };
+    return { t: 'auth', ok: true, tableKey: who.must ? '' : TABLE_KEY, role: who.role, id: who.id, name: who.name, job: who.job, must: !!who.must, liga: who.role === 'admin' || !!who.liga };
   }
   // Namen der Turnierleitung für die Startseite (nur Name und Aufgabe)
   if (msg.t === 'leitNames') return { t: 'leitNames', list: staff.names() };
@@ -275,6 +283,7 @@ function handle(msg, ip) {
   if (msg.t === 'pinSet') {
     const w = msg.kind === 'liga' ? ligaWho(ip, msg.pin, msg.who) : leitWho(ip, msg.pin, msg.who);
     if (w.role === 'admin') throw new Error('Die Admin-PIN wird in der Server-Einstellung ADMIN_PIN festgelegt.');
+    if (w.role === 'sport') throw new Error('Die eigene PIN bitte in der Turnierleitung ändern.');
     if (msg.kind === 'liga') captains.setOwn(w.team, msg.neu); else staff.setOwn(w.id, msg.neu);
     return { t: 'pinSet', ok: true };
   }
@@ -311,6 +320,7 @@ function handle(msg, ip) {
     if (a.startsWith('staff')) {
       if (a === 'staffAdd') staff.add(msg.name, msg.role);
       else if (a === 'staffToggle') staff.toggle(String(msg.id || ''));
+      else if (a === 'staffLiga') staff.toggleLiga(String(msg.id || ''));
       else if (a === 'staffPin') staff.renew(String(msg.id || ''));
       else if (a === 'staffDel') staff.remove(String(msg.id || ''));
       else if (a !== 'staffList') throw new Error('Unbekannte Aktion.');

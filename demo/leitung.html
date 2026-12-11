@@ -267,7 +267,7 @@ PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.
 async function login(w,p,keep,silent){
   try{const r=await PBC.send({t:'auth',who:w,pin:p});
     if(r.must){if(silent){PBC.store.del('pin');pin='';render();return false}return r}
-    tableKey=r.tableKey||'';pin=p;wid=r.id||'admin';authed=true;me={role:r.role||'admin',id:wid,name:r.name||'Turnierleitung',job:r.job||''};
+    tableKey=r.tableKey||'';pin=p;wid=r.id||'admin';authed=true;me={role:r.role||'admin',id:wid,name:r.name||'Turnierleitung',job:r.job||'',liga:!!r.liga||(r.role||'admin')==='admin'};
     if(keep!=null){PBC.store.keep('pin',p,keep);PBC.store.keep('leitWho',wid,keep)}
     lastSet({id:wid,name:me.name,job:me.job});msg='';if(!isAdmin()&&view==='zugaenge')view='turnier';render();return r}
   catch(e){authed=false;me=null;if(!silent)throw e;if(/Falsche PIN/.test(e.message)){PBC.store.del('pin');pin=''}render();return false}}
@@ -388,7 +388,7 @@ function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduc
   const live=t&&!t.champion?PBC.matches(t).filter(m=>PBC.ACTIVE.includes(m.status)).length:0;
   const items=[['turnier',t?'Leitstand':'Kein Turnier',live?live+' live':'',1],['anmeldung','Anmeldungen',open?String(open):''],['neu','Neues Turnier',''],['geraete','Tablets & Bildschirme','']];
   items.push(['kasse','Kasse','']);if(isAdmin())items.push(['zugaenge','Zugänge','']);
-  return `<nav class="nav" aria-label="Bereiche">${items.map(([k,l,b,on])=>`<button data-view="${k}" aria-pressed="${view===k}">${l}${b?`<span class="badge ${on?'on':''}">${b}</span>`:''}</button>`).join('')}</nav>`}
+  return `<nav class="nav" aria-label="Bereiche">${items.map(([k,l,b,on])=>`<button data-view="${k}" aria-pressed="${view===k}">${l}${b?`<span class="badge ${on?'on':''}">${b}</span>`:''}</button>`).join('')}${me&&me.liga?`<button data-act="toLiga" title="Ligaspieltage aller Mannschaften öffnen">Ligaspieltage ↗</button>`:''}</nav>`}
 
 function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
 let nmode='los';
@@ -587,14 +587,14 @@ const ago=ts=>{if(!ts)return 'noch nie';const d=Date.now()-ts;if(d<120000)return
 function zugView(){
   if(!zg){zgLoad();return '<p class="empty">Lade Zugänge…</p>'}
   const pt=p=>p?`${zgShow?esc(p):'••••••'} <span class="meta" style="font-size:12px;font-family:inherit;letter-spacing:0">Start-PIN</span>`:'<span class="tag">selbst gewählt</span>';
-  const rows=zg.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.role||'')}</td><td class="mono">${pt(x.own?null:x.pin)}</td><td><span class="tag ${x.on?'':'off'}">${x.on?'aktiv':'gesperrt'}</span></td><td class="meta" style="font-size:14px">${ago(x.last)}</td>
-    <td class="act"><button class="btn ghost small" data-act="zgToggle" data-id="${x.id}">${x.on?'Sperren':'Freischalten'}</button><button class="btn ghost small" data-act="zgPin" data-id="${x.id}">Neue PIN</button><button class="btn bad small" data-act="zgDel" data-id="${x.id}">Entfernen</button></td></tr>`).join('');
+  const rows=zg.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.role||'')}${x.liga?' <span class="tag">+ Ligaspieltage</span>':''}</td><td class="mono">${pt(x.own?null:x.pin)}</td><td><span class="tag ${x.on?'':'off'}">${x.on?'aktiv':'gesperrt'}</span></td><td class="meta" style="font-size:14px">${ago(x.last)}</td>
+    <td class="act"><button class="btn ghost small" data-act="zgToggle" data-id="${x.id}">${x.on?'Sperren':'Freischalten'}</button><button class="btn ghost small" data-act="zgLiga" data-id="${x.id}">${x.liga?'Liga: nein':'Liga: ja'}</button><button class="btn ghost small" data-act="zgPin" data-id="${x.id}">Neue PIN</button><button class="btn bad small" data-act="zgDel" data-id="${x.id}">Entfernen</button></td></tr>`).join('');
   const trows=teams().map(tm=>{const url=PBC.link('/liga/'+tm.id.replace(/^g/,''));return `<tr><td><span style="display:flex;gap:10px;align-items:center">${ball(tm.id,tm,30).replace('<i>','<i style="width:16px;height:16px;font-size:11px">')}<span><b>${esc(tm.name)}</b><br><span class="meta" style="font-size:13px">${esc(tm.liga||'')}</span></span></span></td><td class="mono">${pt(zgPins&&zgPins[tm.id])}</td>
     <td class="act"><button class="btn ghost small" data-copy="${esc(url)}">Link kopieren</button><button class="btn ghost small" data-act="zgTeamPin" data-team="${esc(tm.id)}">Neue PIN</button></td></tr>`}).join('');
   return `<div class="lshead"><div class="tt"><div class="h2">Zugänge</div><div class="meta">Wer darf was? Du vergibst eine Start-PIN. Bei der ersten Anmeldung wählt jede Person (und jede Mannschaft) ihre eigene PIN, die nur sie kennt. „Neue PIN“ hilft, wenn jemand seine PIN vergessen hat.</div></div>
       <div class="hacts"><button class="btn ghost small" data-act="zgShow">${zgShow?'PINs verbergen':'PINs anzeigen'}</button></div></div>
     ${zgMsg?`<div class="err">${esc(zgMsg)}</div>`:''}
-    <div class="zcols"><div class="sbox"><div class="ttl">Turnierleitung</div><p class="meta" style="margin:0 0 8px">Diese Personen dürfen Turniere anlegen und leiten, Anmeldungen bearbeiten und die Tablets einrichten. Zugänge, Ligaspieltage und Vereinsliste bleiben beim Admin.</p>
+    <div class="zcols"><div class="sbox"><div class="ttl">Turnierleitung</div><p class="meta" style="margin:0 0 8px">Diese Personen dürfen Turniere anlegen und leiten, Anmeldungen bearbeiten und die Tablets einrichten. Zugänge und Vereinsliste bleiben beim Admin. Mit <b>„Ligaspieltage: ja“</b> (z. B. Sportwart) darf die Person zusätzlich die Spieltage <b>aller Mannschaften</b> leiten und ändern – oben über „Ligaspieltage ↗“ oder auf /liga/admin mit der eigenen PIN.</p>
         <div class="scroll"><table class="zg"><thead><tr><th>Name</th><th>Aufgabe</th><th>PIN</th><th>Status</th><th>Zuletzt angemeldet</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="meta">Noch niemand eingetragen.</td></tr>'}</tbody></table></div>
         <div class="ttl" style="font-size:16px;margin:18px 0 4px">Person hinzufügen</div>
         <div class="addp"><input class="in" id="zg-name" data-zf="name" placeholder="Vor- und Nachname" value="${esc(zf.name)}" autocomplete="off"><input class="in" id="zg-role" data-zf="role" list="zg-roles" placeholder="Aufgabe, z. B. Sportwart" value="${esc(zf.role)}" autocomplete="off"><button class="btn light" data-act="zgAdd">Hinzufügen</button></div>
@@ -788,6 +788,8 @@ document.addEventListener('click',async e=>{
   if(a==='zgShow'){zgShow=!zgShow;render();return}
   if(a==='zgAdd'){if(!zf.name.trim()){const n=$('#zg-name');if(n)n.focus();return}if(await zgAct('staffAdd',{name:zf.name,role:zf.role})){zf.name='';zgShow=true;render()}return}
   if(a==='zgToggle')return zgAct('staffToggle',{id:b.dataset.id});
+  if(a==='zgLiga')return zgAct('staffLiga',{id:b.dataset.id});
+  if(a==='toLiga'){PBC.store.keep('ligaPin',pin,false);PBC.store.keep('ligaWho','admin',false);location.href=PBC.link('/liga/admin');return}
   if(a==='zgPin'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Alte PIN gilt dann nicht mehr';return}zgShow=true;return zgAct('staffPin',{id:b.dataset.id})}
   if(a==='zgDel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich entfernen?';return}return zgAct('staffDel',{id:b.dataset.id})}
   if(a==='zgTeamPin'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Alte PIN gilt dann nicht mehr';return}

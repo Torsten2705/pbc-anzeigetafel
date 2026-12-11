@@ -213,6 +213,23 @@ const client = () => new Promise(res => {
     await rej(lead.send({ t: 'admin', who: sw.id, pin: P, a: 'ligaFixture', team: 'g1', date: '2027-01-09', away: 'X' }), /nur der Admin/);
     assert.ok((await lead.send({ t: 'admin', who: sw.id, pin: P, a: 'backups' })).list.every(c => c.kind !== 'liga'), 'keine Liga-Sicherungen');
     await rej(lead.send({ t: 'pinSet', kind: 'leit', who: 'admin', pin: '4711', neu: '739154' }), /ADMIN_PIN/);
+    // Liga-Recht (Sportwart): alle Mannschaften auf /liga/admin mit der eigenen PIN, aber keine Spielführer-PINs
+    await rej(lead.send({ t: 'liga', who: 'admin', pin: P, a: 'ligaAuth' }), /Falsche PIN/);
+    assert.strictEqual((await lead.send({ t: 'auth', who: sw.id, pin: P })).liga, false);
+    r = await lead.send({ t: 'admin', pin: '4711', a: 'staffLiga', id: sw.id });
+    assert.strictEqual(r.list[0].liga, true);
+    assert.strictEqual((await lead.send({ t: 'auth', who: sw.id, pin: P })).liga, true);
+    const spa = await lead.send({ t: 'liga', who: 'admin', pin: P, a: 'ligaAuth' });
+    assert.deepStrictEqual([spa.role, spa.name], ['sport', 'Sportwart Test']);
+    assert.strictEqual((await lead.send({ t: 'liga', who: sw.id, pin: P, a: 'ligaAuth' })).role, 'sport');
+    await rej(lead.send({ t: 'liga', who: 'admin', pin: P, a: 'ligaPins' }), /Admin-PIN/);
+    await rej(lead.send({ t: 'pinSet', kind: 'liga', who: 'admin', pin: P, neu: '582947' }), /Turnierleitung/);
+    for (const tm of ['g1', 'g4']) {
+      assert.strictEqual((await lead.send({ t: 'liga', who: 'admin', pin: P, a: 'ligaFixture', team: tm, date: '2027-02-0' + tm.slice(1), away: 'Gast ' + tm })).t, 'ok', 'Sportwart: Spieltag für ' + tm);
+    }
+    await rej(lead.send({ t: 'admin', who: sw.id, pin: P, a: 'staffList' }), /nur der Admin/);
+    r = await lead.send({ t: 'admin', pin: '4711', a: 'staffLiga', id: sw.id });
+    await rej(lead.send({ t: 'liga', who: 'admin', pin: P, a: 'ligaAuth' }), /Falsche PIN/);
     r = await lead.send({ t: 'admin', pin: '4711', a: 'staffToggle', id: sw.id });
     assert.strictEqual(r.list[0].on, false);
     await rej(lead.send({ t: 'auth', who: sw.id, pin: P }), /Falsche PIN/);

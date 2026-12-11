@@ -86,7 +86,9 @@ if(wid&&wid!==PAGE){if(!PAGE&&wid){location.replace(pageLink(wid))}pin='';wid=''
 const lu={},luShort={},lfx={team:'',date:'',away:''};
 let pick=null,pkText=''; // offene Spielerauswahl {key,i,f}, Text im Feld „Ersatzspieler“
 const L=()=>PBC.state.liga||{teams:[],fixtures:[],days:{}};
-const admin=()=>who&&who.role==='admin';
+// alle Mannschaften: Admin-PIN oder Turnierleitung mit Liga-Recht (Sportwart); PINs verwalten nur der Admin
+const admin=()=>who&&(who.role==='admin'||who.role==='sport');
+const boss=()=>who&&who.role==='admin';
 const myTeam=()=>who&&who.team;
 const tn=id=>(L().teams||[]).find(t=>t.id===id)||{};
 const fdate=s=>{if(!s)return'';const d=new Date(s+'T12:00:00');return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})};
@@ -101,9 +103,9 @@ PBC.onConnection(on=>{$('#conn').classList.toggle('on',on);$('#conn').lastChild.
 // auf der Startseite zuerst eine eigene PIN (/leitung?team=…&neu=1).
 async function login(w,p,silent){try{if(!p)throw new Error('Bitte PIN eingeben.');const r=await PBC.send({t:'liga',who:w,pin:p,a:'ligaAuth'});
   // Auf der Seite einer Mannschaft gilt nur deren PIN, auf /liga/admin nur die Admin-PIN
-  if(w==='admin'?r.role!=='admin':(r.role!=='team'||r.team!==w))throw new Error(w==='admin'?'Das ist nicht die Admin-PIN.':'Falsche PIN für diese Mannschaft.');
+  if(w==='admin'?!['admin','sport'].includes(r.role):(r.role!=='team'||r.team!==w))throw new Error(w==='admin'?'Das ist weder die Admin-PIN noch eine PIN mit Liga-Recht.':'Falsche PIN für diese Mannschaft.');
   if(r.must){location.href=PBC.link('/leitung?team='+encodeURIComponent(w)+'&neu=1');return}
-  who=r;pin=p;wid=w;PBC.store.put('ligaPin',p);PBC.store.put('ligaWho',w);msg='';autoOpen=true;if(admin())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
+  who=r;pin=p;wid=w;PBC.store.put('ligaPin',p);PBC.store.put('ligaWho',w);msg='';autoOpen=true;if(boss())loadPins();render()}catch(e){who=null;if(!silent){msg=e.message}render()}}
 function logout(){who=null;pin='';wid='';pins=null;lSel=null;PBC.store.del('ligaPin');PBC.store.del('ligaWho');render()}
 async function act(a,extra={}){try{const r=await PBC.send(Object.assign({t:'liga',who:wid,pin,a},extra));msg='';return r||true}catch(e){msg=e.message;render();return false}}
 async function loadPins(){const r=await act('ligaPins');if(r){pins=r.pins;render()}}
@@ -116,14 +118,14 @@ function loginView(){
   const t=tn(PAGE),ad=PAGE==='admin';
   if(!ad&&!t.id)return `<div class="box login"><div class="h2">Seite nicht gefunden</div><p class="meta" style="margin:0">Diese Mannschaft gibt es nicht. Bitte den Link prüfen.</p></div>`;
   return `<div class="box login"><div class="h2">${ad?'Alle Mannschaften':esc(t.name)}</div>
-  <p class="meta" style="margin:0">${ad?'Admin (Vorstand): mit der Admin-PIN anmelden.':esc(t.liga||'')+' · Spielführer-PIN eingeben. Ihr seht dann nur eure Spieltage.'}</p>
-  <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="${ad?'Admin-PIN':'PIN der Mannschaft'}" style="font-size:22px;text-align:center">
-  ${PBC.demo?`<p class="meta" style="margin:0">Demo: ${ad?'Admin-PIN <b>1234</b>':'PIN <b>'+(1000+(+PAGE.slice(1)))+'</b>'}</p>`:''}
+  <p class="meta" style="margin:0">${ad?'Admin-PIN (Vorstand) oder eigene PIN der Turnierleitung mit Liga-Recht (z. B. Sportwart).':esc(t.liga||'')+' · Spielführer-PIN eingeben. Ihr seht dann nur eure Spieltage.'}</p>
+  <input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="${ad?'Admin-PIN oder eigene PIN':'PIN der Mannschaft'}" style="font-size:22px;text-align:center">
+  ${PBC.demo?`<p class="meta" style="margin:0">Demo: ${ad?'Admin-PIN <b>1234</b> oder Sportwart <b>200100</b>':'PIN <b>'+(1000+(+PAGE.slice(1)))+'</b>'}</p>`:''}
   ${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button></div>`}
 
 function whoBar(){
   const t=tn(myTeam());
-  return `<div class="who-bar"><div><div class="h2">${admin()?'Alle Mannschaften':esc(t.name||'Mannschaft')}</div><div class="meta">${admin()?'Angemeldet mit der Admin-PIN':`${esc(t.liga||'')} · angemeldet als Spielführer`}</div></div>
+  return `<div class="who-bar"><div><div class="h2">${admin()?'Alle Mannschaften':esc(t.name||'Mannschaft')}</div><div class="meta">${boss()?'Angemeldet mit der Admin-PIN':admin()?`Angemeldet: ${esc(who.name||'')}${who.job?' · '+esc(who.job):''}`:`${esc(t.liga||'')} · angemeldet als Spielführer`}</div></div>
     <span style="display:flex;gap:6px;flex-wrap:wrap">${admin()?'':`<a class="btn ghost small" style="text-decoration:none" href="${esc(PBC.link('/leitung?team='+encodeURIComponent(myTeam())+'&neu=1'))}">PIN ändern</a>`}<button class="btn ghost small" data-act="logout">Abmelden</button></span></div>`}
 
 const localDate=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
@@ -145,7 +147,7 @@ function planView(){
     <div class="meta">Heimspiele der Saison ${esc(Lg.saison||'')} · 8 Partien in 2 Durchgängen (14.1 · 8 · 9 · 10, dann 14.1 · 8 · 10 · 9). <b>Heim steht immer links</b>, Gast rechts.</div>
     ${msg?`<div class="err">${esc(msg)}</div>`:''}
     ${todayView(fx)}
-    ${admin()?pinsView():''}
+    ${boss()?pinsView():''}
     ${run.length?`<div class="box" style="display:grid;gap:8px"><div class="lbl">Läuft gerade</div>${run.map(x=>{const t=ltot(x);return `<div class="li"><span class="who">${esc(x.home)}<b>${t.pkt[0]}:${t.pkt[1]}</b>${esc(x.away)}</span><button class="btn light small" data-act="ligaOpen" data-fid="${x.fid}">Öffnen</button><span class="sub">${esc(x.liga)} · ${x.stage==='lineup'?`Aufstellung ${x.round===1&&lms(x)[0].status==='open'?'1.':'2.'} Durchgang: ${x.hidden?'Gast fehlt (Heim verdeckt)':'Heim stellt auf'}`:`${t.done} von 8 Partien beendet`}</span></div>`}).join('')}</div>`:''}
     <div class="box" style="display:grid;gap:12px">${admin()?`<div class="tabs">${[['alle','Alle'],...teams.map(t=>[t.id,t.name.replace('PBC Gelnhausen ','Gelnhausen ')+' · '+t.klasse])].map(([k,l])=>`<button data-lteam="${k}" aria-pressed="${lTeam===k}">${esc(l)}</button>`).join('')}</div>`:'<div class="lbl">Spielplan (Heimspiele)</div>'}
     <div class="scroll"><table class="all"><thead><tr><th>Datum</th><th>ST</th><th>Liga</th><th>Begegnung</th><th class="r">Ergebnis</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="meta">Keine Begegnungen.</td></tr>'}</tbody></table></div></div>
