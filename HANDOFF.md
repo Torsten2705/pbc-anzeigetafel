@@ -115,6 +115,25 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 11.12.2026: Turnierkasse mit Jackpot (Wunsch des Nutzers)
+
+- Reiter **„Kasse“** in der Leitung (`server/public/leitung.html`, `kasseView`), Logik in `server/src/kasse.js`,
+  Tests `server/test/kasse.test.js`. Für jeden mit Leitungs-PIN; nur der Admin darf den Jackpot-Stand von Hand setzen.
+- Regeln des Vereins: Startgeld **15 €**, davon **2 €** je zahlendem Spieler in den Jackpot (beides änderbar bis zur
+  Auslosung). Der Rest wird **voll ausgespielt: 40 / 30 / 15 / 15 %** (Platz 1, 2, 3, 3), ganze Euro, Cent-Rest an Platz 1.
+  Es zählen nur abgehakte (bezahlte) Spieler, Freilos nie.
+- Jackpot: je volle **50 €** wird ein zahlender Spieler gezogen; Jackpot-Spiel ist immer **9-Ball an–aus**.
+  Ergebnis „hat geknackt“ (Gewinner) oder „Nicht geknackt“, mit Rückgängig. Geknackt → nächster Jackpot **50 €**
+  (die ersten 50 € gibt immer der Verein), sonst der ganze Betrag. Start beim Einführen: **300 €**.
+- Speicherung: `state.jackpot = {amount, log}` turnierübergreifend in stand.json, je Turnier `t.kasse`
+  (`fee, jp, paid, round, draw`). **Nicht öffentlich:** `KA.publicTournament` entfernt `kasse` aus WebSocket-Stand,
+  `/api/stand` und `/api/turnier/:id` (Server-Test prüft das).
+- Aktionen (alle eindeutig, `seiten.test.js` prüft jetzt auch doppelte `if(a==='…')`): Server `kasse`, `kassePaid`,
+  `kasseAllPaid`, `kasseFee`, `kasseRound`, `kasseDraw`, `kasseDrawReset`, `kasseResult`, `kasseResultUndo`,
+  `kasseJackpotSet`; Knöpfe in der Leitung `kaPaid`, `kaAllPaid`, `kaFee`, `kaRound`, `kaDraw`, `kaDrawReset`,
+  `kaResult`, `kaResultUndo`, `kaJpSet`. Demo kann alles (build-demo lädt kasse.js).
+- Handbuch Kap. 4 E (Kasse), Tablets/Zugänge jetzt F/G und kürzer, 14 Seiten.
+
 ## Stand 11.12.2026: Livestream – OBS-Paket für 3 Tische (Wunsch des Nutzers)
 - Ausstattung laut Nutzer: **Windows-Rechner** im Vereinsheim, **3 Logitech-Kameras über den Tischen, per USB am
   Rechner** (Modell und Prozessor/RAM noch nicht genannt). Drucker im Vereinsheim: HP OfficeJet (vermutlich 6950),

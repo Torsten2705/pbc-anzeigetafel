@@ -15,9 +15,10 @@ const signups = fs.readFileSync(path.join(SRV, 'src', 'signups.js'), 'utf8');
 const mailer = fs.readFileSync(path.join(SRV, 'src', 'mailer.js'), 'utf8');
 const streams = fs.readFileSync(path.join(SRV, 'src', 'streams.js'), 'utf8');
 const liga = fs.readFileSync(path.join(SRV, 'src', 'liga.js'), 'utf8');
+const kasse = fs.readFileSync(path.join(SRV, 'src', 'kasse.js'), 'utf8');
 const ligaData = fs.readFileSync(path.join(SRV, 'src', 'liga-data.json'), 'utf8');
 
-const VER = require('node:crypto').createHash('sha1').update(fs.readFileSync(path.join(SRV, 'public', 'assets', 'client.js'))).update(fs.readFileSync(path.join(SRV, 'public', 'assets', 'app.css'))).update(engine + liga + ligaData + signups).digest('hex').slice(0, 8);
+const VER = require('node:crypto').createHash('sha1').update(fs.readFileSync(path.join(SRV, 'public', 'assets', 'client.js'))).update(fs.readFileSync(path.join(SRV, 'public', 'assets', 'app.css'))).update(engine + liga + ligaData + signups + kasse).digest('hex').slice(0, 8);
 const mock = `'use strict';
 // Demo-Server im Browser (automatisch erzeugt von server/tools/build-demo.js)
 (function(){
@@ -29,6 +30,7 @@ const E=mods['./engine']=load(${JSON.stringify(engine)});
 mods['./liga-data.json']=${ligaData.trim()};
 const LG=load(${JSON.stringify(liga)});
 const SU=load(${JSON.stringify(signups)});
+const KA=load(${JSON.stringify(kasse)});
 const MAIL=load(${JSON.stringify(mailer)});
 const ST=load(${JSON.stringify(streams)});
 const KEY='pbc-demo-stand',PIN='1234';
@@ -36,7 +38,7 @@ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){
 let state=read()||{current:null,archive:[],signups:[]};state.signups=state.signups||[];delete state.players;LG.init(state);
 const ch='BroadcastChannel' in window?new BroadcastChannel('pbc-demo'):null;
 let listener=null;
-const pub=()=>({streams:state.streams||{},current:state.current,archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),liga:LG.publicView(state.liga),tableKeyRequired:false});
+const pub=()=>({streams:state.streams||{},current:KA.publicTournament(state.current),archive:state.archive.map(t=>({id:t.id,name:t.name,disc:t.disc,mode:t.mode,champion:t.champion,createdAt:t.createdAt,players:t.players.length})),signups:SU.publicView(state.signups),liga:LG.publicView(state.liga),tableKeyRequired:false});
 function emit(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(ch)ch.postMessage('neu');listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})}
 if(ch)ch.onmessage=()=>{state=read()||state;listener&&listener({t:'state',state:JSON.parse(JSON.stringify(pub()))})};
 window.addEventListener('storage',e=>{if(e.key===KEY){state=read()||state;listener&&listener({t:'state',state:pub()})}});
@@ -82,6 +84,7 @@ function handle(m){
     if(a==='backups')return{t:'backups',list:[]};
     if(String(a).startsWith('verein'))throw new Error('Die Vereinsstatistik gibt es nur auf dem Vereinsserver.');
     if(a==='restore')throw new Error('In der Demo gibt es keine Sicherungen auf dem Server.');
+    if(a==='kasse'||/^kasse[A-Z]/.test(String(a))){const r=KA.action(state,m,pin().role==='admin');if(a!=='kasse')emit();return r}
     if(a==='streams'){state.streams=ST.set(m.links);emit();return{t:'ok'}}
     if(String(a).startsWith('liga')){LG.admin(state,m);LG.sync(state);emit();return{t:'ok'}}
     if(String(a).startsWith('signup')){SU.adminAction(state.signups,m);emit();return{t:'signups',list:SU.adminView(state.signups)}}

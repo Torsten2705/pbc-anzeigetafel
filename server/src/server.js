@@ -11,6 +11,7 @@ const SU = require('./signups');
 const MAIL = require('./mailer');
 const ST = require('./streams');
 const LG = require('./liga');
+const KA = require('./kasse');
 const SNAP = require('./snapshots');
 const VEREIN = require('./verein');
 const CAPT = require('./captains');
@@ -95,7 +96,7 @@ function save() {
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { saveNow(); snapshots.tick(state); verein.saveNow(); } catch (e) { console.error(e.message); } process.exit(0); });
 
 const summary = t => ({ id: t.id, name: t.name, disc: t.disc, mode: t.mode, champion: t.champion, createdAt: t.createdAt, players: t.players.length });
-const publicState = () => ({ now: Date.now(), current: state.current, archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: LG.publicView(state.liga), tableKeyRequired: !!TABLE_KEY });
+const publicState = () => ({ now: Date.now(), current: KA.publicTournament(state.current), archive: state.archive.map(summary), signups: SU.publicView(state.signups), streams: state.streams, liga: LG.publicView(state.liga), tableKeyRequired: !!TABLE_KEY });
 
 // ---------- HTTP ----------
 const TYPES = {
@@ -172,7 +173,7 @@ const server = http.createServer((req, res) => {
   const arch = p.match(/^\/api\/turnier\/([\w-]+)$/);
   if (arch) {
     const t = state.archive.find(x => x.id === arch[1]) || (state.current && state.current.id === arch[1] ? state.current : null);
-    return t ? send(res, 200, JSON.stringify(t), 'application/json', { 'Access-Control-Allow-Origin': '*' }) : send(res, 404, 'Nicht gefunden');
+    return t ? send(res, 200, JSON.stringify(KA.publicTournament(t)), 'application/json', { 'Access-Control-Allow-Origin': '*' }) : send(res, 404, 'Nicht gefunden');
   }
   // Turnierlogik für die Tablets (rechnen weiter, wenn das WLAN kurz weg ist)
   if (p === '/assets/engine.js') return send(res, 200, ENGINE_JS, 'text/javascript; charset=utf-8', { 'Cache-Control': 'no-cache' });
@@ -340,6 +341,12 @@ function handle(msg, ip) {
       state.streams = ST.set(msg.links);
       broadcast();
       return { t: 'ok' };
+    }
+    // Turnierkasse: Startgeld, Preisgeld, Jackpot (nicht öffentlich, Antwort direkt an die Leitung)
+    if (a === 'kasse' || /^kasse[A-Z]/.test(a)) {
+      const r = KA.action(state, msg, boss);
+      if (a !== 'kasse') broadcast();
+      return r;
     }
     if (a.startsWith('liga')) {
       LG.admin(state, msg);

@@ -95,6 +95,16 @@ const client = () => new Promise(res => {
   assert.deepStrictEqual(tab.st.streams, { 1: 'dQw4w9WgXcQ', 3: 'abcdefghijk' });
   const http = await fetch('http://localhost:3911/api/stand').then(r => r.json());
   assert.strictEqual(http.current.champion, tab.st.current.champion);
+  // Kasse: nur für die Leitung, nie im öffentlichen Stand
+  const kp = tab.st.current.players.find(x => x !== '__FREILOS__');
+  assert.strictEqual((await tab.send({ t: 'admin', pin: 'x', a: 'kasse' })).t, 'err', 'Kasse nur mit PIN');
+  const kv = await lead.send({ t: 'admin', pin: '4711', a: 'kassePaid', name: kp, paid: true });
+  assert.strictEqual(kv.calc.n, 1, JSON.stringify(kv));
+  assert.strictEqual(kv.jackpot.amount, 300);
+  await new Promise(r => setTimeout(r, 30));
+  assert.ok(!('kasse' in tab.st.current), 'Kasse nicht im WebSocket-Stand');
+  assert.ok(!(await fetch('http://localhost:3911/api/stand').then(r => r.text())).includes('"kasse"'), 'Kasse nicht in /api/stand');
+  assert.ok(!(await fetch('http://localhost:3911/api/turnier/' + tab.st.current.id).then(r => r.text())).includes('"kasse"'), 'Kasse nicht in /api/turnier');
   for (const u of ['/', '/impressum', '/leitung', '/tisch', '/overlay', '/live', '/tafel/', '/assets/app.css', '/assets/engine.js', '/bogen141', '/assets/spielbericht-141.png', '/assets/fonts/barlow-latin-400-normal.woff2'])
     assert.strictEqual((await fetch('http://localhost:3911' + u)).status, 200, u);
   assert.strictEqual((await fetch('http://localhost:3911/../src/server.js')).status !== 200, true);

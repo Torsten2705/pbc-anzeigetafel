@@ -6,7 +6,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node test/engine.test.js && node test/liga.test.js && node test/snapshots.test.js && node test/verein.test.js && node test/veveto.test.js && node test/server.test.js && node test/seiten.test.js"
+    "test": "node test/engine.test.js && node test/liga.test.js && node test/kasse.test.js && node test/snapshots.test.js && node test/verein.test.js && node test/veveto.test.js && node test/server.test.js && node test/seiten.test.js"
   },
   "engines": {
     "node": ">=20"

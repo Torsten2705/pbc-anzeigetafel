@@ -7,7 +7,7 @@
 <title>PBC Turnierleitung</title>
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/app.css?v=fce68b4b">
+<link rel="stylesheet" href="assets/app.css?v=0a055d2a">
 <style>
 .form{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:860px){.form{grid-template-columns:1fr}}
@@ -124,6 +124,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pinbox .perr{color:var(--bad);font-weight:600;min-height:1.5em;margin:0;text-align:center}
 .pinbox .x{border:0;background:none;color:var(--muted);font-weight:600;align-self:center}
 .pinbox .demo{margin:0;text-align:center;color:var(--muted);font-size:14px}
+/* Kasse */
+.kajp{border-radius:16px;background:color-mix(in srgb,var(--c1) 22%,transparent);padding:10px 18px;display:grid;text-align:right}
+.kajp span{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kajp b{font:800 34px var(--f-display)}
+.kaform{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.kalist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.kap{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;font-weight:600;color:var(--fg);min-width:0}
+.kap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kap i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+.kap[aria-pressed="true"]{border-color:var(--live)}
+.kap[aria-pressed="true"] i{background:var(--live);border-color:var(--live)}
+.kat{width:100%;border-collapse:collapse}
+.kat td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.kat .num{text-align:right;white-space:nowrap}
+.kat .sum td{border-bottom:2px solid var(--fg);font-weight:700}
+@media(max-width:760px){.zcols{grid-template-columns:minmax(0,1fr)}}
 /* Reiter statt Seitenleiste */
 .nav{display:flex;gap:2px;border-bottom:1.5px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .nav button{border:0;background:none;padding:12px 16px 10px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:flex;gap:8px;align-items:center}
@@ -226,8 +242,8 @@ table.zg td.act .btn{margin-left:4px}
 <div id="modal"></div>
 <div id="pinv"></div>
 
-<script src="assets/demo.js?v=fce68b4b"></script>
-<script src="assets/client.js?v=fce68b4b"></script>
+<script src="assets/demo.js?v=0a055d2a"></script>
+<script src="assets/client.js?v=0a055d2a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),pinv=$('#pinv'),esc=PBC.esc;
@@ -366,7 +382,7 @@ function ligaBadge(){const ds=Object.values((PBC.state.liga&&PBC.state.liga.days
 function nav(){const s=PBC.state,t=s&&s.current;const open=(s.signups||[]).reduce((n,x)=>n+(x.accepting?x.entries.length:0),0);
   const live=t&&!t.champion?PBC.matches(t).filter(m=>PBC.ACTIVE.includes(m.status)).length:0;
   const items=[['turnier',t?'Leitstand':'Kein Turnier',live?live+' live':'',1],['anmeldung','Anmeldungen',open?String(open):''],['neu','Neues Turnier',''],['geraete','Tablets & Bildschirme','']];
-  if(isAdmin())items.push(['zugaenge','Zugänge','']);
+  items.push(['kasse','Kasse','']);if(isAdmin())items.push(['zugaenge','Zugänge','']);
   return `<nav class="nav" aria-label="Bereiche">${items.map(([k,l,b,on])=>`<button data-view="${k}" aria-pressed="${view===k}">${l}${b?`<span class="badge ${on?'on':''}">${b}</span>`:''}</button>`).join('')}</nav>`}
 
 function playersCount(){return form.players.split('\n').filter(x=>x.trim()).length}
@@ -615,6 +631,47 @@ async function saveStreams(links){
   render();
 }
 
+// Turnierkasse: Startgeld abhaken, Preisgeld 40/30/15/15, Jackpot (nur für die Leitung, nicht öffentlich)
+let ka=null,kaMsg='',kaF={};
+const eur=v=>(+v||0).toLocaleString('de-DE',{minimumFractionDigits:(+v||0)%1?2:0,maximumFractionDigits:2})+' €';
+async function kaLoad(){try{ka=await PBC.send({t:'admin',pin,who:wid,a:'kasse'});kaMsg=''}catch(e){kaMsg=e.message;ka=ka||{jackpot:{amount:0,log:[]},players:[]}}if(view==='kasse'&&!modal.innerHTML)render()}
+async function kaAct(a,extra){try{ka=await PBC.send(Object.assign({t:'admin',pin,who:wid,a},extra));kaMsg='';render();return true}catch(e){kaMsg=e.message;render();return false}}
+function kaLog(l){const d=ts=>new Date(ts).toLocaleDateString('de-DE');
+  return l.length?`<div class="list">${l.map(x=>x.kind==='set'?`<div class="li"><span class="who">${d(x.at)} · von Hand gesetzt</span><span>${eur(x.next)}</span><span class="sub">vorher ${eur(x.from)}</span></div>`
+    :`<div class="li"><span class="who">${d(x.at)} · ${esc(x.name||'Turnier')}</span><span>${x.cracked?'<span class="tag">geknackt</span>':'<span class="meta">nicht geknackt</span>'}</span><span class="sub">Jackpot ${eur(x.total)}${x.cracked?' · gewonnen von '+esc(x.winner):''} · danach ${eur(x.next)}</span></div>`).join('')}</div>`:'<p class="meta" style="margin:0">Noch kein Eintrag.</p>'}
+function kasseView(){
+  if(!ka){kaLoad();return '<p class="empty">Lade Kasse…</p>'}
+  const jp=ka.jackpot,k=ka.kasse,c=ka.calc,adm=isAdmin()?`<div class="sbox"><div class="ttl">Jackpot-Stand korrigieren</div><p class="meta" style="margin:0 0 8px">Nur für den Admin, z. B. beim Start oder nach einem Fehler. Wird im Verlauf vermerkt.</p>
+      <div class="kaform"><label class="field"><span class="lbl">Neuer Stand (€)</span><input class="in" id="ka-amount" data-kaf="amount" type="number" min="0" step="1" inputmode="decimal" value="${esc(kaF.amount??jp.amount)}"></label><button class="btn ghost" data-act="kaJpSet">Setzen</button></div></div>`:'';
+  const head=`<div class="lshead"><div class="tt"><div class="h2">Kasse</div><div class="meta">Startgeld abhaken, Preisgeld ausrechnen, Jackpot auslosen. Nur hier in der Leitung sichtbar, nicht für Zuschauer.</div></div><div class="kajp"><span>Jackpot</span><b>${eur(jp.amount)}</b></div></div>${kaMsg?`<div class="err">${esc(kaMsg)}</div>`:''}`;
+  const rules=`<p class="meta" style="margin:0">Jackpot-Spiel: <b>9-Ball an–aus</b> (vom Anstoß an ausspielen). Wird er geknackt, beginnt der nächste Jackpot wieder mit 50 € – die gibt der Verein dazu.</p>`;
+  if(!k)return `${head}<div class="sbox" style="display:grid;gap:8px"><div class="ttl" style="margin:0">Kein Turnier aktiv</div><p class="meta" style="margin:0">Sobald ein Turnier läuft, stehen hier die Spieler zum Abhaken.</p>${rules}</div>${adm}<div class="sbox"><div class="ttl">Jackpot-Verlauf</div>${kaLog(jp.log)}</div>`;
+  const d=k.draw,all=ka.players.length&&c.n===ka.players.length;
+  const pl=ka.players.map(p=>`<button class="kap" data-act="kaPaid" data-name="${esc(p)}" aria-pressed="${!!k.paid[p]}"><i aria-hidden="true">${k.paid[p]?'✓':''}</i><span>${esc(p)}</span></button>`).join('');
+  const places=['1. Platz','2. Platz','3. Platz','3. Platz'].map((l,i)=>`<tr><td>${l}</td><td class="meta">${c.pct[i]} %</td><td class="num"><b>${eur(c.prizes[i])}</b></td></tr>`).join('');
+  let jbox;
+  if(!d)jbox=`<p class="meta" style="margin:0">${c.draws?`Je volle ${c.step} € wird ein Spieler gezogen: <b>${c.draws} Spieler</b>. Gezogen wird unter den Spielern mit Häkchen.`:`Unter ${c.step} € wird niemand gezogen.`}</p>
+      <div><button class="btn light" data-act="kaDraw" ${c.draws&&c.n?'':'disabled'}>Jackpot-Spieler auslosen</button></div>`;
+  else if(!d.result)jbox=`<p class="meta" style="margin:0">Ausgelost um ${hhmm(d.at)} Uhr bei ${eur(d.total)}. Jeder Gezogene hat einen Versuch 9-Ball an–aus. Danach eintragen, wer ihn geknackt hat:</p>
+      <div class="list">${d.names.map((n,i)=>`<div class="li"><span class="who">${i+1}. ${esc(n)}</span><button class="btn ghost small" data-act="kaResult" data-cracked="1" data-name="${esc(n)}">hat geknackt</button></div>`).join('')}</div>
+      <div class="hacts"><button class="btn light small" data-act="kaResult" data-cracked="0">Nicht geknackt</button><button class="btn ghost small" data-act="kaDrawReset">Neu auslosen</button></div>`;
+  else jbox=`<p style="margin:0;font-weight:700">${d.result==='cracked'?`🎉 Geknackt von ${esc(d.winner)}: ${eur(d.total)}. Das nächste Turnier beginnt mit ${eur(c.restart)} vom Verein.`:`Nicht geknackt. Das nächste Turnier beginnt mit ${eur(d.total)}.`}</p>
+      <p class="meta" style="margin:0">Gezogen waren: ${d.names.map(esc).join(', ')}</p><div><button class="btn ghost small" data-act="kaResultUndo">Rückgängig</button></div>`;
+  return `${head}<div class="zcols">
+    <div class="sbox"><div class="secthead"><div class="ttl" style="margin:0">Startgeld · ${c.n} von ${c.players} bezahlt</div><button class="btn ghost small" data-act="kaAllPaid" data-paid="${all?0:1}">${all?'Alle Häkchen weg':'Alle bezahlt'}</button></div>
+      <div class="kaform"><label class="field"><span class="lbl">Startgeld (€)</span><input class="in" id="ka-fee" data-kaf="fee" type="number" min="0" step="1" inputmode="decimal" value="${esc(kaF.fee??k.fee)}" ${d?'disabled':''}></label><label class="field"><span class="lbl">davon Jackpot (€)</span><input class="in" id="ka-jp" data-kaf="jp" type="number" min="0" step="1" inputmode="decimal" value="${esc(kaF.jp??k.jp)}" ${d?'disabled':''}></label>${d?'':'<button class="btn ghost" data-act="kaFee">Übernehmen</button>'}</div>
+      <div class="kalist">${pl||'<p class="meta">Keine Spieler im Turnier.</p>'}</div></div>
+    <div style="display:grid;gap:22px">
+      <div class="sbox"><div class="ttl">Preisgeld</div><table class="kat">
+        <tr><td>Startgeld</td><td class="meta">${c.n} × ${eur(c.fee)}</td><td class="num">${eur(c.income)}</td></tr>
+        <tr><td>davon in den Jackpot</td><td class="meta">${c.n} × ${eur(c.part)}</td><td class="num">− ${eur(c.toJp)}</td></tr>
+        <tr class="sum"><td>Preisgeld (voll ausgespielt)</td><td></td><td class="num"><b>${eur(c.pool)}</b></td></tr>${places}</table>
+        <label class="keep" style="margin-top:10px"><input type="checkbox" data-act="kaRound" ${k.round?'checked':''}> auf ganze Euro (Rest an Platz 1)</label></div>
+      <div class="sbox" style="display:grid;gap:10px"><div class="ttl" style="margin:0">Jackpot</div><table class="kat">
+        <tr><td>Stand vor dem Turnier</td><td class="num">${eur(c.before)}</td></tr><tr><td>heute dazu</td><td class="num">+ ${eur(d?d.add:c.toJp)}</td></tr><tr class="sum"><td>Jackpot heute</td><td class="num"><b>${eur(c.total)}</b></td></tr></table>${rules}${jbox}</div>
+    </div></div>${adm}<div class="sbox"><div class="ttl">Jackpot-Verlauf</div>${kaLog(jp.log)}</div>`;
+}
+
 let su=null;const suf={name:'',date:'',time:'18:00',deadline:'',disc:'9',mode:'double',max:32,fee:'',info:''};
 async function loadSu(){try{const r=await PBC.send({t:'admin',pin,who:wid,a:'signupDetails'});su=r.list;if(!modal.innerHTML)render()}catch(e){}}
 async function suAct(a,extra){try{const r=await PBC.send(Object.assign({t:'admin',pin,who:wid,a},extra));su=r.list;msg='';render();return true}catch(e){msg=e.message;render();return false}}
@@ -677,7 +734,7 @@ function render(){
   if(view==='zugaenge'&&!isAdmin())view='turnier';
   const act=document.activeElement,fid=act&&act.id,sel=act&&act.selectionStart,scroll=window.scrollY;
   let html;
-  try{html=`${nav()}<div class="content">${note?`<p class="note" role="status">${esc(note)}</p>`:''}${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='zugaenge'?zugView():runView()}</div>`}
+  try{html=`${nav()}<div class="content">${note?`<p class="note" role="status">${esc(note)}</p>`:''}${view==='neu'?newView():view==='geraete'?devView():view==='anmeldung'?suView():view==='zugaenge'?zugView():view==='kasse'?kasseView():runView()}</div>`}
   catch(err){console.error(err);html=`<div class="box" style="display:grid;gap:10px"><div class="h2">Seite neu laden</div><p class="meta" style="margin:0">Die Anzeige passt nicht zur Version auf dem Server (meist direkt nach einem Update). Bitte die Seite neu laden: am PC <b>Strg + F5</b>, am Mac <b>Cmd + Shift + R</b>.</p><p class="meta" style="margin:0">Technisch: ${esc(err.message)}</p><button class="btn light" onclick="location.reload()">Neu laden</button></div>`}
   main.innerHTML=html;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
@@ -701,7 +758,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.pick){const w={id:b.dataset.pick,name:b.dataset.nm,job:b.dataset.job};lastSet(w);return padOpen('turnier',w)}
   if(b.dataset.key)return padKey(b.dataset.key);
   if(b.dataset.pinfor){const f=b.dataset.pinfor;if(f!=='turnier')return teamGo(f);if(authed){startForced=false;render();return}return turnierGo()}
-  if(b.dataset.view){view=b.dataset.view;msg='';note='';menu=0;if(view==='anmeldung'){su=null;ob=null}if(view==='zugaenge'){zg=null;zgMsg=''}render();window.scrollTo(0,0);return}
+  if(b.dataset.view){view=b.dataset.view;msg='';note='';menu=0;if(view==='anmeldung'){su=null;ob=null}if(view==='zugaenge'){zg=null;zgMsg=''}if(view==='kasse'){ka=null;kaMsg='';kaF={}}render();window.scrollTo(0,0);return}
   if(b.dataset.sub){sub=b.dataset.sub;render();return}
   if(b.dataset.set){const k=b.dataset.set;
     if(k==='disc'&&(b.dataset.val==='14.1')!==(form.disc==='14.1')){if(b.dataset.val==='14.1'){form.race=75;form.raceKo=75}else{form.race=4;form.raceKo=5}}
@@ -749,12 +806,21 @@ document.addEventListener('click',async e=>{
   if(a==='saveResult'){try{await PBC.send({t:'admin',pin,who:wid,a:'result',id:b.dataset.id,s0:$('#s0').value,s1:$('#s1').value});modal.innerHTML='';render()}catch(err){$('#merr').innerHTML=`<div class="err">${esc(err.message)}</div>`}return}
   if(a==='saveStreams'){const links={};document.querySelectorAll('[data-yt]').forEach(i=>{links[i.dataset.yt]=i.value});return saveStreams(links)}
   if(a==='clearStreams'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich alle entfernen?';return}return saveStreams({})}
+  if(a==='kaPaid')return kaAct('kassePaid',{name:b.dataset.name,paid:b.getAttribute('aria-pressed')!=='true'});
+  if(a==='kaAllPaid')return kaAct('kasseAllPaid',{paid:b.dataset.paid==='1'});
+  if(a==='kaFee'){const f=$('#ka-fee'),j=$('#ka-jp');if(await kaAct('kasseFee',{fee:f.value,jp:j.value})){delete kaF.fee;delete kaF.jp;render()}return}
+  if(a==='kaRound')return kaAct('kasseRound',{round:b.checked});
+  if(a==='kaDraw'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Jetzt auslosen?';return}return kaAct('kasseDraw')}
+  if(a==='kaDrawReset'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich neu auslosen?';return}return kaAct('kasseDrawReset')}
+  if(a==='kaResult'){const cr=b.dataset.cracked==='1';if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=cr?'Sicher: '+b.dataset.name+'?':'Sicher: nicht geknackt?';return}return kaAct('kasseResult',{cracked:cr,winner:b.dataset.name||''})}
+  if(a==='kaResultUndo'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich zurücknehmen?';return}return kaAct('kasseResultUndo')}
+  if(a==='kaJpSet'){const i=$('#ka-amount');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Auf '+eur(i.value)+' setzen?';return}if(await kaAct('kasseJackpotSet',{amount:i.value})){delete kaF.amount;render()}return}
   if(a==='later')return admin('later',{id:b.dataset.id});
   if(a==='sooner')return admin('sooner',{id:b.dataset.id});
   if(a==='recall')return admin('recall',{id:b.dataset.id});
   if(a==='block')return admin('block',{table:b.dataset.table});
 });
-document.addEventListener('input',e=>{if(e.target.dataset.zf){zf[e.target.dataset.zf]=e.target.value;return}if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`;const sb=$('#seat');if(sb){seatSel=null;sb.innerHTML=seatBox()}}}});
+document.addEventListener('input',e=>{if(e.target.dataset.kaf){kaF[e.target.dataset.kaf]=e.target.value;return}if(e.target.dataset.zf){zf[e.target.dataset.zf]=e.target.value;return}if(e.target.dataset.yt){if(!yt){yt={};document.querySelectorAll('[data-yt]').forEach(i=>{yt[i.dataset.yt]=i.value})}yt[e.target.dataset.yt]=e.target.value;ytMsg='';return}if(e.target.dataset.q!==undefined){q=e.target.value;render();return}if(e.target.dataset.suf){suf[e.target.dataset.suf]=e.target.value;return}const f=e.target.dataset.f;if(f){form[f]=e.target.value;PBC.store.set('form',JSON.stringify(form));if(f==='players'){const l=e.target.closest('.field').querySelector('.lbl');if(l)l.textContent=`Spieler (${playersCount()}) · ein Name pro Zeile`;const sb=$('#seat');if(sb){seatSel=null;sb.innerHTML=seatBox()}}}});
 // PIN-Fenster mit der Tastatur: Ziffern, Rücktaste, Enter, Esc
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pad&&modal.innerHTML){modal.innerHTML='';render()}});
 document.addEventListener('keydown',e=>{if(!pad)return;if(e.target.id==='keep'&&e.key!=='Escape')return;
@@ -764,7 +830,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='zg-na
 // Nachmelden: Enter in Name, E-Mail oder Telefon trägt den Spieler ein
 document.addEventListener('keydown',e=>{const m=e.key==='Enter'&&/^add[ep]?-(.+)$/.exec(e.target.id||'');if(!m)return;e.preventDefault();
   const btn=document.querySelector(`[data-act="suAdd"][data-sid="${CSS.escape(m[1])}"]`);if(btn)btn.click()});
-PBC.onState(()=>{if(view==='anmeldung'&&authed){loadSu();loadOb()}if(!modal.innerHTML)render()});
+PBC.onState(()=>{if(view==='anmeldung'&&authed){loadSu();loadOb()}if(view==='kasse'&&authed&&ka)kaLoad();if(!modal.innerHTML)render()});
 // Link einer Mannschaft: PIN-Feld öffnen, sobald die Daten da sind
 let teamAsk=startForced;PBC.onState(()=>{if(teamAsk){teamAsk=false;teamGo(qs.get('team'),qs.has('neu'))}});
 PBC.connect();render();

@@ -24,5 +24,11 @@ for (const f of files) {
   for (const k of keys) { if (seen.has(k)) bad.push(`${f}: Aktion „${k}“ doppelt`); seen.add(k) }
   checked++;
 }
+// Klick-Weichen „if(a==='name')“ (Leitung, Liga …): jeder Name nur einmal je Seite
+let handlers = 0;
+for (const f of files) {
+  const s = fs.readFileSync(path.join(PUB, f), 'utf8'), seen = new Set();
+  for (const m of s.matchAll(/if\(a===(['"])([\w-]+)\1\)/g)) { if (seen.has(m[2])) bad.push(`${f}: Klick-Aktion „${m[2]}“ doppelt`); seen.add(m[2]); handlers++ }
+}
 if (bad.length) { console.error('FEHLER:\n' + bad.join('\n')); process.exit(1) }
-console.log(`OK, Seiten: ${checked} Aktions-Objekte ohne doppelte Namen.`);
+console.log(`OK, Seiten: ${checked} Aktions-Objekte und ${handlers} Klick-Weichen ohne doppelte Namen.`);
