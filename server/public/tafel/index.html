@@ -111,6 +111,7 @@ select.txt{appearance:auto}select.txt option{color:#000}
 .sug.on{display:block}.sug.up{top:auto;bottom:calc(100% + .4*var(--u));box-shadow:0 calc(-1*var(--u)) calc(3*var(--u)) rgba(0,0,0,.5)}
 .sug button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:500 calc(2*var(--u)) var(--f-body);padding:calc(1.1*var(--u)) calc(1.4*var(--u));border-top:1px solid #e3e9f1;cursor:pointer;min-height:44px}
 .sug button:first-child{border-top:0}.sug button:hover,.sug button:focus{background:#dbe9f8}.sug b{font-weight:800;color:#156eba}
+.sug button.memNew{font-weight:700;color:#0b1f3a;background:#fff4c2}.sug button.memNew:hover,.sug button.memNew:focus{background:#ffe680}
 .sug p{margin:0;padding:calc(1.1*var(--u)) calc(1.4*var(--u));font:600 calc(1.6*var(--u)) var(--f-body);color:#50627a}
 .vs-ok{color:#7be3a3;opacity:1;font-weight:600}.vs-no{color:#ffd27a;opacity:1}
 .train{display:flex;flex-direction:column;gap:calc(.9*var(--u))}
@@ -338,6 +339,13 @@ async function loadMembers(){const au=vAuth();if(!au){S.members=[];vcMsg='';retu
     else vcMsg=j.err||'Vereinsstatistik nur über den Vereinsserver (pbc.thor27.de/tafel/).'}
   catch(e){vcMsg=S.members.length?'':'Keine Verbindung zum Vereinsserver.'}
   render();flushStats()}
+async function memNewSend(q){const au=vAuth();if(!au)return;
+  try{const r=await fetch('/api/verein/neu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},au,{name:q.name,src:S.club.sub||''}))});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){toast('<b>Nicht eingetragen:</b> '+esc(j.err||'Bitte später noch einmal.'));render();return}
+    const m=j.member;if(!S.members.some(x=>x.id===m.id)){S.members.push(m);S.members.sort((a,b)=>a.name.localeCompare(b.name,'de'));try{localStorage.setItem('pbc-tafel-members',JSON.stringify(S.members))}catch(e){}}
+    A.pickName(m.id,q.p);toast(j.added?`✓ <b>${esc(m.name)}</b> steht jetzt in der Vereinsliste.`:`<b>${esc(m.name)}</b> stand schon in der Vereinsliste und ist ausgewählt.`);render();save()}
+  catch(e){toast('Keine Verbindung. Eintragen geht nur mit WLAN.');render()}}
 let flushing=false;
 async function flushStats(){if(flushing||!SQ.length||!vAuth())return;flushing=true;
   try{while(SQ.length){const op=SQ[0];let r;
@@ -736,6 +744,10 @@ const A={
   swapactive(){snap();S.st.active=1-S.st.active},
   pal(v){if(!unlocked)return;Object.assign(S.club,{c1:PALETTES[v].c1,c2:PALETTES[v].c2,c3:PALETTES[v].c3})},
   nologo(){if(unlocked)S.club.logo=null},
+  // Neues Vereinsmitglied: erst nachfragen, dann beim Server eintragen und gleich auswählen
+  memNewAsk(v,p){S.ui.memNew={name:v,p};toast(`<b>${esc(v)}</b> als Vereinsmitglied eintragen? Der Name steht danach an allen Tafeln zur Wahl. Nur für Mitglieder – Gäste einfach so eintragen.`,[['memNewNo','Abbrechen'],['memNewYes','Ja, ich bin Mitglied']])},
+  memNewNo(){S.ui.memNew=null;S.ui.toast=null},
+  memNewYes(){const q=S.ui.memNew;S.ui.memNew=null;S.ui.toast=null;if(q)memNewSend(q)},
   pickName(v,p){const two=p>1,i=p%2,m=S.members.find(x=>x.id===v);if(!m)return;if(two){S.mid2[i]=m.id;S.names2[i]=m.name}else{S.mid[i]=m.id;S.names[i]=m.name};const id='setup-name'+(two?'2':'')+'-'+i;setTimeout(()=>nameNext(id),0)}
 };
 
@@ -751,7 +763,10 @@ const q=fold(t.value.trim());
   const hit=S.members.map(m=>[sc(m),m]).filter(x=>x[0]<9&&!taken.has(x[1].id)).sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name,'de')).slice(0,6);
   const mark=n=>{const f=fold(n);let k=-1;const ws=[0];for(let j=0;j<f.length;j++)if(/[\s-]/.test(f[j]))ws.push(j+1);for(const w of ws)if(f.startsWith(q,w)){k=w;break}if(k<0)k=f.indexOf(q);
     return k<0?esc(n):esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+q.length))+'</b>'+esc(n.slice(k+q.length))};
-  box.innerHTML=hit.length?hit.map(([,m])=>`<button type="button" role="option" data-a="pickName" data-v="${esc(m.id)}" data-p="${t.dataset.ac}">${mark(m.name)}</button>`).join(''):'<p>Kein Vereinsspieler – der Name wird so übernommen.</p>';
+  // Mitglied, das noch nicht auf der Vereinsliste steht: selbst eintragen (Vor- und Nachname, nur mit Server)
+  const raw=t.value.trim().replace(/\s+/g,' '),canAdd=!NOSRV&&!!vAuth()&&/\S{2,}\s\S{2,}/.test(raw)&&!S.members.some(m=>fold(m.name)===fold(raw));
+  const add=canAdd?`<button type="button" class="memNew" data-a="memNewAsk" data-v="${esc(raw)}" data-p="${t.dataset.ac}">+ „${esc(raw)}“ als Vereinsmitglied eintragen</button>`:'';
+  box.innerHTML=hit.length?hit.map(([,m])=>`<button type="button" role="option" data-a="pickName" data-v="${esc(m.id)}" data-p="${t.dataset.ac}">${mark(m.name)}</button>`).join('')+add:'<p>Kein Vereinsspieler – als Gast wird der Name so übernommen.</p>'+add;
   box.classList.add('on');sugPlace(t,box)}
 // Vorschläge dorthin, wo Platz ist: Die Bildschirmtastatur verdeckt unten oft die Liste (Foto des Nutzers).
 // visualViewport = der sichtbare Teil ohne Tastatur. Unten zu wenig Platz und oben mehr → Liste nach oben aufklappen.

@@ -48,4 +48,13 @@ const old = view.code; V.admin({ a: 'vereinCode' }); assert.ok(!V.codeOk(old), '
 V.saveNow();
 const again = VEREIN.create(dir);
 assert.strictEqual(again.stats().games.length, 13, 'bleibt nach Neustart');
+// Selbst eintragen am Tablet
+const sa = V.selfAdd('Lena  Neu', { src: 'Tisch 1' });
+assert.ok(sa.added && sa.member.name === 'Lena Neu');
+assert.strictEqual(V.selfAdd('LENA NEU').added, false);
+assert.throws(() => V.selfAdd('Lena'), /Vor- und Nachname/);
+assert.throws(() => V.selfAdd('<script> x'), /Vor- und Nachname/);
+assert.strictEqual(V.admin({ a: 'vereinGet' }).fresh.length, 1);
+V.admin({ a: 'vereinRemove', id: sa.member.id });
+assert.throws(() => V.selfAdd('Lena Neu'), /entfernt/, 'vom Vorstand entfernt kommt nicht per Tablet zurück');
 console.log('OK, Vereinsstatistik: Liste, 12 Spiele gegen Peter (3 Siege), Training, Code');

@@ -95,6 +95,7 @@ sl('statistik', 'Mit Internet · Vereinsstatistik', 'Jedes Vereinsspiel zählt',
       ul(['Stehen <b>beide Spieler in der Vereinsliste</b>, speichert die Tafel das Spiel am Ende von selbst',
           'Unten steht dann grün „Zählt für die Vereinsstatistik“',
           'Spielt ein <b>Gast</b> mit, wird ganz normal gezählt, nur ohne Statistik',
+          'Mitglied fehlt in der Liste? Am Tablet <b>„+ als Vereinsmitglied eintragen“</b>, zählt sofort',
           'Ansehen auf Handy oder Computer: <b>pbc.thor27.de/statistik</b>']),
       'Die Statistik zeigt Siege, Niederlagen, den Verlauf und bei 14.1 den Schnitt. Turnier- und Ligapartien sollen später ebenfalls einfließen, das ist noch ein offener Punkt.')
 

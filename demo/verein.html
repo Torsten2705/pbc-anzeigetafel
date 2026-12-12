@@ -17,6 +17,9 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.5;font-weight:500}
 .code{font:800 40px/1 var(--f-display);letter-spacing:.12em;color:var(--gold,#ffb020)}
 .mem{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .mem input{flex:1}
+.mem.fresh{flex-wrap:wrap;border-left:3px solid #f5c400;padding-left:10px}
+.mem.fresh .when{flex-basis:100%;font-size:13px}
+.nbadge{font-size:12px;font-weight:700;color:#111;background:#f5c400;border-radius:99px;padding:1px 8px}
 .login{max-width:380px;margin:60px auto}
 a{color:#8cc4ff}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -37,12 +40,12 @@ td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
 (function(){
 const $=s=>document.querySelector(s),main=$('#main'),esc=PBC.esc;
 const GN={'8':'8-Ball','9':'9-Ball','10':'10-Ball','14.1':'14.1','op':'One Pocket','bank':'Bank Pool'};
-let pin=PBC.store.get('pin')||'',authed=false,V=null,msg='',note='';
-async function login(p,silent){try{await PBC.send({t:'auth',pin:p});pin=p;authed=true;PBC.store.set('pin',p);msg='';await act('vereinGet')}catch(e){authed=false;if(!silent)msg=e.message;render()}}
-async function act(a,x={}){try{V=await PBC.send(Object.assign({t:'admin',pin,a},x));msg='';render();return true}catch(e){msg=e.message;render();return false}}
+let pin=PBC.store.get('pin')||'',authed=false,boss=false,V=null,msg='',note='';
+async function login(p,silent){try{const r=await PBC.send({t:'auth',pin:p,who:'liga'});pin=p;authed=true;boss=r.role==='admin';PBC.store.set('pin',p);msg='';await act('vereinGet')}catch(e){authed=false;if(!silent)msg=e.message;render()}}
+async function act(a,x={}){try{V=await PBC.send(Object.assign({t:'admin',pin,who:'liga',a},x));msg='';render();return true}catch(e){msg=e.message;render();return false}}
 PBC.onConnection(on=>{if(on&&pin&&!authed)login(pin,true)});
 function render(){
-  if(!authed){main.innerHTML=`<div class="box login"><div class="h2">Anmelden</div><p class="meta">Mit der PIN der Turnierleitung.</p><input class="in" id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password">${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button></div>`;return}
+  if(!authed){main.innerHTML=`<div class="box login"><div class="h2">Anmelden</div><p class="meta">Mit der Admin-PIN oder der eigenen PIN, wenn unter „Zugänge“ das Liga-Recht gesetzt ist (z. B. Sportwart).</p><input class="in" id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password">${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="btn light" data-act="login">Anmelden</button></div>`;return}
   if(!V){main.innerHTML='<p class="meta">Lädt …</p>';return}
   const nm=id=>{const m=V.all.find(x=>x.id===id);return m?m.name:'?'};
   const res=g=>g.solo?`allein · ${g.score[0]} Pkt. in ${g.inn[0]} Aufn.`:`${esc(nm(g.p[0]))} ${g.score[0]} : ${g.score[1]} ${esc(nm(g.p[1]))}`;
@@ -51,7 +54,7 @@ function render(){
     <section class="box"><div class="h2" style="font-size:22px">Vereins-Code</div>
       <div class="code">${esc(V.code)}</div>
       <p class="meta" style="margin:0">Diesen Code einmal an der Anzeigetafel (Zahnrad → Verein) und auf der Seite <a href="/statistik">Statistik</a> eingeben. Nur wer ihn kennt, sieht die Statistik und kann Spiele eintragen. Neuer Code: Alle Tafeln und Handys müssen ihn neu eingeben.</p>
-      <button class="btn ghost small" data-act="code">Neuen Code erzeugen</button>
+      ${boss?'<button class="btn ghost small" data-act="code">Neuen Code erzeugen</button>':''}
       <div class="h2" style="font-size:22px;margin-top:10px">Spieler hinzufügen</div>
       <textarea class="in" id="names" placeholder="Ein Name pro Zeile, z. B.&#10;Max Müller&#10;Peter Schmidt"></textarea>
       <button class="btn light" data-act="add">Hinzufügen</button>
@@ -60,8 +63,11 @@ function render(){
       <p class="meta" style="margin:0">Die Spieler aller PBC-Mannschaften kommen einmal am Tag automatisch aus VeVeTo dazu. Wer hier entfernt wird, kommt nicht wieder.${V.passSync?` Zuletzt: ${new Date(V.passSync.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr, ${V.passSync.total} Spieler in ${V.passSync.teams.length} Pässen, ${V.passSync.added} neu.`:''}</p>
       <button class="btn ghost small" data-act="pass">Jetzt aus VeVeTo holen</button>
     </section>
-    <section class="box"><div class="h2" style="font-size:22px">Vereinsspieler (${V.members.length})</div>
-      <div>${V.members.map(m=>`<div class="mem"><input class="in" value="${esc(m.name)}" data-ren="${m.id}" aria-label="Name"><button class="btn bad small" data-act="rm" data-id="${m.id}">Entfernen</button></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Spieler eingetragen.</p>'}</div>
+    <section class="box">${(V.fresh||[]).length?`<div class="h2" style="font-size:22px;color:#f5c400">Neu am Tablet eingetragen (${V.fresh.length})</div>
+      <p class="meta" style="margin:0">Diese Namen haben Mitglieder an der Anzeigetafel selbst eingetragen. Sie zählen schon für die Statistik. Tippfehler einfach im Feld überschreiben, ein Gast wird entfernt.</p>
+      <div>${V.fresh.map(m=>`<div class="mem fresh"><input class="in" value="${esc(m.name)}" data-ren="${m.id}" aria-label="Name"><button class="btn light small" data-act="ok" data-id="${m.id}">Passt</button><button class="btn bad small" data-act="rm" data-id="${m.id}">Entfernen</button><span class="meta when">${new Date(m.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr${m.src?' · '+esc(m.src):''}</span></div>`).join('')}</div>`:''}
+      <div class="h2" style="font-size:22px">Vereinsspieler (${V.members.length})</div>
+      <div>${V.members.map(m=>`<div class="mem">${(V.fresh||[]).some(f=>f.id===m.id)?'<span class="nbadge">neu</span>':''}<input class="in" value="${esc(m.name)}" data-ren="${m.id}" aria-label="Name"><button class="btn bad small" data-act="rm" data-id="${m.id}">Entfernen</button></div>`).join('')||'<p class="empty" style="padding:0">Noch keine Spieler eingetragen.</p>'}</div>
       <p class="meta" style="margin:0">Namen ändern: einfach überschreiben. Entfernte Spieler verschwinden aus der Auswahl an der Tafel, ihre Spiele bleiben in der Statistik.</p>
     </section>
   </div>
@@ -75,6 +81,7 @@ main.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');i
   if(a==='pass'){b.disabled=true;b.textContent='Wird geladen …';if(await act('vereinPass'))note=V.passSync?`${V.passSync.added} neue Spieler übernommen (${V.passSync.total} in den Pässen).`:'Geladen.';render();return}
   if(a==='add'){if(await act('vereinAdd',{names:$('#names').value}))note='Gespeichert.';render();return}
   if(a==='rm'||a==='del'||a==='code'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';return}}
+  if(a==='ok')return act('vereinOk',{id:b.dataset.id});
   if(a==='rm')return act('vereinRemove',{id:b.dataset.id});
   if(a==='del')return act('vereinDelGame',{gid:b.dataset.gid});
   if(a==='code')return act('vereinCode');

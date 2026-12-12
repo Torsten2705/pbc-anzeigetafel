@@ -148,8 +148,24 @@ function vereinApi(req, res, url, p) {
     });
     return;
   }
+  // Mitglied trägt sich am Tablet selbst in die Vereinsliste ein (höchstens 10 neue Namen am Tag je Anschluss)
+  if (req.method === 'POST' && p === '/api/verein/neu') {
+    let body = '', big = false;
+    req.on('data', c => { body += c; if (body.length > 2048) { big = true; req.destroy(); } });
+    req.on('end', () => {
+      if (big) return;
+      let b; try { b = JSON.parse(body); } catch { return json(400, { err: 'Ungültige Daten.' }); }
+      if (!check(b && b.code, b && b.key)) return;
+      const day = new Date().toDateString(), r = selfAdds.get(ip) || { day, n: 0 };
+      if (r.day !== day) { r.day = day; r.n = 0; }
+      if (r.n >= 10) return json(429, { err: 'Heute wurden schon 10 neue Namen eingetragen. Bitte beim Vorstand melden.' });
+      try { const out = verein.selfAdd(b.name, { src: b.src }); if (out.added) { r.n++; selfAdds.set(ip, r); } json(200, out); } catch (e) { json(400, { err: e.message }); }
+    });
+    return;
+  }
   return json(404, { err: 'Nicht gefunden.' });
 }
+const selfAdds = new Map();
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -224,6 +240,8 @@ const ADMIN = { role: 'admin', id: 'admin', name: 'Admin', job: 'Vorstand' };
 // Turnierleitung: who = 'admin' (oder leer) → Admin-PIN; who = Personen-ID → deren PIN (nur freigeschaltet)
 const leitWho = (ip, pin, who) => pinCheck(ip, pin, p => {
   if (!who || who === 'admin') return CAPT.same(p, ADMIN_PIN) ? ADMIN : null;
+  // Vereinsliste (/verein): Admin-PIN oder eigene PIN einer Person mit Liga-Recht (Sportwart)
+  if (who === 'liga') { if (CAPT.same(p, ADMIN_PIN)) return ADMIN; const s = staff.any(p, true); return s ? { role: 'staff', id: s.id, name: s.name, job: s.role, liga: true } : null; }
   const x = staff.check(String(who), p);
   return x ? { role: 'staff', id: x.id, name: x.name, job: x.role, must: x.must, liga: x.liga } : null;
 });
@@ -315,7 +333,7 @@ function handle(msg, ip) {
     if (who.must) throw new Error(MUST);
     const a = String(msg.a || '');
     // Turnierleitung (eigene PIN): nur Turniere – Zugänge, Liga und Vereinsliste bleiben beim Admin
-    if (!boss && /^(staff|verein|liga)/.test(a)) throw new Error('Das darf nur der Admin (Vorstand).');
+    if (!boss && (/^(staff|liga)/.test(a) || (/^verein/.test(a) && (!who.liga || a === 'vereinCode')))) throw new Error('Das darf nur der Admin (Vorstand).');
     const mineB = c => boss || c.kind !== 'liga';
     if (a.startsWith('staff')) {
       if (a === 'staffAdd') staff.add(msg.name, msg.role);

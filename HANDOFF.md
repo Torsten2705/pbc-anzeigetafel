@@ -115,6 +115,21 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## Stand 12.12.2026: Mitglieder tragen sich am Tablet selbst ein (Wunsch des Nutzers)
+
+Grund: Manche Mitglieder stehen nicht im Mannschaftspass, also nicht in der Vereinsliste.
+- Tafel: Wer einen vollen Namen (mind. 2 Wörter) tippt, der nicht in der Liste steht, bekommt
+  im Vorschlag „+ „Name“ als Vereinsmitglied eintragen“ (nur mit Server und Vereins-Code/TABLE_KEY).
+  Rückfrage-Toast „Ja, ich bin Mitglied“ (Aktionen `memNewAsk`/`memNewNo`/`memNewYes`, `memNewSend`).
+  Danach ist der Name gewählt und zählt sofort für die Statistik. SW `pbc-tafel-34`.
+- Server: `POST /api/verein/neu` `{code|key, name, src}` → `verein.selfAdd`. Name wird geprüft
+  (Vor- und Nachname), vorhandene Namen werden wiederverwendet, vom Vorstand entfernte Namen
+  werden abgelehnt. Grenze: 10 neue Namen pro Tag und IP (alle Tablets im Heim teilen eine IP).
+- Neue Einträge tragen `fresh:true`; `/verein` zeigt sie oben als „Neu am Tablet eingetragen“
+  mit Umbenennen, „Passt“ (`vereinOk`, löscht `fresh`) und Entfernen.
+- `/verein` geht jetzt auch für Sportwarte mit Liga-Recht (`who:'liga'` beim Anmelden);
+  „Neuen Code erzeugen“ (`vereinCode`) bleibt nur für den Vorstand (Admin-PIN).
+
 ## Stand 11.12.2026: Sportwart – Turniere und Ligaspieltage aller Mannschaften (Wunsch des Nutzers)
 
 - Personen der Turnierleitung (Zugänge) haben jetzt ein Recht **„Liga“** (`staff.js` Feld `liga`, Admin-Aktion

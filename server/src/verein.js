@@ -74,7 +74,19 @@ function create(dataDir) {
     save();
     return V.passSync;
   }
-  // Verwaltung (/verein, mit Admin-PIN)
+  // Mitglied trägt sich am Tablet selbst ein (zählt sofort; der Vorstand sieht es als „neu“ und prüft)
+  function selfAdd(raw, info = {}) {
+    const name = clean(raw, 40).replace(/\s+/g, ' ');
+    if (!/^[\p{L}][\p{L}'’. -]*[\p{L}.]$/u.test(name) || name.split(' ').filter(w => w.length >= 2).length < 2)
+      throw new Error('Bitte Vor- und Nachname eintragen, z. B. „Tom Neubert“.');
+    const old = V.members.find(m => m.name.toLowerCase() === name.toLowerCase());
+    if (old && !old.gone) return { member: { id: old.id, name: old.name }, added: false };
+    if (old) throw new Error('Dieser Name wurde aus der Vereinsliste entfernt. Bitte beim Vorstand melden.');
+    const m = { id: newId(), name, fresh: true, at: Date.now(), src: clean(info.src, 40) };
+    V.members.push(m); save();
+    return { member: { id: m.id, name: m.name }, added: true };
+  }
+  // Verwaltung (/verein, mit Admin-PIN oder Turnierleitung mit Liga-Recht)
   function admin(msg) {
     const a = msg.a;
     if (a === 'vereinAdd') {
@@ -90,6 +102,9 @@ function create(dataDir) {
       if (name.length < 2) throw new Error('Name zu kurz.');
       if (V.members.some(x => x !== m && !x.gone && x.name.toLowerCase() === name.toLowerCase())) throw new Error('Diesen Namen gibt es schon.');
       m.name = name;
+    } else if (a === 'vereinOk') {
+      const m = member(msg.id); if (!m) throw new Error('Spieler nicht gefunden.');
+      delete m.fresh;
     } else if (a === 'vereinRemove') {
       const m = member(msg.id); if (!m) throw new Error('Spieler nicht gefunden.');
       m.gone = true; // Spiele bleiben in der Statistik
@@ -101,10 +116,10 @@ function create(dataDir) {
     if (a !== 'vereinGet') save();
     return adminView();
   }
-  const adminView = () => ({ t: 'verein', passSync: V.passSync || null, code: V.code, members: activeMembers(), games: V.games.length, recent: V.games.slice(-40).reverse() , all: V.members.map(m => ({ id: m.id, name: m.name })) });
+  const adminView = () => ({ t: 'verein', passSync: V.passSync || null, code: V.code, members: activeMembers(), fresh: V.members.filter(m => m.fresh && !m.gone).map(m => ({ id: m.id, name: m.name, at: m.at, src: m.src || '' })), games: V.games.length, recent: V.games.slice(-40).reverse() , all: V.members.map(m => ({ id: m.id, name: m.name })) });
 
   return {
-    codeOk, addGame, admin, saveNow, addFromPass, view: adminView,
+    codeOk, addGame, admin, saveNow, addFromPass, selfAdd, view: adminView,
     players: () => ({ members: activeMembers() }),
     stats: () => ({ members: V.members.map(m => ({ id: m.id, name: m.name, gone: !!m.gone })), games: V.games }),
   };

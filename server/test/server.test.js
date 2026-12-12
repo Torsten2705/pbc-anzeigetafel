@@ -130,6 +130,21 @@ const client = () => new Promise(res => {
     assert.strictEqual((await post({ code: v.code, gid: 'srv-test-3', game: 'xx', p: [a, b2] })).status, 400);
     const st = await fetch(U + 'statistik?code=' + v.code.toLowerCase()).then(r => r.json());
     assert.strictEqual(st.games.length, 1);
+    // Mitglied trägt sich am Tablet selbst ein: sofort in der Liste, für den Vorstand als „neu“
+    const neu = b => fetch(U + 'neu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+    assert.strictEqual((await neu({ code: 'NEIN12', name: 'Tom Neubert' })).status, 403, 'nur mit Code oder Schlüssel');
+    assert.strictEqual((await neu({ code: v.code, name: 'Tom' })).status, 400, 'Vor- und Nachname');
+    const tn = await (await neu({ code: v.code, name: 'Tom  Neubert', src: 'Tisch 2' })).json();
+    assert.deepStrictEqual([tn.added, tn.member.name], [true, 'Tom Neubert']);
+    assert.strictEqual((await (await neu({ code: v.code, name: 'tom neubert' })).json()).added, false, 'doppelt erkannt');
+    assert.ok((await fetch(U + 'spieler?code=' + v.code).then(r => r.json())).members.some(m => m.name === 'Tom Neubert'), 'sofort wählbar');
+    assert.strictEqual((await post({ code: v.code, gid: 'srv-test-4', game: '9', p: [a, tn.member.id], score: [5, 3], target: [5, 5], winner: 0 })).status, 200, 'zählt sofort');
+    let vv = await lead.send({ t: 'admin', pin: '4711', a: 'vereinGet' });
+    assert.deepStrictEqual(vv.fresh.map(x => [x.name, x.src]), [['Tom Neubert', 'Tisch 2']]);
+    vv = await lead.send({ t: 'admin', pin: '4711', who: 'liga', a: 'vereinOk', id: tn.member.id });
+    assert.strictEqual(vv.fresh.length, 0, 'Passt');
+    for (let i = 0; i < 9; i++) await neu({ code: v.code, name: 'Test Spieler' + 'abcdefghij'[i] });
+    assert.strictEqual((await neu({ code: v.code, name: 'Zu Viele' })).status, 429, 'höchstens 10 am Tag');
     assert.ok(!JSON.stringify(await fetch('http://localhost:3911/api/stand').then(r => r.json())).includes(v.code), 'Code nicht öffentlich');
     assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'verein.json')), 'eigene Datei');
     for (const u of ['/verein', '/statistik']) assert.strictEqual((await fetch('http://localhost:3911' + u)).status, 200, u); }
@@ -224,6 +239,9 @@ const client = () => new Promise(res => {
     assert.strictEqual((await lead.send({ t: 'liga', who: sw.id, pin: P, a: 'ligaAuth' })).role, 'sport');
     await rej(lead.send({ t: 'liga', who: 'admin', pin: P, a: 'ligaPins' }), /Admin-PIN/);
     await rej(lead.send({ t: 'pinSet', kind: 'liga', who: 'admin', pin: P, neu: '582947' }), /Turnierleitung/);
+    assert.strictEqual((await lead.send({ t: 'auth', who: 'liga', pin: P })).role, 'staff', 'Vereinsliste mit eigener PIN');
+    assert.strictEqual((await lead.send({ t: 'admin', who: 'liga', pin: P, a: 'vereinGet' })).t, 'verein', 'Sportwart pflegt die Vereinsliste');
+    await rej(lead.send({ t: 'admin', who: 'liga', pin: P, a: 'vereinCode' }), /nur der Admin/);
     for (const tm of ['g1', 'g4']) {
       assert.strictEqual((await lead.send({ t: 'liga', who: 'admin', pin: P, a: 'ligaFixture', team: tm, date: '2027-02-0' + tm.slice(1), away: 'Gast ' + tm })).t, 'ok', 'Sportwart: Spieltag für ' + tm);
     }
