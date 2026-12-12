@@ -115,6 +115,19 @@ node tools/build-demo.js        # Demo neu bauen (nach Änderungen an public/ od
 Nach Änderungen an der Anzeigetafel (`/index.html`) auch die Kopie in
 `server/public/tafel/` aktualisieren.
 
+## ZUR ENTSCHEIDUNG beim Nutzer (12.12.2026): Monitor-App für Fernseher-Sticks
+
+- Wunsch: Monitore im Heim zeigen fest ihren Tisch. Vorhanden sind nur alte Chromecasts ohne
+  Fernbedienung (können keine Apps). Nutzer tendiert zu **Weg 2**: neue Sticks mit Fernbedienung
+  (Chromecast mit Google TV gebraucht, Xiaomi TV Stick 4K oder Fire TV Stick) für **6 Tische**,
+  Kauf klärt er noch. Noch **nicht bauen**, bis er Bescheid gibt.
+- Entwurf (gezeigt): https://claude.ai/artifact/RGXHXHaVZTTaAFtCtCjdrm – eine App „PBC Monitor“
+  (Android-TV-WebView, kein TWA, da auf Google TV/Fire TV kein Chrome), Tischwahl per Fernbedienung
+  (Tisch 1–6, Alle Tische, Turnierbaum), gemerkt, Autostart nach Einschalten, Bildschirm wach,
+  2× Zurück = neu wählen. Inhalt bleibt `/monitor?tisch=N` bzw. `/tv` vom Server. Signieren wie TM Scorer.
+- Weg 1 (verworfen, falls doch nötig): alte Chromecasts per `catt cast_site` vom Vereins-PC
+  (DashCast-Empfänger; der Server sendet keine X-Frame-Options, Einbetten geht).
+
 ## Stand 12.12.2026: Mitglieder tragen sich am Tablet selbst ein (Wunsch des Nutzers)
 
 Grund: Manche Mitglieder stehen nicht im Mannschaftspass, also nicht in der Vereinsliste.
